@@ -592,3 +592,23 @@ All three public PDFs were within the 5 MiB limit. Extraction used `pypdf` 7.2.0
 | [HOSE decision 737/QĐ-SGDHCM](https://staticfile.hsx.vn/Uploads/UploadDocuments/2500742/20260929_QD737_SGDHCM_QTCS%20VNINDEX.pdf) | 6/6, with damaged Vietnamese characters on the first page and in parts of the text | The document shows 29 September 2026, and PDF creation and modification metadata agree |
 
 PDF file timestamps can differ from the disclosure posting date. Use a verified posting date when available. Non-empty text can still contain extraction errors, so inspect text quality before using it for excerpts.
+
+#### 1.3 Tavily comparison
+
+Ran 10 Vietnamese queries twice using the Tavily development key. Each request used [basic search](https://docs.tavily.com/documentation/api-reference/endpoint/search) with five hits, automatic parameters disabled and no retries. The restricted run used all 30 tier 1 and tier 2 domains from `sources.yaml` at commit `7587ca1`. Both modes used the same fixed classification, without per-ticker issuer domains. Counts include repeated coverage and hits that the production pipeline would later block or drop. Tavily reported one credit for each of the 20 successful calls.
+
+| Query | Open tier 1 / 2 | Restricted tier 1 / 2 | Relevance observed in titles and snippets |
+| --- | --- | --- | --- |
+| FPT kết quả kinh doanh quý 3 năm 2026 | 0 / 0 | 0 / 5 | Restricted search returned the exact quarterly report via Vietstock. Open search found a summary and repeated investment commentary |
+| VCB báo cáo tài chính hợp nhất quý 3 năm 2026 | 0 / 1 | 0 / 5 | Restricted search found the requested period on Vietstock. Open search surfaced a Studocu copy and a Facebook hit |
+| MWG nghị quyết đại hội đồng cổ đông thường niên 2026 phương án cổ tức | 0 / 2 | 0 / 5 | Both found related coverage. Restricted search also returned a Vietstock-hosted company document |
+| DPM công bố báo cáo tài chính năm 2025 sau kiểm toán | 0 / 3 | 0 / 5 | Open search returned the exact notice via CafeF. Restricted results were on other periods or topics |
+| TIP nghị quyết Hội đồng quản trị 24/08/2026 tạm ứng cổ tức | 0 / 2 | 0 / 5 | Open results pointed to the requested event. Restricted results mainly covered other issuers or general dividend topics |
+| HOSE thông báo niêm yết thay đổi niêm yết cổ phiếu SHI tháng 8 2025 | 0 / 3 | 0 / 5 | Open search found the matching CafeF notice. Restricted results included margin and quotation pages |
+| HNX danh sách chứng khoán bị đình chỉ giao dịch ECI tháng 11 2026 | 1 / 3 | 0 / 5 | Only open search surfaced an HNX disclosure snippet naming ECI and the suspension |
+| Ủy ban Chứng khoán Nhà nước giấy phép hoạt động Công ty Quản lý Quỹ Vietcombank VCBF | 0 / 1 | 4 / 1 | Restricted search found an SSC notice about the company license. Other SSC hits concerned individual funds |
+| VNM ngày đăng ký cuối cùng trả cổ tức bằng tiền năm 2025 | 0 / 1 | 1 / 4 | Both found matching press coverage. The restricted tier 1 result concerned another issuer |
+| HOSE Quyết định 737/QĐ-SGDHCM quy tắc chỉ số VNINDEX tháng 9 2026 | 0 / 3 | 0 / 5 | Open search found the exact decision referenced in a notice. Restricted results included general coverage and unrelated decisions |
+| **Total** | **1 / 19** | **5 / 45** | **20/50 (40%)** open and **50/50 (100%)** restricted hits were tier 1 or 2 |
+
+The restricted search raised the share of hits from configured sources. It returned five hits even for queries where none of the five addressed the requested disclosure. This supports the existing M1 rule to trigger open search based on usable hits rather than returned URLs. The trial reviewed titles and snippets. It did not validate evidence from the full pages or count independent origins.

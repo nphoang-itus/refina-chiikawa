@@ -54,7 +54,7 @@ These are throwaway scripts in `spikes/`. Keep the findings and delete the code.
 
 - [x] **1.1** Fetch the main pages and one disclosure page from hsx.vn, hnx.vn, ssc.gov.vn, congbothongtin.ssc.gov.vn and the 2 largest press sites with `httpx` + `trafilatura`. Note which need Playwright; that list becomes `browser_allowlist`.
 - [x] **1.2** Extract text and dates from 3 real disclosure PDFs with `pypdf`. Note any scanned PDFs.
-- [ ] **1.3** Run 10 Vietnamese queries on Tavily with and without `include_domains`. Check hit quality and how many hits are tier 1–2.
+- [x] **1.3** Run 10 Vietnamese queries on Tavily with and without `include_domains`. Check hit quality and how many hits are tier 1–2.
 - [ ] **1.4** Call structured outputs on each enabled pool with the `evidence` schema on a Vietnamese page. Check schema compliance and quality.
 - [ ] **1.5** Prototype the sentence splitter on 10 real pages, including numbers ("1.000.000đ", "30%."), "TP.HCM" and bullet lists.
 - [ ] **1.6** Fetch end-of-day prices for 3 tickers from the chosen price source.
@@ -147,7 +147,7 @@ Spec: [M1](features/M1-rumor-verification.md), [ARCHITECTURE §6](ARCHITECTURE.m
   - step and run timeouts;
   - on startup, rows still `running` are marked `failed`.
 - [ ] **6.3** Step 1 `decompose`: prompt, schema, limit of 5 Facts, `is_key` set by code; implied `license` claims (at most 2, verified first) with their copy-file notes.
-- [ ] **6.4** Step 2 plan: targeted searches (tier 1–2 plus the company website, regulator domains for `license` claims), then open searches only when needed.
+- [ ] **6.4** Step 2 plan: targeted searches (tier 1–2 plus the company website, regulator domains for `license` claims), then open searches only when needed. Confirm at which step hits count as usable and test fallback when targeted results are numerous but irrelevant.
 - [ ] **6.5** Step 3 search and fetch: blocked domains, dedupe, at most 6 pages per claim, fetcher choice, numbered sentences.
 - [ ] **6.6** Step 4 `evidence`:
   - prompt with the page as delimited data;
