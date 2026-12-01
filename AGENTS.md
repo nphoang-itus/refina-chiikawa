@@ -100,9 +100,9 @@ Run the relevant tests and linters before saying a task is done, and report the 
 
 ## 8. Git and working alongside other agents
 
-- **`main` must always run.** Code changes go on a short-lived branch, one per checklist item (or a small group of related items), named `feat/<item-id>-<slug>`, for example `feat/6.3-decompose`. Use `fix/…` for bug fixes and `chore/…` for tooling. Docs-only changes may go straight to `main`.
-- Branch from the latest `main`. Before merging, rebase on `main`, and run the tests and linters (CI once `3.7` exists); merge only when they pass. Merge with a squash merge, then delete the branch.
-- Commit, push and merge only when the owner asks. Keep commits small and focused on the item; start the subject with the item ID, for example `6.3: decompose task with license claims`.
+- **`main` must always run.** Work happens on one branch per checklist phase, named `phase/<n>-<slug>`, for example `phase/6-verification`. Each checklist item is one commit on that branch, with the item ID at the start of the subject, for example `6.3: decompose task with license claims`. Use `fix/…` for a bug fix found on `main`. Docs-only changes may go straight to `main`.
+- Branch from the latest `main`. Merge the phase branch into `main` when the phase's exit check passes, or earlier when the owner asks. Before merging, rebase on `main` and run the tests and linters (CI once `3.7` exists); merge only when they pass. Merge without squashing, so `main` keeps one commit per item, then delete the branch.
+- Commit, push and merge only when the owner asks.
 - Never force-push to `main` or rewrite its history. Do not delete unmerged branches unless the owner asks.
-- Several agents may work in parallel. Give each agent its own git worktree and branch (`git worktree add ../momo-<item-id> -b feat/<item-id>-<slug>`), so agents never share a working directory. Stay inside the files your item needs. For shared files (`vi.json`, `config/*.yaml`, Alembic migrations, `CHECKLIST.md`), pull right before editing, keep the edit minimal, and add a new migration instead of editing an existing one.
+- Several agents may work in parallel. Give each agent its own git worktree and branch (`git worktree add ../momo-<slug> -b phase/<n>-<slug>-<agent>`), so agents never share a working directory, and merge their branches into the phase branch. Stay inside the files your item needs. For shared files (`vi.json`, `config/*.yaml`, Alembic migrations, `CHECKLIST.md`), pull right before editing, keep the edit minimal, and add a new migration instead of editing an existing one.
 - If you find unrelated problems, report them to the owner instead of fixing them in the same change.
