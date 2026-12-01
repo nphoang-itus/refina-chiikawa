@@ -9,7 +9,7 @@ What to build is defined in [SPEC-en.md](SPEC-en.md), [ARCHITECTURE.md](ARCHITEC
 | Phase | Topic | Depends on |
 | --- | --- | --- |
 | 0 | Accounts, credits and decisions | – |
-| 1 | Feasibility spikes | 0 |
+| 1 | Feasibility spikes | 0 for credentials and credits used by live API tests |
 | 2 | Content and config (*parallel*) | 1 for domains |
 | 3 | Repo and infrastructure skeleton | 0 |
 | 4 | Auth, consent and accounts | 3 |
@@ -52,7 +52,7 @@ What to build is defined in [SPEC-en.md](SPEC-en.md), [ARCHITECTURE.md](ARCHITEC
 
 These are throwaway scripts in `spikes/`. Keep the findings and delete the code.
 
-- [ ] **1.1** Fetch the main pages and one disclosure page from hsx.vn, hnx.vn, ssc.gov.vn, congbothongtin.ssc.gov.vn and the 2 largest press sites with `httpx` + `trafilatura`. Note which need Playwright; that list becomes `browser_allowlist`.
+- [x] **1.1** Fetch the main pages and one disclosure page from hsx.vn, hnx.vn, ssc.gov.vn, congbothongtin.ssc.gov.vn and the 2 largest press sites with `httpx` + `trafilatura`. Note which need Playwright; that list becomes `browser_allowlist`.
 - [ ] **1.2** Extract text and dates from 3 real disclosure PDFs with `pypdf`. Note any scanned PDFs.
 - [ ] **1.3** Run 10 Vietnamese queries on Tavily with and without `include_domains`. Check hit quality and how many hits are tier 1–2.
 - [ ] **1.4** Call structured outputs on each enabled pool with the `evidence` schema on a Vietnamese page. Check schema compliance and quality.
@@ -125,7 +125,7 @@ Content is written by the team, in Vietnamese where it is shown to users.
 - [ ] **5.9** `SearchProvider` and `TavilyProvider` (`include_domains`, basic search).
 - [ ] **5.10** Search cache and `provider_usage` monthly counters; search router (Tavily first, AgentCore second, otherwise empty results).
 - [ ] **5.11** `AgentCoreWebSearch` adapter. Build it when Tavily quota runs short, after a short spike on its API.
-- [ ] **5.12** `HttpFetcher` (timeout, size limit, per-domain rate limit, `trafilatura` + `htmldate`).
+- [ ] **5.12** `HttpFetcher` (timeout, size limit, per-domain rate limit, `trafilatura` + `htmldate`). Test that an implausible extracted publication date is rejected. Check HNX TLS and the SSC disclosure portal from the deployment image.
 - [ ] **5.13** `PdfFetcher` (`pypdf`, ≤ 5 MB, skips scanned PDFs).
 - [ ] **5.14** `BrowserFetcher` (Playwright, allowlist only, at most 2 pages at once, plus the tier-1 short-text retry).
 - [ ] **5.15** Shared sentence splitter with unit tests ([ARCHITECTURE §6.4](ARCHITECTURE.md#64-evidence-validation-code)).

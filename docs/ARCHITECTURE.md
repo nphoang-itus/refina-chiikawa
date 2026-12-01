@@ -559,7 +559,24 @@ Deferred: `/alerts` (S1), `/tickers/{ticker}/ask` (S2), `/auth/register` and adm
 | Other credit sources | Decided: Nova (user text and public data) and Gemini (public data only) for now. No other source yet. If every pool runs out, look for free student or credit programmes with no training on input, or a self-hosted model; any new source needs the owner's approval |
 | Price source | Written reply from vnstock (support@vnstocks.com) or the broker; which upstream source and key the team uses. Note: the `vnstock` package is no longer on PyPI (404), so 1.6 must pick an install path or call the upstream API directly |
 | Ticker list source | `content/tickers.csv` was built once from the Vietcap public price-board symbol list (`backend/scripts/build_tickers.py`, run by the owner), not from the exchanges' own files. Websites are filled only for the 20 universe tickers and must be checked by hand. Re-run the script to refresh |
-| Unverified config values | Bedrock prices in `models.yaml` (verify before 5.6); `base_price` in `universe.yaml` (rough); `browser_allowlist` in `sources.yaml` (provisional until 1.1); `gemini-3.8-flash` returned 503 when tested, so only `gemini-3.5-flash-lite` is confirmed |
+| Unverified config values | Bedrock prices in `models.yaml` (verify before 5.6); `base_price` in `universe.yaml` (rough); `gemini-3.8-flash` returned 503 when tested, so only `gemini-3.5-flash-lite` is confirmed |
 | AgentCore Web Search | Spike when Tavily quota runs short: API operation, response fields, domain filtering |
-| `congbothongtin.ssc.gov.vn` | Timed out from a local test; retry from the Lightsail instance |
+| `congbothongtin.ssc.gov.vn` | Local DNS resolution failed in both HTTP and Chromium (1.1). Retry the home and disclosure detail from Lightsail before deciding on browser routing |
 | API hostname | Decided: an `sslip.io` hostname of the Lightsail static IP (no paid domain). The exact name is set once the static IP exists (3.8) |
+
+### Phase 1 feasibility results
+
+#### 1.1 HTML fetching
+
+Tested public pages with `httpx` 0.29.0 and `trafilatura` 2.4.0. CafeF and Vietstock were the two most visited Vietnamese financial news sites in the [Semrush Vietnam finance ranking](https://www.semrush.com/trending-websites/vn/finance) at the time of the test.
+
+| Source | Home result | Detail result | Browser decision |
+| --- | --- | --- | --- |
+| [HOSE](https://www.hsx.vn/) | HTTP 200, 51 characters of application shell. Chromium rendered the site | [DPM disclosure](https://www.hsx.vn/vi/tin-tuc/dpm-cong-bo-thong-tin-bctc-hn-va-rieng-nam-2025-da-kiem-toan/2447113): HTTP 200, 51 characters. Chromium exposed 1,167 characters, the posting date and a PDF link | `www.hsx.vn` is in the browser allowlist |
+| [HNX](https://hnx.vn/) | HTTP 200, 5,716 characters with the macOS trust store | [Record date notice](https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-629067-1.html): HTTP 200, 774 characters and the posting date with the same trust store | No browser needed for the tested pages. The default Python CA bundle on the test host failed TLS validation. Check the trust chain from the deployment image before enabling this source |
+| [SSC](https://ssc.gov.vn/) | HTTP 200, 2,863 characters | [Disclosure consultation](https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620171904): HTTP 200, 2,306 characters and the posting date | No browser needed for the tested pages |
+| [SSC disclosure portal](https://congbothongtin.ssc.gov.vn/) | DNS failure in both HTTP and Chromium | No detail URL could be reached from this host | Unverified. Retry from Lightsail |
+| [CafeF](https://cafef.vn/) | HTTP 200, 1,916 characters | [TIP disclosure](https://cafef.vn/du-lieu/tip-2962511/tip-nghi-quyet-hdqt-so-17-ngay-24082026.chn): HTTP 200, 193 characters, posting date and PDF link | No browser needed. The attachment carries the detailed disclosure |
+| [Vietstock](https://vietstock.vn/) | HTTP 200, 5,369 characters | [BID dividend coverage](https://vietstock.vn/2026/11/bidv-sap-phat-hanh-gan-14-ty-cp-tra-co-tuc-von-dieu-le-tien-sat-moc-92000-ty-738-1518478.htm): HTTP 200, 1,556 characters | No browser needed for article text. The extractor returned a date in 2002 for a 2026 article. Cross-check against the visible posting date or article metadata |
+
+The browser allowlist contains `www.hsx.vn`. Keep HNX and the SSC disclosure portal out of the explicit list pending deployment verification. A successful HTTP status does not establish that the response contains the disclosure body.

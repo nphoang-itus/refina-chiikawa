@@ -68,8 +68,6 @@ blocked:
   - t.me
 
 # Hosts fetched with Playwright instead of plain HTTP (ARCHITECTURE 7.3).
-# PROVISIONAL until checklist 1.1 tests which official pages need JavaScript.
+# Confirmed by Phase 1. HNX and the SSC disclosure portal still need deployment checks.
 browser_allowlist:
-  - congbothongtin.ssc.gov.vn
-  - hsx.vn
-  - hnx.vn
+  - www.hsx.vn
