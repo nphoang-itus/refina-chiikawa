@@ -287,7 +287,7 @@ class SearchProvider(Protocol):
 ### 7.3 Fetcher
 
 - **HttpFetcher:** `httpx` (timeout, size limit, per-domain rate limit), `trafilatura` for text and publish date, `htmldate` as fallback.
-- **PdfFetcher:** for `application/pdf` up to 5 MB; `pypdf` text extraction; scanned PDFs (no text) are skipped and logged. Publish date from PDF metadata or the search hit.
+- **PdfFetcher:** for `application/pdf` up to 5 MB; `pypdf` text extraction; scanned PDFs (no text) are skipped and logged. Verify the publication date against the disclosure page when available. PDF file timestamps are weaker signals than the posting date. Return an unknown date when no credible publication date is available.
 - **BrowserFetcher:** Playwright, only for domains in `sources.yaml: browser_allowlist` (for example HOSE and SSC pages that render with JavaScript), or when HTML extraction returns under 500 characters on a tier-1 domain. At most 2 pages at once.
 - Full page text stays in memory for the current run only.
 
@@ -580,3 +580,15 @@ Tested public pages with `httpx` 0.29.0 and `trafilatura` 2.4.0. CafeF and Viets
 | [Vietstock](https://vietstock.vn/) | HTTP 200, 5,369 characters | [BID dividend coverage](https://vietstock.vn/2026/11/bidv-sap-phat-hanh-gan-14-ty-cp-tra-co-tuc-von-dieu-le-tien-sat-moc-92000-ty-738-1518478.htm): HTTP 200, 1,556 characters | No browser needed for article text. The extractor returned a date in 2002 for a 2026 article. Cross-check against the visible posting date or article metadata |
 
 The browser allowlist contains `www.hsx.vn`. Keep HNX and the SSC disclosure portal out of the explicit list pending deployment verification. A successful HTTP status does not establish that the response contains the disclosure body.
+
+#### 1.2 PDF text and dates
+
+All three public PDFs were within the 5 MiB limit. Extraction used `pypdf` 7.2.0. The first pages were rendered to verify the dates and check text layer quality.
+
+| PDF | Pages with extractable text | Dates and limitations |
+| --- | --- | --- |
+| [DPM audited results disclosure](https://staticfile.hsx.vn/Uploads/UploadDocuments/2447113/20260325%20-%20DPM%20-%20806-PBHC-TCKT%20-%20cong%20bo%20thong%20tin%20bao%20cao%20tai%20chinh%202025%20sau%20kiem%20toan.pdf) | 2/2, with damaged Vietnamese characters in parts of the text layer | The document shows 25 March 2026, and PDF creation metadata agrees. The HOSE detail page was posted on 26 March 2026 |
+| [TIP interim dividend disclosure](https://cafefnew.mediacdn.vn/download/240826/tip-nghi-quyet-h-qt-so-17-ngay-24-08-2026-0.pdf?v=1787568862582) | 0/3. Each page contains an image | The first page and CafeF detail give 24 August 2026. The PDF modification date agrees after conversion to Vietnam time. Skip the PDF as evidence under the current no-OCR rule |
+| [HOSE decision 737/QĐ-SGDHCM](https://staticfile.hsx.vn/Uploads/UploadDocuments/2500742/20260929_QD737_SGDHCM_QTCS%20VNINDEX.pdf) | 6/6, with damaged Vietnamese characters on the first page and in parts of the text | The document shows 29 September 2026, and PDF creation and modification metadata agree |
+
+PDF file timestamps can differ from the disclosure posting date. Use a verified posting date when available. Non-empty text can still contain extraction errors, so inspect text quality before using it for excerpts.
