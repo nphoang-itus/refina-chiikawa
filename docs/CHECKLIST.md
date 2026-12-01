@@ -66,7 +66,7 @@ These are throwaway scripts in `spikes/`. Keep the findings and delete the code.
 Content is written by the team, in Vietnamese where it is shown to users.
 
 - [ ] **2.1** `config/sources.yaml`: tier-1 and tier-2 domains, a blocked list and `browser_allowlist` (SPEC §4.4, from 1.1).
-- [ ] **2.2** `content/tickers.csv`: ticker, exchange, company_name, website for all HOSE/HNX/UPCoM tickers, from public listings.
+- [x] **2.2** `content/tickers.csv`: ticker, exchange, company_name, website for all HOSE/HNX/UPCoM tickers, from public listings.
 - [x] **2.3** `config/universe.yaml`: about 20 liquid tickers, each with a base price for the simulated fallback.
 - [x] **2.4** `content/ticker_questions.yaml`: 5 questions with query templates and staleness windows ([M2](features/M2-ticker-profile.md#standard-question-set)).
 - [x] **2.5** `content/fraud_signals.yaml`: strong and weak patterns, labels and advice ([M3](features/M3-fraud-signals.md#signal-catalog)).
