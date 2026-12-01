@@ -1,0 +1,35 @@
+# Simulator universe (M4, ARCHITECTURE 7.4): tickers that can be traded in the
+# simulator. All are large, liquid HOSE stocks (VN30 members), so end-of-day
+# data and news coverage are easy to find.
+#
+# base_price (VND per share) only seeds the simulated price when a ticker has
+# no stored close yet (fallback "Giá mô phỏng"). It is an approximate,
+# rounded figure, not market data: once the EOD job (price provider) has run,
+# real closes replace it. Update it if it drifts far from the market, so the
+# fallback stays plausible.
+#
+# Company names and websites come from content/tickers.csv (2.2).
+
+version: 1
+
+tickers:
+  - { ticker: ACB, exchange: HOSE, base_price: 25000 }
+  - { ticker: BID, exchange: HOSE, base_price: 38000 }
+  - { ticker: CTG, exchange: HOSE, base_price: 40000 }
+  - { ticker: FPT, exchange: HOSE, base_price: 100000 }
+  - { ticker: GAS, exchange: HOSE, base_price: 65000 }
+  - { ticker: HPG, exchange: HOSE, base_price: 27000 }
+  - { ticker: MBB, exchange: HOSE, base_price: 25000 }
+  - { ticker: MSN, exchange: HOSE, base_price: 75000 }
+  - { ticker: MWG, exchange: HOSE, base_price: 70000 }
+  - { ticker: PLX, exchange: HOSE, base_price: 35000 }
+  - { ticker: SAB, exchange: HOSE, base_price: 50000 }
+  - { ticker: SSI, exchange: HOSE, base_price: 30000 }
+  - { ticker: TCB, exchange: HOSE, base_price: 35000 }
+  - { ticker: VCB, exchange: HOSE, base_price: 60000 }
+  - { ticker: VHM, exchange: HOSE, base_price: 90000 }
+  - { ticker: VIC, exchange: HOSE, base_price: 120000 }
+  - { ticker: VJC, exchange: HOSE, base_price: 100000 }
+  - { ticker: VNM, exchange: HOSE, base_price: 60000 }
+  - { ticker: VPB, exchange: HOSE, base_price: 28000 }
+  - { ticker: VRE, exchange: HOSE, base_price: 30000 }
