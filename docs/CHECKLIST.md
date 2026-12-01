@@ -75,7 +75,7 @@ Content is written by the team, in Vietnamese where it is shown to users.
 - [ ] **2.8** `content/level_check.yaml`: 5 questions ([M6](features/M6-level-check.md#quiz)).
 - [ ] **2.9** `content/challenges.yaml`: one or more challenge questions per hold reason and bias ([M4](features/M4-decision-mirror.md#mirror-logic)).
 - [ ] **2.10** `frontend/src/copy/vi.json`: every UI string, including the fixed strings and forbidden words in SPEC §5.7.
-- [ ] **2.11** Consent screen text: which data goes to which providers, data processed outside Vietnam, what is stored (SPEC §5.4).
+- [x] **2.11** Consent screen text: which data goes to which providers, data processed outside Vietnam, what is stored (SPEC §5.4).
 - [x] **2.12** `config/rules.yaml`: verdict thresholds, staleness, similarity threshold, cache TTLs, run limits, rate limits, `max_position_pct`.
 - [x] **2.13** `config/pools.yaml`, `config/models.yaml`, `config/providers.yaml` from the Phase 0 results. Set `hard_cap_usd` to at most 70% of each real balance.
 
