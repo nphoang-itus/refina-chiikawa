@@ -1,0 +1,62 @@
+# M6 level check (docs/features/M6-level-check.md, "Quiz").
+#
+# 5 multiple-choice scenarios, one best answer each. `answer` is the index of
+# the correct option and is never sent to the browser (GET /level-check returns
+# questions without answers). Scoring bands: config/rules.yaml -> level_check
+# (0-1 beginner, 2-3 basic, 4-5 intermediate).
+#
+# Questions test understanding, not market tips: no option recommends buying
+# or selling anything.
+
+version: 1
+
+questions:
+  - id: q1_statement_type
+    topic: Telling a forecast from a fact
+    question: "Một người bạn nói: «Cổ phiếu này chắc chắn tăng gấp đôi trong năm nay». Đây là loại thông tin gì?"
+    options:
+      - "Dữ kiện đã được kiểm chứng"
+      - "Dự đoán"
+      - "Thông tin chính thức của công ty"
+      - "Quy định của sàn giao dịch"
+    answer: 1
+
+  - id: q2_official_source
+    topic: Where official announcements are published
+    question: "Bạn muốn đọc thông báo chính thức của một công ty niêm yết. Nguồn nào đáng tin nhất?"
+    options:
+      - "Một nhóm Zalo về chứng khoán"
+      - "Bài đăng được chia sẻ nhiều trên mạng xã hội"
+      - "Trang công bố thông tin của sàn (HOSE, HNX) hoặc website chính thức của công ty"
+      - "Tin nhắn từ một người tự giới thiệu là chuyên viên"
+    answer: 2
+
+  - id: q3_eps
+    topic: Basic financial terms
+    question: "Chỉ số EPS cho biết điều gì?"
+    options:
+      - "Lợi nhuận sau thuế tính trên mỗi cổ phiếu"
+      - "Tổng số cổ phiếu công ty đã phát hành"
+      - "Giá cổ phiếu cao nhất trong năm"
+      - "Số tiền cổ tức đã trả trong năm"
+    answer: 0
+
+  - id: q4_price_drop
+    topic: Checking information before reacting
+    question: "Một cổ phiếu bạn đang nắm giữ giảm 20% trong một tuần mà bạn không thấy tin tức gì. Bạn kiểm tra điều gì trước tiên?"
+    options:
+      - "Hỏi ý kiến trong các nhóm chat chứng khoán"
+      - "Công bố thông tin mới nhất của công ty và thông báo của sàn về mã đó"
+      - "Giá cổ phiếu này từng đạt mức cao nhất bao nhiêu"
+      - "Số người đang bàn về mã này trên mạng xã hội"
+    answer: 1
+
+  - id: q5_concentration
+    topic: Position size and diversification
+    question: "Với người mới bắt đầu, dồn phần lớn số vốn vào một mã cổ phiếu có rủi ro gì?"
+    options:
+      - "Không có rủi ro nếu công ty đó lớn"
+      - "Chỉ rủi ro khi thị trường chung giảm"
+      - "Một sự kiện xấu của riêng công ty đó có thể làm mất phần lớn số vốn"
+      - "Rủi ro thấp hơn so với chia vốn cho nhiều mã"
+    answer: 2
