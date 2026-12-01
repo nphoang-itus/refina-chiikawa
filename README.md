@@ -17,7 +17,7 @@ Built for **MoMo Tech Contest 2026** (topics: AI Assistant and Anti-Fraud). This
 | --- | --- |
 | Specs and architecture | Done, in [`docs/`](docs/) |
 | Clickable prototype | Done, in [`prototype/`](prototype/) |
-| Product code | Not started. The build follows [`docs/CHECKLIST.md`](docs/CHECKLIST.md) |
+| Product code | In progress: repository layout in place, skeletons next. The build follows [`docs/CHECKLIST.md`](docs/CHECKLIST.md) |
 
 ## Repository
 
@@ -31,7 +31,16 @@ Built for **MoMo Tech Contest 2026** (topics: AI Assistant and Anti-Fraud). This
 | [`prototype/`](prototype/) | Static HTML/JS prototype of every Must flow (mock data, no AI) |
 | [`AGENTS.md`](AGENTS.md) | Rules and workflow for coding agents and contributors |
 
-Planned once coding starts ([ARCHITECTURE §5](docs/ARCHITECTURE.md#5-repository-layout)): `frontend/` (Next.js), `backend/` (FastAPI), `benchmark/` (accuracy benchmark), `infra/` (Docker Compose, Caddy, deploy scripts).
+Code directories ([ARCHITECTURE §5](docs/ARCHITECTURE.md#5-repository-layout)); most are empty until their checklist item is built:
+
+| Path | Content |
+| --- | --- |
+| `frontend/` | Next.js app; `src/copy/vi.json` will hold every UI string |
+| `backend/app/` | FastAPI app: `api`, `auth`, `verification`, `rules`, `guardrails`, `providers`, `simulator`, `learning`, `journey`, `admin`, `db` |
+| `backend/config/`, `backend/content/`, `backend/prompts/` | YAML config, team-written content, versioned prompt templates |
+| `backend/seed/`, `backend/scripts/` | Account fixtures and sample inputs; seed and pinning scripts |
+| `benchmark/` | Accuracy benchmark (M9) |
+| `infra/` | Docker Compose, Caddy, deploy and backup scripts |
 
 ## Try the prototype
 

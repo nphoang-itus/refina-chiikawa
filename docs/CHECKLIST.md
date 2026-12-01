@@ -83,7 +83,7 @@ Content is written by the team, in Vietnamese where it is shown to users.
 
 ## Phase 3 – Repo and infrastructure skeleton
 
-- [ ] **3.1** Repo layout as in [ARCHITECTURE §5](ARCHITECTURE.md#5-repository-layout), with a root README stub.
+- [x] **3.1** Repo layout as in [ARCHITECTURE §5](ARCHITECTURE.md#5-repository-layout), with a root README stub.
 - [ ] **3.2** Backend skeleton: FastAPI app, settings from env, structured JSON logs with run ids, `/healthz` (DB and config only). Fill the "Run backend locally" row in AGENTS.md §6.
 - [ ] **3.3** Backend test setup: pytest with a Postgres test database and fixtures. Fill the "Backend tests" row in AGENTS.md §6.
 - [ ] **3.4** SQLAlchemy models and the first Alembic migration for every table in [ARCHITECTURE §10](ARCHITECTURE.md#10-data-model), including the supporting tables. Fill the "Database migration" row in AGENTS.md §6.
