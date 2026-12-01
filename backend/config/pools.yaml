@@ -1,0 +1,61 @@
+# LLM credit pools (ARCHITECTURE 7.1).
+#
+# One pool = one provider + one credential, with a hard spending cap.
+# hard_cap_usd: at most 70% of the pool's real credit balance (checklist 2.13).
+# trains_on_input: true means the provider may train on what it receives, so the
+# router never sends user text (M1, M4, S2) to it; only public data (M2, M9).
+# credential_ref: SSM Parameter Store name (written to .env on deploy, 3.9).
+# Per-pool `enabled` can be overridden at runtime in ops_settings (M8).
+#
+# Phase 0 results behind these values:
+# - Account A (production) has about $34 of AWS credit left, shared with
+#   hosting; an AWS Budgets action blocks Bedrock at $15/month. Caps below
+#   sum to $10, under both limits.
+# - Account B (organisers' development account) cannot be used yet, so the
+#   development pool runs on account A with its own small cap. Move it to
+#   account B once that account works.
+# - Claude on Bedrock is "not available" on account A (0.6): disabled.
+# - Gemini free tier costs nothing; its limit is a rate limit, not money.
+
+version: 1
+
+pools:
+  - id: bedrock-nova-prod
+    provider: bedrock_nova
+    credential_ref: /finmirror/prod/aws-bedrock
+    region: ap-southeast-1
+    models: [apac.amazon.nova-pro-v1:0, apac.amazon.nova-lite-v1:0, apac.amazon.nova-micro-v1:0]
+    hard_cap_usd: 8
+    trains_on_input: false
+    enabled: true
+    use: production
+
+  - id: bedrock-nova-dev
+    provider: bedrock_nova
+    credential_ref: /finmirror/dev/aws-bedrock
+    region: ap-southeast-1
+    models: [apac.amazon.nova-pro-v1:0, apac.amazon.nova-lite-v1:0, apac.amazon.nova-micro-v1:0]
+    hard_cap_usd: 2
+    trains_on_input: false
+    enabled: true
+    use: development            # benchmark (M9) and local development
+
+  - id: bedrock-claude-prod
+    provider: bedrock_claude
+    credential_ref: /finmirror/prod/aws-bedrock
+    region: ap-southeast-1
+    models: [global.anthropic.claude-sonnet-5-5, global.anthropic.claude-haiku-5-5]
+    hard_cap_usd: 0
+    trains_on_input: false
+    enabled: false              # 0.6: not available on account A
+    use: production
+
+  - id: gemini-free
+    provider: gemini
+    credential_ref: /finmirror/prod/gemini-api-key
+    region: global
+    models: [gemini-3.8-flash, gemini-3.5-flash-lite]
+    hard_cap_usd: 0             # free tier; spend stays 0
+    trains_on_input: true       # public data only
+    enabled: true
+    use: shared                 # production and development share the free key

@@ -77,7 +77,7 @@ Content is written by the team, in Vietnamese where it is shown to users.
 - [ ] **2.10** `frontend/src/copy/vi.json`: every UI string, including the fixed strings and forbidden words in SPEC §5.7.
 - [ ] **2.11** Consent screen text: which data goes to which providers, data processed outside Vietnam, what is stored (SPEC §5.4).
 - [x] **2.12** `config/rules.yaml`: verdict thresholds, staleness, similarity threshold, cache TTLs, run limits, rate limits, `max_position_pct`.
-- [ ] **2.13** `config/pools.yaml`, `config/models.yaml`, `config/providers.yaml` from the Phase 0 results. Set `hard_cap_usd` to at most 70% of each real balance.
+- [x] **2.13** `config/pools.yaml`, `config/models.yaml`, `config/providers.yaml` from the Phase 0 results. Set `hard_cap_usd` to at most 70% of each real balance.
 
 **Exit check:** all files load and pass schema validation, and the startup check that every bias and hold reason maps to a lesson passes.
 
