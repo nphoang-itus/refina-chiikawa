@@ -52,10 +52,9 @@ When the lesson is opened from an order (`order_id` given), a block above the bo
 | --- | --- |
 | Hold reason | Its hold text, for example "Lệnh này đưa 78% vốn vào một mã" |
 | Bias with a trigger phrase | "Trong lý do bạn viết: «{trigger_phrase}»" |
-| Bias without a phrase (`over_concentration`) | "Vị thế sau lệnh chiếm {x}% danh mục" |
 | Any gap with `repeat_after_lesson` | "Bạn đã đạt bài này trước đây nhưng lần này vẫn mắc lại. Hãy đọc lại và làm lại quiz." |
 
-Opened from the Lessons page, the block is not shown.
+Lines are de-duplicated: `over_concentration` has no phrase and always comes with `H3_concentration`, so only the H3 line is shown. Opened from the Lessons page, the block is not shown.
 
 ## Quiz
 

@@ -148,7 +148,7 @@ There is no Mirror-level cache. The same reasons give the same claims and verdic
 - "Dữ kiện bạn đã kiểm tra" checklist from `/facts`; empty → "Bạn chưa kiểm tra dữ kiện nào cho mã này" with a button to open the M2 profile.
 - Reasons text area with the hint "Viết lý do của bạn, ưu tiên dữ kiện đã kiểm tra".
 - Mirror progress, then the result: claims with verdicts and labels, hold reasons, biases with highlighted phrases, challenge questions, lesson card, three decision buttons.
-- A repeated gap shows the line "Bạn đã học bài «{lesson}» nhưng lần này vẫn mắc lại" under its hold reason or bias.
+- A repeated gap shows the line "Bạn đã học bài «{lesson}» nhưng lần này vẫn mắc lại" under its hold reason or bias, once per lesson (`over_concentration` shares the H3 line).
 - On execute: the "Reasoning checked" label with the note "Nghĩa là lý do của bạn có nguồn, không phải khuyến nghị giao dịch."
 - Disclaimer on the page.
 
