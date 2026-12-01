@@ -33,9 +33,9 @@ What to build is defined in [SPEC-en.md](SPEC-en.md), [ARCHITECTURE.md](ARCHITEC
 ## Phase 0 – Accounts, credits and decisions
 
 - [x] **0.1** Assign team roles and owners for each phase (SPEC §9).
-- [ ] **0.2** Decide which AWS account is **A (production)** and which is **B (development and benchmark)** ([ARCHITECTURE §4](ARCHITECTURE.md#4-deployment)). Apply the credits to each and note the balances.
-- [ ] **0.3** Set up AWS Budgets in both accounts: alert emails at 50% and 80%, plus a budget action that blocks Bedrock when the limit is hit.
-- [ ] **0.4** Enable Bedrock model access in both accounts (Amazon Nova, Claude Sonnet 5.5, Claude Haiku 5.5) in `ap-southeast-1`.
+- [x] **0.2** Decide which AWS account is **A (production)** and which is **B (development and benchmark)** ([ARCHITECTURE §4](ARCHITECTURE.md#4-deployment)). Apply the credits to each and note the balances. Account A now; B when it is usable (until then A also runs development and the benchmark).
+- [x] **0.3** Set up AWS Budgets: alert emails at 50% and 80%, plus a budget action that blocks Bedrock when the limit is hit. Account A now; B when it is usable.
+- [x] **0.4** Enable Bedrock model access (Amazon Nova, Claude Sonnet 5.5, Claude Haiku 5.5) in `ap-southeast-1`. Account A now (Nova works; Claude is not available, see 0.6); B when it is usable.
 - [ ] **0.5** **Nova credit check:** make one test call per account. After billing updates, confirm in Cost Explorer that credits cover it. Record the result in ARCHITECTURE §15.
 - [x] **0.6** **Claude credit check:** make one test call through the global profile (`global.anthropic.claude-haiku-5-5`). Confirm whether the Marketplace charge is covered by credits. If it is not, Claude pools stay `enabled: false`. Record the result.
 - [x] **0.7** Create a Google AI Studio key for Gemini (public data only, `trains_on_input: true`).
