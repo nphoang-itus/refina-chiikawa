@@ -1,0 +1,11 @@
+# Normalise line endings so agents on different OSes produce the same diffs.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.mp4 binary
+*.woff2 binary

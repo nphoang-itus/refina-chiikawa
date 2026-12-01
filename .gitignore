@@ -1,1 +1,64 @@
+# OS and editors
 .DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Secrets and local config (keep only the examples)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Local agent settings
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.python-version
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Playwright and test artefacts
+playwright-report/
+test-results/
+blob-report/
+
+# Logs, dumps and build output
+*.log
+logs/
+dist/
+build/
+*.dump
+*.sql.gz
+backups/
+
+# Benchmark: keep claims and committed result folders; ignore scratch runs
+benchmark/results/tmp-*/
