@@ -564,6 +564,7 @@ Deferred: `/alerts` (S1), `/tickers/{ticker}/ask` (S2), `/auth/register` and adm
 | `congbothongtin.ssc.gov.vn` | Local DNS resolution failed in both HTTP and Chromium (1.1). Retry the home and disclosure detail from Lightsail before deciding on browser routing |
 | API hostname | Decided: an `sslip.io` hostname of the Lightsail static IP (no paid domain). The exact name is set once the static IP exists (3.8) |
 
+
 ### Phase 1 feasibility results
 
 #### 1.1 HTML fetching
@@ -644,3 +645,7 @@ Tested a throwaway splitter on 10 public HTML pages. The set included two HNX no
 The prototype split on sentence-ending punctuation followed by whitespace and on line breaks. It kept common abbreviations and numbered list markers together, preserved all observed numeric tokens and `TP.HCM` occurrences, and retained the original text offsets for multi-sentence excerpts. The source set included the [HNX record date notice](https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-629067-1.html), [HNX ECM notice](https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-60023904-1.html), [SSC consultation](https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620171904), [SSC filings guidance](https://ssc.gov.vn/webcenter/portal/cbtt), [CafeF TIP](https://cafef.vn/du-lieu/tip-2962511/tip-nghi-quyet-hdqt-so-17-ngay-24082026.chn), [CafeF PVP](https://cafef.vn/du-lieu/tin-doanh-nghiep/pvp/event.chn), [CafeF GDT](https://cafef.vn/du-lieu/tin-doanh-nghiep/gdt/event.chn), [CafeF DTD](https://cafef.vn/du-lieu/tin-doanh-nghiep/dtd/Event.chn), [Vietstock BID](https://vietstock.vn/2026/11/bidv-sap-phat-hanh-gan-14-ty-cp-tra-co-tuc-von-dieu-le-tien-sat-moc-92000-ty-738-1518478.htm), and [Vietstock dividend calendar](https://vietstock.vn/2026/11/tuan-3011-0412-co-tuc-nho-giot-cao-nhat-32-738-1518888.htm).
 
 A separate controlled case passed for `1.000.000đ.`, `30%.`, `TP.HCM`, and unordered and numbered lists. The CafeF ticker event pages included unrelated headline fragments in the extracted text. The counts include this page furniture and do not measure semantic segmentation accuracy. Number sentences only after extracting the main content.
+
+#### 1.6 End-of-day prices
+
+Blocked on checklist 0.10 and deferred from the Phase 1 exit check. Use the simulated price path while the source is pending. Direct access to Vietcap historical prices is a candidate for the trial. The owner will contact vnstock, then confirm the upstream and access terms before enabling real prices for the Phase 10 simulator. The spike must fetch end-of-day closes for three tickers and record the source, trading date, field and price unit for each.
