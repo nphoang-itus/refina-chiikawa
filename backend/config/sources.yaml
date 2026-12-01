@@ -1,0 +1,75 @@
+# Source tiers and domain lists (SPEC 4.4, ARCHITECTURE 7.3, M1 "Plan").
+#
+# Matching: a URL matches an entry when its host equals the entry or is a
+# subdomain of it (congbothongtin.ssc.gov.vn matches ssc.gov.vn). The highest
+# tier wins. Any domain not listed is tier 3, which never counts as evidence.
+# The company website from content/tickers.csv is added as tier 1 for the
+# tickers a claim names (M1). Users never see the words "tier 1/2/3".
+#
+# Change this file only by team decision; the LLM never scores sources.
+
+version: 1
+
+# Official sources: enough alone to confirm or refute.
+tier1:
+  - ssc.gov.vn          # State Securities Commission, incl. congbothongtin.ssc.gov.vn
+  - hsx.vn              # Ho Chi Minh City Stock Exchange (HOSE)
+  - hnx.vn              # Hanoi Stock Exchange (HNX, UPCoM)
+
+# Press and broker research: evidence for facts; analyst opinions are shown
+# only as "Ý kiến" and their ratings are hidden (recommendation filter).
+tier2:
+  # Mainstream and business press
+  - vnexpress.net
+  - cafef.vn
+  - vietstock.vn
+  - vneconomy.vn
+  - baodautu.vn
+  - tinnhanhchungkhoan.vn
+  - vir.com.vn
+  - thesaigontimes.vn
+  - tuoitre.vn
+  - thanhnien.vn
+  - dantri.com.vn
+  - vietnamnet.vn
+  - nld.com.vn
+  - laodong.vn
+  - nhandan.vn
+  - znews.vn
+  - vietnambiz.vn
+  - tapchitaichinh.vn
+  - chinhphu.vn         # government news portal
+  # Broker research portals
+  - ssi.com.vn
+  - vndirect.com.vn
+  - vietcap.com.vn
+  - hsc.com.vn
+  - vcbs.com.vn
+  - mbs.com.vn
+  - bsc.com.vn
+  - fpts.com.vn
+
+# Searched with the organisation name for `license` claims (M1). An official
+# notice here can confirm or refute a license claim.
+regulator:
+  - ssc.gov.vn
+
+# Hits from these domains are dropped before fetching (M1 "Plan"): pages that
+# need a login or have no readable text, so they can never become evidence.
+# Forums and other social sites stay as tier 3, not blocked.
+blocked:
+  - facebook.com
+  - instagram.com
+  - tiktok.com
+  - youtube.com
+  - x.com
+  - twitter.com
+  - zalo.me
+  - t.me
+
+# Hosts fetched with Playwright instead of plain HTTP (ARCHITECTURE 7.3).
+# PROVISIONAL until checklist 1.1 tests which official pages need JavaScript.
+browser_allowlist:
+  - congbothongtin.ssc.gov.vn
+  - hsx.vn
+  - hnx.vn
