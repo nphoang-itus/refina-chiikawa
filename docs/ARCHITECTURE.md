@@ -554,7 +554,7 @@ Deferred: `/alerts` (S1), `/tickers/{ticker}/ask` (S2), `/auth/register` and adm
 
 | Item | What to confirm |
 | --- | --- |
-| Claude credit coverage | One test call per account; Cost Explorer shows the Marketplace charge offset by credits. Until then Claude pools stay disabled |
+| Claude credit coverage | One test call per account; Cost Explorer shows the Marketplace charge offset by credits. Until then Claude pools stay disabled. Result on the production account: Haiku 5.5 and Sonnet 5.5 through the global profiles return `AccessDeniedException` ("not available for this account"), so Claude pools stay `enabled: false`. Re-test on the development account |
 | Nova credit coverage and quality | Test call credit-covered; Vietnamese quality per task on M9 |
 | Other credit sources | Providers and amounts the team can obtain; their `trains_on_input` terms |
 | Price source | Written reply from vnstock (support@vnstocks.com) or the broker; which upstream source and key the team uses |

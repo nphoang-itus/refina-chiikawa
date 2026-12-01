@@ -37,8 +37,8 @@ What to build is defined in [SPEC-en.md](SPEC-en.md), [ARCHITECTURE.md](ARCHITEC
 - [ ] **0.3** Set up AWS Budgets in both accounts: alert emails at 50% and 80%, plus a budget action that blocks Bedrock when the limit is hit.
 - [ ] **0.4** Enable Bedrock model access in both accounts (Amazon Nova, Claude Sonnet 5.5, Claude Haiku 5.5) in `ap-southeast-1`.
 - [ ] **0.5** **Nova credit check:** make one test call per account. After billing updates, confirm in Cost Explorer that credits cover it. Record the result in ARCHITECTURE §15.
-- [ ] **0.6** **Claude credit check:** make one test call through the global profile (`global.anthropic.claude-haiku-5-5`). Confirm whether the Marketplace charge is covered by credits. If it is not, Claude pools stay `enabled: false`. Record the result.
-- [ ] **0.7** Create a Google AI Studio key for Gemini (public data only, `trains_on_input: true`).
+- [x] **0.6** **Claude credit check:** make one test call through the global profile (`global.anthropic.claude-haiku-5-5`). Confirm whether the Marketplace charge is covered by credits. If it is not, Claude pools stay `enabled: false`. Record the result.
+- [x] **0.7** Create a Google AI Studio key for Gemini (public data only, `trains_on_input: true`).
 - [ ] **0.8** List any other LLM credit sources the team can get, with amounts and data-training terms.
 - [ ] **0.9** Create two Tavily accounts or keys: production and development.
 - [ ] **0.10** **Price source:** email vnstock (support@vnstocks.com) or a broker asking for written confirmation for a non-commercial contest demo. Pick the upstream source and key. Record the reply in ARCHITECTURE §15.
