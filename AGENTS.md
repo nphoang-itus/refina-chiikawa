@@ -76,7 +76,7 @@ infra/             docker-compose, Caddyfile, deploy and backup scripts
 
 ## 6. Commands
 
-Phase 3 of the checklist sets up tooling. Whoever completes `3.2`, `3.3`, `3.5`, `3.6` or `3.7` fills in this table with the exact commands.
+Phase 3 of the checklist sets up tooling. Each of `3.2`–`3.7` names the row it fills; the item is not done until its row holds the exact, tested command. Until then, look for the command in the tool's config (`pyproject.toml`, `package.json`, `infra/`) and do not invent one.
 
 | Task | Command |
 | --- | --- |

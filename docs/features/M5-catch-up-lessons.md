@@ -42,7 +42,7 @@ Every bias and hold reason must map to exactly one lesson; a startup check fails
 
 ## Assignment
 
-Mirror assigns one lesson per held order (M4 step 7): the first bias found in catalog order, else the first hold reason's lesson. The other lessons that match the order are shown as links under "Bài học liên quan". All lessons are also listed on the **Bài học** page.
+Mirror assigns one lesson per held order (M4 step 8): the first bias found in catalog order, else the first hold reason's lesson. The other lessons that match the order are shown as links under "Bài học liên quan". All lessons are also listed on the **Bài học** page.
 
 ## "Vì sao bạn nhận bài này"
 

@@ -84,12 +84,12 @@ Content is written by the team, in Vietnamese where it is shown to users.
 ## Phase 3 – Repo and infrastructure skeleton
 
 - [ ] **3.1** Repo layout as in [ARCHITECTURE §5](ARCHITECTURE.md#5-repository-layout), with a root README stub.
-- [ ] **3.2** Backend skeleton: FastAPI app, settings from env, structured JSON logs with run ids, `/healthz` (DB and config only).
-- [ ] **3.3** Backend test setup: pytest with a Postgres test database and fixtures.
-- [ ] **3.4** SQLAlchemy models and the first Alembic migration for every table in [ARCHITECTURE §10](ARCHITECTURE.md#10-data-model), including the supporting tables.
-- [ ] **3.5** `infra/docker-compose.yml` (caddy, api, worker, postgres), a shared Dockerfile for api and worker, and a local `.env.example`.
-- [ ] **3.6** Frontend skeleton: Next.js static export, Tailwind, shadcn/ui, TanStack Query, `vi.json` loader, an API client with the bearer token, and a mobile-first layout from 360 px.
-- [ ] **3.7** CI (GitHub Actions): lint, type-check and tests for backend and frontend on every push.
+- [ ] **3.2** Backend skeleton: FastAPI app, settings from env, structured JSON logs with run ids, `/healthz` (DB and config only). Fill the "Run backend locally" row in AGENTS.md §6.
+- [ ] **3.3** Backend test setup: pytest with a Postgres test database and fixtures. Fill the "Backend tests" row in AGENTS.md §6.
+- [ ] **3.4** SQLAlchemy models and the first Alembic migration for every table in [ARCHITECTURE §10](ARCHITECTURE.md#10-data-model), including the supporting tables. Fill the "Database migration" row in AGENTS.md §6.
+- [ ] **3.5** `infra/docker-compose.yml` (caddy, api, worker, postgres), a shared Dockerfile for api and worker, and a local `.env.example`. Update the "Run backend locally" row in AGENTS.md §6 to the Compose command.
+- [ ] **3.6** Frontend skeleton: Next.js static export, Tailwind, shadcn/ui, TanStack Query, `vi.json` loader, an API client with the bearer token, and a mobile-first layout from 360 px. Fill the "Run frontend locally" row in AGENTS.md §6.
+- [ ] **3.7** CI (GitHub Actions): lint, type-check and tests for backend and frontend on every push. Fill both lint and test rows in AGENTS.md §6.
 - [ ] **3.8** Lightsail 4 GB instance in `ap-southeast-1`, static IP, firewall open only on 22/80/443, Docker installed.
 - [ ] **3.9** Secrets in SSM Parameter Store, and a deploy script that writes `.env` (mode 600) and runs `docker compose pull && up -d`.
 - [ ] **3.10** Caddy with TLS on the chosen hostname; SSE passes through without buffering.

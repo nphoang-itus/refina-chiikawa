@@ -388,6 +388,7 @@ erDiagram
         uuid verification_id
         text text
         text label
+        text kind
         bool is_key
         text time_scope
         text_array tickers
@@ -465,6 +466,7 @@ erDiagram
 
 - `USER.role`: `user`, `judge`, `tester`, `demo`, `admin`.
 - `VERIFICATION.input_type`: `text` (M1), `ticker` (M2), `order` (M4 Mirror run).
+- `CLAIM.kind`: `stated` (written in the input) or `license` (implied license check, [M1](features/M1-rumor-verification.md#step-1--decompose-llm-task-decompose)). M2 rumors are claims with `question_id = rumors`.
 - Lessons are files (`content/lessons/`); `lesson_id` references a file id.
 - Supporting tables: `claim_cache`, `search_cache`, `llm_cache`, `llm_calls`, `provider_usage`, `prices`, `rate_limits`, `ops_settings`, `seed_fixture`. Deferred features add `alert` (S1) and `qa_log` (S2).
 
