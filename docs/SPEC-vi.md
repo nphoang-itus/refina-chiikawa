@@ -181,7 +181,7 @@ Tư vấn đầu tư chứng khoán là hoạt động cần giấy phép tại 
 
 ### 5.3 Tính lặp lại được
 
-- Output của LLM bắt buộc theo JSON schema (structured outputs). Không dùng các tham số sampling như `temperature`; các model Claude hiện tại từ chối chúng.
+- Dùng chế độ ép JSON schema của nhà cung cấp nếu có hỗ trợ. Nếu không, bắt buộc gọi tool với schema và dùng Pydantic kiểm tra các đối số trả về. Nếu kết quả từ tool không đúng schema, thử lại một lần với cùng ứng viên, vẫn áp dụng các giới hạn về dữ liệu và credit. Nếu vẫn sai, chuyển sang ứng viên đủ điều kiện tiếp theo. Chỉ dùng hoặc lưu vào bộ nhớ đệm kết quả đã qua kiểm tra. Không truyền tham số lấy mẫu như `temperature`.
 - Verdict, hold và rule về bias được quyết định bằng code.
 - Kết quả claim và response của LLM được cache, nên cùng một input trả lại cùng các claim và verdict khi cache còn hạn. Rule hold được tính lại cho từng lệnh dựa trên verdict và danh mục của người dùng.
 - Lệnh đã đặt giữ kết quả Mirror của nó vĩnh viễn.

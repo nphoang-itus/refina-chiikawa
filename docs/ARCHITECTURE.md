@@ -219,7 +219,7 @@ sequenceDiagram
 - **Same origin:** same registrable domain, or excerpt similarity ≥ 0.85 (`difflib` on normalised text). A group with mixed stances counts once under each stance it contains.
 - **Staleness:** evidence published more than the claim's window before today (`rules.yaml`) is stale: shown as context, excluded from counts. Undated evidence counts and is marked "date unknown".
 - **Analyst ratings:** excerpts that contain a rating or price target are not shown (§13).
-- **Untrusted content:** page text is passed as delimited data with instructions to ignore instructions inside it. Outputs are schema-constrained and only point to sentence ids, so a page cannot change what the pipeline does.
+- **Untrusted content:** page text is passed as delimited data with instructions to ignore instructions inside it. The pipeline accepts only schema-validated output. Evidence selection uses sentence ids, which code checks against the original page.
 
 ### 6.5 Verdict rules
 
@@ -258,15 +258,15 @@ class LLMProvider(Protocol):
 ```
 
 - **BedrockClaudeProvider:** Anthropic Python SDK, Bedrock Mantle client (`AnthropicBedrockMantle`), structured outputs (`output_config.format`).
-- **BedrockNovaProvider:** `boto3` Bedrock Runtime Converse API with a JSON schema.
+- **BedrockNovaProvider:** `boto3` Bedrock Runtime Converse API with a forced tool call carrying the task schema and Pydantic validation of its arguments. Nova Lite supports this path.
 - **GeminiProvider:** Google Gen AI SDK with a response schema.
 - No sampling parameters (`temperature` etc.) are exposed.
 
 **Pools** (`config/pools.yaml`): `id`, `provider`, `credential_ref` (SSM name), `models`, `hard_cap_usd`, `trains_on_input`, `region`, `enabled`. Set `hard_cap_usd` to at most 70% of the pool's real credit balance; an AWS Budgets action is the second guard on AWS pools.
 
-**Router:** `models.yaml` lists, per task, an ordered list of `(pool, model)` candidates. The router tries them in order and skips a candidate that is disabled, over its cap, or not allowed for the run's data sensitivity. On throttling, server errors, a refusal or an invalid schema it moves to the next one. When none is left it raises `NoCreditAvailable`, and the run ends with status `busy`.
+**Router:** `models.yaml` lists, per task, an ordered list of `(pool, model)` candidates. The router tries them in order and skips a candidate that is disabled, over its cap, or not allowed for the run's data sensitivity. All responses pass local Pydantic validation before use or caching. If a candidate uses the forced tool fallback and returns an invalid payload, the router retries it once while it remains eligible and under its cap. An invalid retry response, throttling, a server error or a refusal moves the router to the next eligible candidate. An invalid response from a provider with native schema enforcement also moves directly to the next candidate. When none is left, the router raises `NoCreditAvailable`, and the run ends with status `busy`.
 
-**Accounting:** every call writes an `llm_calls` row (task, pool, model, tokens, estimated cost from a price table in config, latency). Pool spend = sum of rows.
+**Accounting:** every call, including validation retries, writes an `llm_calls` row (task, pool, model, tokens, estimated cost from a price table in config, latency). Pool spend = sum of rows.
 
 **Response cache:** keyed by `sha256(model + prompt version + rendered input)`. Benchmark reruns reuse responses and spend no credit.
 
@@ -532,7 +532,7 @@ Deferred: `/alerts` (S1), `/tickers/{ticker}/ask` (S2), `/auth/register` and adm
 | Investment advice | System prompts forbid recommendations. `guardrails/recommendation_filter.py` scans all LLM text shown to users for advisory constructs (nên mua/bán, khuyến nghị, giá mục tiêu, điểm mua, chốt lời, cắt lỗ, khả năng tăng giá x%…). A hit triggers one regeneration with a stricter instruction, then a neutral template. A negative test set ("mua lại cổ phiếu quỹ", "khối ngoại mua ròng", "bán ra") must pass unfiltered |
 | Analyst ratings in sources | Excerpts matching rating or target patterns are hidden; the claim shows the link and "Một báo cáo phân tích có đưa ra ý kiến" |
 | Fabricated evidence | Excerpts built from sentence ids (§6.4); tier from config only |
-| Prompt injection | Delimited data, schema-constrained outputs, code decides outcomes |
+| Prompt injection | Delimited data, schema-validated outputs, code decides outcomes |
 | Abuse and cost | Per-account limits; per-IP limits on unauthenticated endpoints only; pool hard caps; kill switch; AWS Budgets alerts and actions |
 | Accounts | Seeded accounts only until D1; passwords are readable passphrases; argon2 hashes |
 | Secrets | SSM → `.env` (mode 600); none in the frontend |
@@ -612,3 +612,19 @@ Ran 10 Vietnamese queries twice using the Tavily development key. Each request u
 | **Total** | **1 / 19** | **5 / 45** | **20/50 (40%)** open and **50/50 (100%)** restricted hits were tier 1 or 2 |
 
 The restricted search raised the share of hits from configured sources. It returned five hits even for queries where none of the five addressed the requested disclosure. This supports the existing M1 rule to trigger open search based on usable hits rather than returned URLs. The trial reviewed titles and snippets. It did not validate evidence from the full pages or count independent origins.
+
+#### 1.4 Structured evidence output
+
+`gemini-free` passed one live test with the configured evidence model, `gemini-3.5-flash-lite`. The request used [Gemini structured output](https://aistudio.google.com/docs/structured-output) with the five fields from the M1 evidence schema and no sampling parameters. Input consisted of numbered sentences from the public [SSC consultation notice](https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620171904) and a claim about its feedback deadline.
+
+The response contained all five fields with the expected types and returned `relevant: true`, `stance: Supports` and sentence range 5–5. Code recovered a 118-character substring containing the stated deadline. The Vietnamese explanation matched the source. The call took 1.87 seconds and the API reported 1,117 total tokens. This was a single supporting case. Model clearance still requires M9.
+
+The configured model for both Nova pools, `apac.amazon.nova-lite-v1:0`, was tested on their current shared AWS account and region using the default CLI identity. This checks model behavior for the shared route. The two pool credential references need separate verification when provisioned.
+
+| Converse mode | Result |
+| --- | --- |
+| Native JSON Schema via `outputConfig` | Bedrock returned `ValidationException`. Nova Lite does not support this field, consistent with the [AWS model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html) |
+| Forced tool with `strict: true` | Bedrock returned `ValidationException`. Nova Lite does not support strict tool validation |
+| Forced tool with local validation | All five fields passed local checks. Nova chose 3–5, a 466-character source span containing the correct deadline, and returned `Supports`. Its reason was generic and in English. Bedrock reported 2,098 total tokens and 591 ms model latency |
+
+The agreed Nova path is a forced tool call with Pydantic validation and one eligible retry before fallback, as defined in SPEC §5.3 and ARCHITECTURE §7.1. Vietnamese explanation quality still needs review in M9. The test ran on the owner's provisional credit assumption. Checklist 0.5 still requires a matching credit offset in Cost Explorer. The Claude pool is disabled.

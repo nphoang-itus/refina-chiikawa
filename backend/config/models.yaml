@@ -3,8 +3,9 @@
 # The router tries candidates in order and skips one that is disabled, over its
 # cap, or not allowed for the run's data sensitivity (user-text runs skip pools
 # with trains_on_input: true). Errors, throttling (incl. Gemini 503 "high
-# demand"), refusals and invalid schemas move on to the next candidate. When
-# none is left the run ends `busy`.
+# demand") and refusals move on to the next candidate. Retry an invalid forced-tool
+# payload once if eligible and under cap, then fall through. Invalid native
+# structured outputs fall through immediately. When none is left the run ends `busy`.
 #
 # Ordering: for tasks that also serve public runs (M2, M9) the free Gemini pool
 # comes first to save credit; user-text runs skip it automatically.

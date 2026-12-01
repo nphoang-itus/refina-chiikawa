@@ -70,7 +70,7 @@ Output schema:
 
 ### Step 4 – Cross-check (LLM task `evidence`) and validate (code)
 
-One LLM call per (claim, page). The page is given as numbered sentences inside a delimited data block. Output schema:
+Each (claim, page) pair is one evidence task. The provider router applies the schema validation, retry and candidate rules in SPEC §5.3. The page is given as numbered sentences inside a delimited data block. Output schema:
 
 ```json
 { "relevant": true, "first_sentence": 14, "last_sentence": 15, "stance": "Supports | Refutes | Unrelated", "reason": "one sentence" }

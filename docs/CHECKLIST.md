@@ -55,7 +55,7 @@ These are throwaway scripts in `spikes/`. Keep the findings and delete the code.
 - [x] **1.1** Fetch the main pages and one disclosure page from hsx.vn, hnx.vn, ssc.gov.vn, congbothongtin.ssc.gov.vn and the 2 largest press sites with `httpx` + `trafilatura`. Note which need Playwright; that list becomes `browser_allowlist`.
 - [x] **1.2** Extract text and dates from 3 real disclosure PDFs with `pypdf`. Note any scanned PDFs.
 - [x] **1.3** Run 10 Vietnamese queries on Tavily with and without `include_domains`. Check hit quality and how many hits are tier 1–2.
-- [ ] **1.4** Call structured outputs on each enabled pool with the `evidence` schema on a Vietnamese page. Check schema compliance and quality.
+- [x] **1.4** Test the configured evidence models on a public Vietnamese page. Record native schema support, fallback behavior and output quality.
 - [ ] **1.5** Prototype the sentence splitter on 10 real pages, including numbers ("1.000.000đ", "30%."), "TP.HCM" and bullet lists.
 - [ ] **1.6** Fetch end-of-day prices for 3 tickers from the chosen price source.
 
@@ -112,16 +112,16 @@ Content is written by the team, in Vietnamese where it is shown to users.
 ## Phase 5 – Provider adapters
 
 - [ ] **5.1** The `LLMProvider` interface and `LLMResult` ([ARCHITECTURE §7.1](ARCHITECTURE.md#71-llmprovider-and-credit-pools)).
-- [ ] **5.2** `BedrockNovaProvider` (Converse API with a JSON schema).
+- [ ] **5.2** `BedrockNovaProvider` (Converse forced tool call with the task schema and Pydantic validation of the tool arguments).
 - [ ] **5.3** `BedrockClaudeProvider` (`AnthropicBedrockMantle`, structured outputs); used only if 0.6 passed.
 - [ ] **5.4** `GeminiProvider` (response schema).
 - [ ] **5.5** Pool router:
   - try candidates in order, skipping those that are disabled, over their cap, or not allowed for the data sensitivity;
-  - move to the next candidate on errors or an invalid schema;
+  - retry an invalid forced-tool payload once with the same candidate if it remains eligible and under cap, then fall through if it still fails. Other provider errors and invalid native structured outputs fall through immediately;
   - raise `NoCreditAvailable` when no candidate is left.
 - [ ] **5.6** `llm_calls` accounting with a price table, pool spend and hard-cap enforcement.
 - [ ] **5.7** LLM response cache.
-- [ ] **5.8** Router unit tests: user-text runs never reach a `trains_on_input` pool; caps are respected; fallthrough order holds.
+- [ ] **5.8** Router unit tests: user-text runs never reach a `trains_on_input` pool; caps apply to every attempt; invalid tool payloads retry at most once; fallthrough order holds; invalid output never enters the cache.
 - [ ] **5.9** `SearchProvider` and `TavilyProvider` (`include_domains`, basic search).
 - [ ] **5.10** Search cache and `provider_usage` monthly counters; search router (Tavily first, AgentCore second, otherwise empty results).
 - [ ] **5.11** `AgentCoreWebSearch` adapter. Build it when Tavily quota runs short, after a short spike on its API.
