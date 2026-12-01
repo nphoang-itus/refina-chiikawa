@@ -32,19 +32,19 @@ What to build is defined in [SPEC-en.md](SPEC-en.md), [ARCHITECTURE.md](ARCHITEC
 
 ## Phase 0 – Accounts, credits and decisions
 
-- [ ] **0.1** Assign team roles and owners for each phase (SPEC §9).
+- [x] **0.1** Assign team roles and owners for each phase (SPEC §9).
 - [ ] **0.2** Decide which AWS account is **A (production)** and which is **B (development and benchmark)** ([ARCHITECTURE §4](ARCHITECTURE.md#4-deployment)). Apply the credits to each and note the balances.
 - [ ] **0.3** Set up AWS Budgets in both accounts: alert emails at 50% and 80%, plus a budget action that blocks Bedrock when the limit is hit.
 - [ ] **0.4** Enable Bedrock model access in both accounts (Amazon Nova, Claude Sonnet 5.5, Claude Haiku 5.5) in `ap-southeast-1`.
 - [ ] **0.5** **Nova credit check:** make one test call per account. After billing updates, confirm in Cost Explorer that credits cover it. Record the result in ARCHITECTURE §15.
 - [x] **0.6** **Claude credit check:** make one test call through the global profile (`global.anthropic.claude-haiku-5-5`). Confirm whether the Marketplace charge is covered by credits. If it is not, Claude pools stay `enabled: false`. Record the result.
 - [x] **0.7** Create a Google AI Studio key for Gemini (public data only, `trains_on_input: true`).
-- [ ] **0.8** List any other LLM credit sources the team can get, with amounts and data-training terms.
+- [x] **0.8** List any other LLM credit sources the team can get, with amounts and data-training terms.
 - [x] **0.9** Create two Tavily accounts or keys: production and development.
 - [ ] **0.10** **Price source:** email vnstock (support@vnstocks.com) or a broker asking for written confirmation for a non-commercial contest demo. Pick the upstream source and key. Record the reply in ARCHITECTURE §15.
-- [ ] **0.11** Choose the API hostname: team domain or `sslip.io`.
-- [ ] **0.12** Verify the fictional sample names "Công ty CP Năng lượng Lục Vân" (`ZLV`) and "Quỹ Đầu tư Kim Tín Phát" match no real listed company, fund or brand. Replace them if they do ([M8](features/M8-judge-setup.md#sample-inputs)).
-- [ ] **0.13** Set up Kiro for each member and agree on coding conventions: formatter, linter, branch naming, PR review.
+- [x] **0.11** Choose the API hostname: team domain or `sslip.io`.
+- [x] **0.12** Verify the fictional sample names "Công ty CP Năng lượng Lục Vân" (`ZLV`) and "Quỹ Đầu tư Kim Tín Phát" match no real listed company, fund or brand. Replace them if they do ([M8](features/M8-judge-setup.md#sample-inputs)).
+- [x] **0.13** Set up the coding agents (Claude Code, Codex, Kiro) and agree on coding conventions: formatter, linter, branch naming, PR review. Recorded in AGENTS.md §5 and §8.
 
 **Exit check:** at least one LLM pool is confirmed credit-covered and handles Vietnamese; both Tavily keys work; budgets and alerts are active.
 

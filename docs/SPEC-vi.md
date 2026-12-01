@@ -302,7 +302,7 @@ Các lựa chọn công nghệ (stack, LLM, search, nguồn giá, hosting) đã 
 
 | Quyết định | Lựa chọn | Người phụ trách |
 | --- | --- | --- |
-| Phân vai trong team | – | |
+| Phân vai trong team | Một người phụ trách làm toàn bộ với nhiều coding agent (Claude Code, Codex, Kiro), chạy song song khi cần. Việc được chia cho các agent theo từng mục checklist khi người phụ trách yêu cầu | Người phụ trách |
 | Danh sách domain tier 1–2 | – | |
 
 ## 10. Thuật ngữ

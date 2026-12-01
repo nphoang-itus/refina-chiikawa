@@ -73,6 +73,7 @@ infra/             docker-compose, Caddyfile, deploy and backup scripts
 - **Frontend:** mobile-first layouts tested at 360 px; show live progress from SSE; reconnect with `Last-Event-ID` (including on `visibilitychange`).
 - **Secrets** never enter the repo. Use `.env` locally and keep `.env.example` up to date.
 - Code, comments, commit messages and docs are in **English**. UI text is Vietnamese, from the copy file only.
+- **Tooling.** Backend: `uv` with `pyproject.toml`, `ruff` for format and lint, `mypy` for types, `pytest` for tests. Frontend: `pnpm`, ESLint and Prettier, Vitest. Do not add another formatter, linter or package manager.
 
 ## 6. Commands
 
@@ -99,8 +100,9 @@ Run the relevant tests and linters before saying a task is done, and report the 
 
 ## 8. Git and working alongside other agents
 
-- Work directly on `main`. Create a branch only when the owner asks for one.
-- Commit only when the owner asks. Keep commits small and focused on one checklist item; start the subject with the item ID, for example `6.3: decompose task with license claims`.
-- Never force-push, rewrite history or delete branches unless the owner asks.
-- Several agents may work in parallel. Stay inside the files your item needs. For shared files (`vi.json`, `config/*.yaml`, Alembic migrations, `CHECKLIST.md`), pull right before editing, keep the edit minimal, and add a new migration instead of editing an existing one.
+- **`main` must always run.** Code changes go on a short-lived branch, one per checklist item (or a small group of related items), named `feat/<item-id>-<slug>`, for example `feat/6.3-decompose`. Use `fix/…` for bug fixes and `chore/…` for tooling. Docs-only changes may go straight to `main`.
+- Branch from the latest `main`. Before merging, rebase on `main`, and run the tests and linters (CI once `3.7` exists); merge only when they pass. Merge with a squash merge, then delete the branch.
+- Commit, push and merge only when the owner asks. Keep commits small and focused on the item; start the subject with the item ID, for example `6.3: decompose task with license claims`.
+- Never force-push to `main` or rewrite its history. Do not delete unmerged branches unless the owner asks.
+- Several agents may work in parallel. Give each agent its own git worktree and branch (`git worktree add ../momo-<item-id> -b feat/<item-id>-<slug>`), so agents never share a working directory. Stay inside the files your item needs. For shared files (`vi.json`, `config/*.yaml`, Alembic migrations, `CHECKLIST.md`), pull right before editing, keep the edit minimal, and add a new migration instead of editing an existing one.
 - If you find unrelated problems, report them to the owner instead of fixing them in the same change.

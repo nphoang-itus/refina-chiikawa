@@ -556,8 +556,8 @@ Deferred: `/alerts` (S1), `/tickers/{ticker}/ask` (S2), `/auth/register` and adm
 | --- | --- |
 | Claude credit coverage | One test call per account; Cost Explorer shows the Marketplace charge offset by credits. Until then Claude pools stay disabled. Result on the production account: Haiku 5.5 and Sonnet 5.5 through the global profiles return `AccessDeniedException` ("not available for this account"), so Claude pools stay `enabled: false`. Re-test on the development account |
 | Nova credit coverage and quality | Test call credit-covered; Vietnamese quality per task on M9 |
-| Other credit sources | Providers and amounts the team can obtain; their `trains_on_input` terms |
+| Other credit sources | Decided: Nova (user text and public data) and Gemini (public data only) for now. No other source yet. If every pool runs out, look for free student or credit programmes with no training on input, or a self-hosted model; any new source needs the owner's approval |
 | Price source | Written reply from vnstock (support@vnstocks.com) or the broker; which upstream source and key the team uses |
 | AgentCore Web Search | Spike when Tavily quota runs short: API operation, response fields, domain filtering |
 | `congbothongtin.ssc.gov.vn` | Timed out from a local test; retry from the Lightsail instance |
-| API hostname | Team domain or `sslip.io` hostname |
+| API hostname | Decided: an `sslip.io` hostname of the Lightsail static IP (no paid domain). The exact name is set once the static IP exists (3.8) |

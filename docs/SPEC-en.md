@@ -302,7 +302,7 @@ Technology choices (stack, LLM, search, price source, hosting) are decided and r
 
 | Decision | Options | Owner |
 | --- | --- | --- |
-| Team roles | – | |
+| Team roles | One owner implements everything with several coding agents (Claude Code, Codex, Kiro), in parallel when useful. Work is split between agents per checklist item when the owner asks | Owner |
 | Tier 1–2 domain list | – | |
 
 ## 10. Glossary
