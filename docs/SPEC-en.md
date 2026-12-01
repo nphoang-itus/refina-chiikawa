@@ -181,7 +181,7 @@ Securities investment advice is a licensed activity in Vietnam.
 
 ### 5.3 Repeatability
 
-- LLM output is forced to a JSON schema (structured outputs). Sampling parameters such as `temperature` are not used; current Claude models reject them.
+- Use provider-enforced JSON schemas where supported. Otherwise, require a tool call carrying the schema and validate its arguments with Pydantic. If the fallback output fails schema validation, retry the same candidate once, subject to the same data and credit limits, then try the next eligible candidate if it still fails. Only validated output is used or cached. Do not pass sampling parameters such as `temperature`.
 - Verdicts, holds and bias rules are decided in code.
 - Claim results and LLM responses are cached, so the same input returns the same claims and verdicts while the cache is fresh. Hold rules are recomputed for every order from the verdicts and the user's portfolio.
 - A placed order keeps its Mirror result permanently.

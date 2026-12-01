@@ -9,7 +9,7 @@ What to build is defined in [SPEC-en.md](SPEC-en.md), [ARCHITECTURE.md](ARCHITEC
 | Phase | Topic | Depends on |
 | --- | --- | --- |
 | 0 | Accounts, credits and decisions | – |
-| 1 | Feasibility spikes | 0 |
+| 1 | Feasibility spikes | 0 for credentials and credits used by live API tests |
 | 2 | Content and config (*parallel*) | 1 for domains |
 | 3 | Repo and infrastructure skeleton | 0 |
 | 4 | Auth, consent and accounts | 3 |
@@ -52,14 +52,14 @@ What to build is defined in [SPEC-en.md](SPEC-en.md), [ARCHITECTURE.md](ARCHITEC
 
 These are throwaway scripts in `spikes/`. Keep the findings and delete the code.
 
-- [ ] **1.1** Fetch the main pages and one disclosure page from hsx.vn, hnx.vn, ssc.gov.vn, congbothongtin.ssc.gov.vn and the 2 largest press sites with `httpx` + `trafilatura`. Note which need Playwright; that list becomes `browser_allowlist`.
-- [ ] **1.2** Extract text and dates from 3 real disclosure PDFs with `pypdf`. Note any scanned PDFs.
-- [ ] **1.3** Run 10 Vietnamese queries on Tavily with and without `include_domains`. Check hit quality and how many hits are tier 1–2.
-- [ ] **1.4** Call structured outputs on each enabled pool with the `evidence` schema on a Vietnamese page. Check schema compliance and quality.
-- [ ] **1.5** Prototype the sentence splitter on 10 real pages, including numbers ("1.000.000đ", "30%."), "TP.HCM" and bullet lists.
-- [ ] **1.6** Fetch end-of-day prices for 3 tickers from the chosen price source.
+- [x] **1.1** Fetch the main pages and one disclosure page from hsx.vn, hnx.vn, ssc.gov.vn, congbothongtin.ssc.gov.vn and the 2 largest press sites with `httpx` + `trafilatura`. Note which need Playwright; that list becomes `browser_allowlist`.
+- [x] **1.2** Extract text and dates from 3 real disclosure PDFs with `pypdf`. Note any scanned PDFs.
+- [x] **1.3** Run 10 Vietnamese queries on Tavily with and without `include_domains`. Check hit quality and how many hits are tier 1–2.
+- [x] **1.4** Test the configured evidence models on a public Vietnamese page. Record native schema support, fallback behavior and output quality.
+- [x] **1.5** Prototype the sentence splitter on 10 real pages, including numbers ("1.000.000đ", "30%."), "TP.HCM" and bullet lists.
+- [ ] **1.6** Fetch end-of-day prices for 3 tickers from the chosen price source. Blocked on 0.10 and deferred until before real prices are enabled for the Phase 10 simulator.
 
-**Exit check:** each spike has a short written result. ARCHITECTURE §15 is updated, and any doc change it forces is made.
+**Exit check:** 1.1–1.5 have written results in ARCHITECTURE §15, with any required spec updates. The open 1.6 result is recorded there and does not block Phase 1.
 
 ## Phase 2 – Content and config (*parallel*)
 
@@ -112,27 +112,27 @@ Content is written by the team, in Vietnamese where it is shown to users.
 ## Phase 5 – Provider adapters
 
 - [ ] **5.1** The `LLMProvider` interface and `LLMResult` ([ARCHITECTURE §7.1](ARCHITECTURE.md#71-llmprovider-and-credit-pools)).
-- [ ] **5.2** `BedrockNovaProvider` (Converse API with a JSON schema).
+- [ ] **5.2** `BedrockNovaProvider` (Converse forced tool call with the task schema and Pydantic validation of the tool arguments).
 - [ ] **5.3** `BedrockClaudeProvider` (`AnthropicBedrockMantle`, structured outputs); used only if 0.6 passed.
 - [ ] **5.4** `GeminiProvider` (response schema).
 - [ ] **5.5** Pool router:
   - try candidates in order, skipping those that are disabled, over their cap, or not allowed for the data sensitivity;
-  - move to the next candidate on errors or an invalid schema;
+  - retry an invalid forced-tool payload once with the same candidate if it remains eligible and under cap, then fall through if it still fails. Other provider errors and invalid native structured outputs fall through immediately;
   - raise `NoCreditAvailable` when no candidate is left.
 - [ ] **5.6** `llm_calls` accounting with a price table, pool spend and hard-cap enforcement.
 - [ ] **5.7** LLM response cache.
-- [ ] **5.8** Router unit tests: user-text runs never reach a `trains_on_input` pool; caps are respected; fallthrough order holds.
+- [ ] **5.8** Router unit tests: user-text runs never reach a `trains_on_input` pool; caps apply to every attempt; invalid tool payloads retry at most once; fallthrough order holds; invalid output never enters the cache.
 - [ ] **5.9** `SearchProvider` and `TavilyProvider` (`include_domains`, basic search).
 - [ ] **5.10** Search cache and `provider_usage` monthly counters; search router (Tavily first, AgentCore second, otherwise empty results).
 - [ ] **5.11** `AgentCoreWebSearch` adapter. Build it when Tavily quota runs short, after a short spike on its API.
-- [ ] **5.12** `HttpFetcher` (timeout, size limit, per-domain rate limit, `trafilatura` + `htmldate`).
-- [ ] **5.13** `PdfFetcher` (`pypdf`, ≤ 5 MB, skips scanned PDFs).
+- [ ] **5.12** `HttpFetcher` (timeout, size limit, per-domain rate limit, `trafilatura` + `htmldate`). Test that an implausible extracted publication date is rejected. Check HNX TLS and the SSC disclosure portal from the deployment image.
+- [ ] **5.13** `PdfFetcher` (`pypdf`, ≤ 5 MB, skips scanned PDFs). Test missing dates and conflicting posting dates and PDF file timestamps. Document how unreadable portions of a text layer are excluded from excerpts.
 - [ ] **5.14** `BrowserFetcher` (Playwright, allowlist only, at most 2 pages at once, plus the tier-1 short-text retry).
-- [ ] **5.15** Shared sentence splitter with unit tests ([ARCHITECTURE §6.4](ARCHITECTURE.md#64-evidence-validation-code)).
-- [ ] **5.16** `PriceProvider`: EOD source → last stored close → simulated price; daily worker job; `prices` table; labels.
+- [ ] **5.15** Shared sentence splitter with unit tests for numbers, abbreviations, line breaks, lists and verbatim offsets ([ARCHITECTURE §6.4](ARCHITECTURE.md#64-evidence-validation-code)).
+- [ ] **5.16** `PriceProvider`: EOD source → last stored close → simulated price; daily worker job; `prices` table; labels. Use simulated prices to verify this phase while 0.10 and 1.6 are pending.
 - [ ] **5.17** The `ops_settings` table with env overrides: `ai_enabled`, `search_enabled`, `price_source`, `alerts_enabled`, limits, per-pool `enabled`.
 
-**Exit check:** a script calls every enabled pool, Tavily, all three fetchers and the price provider on the Lightsail instance, and accounting rows appear.
+**Exit check:** a script calls every enabled pool, Tavily, all three fetchers and the price provider on the Lightsail instance (simulated mode is sufficient while 1.6 is pending), and accounting rows appear.
 
 ## Phase 6 – Verification pipeline and M1
 
@@ -147,7 +147,7 @@ Spec: [M1](features/M1-rumor-verification.md), [ARCHITECTURE §6](ARCHITECTURE.m
   - step and run timeouts;
   - on startup, rows still `running` are marked `failed`.
 - [ ] **6.3** Step 1 `decompose`: prompt, schema, limit of 5 Facts, `is_key` set by code; implied `license` claims (at most 2, verified first) with their copy-file notes.
-- [ ] **6.4** Step 2 plan: targeted searches (tier 1–2 plus the company website, regulator domains for `license` claims), then open searches only when needed.
+- [ ] **6.4** Step 2 plan: targeted searches (tier 1–2 plus the company website, regulator domains for `license` claims), then open searches only when needed. Confirm at which step hits count as usable and test fallback when targeted results are numerous but irrelevant.
 - [ ] **6.5** Step 3 search and fetch: blocked domains, dedupe, at most 6 pages per claim, fetcher choice, numbered sentences.
 - [ ] **6.6** Step 4 `evidence`:
   - prompt with the page as delimited data;

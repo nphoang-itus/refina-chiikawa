@@ -219,7 +219,7 @@ sequenceDiagram
 - **Same origin:** same registrable domain, or excerpt similarity ≥ 0.85 (`difflib` on normalised text). A group with mixed stances counts once under each stance it contains.
 - **Staleness:** evidence published more than the claim's window before today (`rules.yaml`) is stale: shown as context, excluded from counts. Undated evidence counts and is marked "date unknown".
 - **Analyst ratings:** excerpts that contain a rating or price target are not shown (§13).
-- **Untrusted content:** page text is passed as delimited data with instructions to ignore instructions inside it. Outputs are schema-constrained and only point to sentence ids, so a page cannot change what the pipeline does.
+- **Untrusted content:** page text is passed as delimited data with instructions to ignore instructions inside it. The pipeline accepts only schema-validated output. Evidence selection uses sentence ids, which code checks against the original page.
 
 ### 6.5 Verdict rules
 
@@ -258,15 +258,15 @@ class LLMProvider(Protocol):
 ```
 
 - **BedrockClaudeProvider:** Anthropic Python SDK, Bedrock Mantle client (`AnthropicBedrockMantle`), structured outputs (`output_config.format`).
-- **BedrockNovaProvider:** `boto3` Bedrock Runtime Converse API with a JSON schema.
+- **BedrockNovaProvider:** `boto3` Bedrock Runtime Converse API with a forced tool call carrying the task schema and Pydantic validation of its arguments. Nova Lite supports this path.
 - **GeminiProvider:** Google Gen AI SDK with a response schema.
 - No sampling parameters (`temperature` etc.) are exposed.
 
 **Pools** (`config/pools.yaml`): `id`, `provider`, `credential_ref` (SSM name), `models`, `hard_cap_usd`, `trains_on_input`, `region`, `enabled`. Set `hard_cap_usd` to at most 70% of the pool's real credit balance; an AWS Budgets action is the second guard on AWS pools.
 
-**Router:** `models.yaml` lists, per task, an ordered list of `(pool, model)` candidates. The router tries them in order and skips a candidate that is disabled, over its cap, or not allowed for the run's data sensitivity. On throttling, server errors, a refusal or an invalid schema it moves to the next one. When none is left it raises `NoCreditAvailable`, and the run ends with status `busy`.
+**Router:** `models.yaml` lists, per task, an ordered list of `(pool, model)` candidates. The router tries them in order and skips a candidate that is disabled, over its cap, or not allowed for the run's data sensitivity. All responses pass local Pydantic validation before use or caching. If a candidate uses the forced tool fallback and returns an invalid payload, the router retries it once while it remains eligible and under its cap. An invalid retry response, throttling, a server error or a refusal moves the router to the next eligible candidate. An invalid response from a provider with native schema enforcement also moves directly to the next candidate. When none is left, the router raises `NoCreditAvailable`, and the run ends with status `busy`.
 
-**Accounting:** every call writes an `llm_calls` row (task, pool, model, tokens, estimated cost from a price table in config, latency). Pool spend = sum of rows.
+**Accounting:** every call, including validation retries, writes an `llm_calls` row (task, pool, model, tokens, estimated cost from a price table in config, latency). Pool spend = sum of rows.
 
 **Response cache:** keyed by `sha256(model + prompt version + rendered input)`. Benchmark reruns reuse responses and spend no credit.
 
@@ -287,7 +287,7 @@ class SearchProvider(Protocol):
 ### 7.3 Fetcher
 
 - **HttpFetcher:** `httpx` (timeout, size limit, per-domain rate limit), `trafilatura` for text and publish date, `htmldate` as fallback.
-- **PdfFetcher:** for `application/pdf` up to 5 MB; `pypdf` text extraction; scanned PDFs (no text) are skipped and logged. Publish date from PDF metadata or the search hit.
+- **PdfFetcher:** for `application/pdf` up to 5 MB; `pypdf` text extraction; scanned PDFs (no text) are skipped and logged. Verify the publication date against the disclosure page when available. PDF file timestamps are weaker signals than the posting date. Return an unknown date when no credible publication date is available.
 - **BrowserFetcher:** Playwright, only for domains in `sources.yaml: browser_allowlist` (for example HOSE and SSC pages that render with JavaScript), or when HTML extraction returns under 500 characters on a tier-1 domain. At most 2 pages at once.
 - Full page text stays in memory for the current run only.
 
@@ -532,7 +532,7 @@ Deferred: `/alerts` (S1), `/tickers/{ticker}/ask` (S2), `/auth/register` and adm
 | Investment advice | System prompts forbid recommendations. `guardrails/recommendation_filter.py` scans all LLM text shown to users for advisory constructs (nên mua/bán, khuyến nghị, giá mục tiêu, điểm mua, chốt lời, cắt lỗ, khả năng tăng giá x%…). A hit triggers one regeneration with a stricter instruction, then a neutral template. A negative test set ("mua lại cổ phiếu quỹ", "khối ngoại mua ròng", "bán ra") must pass unfiltered |
 | Analyst ratings in sources | Excerpts matching rating or target patterns are hidden; the claim shows the link and "Một báo cáo phân tích có đưa ra ý kiến" |
 | Fabricated evidence | Excerpts built from sentence ids (§6.4); tier from config only |
-| Prompt injection | Delimited data, schema-constrained outputs, code decides outcomes |
+| Prompt injection | Delimited data, schema-validated outputs, code decides outcomes |
 | Abuse and cost | Per-account limits; per-IP limits on unauthenticated endpoints only; pool hard caps; kill switch; AWS Budgets alerts and actions |
 | Accounts | Seeded accounts only until D1; passwords are readable passphrases; argon2 hashes |
 | Secrets | SSM → `.env` (mode 600); none in the frontend |
@@ -559,7 +559,93 @@ Deferred: `/alerts` (S1), `/tickers/{ticker}/ask` (S2), `/auth/register` and adm
 | Other credit sources | Decided: Nova (user text and public data) and Gemini (public data only) for now. No other source yet. If every pool runs out, look for free student or credit programmes with no training on input, or a self-hosted model; any new source needs the owner's approval |
 | Price source | Written reply from vnstock (support@vnstocks.com) or the broker; which upstream source and key the team uses. Note: the `vnstock` package is no longer on PyPI (404), so 1.6 must pick an install path or call the upstream API directly |
 | Ticker list source | `content/tickers.csv` was built once from the Vietcap public price-board symbol list (`backend/scripts/build_tickers.py`, run by the owner), not from the exchanges' own files. Websites are filled only for the 20 universe tickers and must be checked by hand. Re-run the script to refresh |
-| Unverified config values | Bedrock prices in `models.yaml` (verify before 5.6); `base_price` in `universe.yaml` (rough); `browser_allowlist` in `sources.yaml` (provisional until 1.1); `gemini-3.8-flash` returned 503 when tested, so only `gemini-3.5-flash-lite` is confirmed |
+| Unverified config values | Bedrock prices in `models.yaml` (verify before 5.6); `base_price` in `universe.yaml` (rough); `gemini-3.8-flash` returned 503 when tested, so only `gemini-3.5-flash-lite` is confirmed |
 | AgentCore Web Search | Spike when Tavily quota runs short: API operation, response fields, domain filtering |
-| `congbothongtin.ssc.gov.vn` | Timed out from a local test; retry from the Lightsail instance |
+| `congbothongtin.ssc.gov.vn` | Local DNS resolution failed in both HTTP and Chromium (1.1). Retry the home and disclosure detail from Lightsail before deciding on browser routing |
 | API hostname | Decided: an `sslip.io` hostname of the Lightsail static IP (no paid domain). The exact name is set once the static IP exists (3.8) |
+
+
+### Phase 1 feasibility results
+
+#### 1.1 HTML fetching
+
+Tested public pages with `httpx` 0.29.0 and `trafilatura` 2.4.0. CafeF and Vietstock were the two most visited Vietnamese financial news sites in the [Semrush Vietnam finance ranking](https://www.semrush.com/trending-websites/vn/finance) at the time of the test.
+
+| Source | Home result | Detail result | Browser decision |
+| --- | --- | --- | --- |
+| [HOSE](https://www.hsx.vn/) | HTTP 200, 51 characters of application shell. Chromium rendered the site | [DPM disclosure](https://www.hsx.vn/vi/tin-tuc/dpm-cong-bo-thong-tin-bctc-hn-va-rieng-nam-2025-da-kiem-toan/2447113): HTTP 200, 51 characters. Chromium exposed 1,167 characters, the posting date and a PDF link | `www.hsx.vn` is in the browser allowlist |
+| [HNX](https://hnx.vn/) | HTTP 200, 5,716 characters with the macOS trust store | [Record date notice](https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-629067-1.html): HTTP 200, 774 characters and the posting date with the same trust store | No browser needed for the tested pages. The default Python CA bundle on the test host failed TLS validation. Check the trust chain from the deployment image before enabling this source |
+| [SSC](https://ssc.gov.vn/) | HTTP 200, 2,863 characters | [Disclosure consultation](https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620171904): HTTP 200, 2,306 characters and the posting date | No browser needed for the tested pages |
+| [SSC disclosure portal](https://congbothongtin.ssc.gov.vn/) | DNS failure in both HTTP and Chromium | No detail URL could be reached from this host | Unverified. Retry from Lightsail |
+| [CafeF](https://cafef.vn/) | HTTP 200, 1,916 characters | [TIP disclosure](https://cafef.vn/du-lieu/tip-2962511/tip-nghi-quyet-hdqt-so-17-ngay-24082026.chn): HTTP 200, 193 characters, posting date and PDF link | No browser needed. The attachment carries the detailed disclosure |
+| [Vietstock](https://vietstock.vn/) | HTTP 200, 5,369 characters | [BID dividend coverage](https://vietstock.vn/2026/11/bidv-sap-phat-hanh-gan-14-ty-cp-tra-co-tuc-von-dieu-le-tien-sat-moc-92000-ty-738-1518478.htm): HTTP 200, 1,556 characters | No browser needed for article text. The extractor returned a date in 2002 for a 2026 article. Cross-check against the visible posting date or article metadata |
+
+The browser allowlist contains `www.hsx.vn`. Keep HNX and the SSC disclosure portal out of the explicit list pending deployment verification. A successful HTTP status does not establish that the response contains the disclosure body.
+
+#### 1.2 PDF text and dates
+
+All three public PDFs were within the 5 MiB limit. Extraction used `pypdf` 7.2.0. The first pages were rendered to verify the dates and check text layer quality.
+
+| PDF | Pages with extractable text | Dates and limitations |
+| --- | --- | --- |
+| [DPM audited results disclosure](https://staticfile.hsx.vn/Uploads/UploadDocuments/2447113/20260325%20-%20DPM%20-%20806-PBHC-TCKT%20-%20cong%20bo%20thong%20tin%20bao%20cao%20tai%20chinh%202025%20sau%20kiem%20toan.pdf) | 2/2, with damaged Vietnamese characters in parts of the text layer | The document shows 25 March 2026, and PDF creation metadata agrees. The HOSE detail page was posted on 26 March 2026 |
+| [TIP interim dividend disclosure](https://cafefnew.mediacdn.vn/download/240826/tip-nghi-quyet-h-qt-so-17-ngay-24-08-2026-0.pdf?v=1787568862582) | 0/3. Each page contains an image | The first page and CafeF detail give 24 August 2026. The PDF modification date agrees after conversion to Vietnam time. Skip the PDF as evidence under the current no-OCR rule |
+| [HOSE decision 737/QĐ-SGDHCM](https://staticfile.hsx.vn/Uploads/UploadDocuments/2500742/20260929_QD737_SGDHCM_QTCS%20VNINDEX.pdf) | 6/6, with damaged Vietnamese characters on the first page and in parts of the text | The document shows 29 September 2026, and PDF creation and modification metadata agree |
+
+PDF file timestamps can differ from the disclosure posting date. Use a verified posting date when available. Non-empty text can still contain extraction errors, so inspect text quality before using it for excerpts.
+
+#### 1.3 Tavily comparison
+
+Ran 10 Vietnamese queries twice using the Tavily development key. Each request used [basic search](https://docs.tavily.com/documentation/api-reference/endpoint/search) with five hits, automatic parameters disabled and no retries. The restricted run used all 30 tier 1 and tier 2 domains from `sources.yaml` at commit `7587ca1`. Both modes used the same fixed classification, without per-ticker issuer domains. Counts include repeated coverage and hits that the production pipeline would later block or drop. Tavily reported one credit for each of the 20 successful calls.
+
+| Query | Open tier 1 / 2 | Restricted tier 1 / 2 | Relevance observed in titles and snippets |
+| --- | --- | --- | --- |
+| FPT kết quả kinh doanh quý 3 năm 2026 | 0 / 0 | 0 / 5 | Restricted search returned the exact quarterly report via Vietstock. Open search found a summary and repeated investment commentary |
+| VCB báo cáo tài chính hợp nhất quý 3 năm 2026 | 0 / 1 | 0 / 5 | Restricted search found the requested period on Vietstock. Open search surfaced a Studocu copy and a Facebook hit |
+| MWG nghị quyết đại hội đồng cổ đông thường niên 2026 phương án cổ tức | 0 / 2 | 0 / 5 | Both found related coverage. Restricted search also returned a Vietstock-hosted company document |
+| DPM công bố báo cáo tài chính năm 2025 sau kiểm toán | 0 / 3 | 0 / 5 | Open search returned the exact notice via CafeF. Restricted results were on other periods or topics |
+| TIP nghị quyết Hội đồng quản trị 24/08/2026 tạm ứng cổ tức | 0 / 2 | 0 / 5 | Open results pointed to the requested event. Restricted results mainly covered other issuers or general dividend topics |
+| HOSE thông báo niêm yết thay đổi niêm yết cổ phiếu SHI tháng 8 2025 | 0 / 3 | 0 / 5 | Open search found the matching CafeF notice. Restricted results included margin and quotation pages |
+| HNX danh sách chứng khoán bị đình chỉ giao dịch ECI tháng 11 2026 | 1 / 3 | 0 / 5 | Only open search surfaced an HNX disclosure snippet naming ECI and the suspension |
+| Ủy ban Chứng khoán Nhà nước giấy phép hoạt động Công ty Quản lý Quỹ Vietcombank VCBF | 0 / 1 | 4 / 1 | Restricted search found an SSC notice about the company license. Other SSC hits concerned individual funds |
+| VNM ngày đăng ký cuối cùng trả cổ tức bằng tiền năm 2025 | 0 / 1 | 1 / 4 | Both found matching press coverage. The restricted tier 1 result concerned another issuer |
+| HOSE Quyết định 737/QĐ-SGDHCM quy tắc chỉ số VNINDEX tháng 9 2026 | 0 / 3 | 0 / 5 | Open search found the exact decision referenced in a notice. Restricted results included general coverage and unrelated decisions |
+| **Total** | **1 / 19** | **5 / 45** | **20/50 (40%)** open and **50/50 (100%)** restricted hits were tier 1 or 2 |
+
+The restricted search raised the share of hits from configured sources. It returned five hits even for queries where none of the five addressed the requested disclosure. This supports the existing M1 rule to trigger open search based on usable hits rather than returned URLs. The trial reviewed titles and snippets. It did not validate evidence from the full pages or count independent origins.
+
+#### 1.4 Structured evidence output
+
+`gemini-free` passed one live test with the configured evidence model, `gemini-3.5-flash-lite`. The request used [Gemini structured output](https://aistudio.google.com/docs/structured-output) with the five fields from the M1 evidence schema and no sampling parameters. Input consisted of numbered sentences from the public [SSC consultation notice](https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620171904) and a claim about its feedback deadline.
+
+The response contained all five fields with the expected types and returned `relevant: true`, `stance: Supports` and sentence range 5–5. Code recovered a 118-character substring containing the stated deadline. The Vietnamese explanation matched the source. The call took 1.87 seconds and the API reported 1,117 total tokens. This was a single supporting case. Model clearance still requires M9.
+
+The configured model for both Nova pools, `apac.amazon.nova-lite-v1:0`, was tested on their current shared AWS account and region using the default CLI identity. This checks model behavior for the shared route. The two pool credential references need separate verification when provisioned.
+
+| Converse mode | Result |
+| --- | --- |
+| Native JSON Schema via `outputConfig` | Bedrock returned `ValidationException`. Nova Lite does not support this field, consistent with the [AWS model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html) |
+| Forced tool with `strict: true` | Bedrock returned `ValidationException`. Nova Lite does not support strict tool validation |
+| Forced tool with local validation | All five fields passed local checks. Nova chose 3–5, a 466-character source span containing the correct deadline, and returned `Supports`. Its reason was generic and in English. Bedrock reported 2,098 total tokens and 591 ms model latency |
+
+The agreed Nova path is a forced tool call with Pydantic validation and one eligible retry before fallback, as defined in SPEC §5.3 and ARCHITECTURE §7.1. Vietnamese explanation quality still needs review in M9. The test ran on the owner's provisional credit assumption. Checklist 0.5 still requires a matching credit offset in Cost Explorer. The Claude pool is disabled.
+
+#### 1.5 Sentence splitter
+
+Tested a throwaway splitter on 10 public HTML pages. The set included two HNX notices, two SSC pages, four CafeF pages and two Vietstock articles. The canonical `hnx.vn` route replaced an HNX alias with a TLS name mismatch. TLS verification stayed enabled.
+
+| Sample group | Pages | Segments | Dotted or comma-separated numbers | `TP.HCM` occurrences | List markers |
+| --- | --- | --- | --- | --- | --- |
+| HNX | 2 | 20 | 0 | 3 | 7 |
+| SSC | 2 | 32 | 2 | 0 | 16 |
+| CafeF | 4 | 541 | 44 | 7 | 0 |
+| Vietstock | 2 | 45 | 27 | 0 | 2 |
+| **Total** | **10** | **638** | **73** | **10** | **25** |
+
+The prototype split on sentence-ending punctuation followed by whitespace and on line breaks. It kept common abbreviations and numbered list markers together, preserved all observed numeric tokens and `TP.HCM` occurrences, and retained the original text offsets for multi-sentence excerpts. The source set included the [HNX record date notice](https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-629067-1.html), [HNX ECM notice](https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-60023904-1.html), [SSC consultation](https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620171904), [SSC filings guidance](https://ssc.gov.vn/webcenter/portal/cbtt), [CafeF TIP](https://cafef.vn/du-lieu/tip-2962511/tip-nghi-quyet-hdqt-so-17-ngay-24082026.chn), [CafeF PVP](https://cafef.vn/du-lieu/tin-doanh-nghiep/pvp/event.chn), [CafeF GDT](https://cafef.vn/du-lieu/tin-doanh-nghiep/gdt/event.chn), [CafeF DTD](https://cafef.vn/du-lieu/tin-doanh-nghiep/dtd/Event.chn), [Vietstock BID](https://vietstock.vn/2026/11/bidv-sap-phat-hanh-gan-14-ty-cp-tra-co-tuc-von-dieu-le-tien-sat-moc-92000-ty-738-1518478.htm), and [Vietstock dividend calendar](https://vietstock.vn/2026/11/tuan-3011-0412-co-tuc-nho-giot-cao-nhat-32-738-1518888.htm).
+
+A separate controlled case passed for `1.000.000đ.`, `30%.`, `TP.HCM`, and unordered and numbered lists. The CafeF ticker event pages included unrelated headline fragments in the extracted text. The counts include this page furniture and do not measure semantic segmentation accuracy. Number sentences only after extracting the main content.
+
+#### 1.6 End-of-day prices
+
+Blocked on checklist 0.10 and deferred from the Phase 1 exit check. Use the simulated price path while the source is pending. Direct access to Vietcap historical prices is a candidate for the trial. The owner will contact vnstock, then confirm the upstream and access terms before enabling real prices for the Phase 10 simulator. The spike must fetch end-of-day closes for three tickers and record the source, trading date, field and price unit for each.
