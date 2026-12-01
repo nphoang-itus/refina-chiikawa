@@ -628,3 +628,19 @@ The configured model for both Nova pools, `apac.amazon.nova-lite-v1:0`, was test
 | Forced tool with local validation | All five fields passed local checks. Nova chose 3–5, a 466-character source span containing the correct deadline, and returned `Supports`. Its reason was generic and in English. Bedrock reported 2,098 total tokens and 591 ms model latency |
 
 The agreed Nova path is a forced tool call with Pydantic validation and one eligible retry before fallback, as defined in SPEC §5.3 and ARCHITECTURE §7.1. Vietnamese explanation quality still needs review in M9. The test ran on the owner's provisional credit assumption. Checklist 0.5 still requires a matching credit offset in Cost Explorer. The Claude pool is disabled.
+
+#### 1.5 Sentence splitter
+
+Tested a throwaway splitter on 10 public HTML pages. The set included two HNX notices, two SSC pages, four CafeF pages and two Vietstock articles. The canonical `hnx.vn` route replaced an HNX alias with a TLS name mismatch. TLS verification stayed enabled.
+
+| Sample group | Pages | Segments | Dotted or comma-separated numbers | `TP.HCM` occurrences | List markers |
+| --- | --- | --- | --- | --- | --- |
+| HNX | 2 | 20 | 0 | 3 | 7 |
+| SSC | 2 | 32 | 2 | 0 | 16 |
+| CafeF | 4 | 541 | 44 | 7 | 0 |
+| Vietstock | 2 | 45 | 27 | 0 | 2 |
+| **Total** | **10** | **638** | **73** | **10** | **25** |
+
+The prototype split on sentence-ending punctuation followed by whitespace and on line breaks. It kept common abbreviations and numbered list markers together, preserved all observed numeric tokens and `TP.HCM` occurrences, and retained the original text offsets for multi-sentence excerpts. The source set included the [HNX record date notice](https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-629067-1.html), [HNX ECM notice](https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-60023904-1.html), [SSC consultation](https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620171904), [SSC filings guidance](https://ssc.gov.vn/webcenter/portal/cbtt), [CafeF TIP](https://cafef.vn/du-lieu/tip-2962511/tip-nghi-quyet-hdqt-so-17-ngay-24082026.chn), [CafeF PVP](https://cafef.vn/du-lieu/tin-doanh-nghiep/pvp/event.chn), [CafeF GDT](https://cafef.vn/du-lieu/tin-doanh-nghiep/gdt/event.chn), [CafeF DTD](https://cafef.vn/du-lieu/tin-doanh-nghiep/dtd/Event.chn), [Vietstock BID](https://vietstock.vn/2026/11/bidv-sap-phat-hanh-gan-14-ty-cp-tra-co-tuc-von-dieu-le-tien-sat-moc-92000-ty-738-1518478.htm), and [Vietstock dividend calendar](https://vietstock.vn/2026/11/tuan-3011-0412-co-tuc-nho-giot-cao-nhat-32-738-1518888.htm).
+
+A separate controlled case passed for `1.000.000đ.`, `30%.`, `TP.HCM`, and unordered and numbered lists. The CafeF ticker event pages included unrelated headline fragments in the extracted text. The counts include this page furniture and do not measure semantic segmentation accuracy. Number sentences only after extracting the main content.

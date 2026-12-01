@@ -56,7 +56,7 @@ These are throwaway scripts in `spikes/`. Keep the findings and delete the code.
 - [x] **1.2** Extract text and dates from 3 real disclosure PDFs with `pypdf`. Note any scanned PDFs.
 - [x] **1.3** Run 10 Vietnamese queries on Tavily with and without `include_domains`. Check hit quality and how many hits are tier 1–2.
 - [x] **1.4** Test the configured evidence models on a public Vietnamese page. Record native schema support, fallback behavior and output quality.
-- [ ] **1.5** Prototype the sentence splitter on 10 real pages, including numbers ("1.000.000đ", "30%."), "TP.HCM" and bullet lists.
+- [x] **1.5** Prototype the sentence splitter on 10 real pages, including numbers ("1.000.000đ", "30%."), "TP.HCM" and bullet lists.
 - [ ] **1.6** Fetch end-of-day prices for 3 tickers from the chosen price source.
 
 **Exit check:** each spike has a short written result. ARCHITECTURE §15 is updated, and any doc change it forces is made.
@@ -128,7 +128,7 @@ Content is written by the team, in Vietnamese where it is shown to users.
 - [ ] **5.12** `HttpFetcher` (timeout, size limit, per-domain rate limit, `trafilatura` + `htmldate`). Test that an implausible extracted publication date is rejected. Check HNX TLS and the SSC disclosure portal from the deployment image.
 - [ ] **5.13** `PdfFetcher` (`pypdf`, ≤ 5 MB, skips scanned PDFs). Test missing dates and conflicting posting dates and PDF file timestamps. Document how unreadable portions of a text layer are excluded from excerpts.
 - [ ] **5.14** `BrowserFetcher` (Playwright, allowlist only, at most 2 pages at once, plus the tier-1 short-text retry).
-- [ ] **5.15** Shared sentence splitter with unit tests ([ARCHITECTURE §6.4](ARCHITECTURE.md#64-evidence-validation-code)).
+- [ ] **5.15** Shared sentence splitter with unit tests for numbers, abbreviations, line breaks, lists and verbatim offsets ([ARCHITECTURE §6.4](ARCHITECTURE.md#64-evidence-validation-code)).
 - [ ] **5.16** `PriceProvider`: EOD source → last stored close → simulated price; daily worker job; `prices` table; labels.
 - [ ] **5.17** The `ops_settings` table with env overrides: `ai_enabled`, `search_enabled`, `price_source`, `alerts_enabled`, limits, per-pool `enabled`.
 
