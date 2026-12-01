@@ -69,7 +69,7 @@ Content is written by the team, in Vietnamese where it is shown to users.
 - [ ] **2.2** `content/tickers.csv`: ticker, exchange, company_name, website for all HOSE/HNX/UPCoM tickers, from public listings.
 - [ ] **2.3** `config/universe.yaml`: about 20 liquid tickers, each with a base price for the simulated fallback.
 - [x] **2.4** `content/ticker_questions.yaml`: 5 questions with query templates and staleness windows ([M2](features/M2-ticker-profile.md#standard-question-set)).
-- [ ] **2.5** `content/fraud_signals.yaml`: strong and weak patterns, labels and advice ([M3](features/M3-fraud-signals.md#signal-catalog)).
+- [x] **2.5** `content/fraud_signals.yaml`: strong and weak patterns, labels and advice ([M3](features/M3-fraud-signals.md#signal-catalog)).
 - [ ] **2.6** Recommendation filter phrase list, a positive test set and a negative test set ("mua lại cổ phiếu quỹ", "mua ròng", "bán ra") ([ARCHITECTURE §13](ARCHITECTURE.md#13-guardrails-and-security)).
 - [ ] **2.7** `content/lessons/*.yaml`: 6 lessons, each with 3 quiz questions ([M5](features/M5-catch-up-lessons.md#lesson-catalog)).
 - [ ] **2.8** `content/level_check.yaml`: 5 questions ([M6](features/M6-level-check.md#quiz)).
