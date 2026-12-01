@@ -73,7 +73,7 @@ Content is written by the team, in Vietnamese where it is shown to users.
 - [x] **2.6** Recommendation filter phrase list, a positive test set and a negative test set ("mua lại cổ phiếu quỹ", "mua ròng", "bán ra") ([ARCHITECTURE §13](ARCHITECTURE.md#13-guardrails-and-security)).
 - [ ] **2.7** `content/lessons/*.yaml`: 6 lessons, each with 3 quiz questions ([M5](features/M5-catch-up-lessons.md#lesson-catalog)).
 - [ ] **2.8** `content/level_check.yaml`: 5 questions ([M6](features/M6-level-check.md#quiz)).
-- [ ] **2.9** `content/challenges.yaml`: one or more challenge questions per hold reason and bias ([M4](features/M4-decision-mirror.md#mirror-logic)).
+- [x] **2.9** `content/challenges.yaml`: one or more challenge questions per hold reason and bias ([M4](features/M4-decision-mirror.md#mirror-logic)).
 - [ ] **2.10** `frontend/src/copy/vi.json`: every UI string, including the fixed strings and forbidden words in SPEC §5.7.
 - [x] **2.11** Consent screen text: which data goes to which providers, data processed outside Vietnam, what is stored (SPEC §5.4).
 - [x] **2.12** `config/rules.yaml`: verdict thresholds, staleness, similarity threshold, cache TTLs, run limits, rate limits, `max_position_pct`.
