@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M6 – Level check
 
 **Priority:** Must · **Depends on:** used by the `explain` task in M1, M2, M4

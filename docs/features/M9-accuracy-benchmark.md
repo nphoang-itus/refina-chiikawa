@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M9 – Accuracy benchmark
 
 **Priority:** Must · **Depends on:** M1 pipeline

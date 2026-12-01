@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M4 – Simulated trading and Decision Mirror
 
 **Priority:** Must · **Depends on:** M1 pipeline, M2 facts, PriceProvider ([ARCHITECTURE §7.4](../ARCHITECTURE.md#74-priceprovider)), M5 (lessons)

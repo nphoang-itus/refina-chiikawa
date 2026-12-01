@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M3 – Fraud signal check
 
 **Priority:** Must · **Depends on:** runs inside every M1 text verification

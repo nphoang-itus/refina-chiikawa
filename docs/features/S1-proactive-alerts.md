@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # S1 – Proactive alerts
 
 **Priority:** Deferred (build only after every Must passes) · **Flag:** `alerts_enabled`, off by default · **Depends on:** M1 pipeline, M4 orders, worker

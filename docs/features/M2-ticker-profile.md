@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M2 – Ticker verification profile
 
 **Priority:** Must · **Depends on:** M1 pipeline steps 2–5, M6

@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M1 – Rumor and investment-invitation verification
 
 **Priority:** Must · **Depends on:** verification pipeline ([ARCHITECTURE §6](../ARCHITECTURE.md#6-verification-pipeline)), M3 (runs alongside), M6 (explanation level)

@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M8 – Judge-ready setup
 
 **Priority:** Must · **Depends on:** all Must features

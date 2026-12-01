@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M5 – Catch-up lessons
 
 **Priority:** Must · **Depends on:** M4 (assigns lessons), M7 (records attempts)

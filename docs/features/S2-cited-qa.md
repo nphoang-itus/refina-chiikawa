@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # S2 – Q&A with citations
 
 **Priority:** Deferred (build only after every Must passes) · **Depends on:** M2 evidence

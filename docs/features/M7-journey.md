@@ -1,3 +1,5 @@
+> Historical reference only. Superseded by ../SPEC-en.md for the submission MVP. Do not implement this file as an active requirement.
+
 # M7 – Journey and progress
 
 **Priority:** Must · **Depends on:** M1–M5 data

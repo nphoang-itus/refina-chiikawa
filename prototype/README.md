@@ -1,5 +1,7 @@
 # FinMirror – Prototype
 
+> Historical visual reference for the earlier product scope. Current production scope is [SPEC-en.md](../docs/SPEC-en.md); the flows/rules below are not active requirements and this prototype is not production code.
+
 A clickable prototype covering every Must feature and flow, so the team can see the product and judge it as a user before the real build. It is **not** the product: there is no backend, no LLM and no web search.
 
 ## Open it

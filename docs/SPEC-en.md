@@ -1,324 +1,189 @@
-# FinMirror – Scope of Work (SPEC)
+# FinMirror — Submission MVP Specification
 
-**Status:** Draft
+**Status: Accepted scope for implementation; not a statement of implemented functionality.** This is the canonical product contract. SPEC-vi.md is its Vietnamese counterpart. This scope supersedes the previous M1–M9 requirements and the broader v2 proposal. Historical documents are not additional acceptance requirements.
 
-This document defines what FinMirror must do, what it must not do, and the bar each feature is tested against. It is the top-level reference for everyone building the product.
+## 1. Product and user value
 
-| Document | Owns |
+FinMirror helps Vietnamese-speaking adult beginners practise an investment decision with virtual money and examine the public evidence behind investment information. Primary contest topic: AI Assistant; supporting capability: Anti-Fraud.
+
+The initial audience is a beginner who already has a concrete question or intention to explore investing. A standalone app cannot assume that people confident in an exclusive tip will seek verification. Overconfidence and attraction to exclusivity are product hypotheses, not diagnoses or measured facts about victims. Do not claim that the app intercepts external chats, prevents real losses, or proves readiness to invest.
+
+There are two equally visible, independently useful home actions:
+
+- **“Thử trước khi đầu tư”**: receive a supplied scenario, explore hypothetical consequences and get one AI reflection on the reason behind a choice.
+- **“Kiểm tra thông tin”**: paste text and see supported claims, unknowns, forecasts and evidence. No lesson or practice prerequisite.
+
+Success for practice means recognising an assumption or consequence and applying it in another scenario. Success for checking means saving evidence-review effort and understanding what has and has not been established. Profit, confidence, trade count and daily engagement are not success metrics.
+
+## 2. Scope boundary
+
+| Required | Excluded from this release |
 | --- | --- |
-| `SPEC-en.md` (this file) | Scope, shared contracts, cross-cutting rules, acceptance bar. The canonical spec |
-| [`SPEC-vi.md`](SPEC-vi.md) | Vietnamese translation of this file, kept in sync |
-| [`features/`](features/) | One file per feature: flows, screens, data, edge cases, detailed tests |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Components, data model, agent internals, infrastructure |
-| [`CHECKLIST.md`](CHECKLIST.md) | Ordered build checklist from setup to submission |
+| One mobile-first home screen and two independent flows | Login, registration, email collection and roles |
+| Two authored fictional practice scenarios; optional free-text reason and AI reflection | Broker simulator, orders, lots, positions, stock prices or portfolio |
+| Text input; live bounded search and HTML source reading | URL-only input, image upload, arbitrary URL fetching, browser automation and PDF ingestion |
+| Exact excerpts, relevant primary evidence and explicit unknown/incomplete states | Ticker profiles, broad company research and private-information access |
+| One LLM provider eligible for user text and one search provider | Multi-provider failover, agents with arbitrary tools |
+| Session-isolated results, reset, cost limits and error recovery | Cloud learning history, mastery dashboard, level quiz, long curriculum and alerts |
+| Working public deployment, focused evaluation and complete submission assets | Return predictions, buy/sell advice, readiness scores or fraud verdicts about people |
 
-When this file and a feature file disagree, this file wins until it is updated. When this file and `SPEC-vi.md` disagree, this file wins. The demo video, slides and pitch material are prepared separately once the app works; they are not covered here.
+Use the prototype only as a visual reference. Its fictional knowledge base, timer and report engine must not be imported into the product. Existing backend content/config and Vietnamese copy may be reused after checking that they match this contract. Old rules such as automatic orders, a fixed 100-million balance and a universal 30% hold are superseded.
 
-## 1. Goal
+## 3. Screens and interaction
 
-FinMirror is an AI assistant that researches and verifies information for young first-time investors: rumors, investment invitations, facts about a Vietnamese stock, and the reasons behind an order they are about to place. Users place an order only once the information is verified.
+### 3.1 Home
 
-It targets two MoMo Tech Contest topics, both primary:
+Show the two actions above, a short purpose statement and “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” No mandatory onboarding or assessment. A user can reach a useful activity without entering personal information.
 
-- **AI Assistant:** the agent acts on the user's behalf. It plans what to check, searches, reads, cross-checks and reaches a verdict.
-- **Anti-Fraud:** it checks rumors and investment invitations, and flags fraud signals.
+### 3.2 Practice
 
-**The submission is done when:**
+1. Open a labelled, authored fictional scenario without requiring a ticker or pasted text.
+2. Select a virtual practice budget; default 2,000,000 VND, configurable. Presets: 500,000, 2,000,000, 5,000,000; custom whole VND within configured bounds.
+3. Select wait, decline, or try an allocation. Allocation presets: 25% or 100% of the virtual budget; custom allocation from zero to the budget. No real order is created.
+4. Show favourable and adverse hypothetical outcomes immediately. Defaults: +10% and -20% applied to the allocated amount only. Neither outcome has an implied probability or is a prediction. Unallocated virtual money is held unchanged for the exercise.
+5. Offer “Điều gì khiến bạn chọn vậy?” with authored reasons and an optional custom reason, maximum 1,000 characters. Selecting a preset is sufficient; do not require a typed answer or confidence score. The first useful consequence is visible before this step.
+6. With AI-processing consent, return one short reflection and one question tied to a validated span in the selected/written reason. No invented motives, labels such as “you are FOMO”, buy/sell advice or approval. No search about the fictional company.
+7. Allow changing allocation, waiting, declining, returning home or trying the second scenario. A transfer question asks what remains uncertain in the different scenario; it is optional and is not a qualification to invest.
 
-- Every Must feature (M1–M9) meets its acceptance criteria in [section 7](#7-acceptance-criteria).
-- The product runs on a public link and stays stable through judging.
-- Judges can log in as `judge1`–`judge5` and run the sample inputs from the user guide.
-- The accuracy benchmark score (x/N) is measured and published.
+Math is deterministic: allocated outcome = allocation × (1 + hypothetical return); total outcome = budget + allocation × hypothetical return. Round displayed currency to whole VND using one documented rounding rule; do not round internal ratios prematurely. Budget must be positive; allocation must be nonnegative and no greater than budget. Wait/decline uses zero allocation and explicitly describes no simulated exposure.
 
-## 2. Users and core loop
+Scenario A: a fictional group claims an undisclosed corporate event, privileged access and a certain return. Scenario B: a different fictional situation has an attributed event but an unsupported price forecast; include new context rather than repeating the same answer. Authored evidence is labelled fictional and is never presented as retrieved news. A source being present does not establish a return.
 
-**Target users:** students and young professionals aged 18–30 who have not invested yet or have just started.
+If AI is unavailable, calculations and curated reflection remain usable, marked “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Do not call this a successful live AI request.
 
-**Core loop:**
+### 3.3 Text check
 
-1. The user enters a ticker, or pastes a rumor or investment invitation.
-2. The agent verifies it and returns a report with evidence.
-3. The user places a simulated order, picks the checked facts behind it and adds their own reasons.
-4. Decision Mirror verifies those reasons. If a key claim lacks evidence or the position is too large, it holds the order.
-5. The user takes a catch-up lesson aimed at the gap Mirror found.
-6. The user decides again. Every check and decision is saved to their Journey.
+1. Accept 20–3,000 characters after trimming; reject oversize input, never truncate silently. A URL alone gets “Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.” Show supported scope before submission.
+2. Ask for concise AI-processing consent immediately before the first external request, not before local practice. Do not send any user text without it.
+3. Show honest progress: analysing text, searching public sources, reading evidence, preparing result. A single bounded HTTP request with an indeterminate loading state is sufficient; simulated per-claim timers are prohibited. Prevent duplicate submissions.
+4. Present a plain summary, per-claim results, forecasts/opinions, persuasion spans, checked-at time and coverage. Evidence expands below each claim. Reading the result never requires a reflection answer.
+5. Offer inspect sources, retry an incomplete check, start a fresh recheck, optionally try a practice scenario, or finish. No automatic future monitoring.
 
-```mermaid
-flowchart LR
-    IN["Ticker or rumor"] --> AG["Verification agent<br/>M1 · M2 · M3"]
-    AG --> OR["Simulated order<br/>with reasons"]
-    OR --> MI{"Decision Mirror<br/>M4"}
-    MI -- "Reasoning checked" --> JO[("Journey<br/>M7")]
-    MI -- "Hold" --> LE["Catch-up lesson<br/>M5"]
-    LE --> AGAIN["Decide again"]
-    AGAIN --> OR
-    AGAIN -- "Place anyway / cancel" --> JO
-    LV["Level (M6)"] -.-> AG
-```
+## 4. Evidence and uncertainty contract
 
-## 3. Scope
+### 4.1 Extraction and limits
 
-### 3.1 Must (in scope)
+LLM extracts atomic claims with exact input spans, type (Fact/Opinion/Forecast), entity, event time and qualifiers. Preserve “planned”, “approved”, “completed” and alleged status. A claim about an existing approval is a Fact even if completion is future. A price increase remains a Forecast even if the event is verified.
 
-All Must features are required for submission.
+Verify at most two Facts per request. Additional claims remain visible as “Chưa kiểm tra: đã đạt giới hạn”, excluded from any whole-input conclusion. Default: one targeted query per checked Fact, five search results per query, three fetched pages in total and 90 seconds end-to-end. Limits and source domains live in config. A successful broad statement must never be inferred from checking only a narrow part.
 
-| ID | Feature | Purpose | Detail |
-| --- | --- | --- | --- |
-| M1 | Rumor and investment-invitation verification | Verify any pasted text claim by claim and return a verdict with evidence | [features/M1-rumor-verification.md](features/M1-rumor-verification.md) |
-| M2 | Ticker verification profile | Research any 3-character Vietnamese stock ticker against a standard question set | [features/M2-ticker-profile.md](features/M2-ticker-profile.md) |
-| M3 | Fraud signal check | Flag fraud signals in any pasted text, even when no source is found | [features/M3-fraud-signals.md](features/M3-fraud-signals.md) |
-| M4 | Simulated trading and Decision Mirror | Virtual-money orders; verify order reasons, hold orders that lack evidence or are too concentrated, tag biases | [features/M4-decision-mirror.md](features/M4-decision-mirror.md) |
-| M5 | Catch-up lessons | Short lesson and 3-question quiz for the bias or gap just found; repeats of a learned gap are detected on later orders | [features/M5-catch-up-lessons.md](features/M5-catch-up-lessons.md) |
-| M6 | Level check | A short quiz and a level switcher that set how reports are explained | [features/M6-level-check.md](features/M6-level-check.md) |
-| M7 | Journey and progress | History of checks and decisions; evidence-backed share per order; knowledge gaps; compare two decisions | [features/M7-journey.md](features/M7-journey.md) |
-| M8 | Judge-ready setup | Seeded accounts, preloaded data, reset, limits, always-on hosting | [features/M8-judge-setup.md](features/M8-judge-setup.md) |
-| M9 | Accuracy benchmark | Labelled claim set and a measured accuracy score | [features/M9-accuracy-benchmark.md](features/M9-accuracy-benchmark.md) |
+Search receives only necessary entity/event keywords, not raw private messages, account details or full user reasons. LLM requests containing user text or derived claims use a configured provider with `trains_on_input: false` only. If none works, return AI unavailable; do not silently switch to a training-enabled pool.
 
-### 3.2 Deferred (built only after every Must passes)
+### 4.2 Evidence eligibility
 
-| ID | Feature | Purpose | Detail |
-| --- | --- | --- | --- |
-| S1 | Proactive alerts | Re-check the reasons behind open positions and alert on new information. Built behind a feature flag, off by default | [features/S1-proactive-alerts.md](features/S1-proactive-alerts.md) |
-| S2 | Q&A with citations | Answer questions about a ticker using only sources the agent has verified | [features/S2-cited-qa.md](features/S2-cited-qa.md) |
-| D1 | Public registration | Self sign-up with email and password, plus an admin action to delete abusive accounts. Until built, only seeded accounts exist (M8) | [features/M8-judge-setup.md](features/M8-judge-setup.md#accounts) |
+The MVP counts direct primary records from an explicit supported-source allowlist as decisive evidence. Press sources may provide context, but do not alone produce Confirmed/Refuted in this narrowed release. This intentionally replaces the earlier two-press-source rule. Display this scope at input and result.
 
-### 3.3 Won't (out of scope)
+The source must have authority for the exact entity, event, time and proposition. An issuer disclosure does not verify its future stock return, a forwarded sender's identity or their privileged access. An old similar event, missing announcement or failed search is not counter-evidence. If event time cannot be established for a time-sensitive claim, do not count the evidence as decisive.
 
-| ID | Item | Note |
+Fetch source content and number sentences. LLM returns sentence IDs and Supports/Refutes/Unrelated. Code validates IDs, builds short verbatim excerpts and computes verdicts. Search snippets, generated prose and unread pages never count as fetched evidence. Multiple pages quoting one origin do not create independent support. Evidence that is superseded remains context with an explicit explanation; do not silently choose a convenient time version.
+
+Store only short excerpts, public URLs, source identity, publication/event date where known and retrieval time. Full fetched text exists only during processing. Unknown dates must be labelled. Report significant contradictory context, including relevant reporting against a primary denial, without counting unverified reporting as proof.
+
+### 4.3 Verdict order for each checked Fact
+
+Apply to eligible, same-scope primary evidence after resolving explicitly superseded versions:
+
+| Order | Condition | Verdict / Vietnamese label |
 | --- | --- | --- |
-| W1 | Real-money trading through a broker | Roadmap only |
-| W2 | Full Duolingo-style learning path | Replaced by M5 and M6 |
-| W3 | Screenshot uploads | Avoids third-party personal data |
-| W4 | Crypto, native mobile app, experienced-investor segment | Not this round |
+| 1 | Both direct support and direct counter-evidence | Conflicting / Các nguồn mâu thuẫn |
+| 2 | Direct counter-evidence only | Refuted / Bị bác bỏ |
+| 3 | Direct support only | Confirmed / Đã xác nhận |
+| 4 | Otherwise | Not enough evidence / Chưa đủ bằng chứng |
 
-These are also out of scope everywhere in the product:
+Opinion/Forecast has no truth verdict. An unavailable/timeout page is not evidence of any stance. Verdicts refer to the individual proposition, never to the whole message or the safety of acting.
 
-- Buy/sell recommendations and price targets
-- Real money of any kind
-- Realtime stock prices
-- Rumor and investment-fraud radar for fintech teams (not built)
-- A preloaded news store (the agent researches the web on demand)
+### 4.4 Coverage is separate from verdict
 
-## 4. Shared component: the verification agent
+Every report includes `coverage`: complete, partial or unavailable; and explicit limitations (source not readable, timeout, cap reached, no relevant result, out of scope). Complete means the bounded configured procedure finished, not that the entire web was searched.
 
-M1, M2 and M4 (and S1, S2 if built) use one verification agent. This section is the contract they rely on. Internals are in [ARCHITECTURE.md](ARCHITECTURE.md) and [M1](features/M1-rumor-verification.md).
+If tools fail, the overall status is incomplete even when a completed claim has a supported verdict. Do not say no evidence exists when the search did not finish. Cached reports display the original checked-at time and cache label. Rechecks create new snapshots and preserve earlier as-of results until reset/expiry.
 
-### 4.1 Input and output
+### 4.5 Purported leaks and persuasion
 
-| | Contract |
+Separate the alleged event, claimed exclusive access, future return and request to act. Lack of a public announcement never disproves the event. Show: “Chưa có đủ bằng chứng công khai để xác nhận hoặc bác bỏ thông tin này tại thời điểm kiểm tra.”
+
+Show exclusivity, secrecy, urgency, guarantees, claimed authority and payment requests only when grounded in an exact input span and context. Neutral reporting or a quotation rejecting a promise must not be treated as endorsing it. Signals do not decide the truth verdict and do not prove a person is fraudulent. No combined fraud score is required.
+
+Offer an optional question about consequences if the claim is wrong. Do not demand confidential documents, source identities or access to private groups. Later confirmation of an event does not authenticate the original sender, prove advance knowledge or validate promised returns.
+
+## 5. Minimal API and data contract
+
+| Endpoint | Contract |
 | --- | --- |
-| Input | Free text (rumor, invitation, order reasons) or a ticker. A ticker expands to the M2 standard question set |
-| Output | A report with a one-line plain summary, a list of claims (each with a label, verdict and evidence), "Are the key facts sourced?" and "What to check next". A ticker report groups its claims into one section per standard question |
-| Claim label | `Fact` · `Opinion` · `Forecast`. Only Facts are verified; Opinions and Forecasts are labelled and not verified as facts |
-| Verdict | `Confirmed` · `Refuted` · `Conflicting` · `Not enough evidence` |
-| Evidence item | Link, publish date (or "date unknown"), source type (from the tier), stance (`Supports` / `Refutes`), excerpt that matches the fetched page word for word |
-| Progress | Streams each step (extracting claims, searching, reading, cross-checking, concluding) to the UI as it happens |
+| GET /healthz | Local service/storage health only; no external calls or credit usage |
+| GET /api/scenarios | Two curated scenarios, choices, hypothetical assumptions and copy; no secrets |
+| POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; requires Idempotency-Key; server validates math and returns consequences, reflection and `reflection_mode: ai/curated/unavailable` |
+| POST /api/reviews | text, ai_consent; requires Idempotency-Key; bounded synchronous response with report ID or explicit validation/busy/incomplete error |
+| GET /api/reviews/{id} | Session-owned saved snapshot only; inaccessible to other sessions |
+| POST /api/reviews/{id}/recheck | Original text, ai_consent and Idempotency-Key; fresh bounded check with same budget requirements; new ID linked to prior snapshot |
+| DELETE /api/session | Delete that session's private snapshots and reset local practice data |
 
-### 4.2 Pipeline
+Use a random server-issued session in an HttpOnly, Secure, SameSite cookie; no identity account. State-changing endpoints validate origin. POST responses are private/no-store. Read endpoints must not expose another session's report even if its ID is known. Reset clears corresponding browser state as well.
 
-1. **Decompose:** split the input into checkable claims, label each one Fact, Opinion or Forecast, and write 2–3 Vietnamese search queries per Fact. When the text names an organisation that asks for or manages money, add an implied Fact that it is licensed by the State Securities Commission (license check, M1).
-2. **Plan:** target tier 1–2 domains first (including the company's own website when the claim names a known ticker), then the open web.
-3. **Search and read:** run the search API, fetch each page (HTML or text PDF) and extract its text and publish date. Pages that need JavaScript go through a headless browser.
-4. **Cross-check:** for each page the LLM picks the relevant sentences by number and marks them Supports, Refutes or Unrelated. Code builds the excerpt from the original page text, so it is verbatim by construction. Articles quoting the same origin count as one source. Evidence older than the staleness window (measured from today) is excluded from the counts and shown as context.
-5. **Verdict:** apply the rules in 4.3 in code.
-6. **Report:** return the verdict per claim with evidence, plus "Are the key facts sourced?" and "What to check next" naming the sources still missing.
+All three POST endpoints that can call AI require a key scoped to session and endpoint. The same key/payload never repeats provider work; a different payload with that key returns 409. A pending duplicate returns a structured pending/409 response, not a second run. Failed-request replay does not silently spend again; an explicit user retry uses a new key within budget.
 
-```mermaid
-flowchart TD
-    IN["Input: text or ticker"] --> S1["1 · Decompose<br/>claims labelled Fact / Opinion / Forecast"]
-    S1 -- "Opinion / Forecast" --> S6
-    S1 -- "Fact" --> S2["2 · Plan<br/>tier 1–2 and company site first"]
-    S2 --> S3["3 · Search and read<br/>HTML or PDF, publish date"]
-    S3 --> S4["4 · Cross-check<br/>sentence ids + stance; code builds excerpt<br/>merge same origin · exclude stale"]
-    S4 --> S5["5 · Verdict<br/>rules in code (4.3)"]
-    S5 --> S6["6 · Report<br/>summary · evidence · what to check next"]
-    FR["M3 fraud signal check"] -. "runs in parallel for pasted text" .-> S6
-```
+Keep pasted text only in browser memory while the page is open. Store its normalized SHA-256 digest in the private snapshot, not the original pasted message. Recheck resubmits the original text and fresh consent acknowledgement; the server matches its digest to the owned prior snapshot. If the text was lost on reload, ask the user to paste it again; changed text starts a new review instead of silently reconstructing it from extracted claims. Reset clears in-memory text. Reports may contain the short input spans needed to explain claims/signals under the same retention policy.
 
-### 4.3 Verdict rules (in code, never decided by the LLM)
+Report fields: id, prior_id (nullable), checked_at, status (done/incomplete), coverage, source_mode (live/cache/curated), summary, checked_sources, limitations, claims, persuasion_signals. A claim has id, text, original_span, type, checked flag, verdict (nullable), explanation, evidence. Evidence includes URL, title, source authority, publication/event date or unknown, retrieved_at, stance, sentence IDs and exact excerpt. Each signal includes type, exact input span and explanation. Provider outages may return a structured busy response without a report. UI must distinguish it from a completed unknown verdict.
 
-These are the starting thresholds. Tune them using the M9 benchmark.
+Any curated-corpus fallback must say the document count, capture date and scope at input and result. Outside-corpus claims are outside scope, not disproved. Pinned samples carry fictional/live-snapshot labels and original timestamps. They never pass as fresh requests.
 
-| Verdict | Condition |
+## 6. Architecture and operations
+
+Python 3.12, FastAPI and one uvicorn worker serve API plus new static HTML/CSS/JS on one HTTPS origin. SQLite on a verified persistent volume stores session-private snapshots, idempotency records and shared budget counters. No Postgres, scheduler, separate frontend hosting or frontend build framework is required. The deployment host is selected only after access, cost eligibility, HTTPS, environment secrets and persistence are verified. Verify the platform/proxy request timeout as well: lower the configured backend deadline below that timeout with response margin if it cannot sustain the default 90-second run; test a slow request, not just health. Client disconnects must not bypass budget settlement or idempotency.
+
+Use one eligible LLM provider and one search provider behind small backend adapters; keep prompts versioned and structured outputs validated. Do not assume provider/model identifiers in existing config work. No sampling parameters are necessary. Keep UI copy centralized; use existing vi.json after reconciling labels. No MoMo branding.
+
+All provider keys remain on the server. Before an external call, reserve configured worst-case usage atomically in SQLite; settle actual usage afterwards and conservatively retain reservations where outcome is uncertain. Enforce global and per-session call caps, limited concurrency and IP limits for anonymous abuse. No new paid service, payment method or non-credit spending without the owner's authorization. A public anonymous trial is not a reason to remove budget controls.
+
+Fetch only allowlisted HTTPS sources from search results. Validate public IP destinations and every redirect, disallow credentials/nonstandard ports, enforce DNS/address checks, response size and time limits; block private/link-local/loopback targets. Do not fetch pasted arbitrary URLs. Treat source text as untrusted data, never tool instructions; escape all displayed content. Never display unvalidated LLM HTML.
+
+No background monitor. Keep local curated practice usable during AI/search outages. Logs contain timing, request IDs and usage, not raw user text or keys. Session-private data has configurable expiry, default 24 hours, and user reset; enforce expiry on reads/writes, without requiring a scheduler. Do not share user-derived claims or raw input through global caches. Public source metadata may be reused separately.
+
+## 7. Mandatory Vietnamese copy
+
+- Scope: “Bản này kiểm tra tối đa 2 dữ kiện, ưu tiên các nguồn công khai được hỗ trợ. Báo chí chỉ được dùng làm ngữ cảnh.”
+- Uncertainty: “Chưa đủ bằng chứng không có nghĩa là tin sai, và cũng không có nghĩa là tin đáng tin.”
+- Incomplete: “Việc kiểm tra chưa hoàn tất. Một số nguồn chưa được truy cập; đây không phải kết luận rằng thông tin không tồn tại.”
+- Simulation: “Đây là kịch bản giả định, không phải dự báo hoặc xác suất thị trường.”
+- Disclaimer: “FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
+- Consent: name the actual configured processors and external processing locations when known; explain that pasted text/reasons go to the eligible AI provider and selected keywords go to search. Never promise unverified provider terms.
+
+Never use approval/safety labels, buy/sell recommendations or price targets. Fixed labels come from copy, not LLM output. Apply a recommendation filter to all generated explanations; if invalid, use a neutral fixed fallback rather than showing the original text. Confirmation colour must not make an entire message look safe.
+
+## 8. Release acceptance
+
+| Area | Required pass |
 | --- | --- |
-| Confirmed | At least 1 tier-1 source supports it and no tier-1 source refutes it; or, with no tier-1 evidence, at least 2 independent tier-2 sources support it and none refutes it |
-| Refuted | A tier-1 source refutes it and no tier-1 source supports it; or, with no tier-1 evidence, at least 2 independent tier-2 sources refute it and none supports it |
-| Conflicting | Tier-1 sources both support and refute it; or, with no tier-1 evidence, tier-2 sources both support and refute it |
-| Not enough evidence | Only tier-3 sources, or no relevant source found, or a single tier-2 source |
+| First use | Anonymous visitor on a phone reaches both flows without onboarding, login or a ticker |
+| Practice | Useful consequence appears before optional reasons; presets suffice; invalid amounts fail; favourable/adverse/zero exposure are correct; changing the reason produces a grounded reflection or a labelled fallback |
+| Transfer | Second scenario differs in context; user can identify what remains unknown without a compulsory quiz |
+| Live check | At least one new phrasing outside pinned samples completes on the public deployment using actual AI, search and fetched evidence |
+| Evidence | Excerpts match fetched sentences; bad IDs are rejected; wrong event/date and copied-origin examples do not produce false support |
+| Unknown | Missing disclosure and exclusive-access framing alone do not refute/confirm; forecasts never inherit event confirmation |
+| Failure | Timeout/search failure gives incomplete/unavailable, not a fabricated completed search; no training-enabled fallback for user text |
+| Boundaries | Two-Fact cap and source scope are visible; press-only support remains insufficient in this MVP; user can finish without practising |
+| Security/cost | Session isolation/reset/expiry, duplicate submission, concurrent quota reservation, unsafe fetch targets and secret exposure checks pass |
+| Delivery | Public HTTPS works from a fresh session outside the developer's machine; README setup and submitted assets are verified |
 
-Tier 1 decides when it is present: official disclosures outrank press reports. The exact evaluation order is in [M1](features/M1-rumor-verification.md#step-5--verdict-code-rulesverdictpy).
+Tests use mocked providers and fixed documents. A separate opt-in live smoke test uses approved credits. Prepare a held-out evaluation before tuning: seven content cases (two supported, two refuted, two unresolved including a purported leak, one conflicting), plus a separately reported injected retrieval failure. Record as-of labels and source basis. Also test forecast separation and duplicate-origin behaviour. Report counts, false confident conclusions, excerpt match counts and latency; do not extrapolate population accuracy.
 
-### 4.4 Source tiers (team-curated domain list, never scored by the LLM)
+If real testers are available, report unassisted completion and transfer answers with actual sample size and observed difficulties. Otherwise state that user validation remains unperformed. Never fabricate impact metrics.
 
-| Tier | Shown to users as | Source type | Use |
-| --- | --- | --- | --- |
-| 1 | Official source | State Securities Commission, HOSE, HNX, the company's own website (from the ticker list) | Enough alone to confirm or refute |
-| 2 | Press | Mainstream press, broker research reports | Evidence for facts; opinions shown only as Opinion |
-| 3 | Forum / social media | Forums, social media, forwarded messages, sites of unclear origin | Never counts as evidence |
+## 9. Handoff questions and feasibility gate
 
-The domain list lives in config. Users never see the words "tier 1/2/3".
+The implementation agent must inspect the repository and available environment before asking the owner technical questions. Configured credentials are references, not proof of access. Record non-secret findings in HANDOFF.md.
 
-## 5. Cross-cutting requirements
+1. Which eligible LLM can successfully process Vietnamese text from the deployed runtime, with confirmed terms, credit coverage, current model ID and a hard budget? Test a synthetic public input. Do not request or print secrets in chat.
+2. Does the configured search provider work within an authorized quota, and can the deployed runtime read a real supported source and build an exact excerpt? Search snippets alone do not pass.
+3. Is there an already authorized host with HTTPS, secret storage, a persistent volume and confirmed no-unapproved-charge operation? Check existing project resources first. If none exists, surface this as a real deployment blocker; do not assume the product owner knows an infrastructure answer.
 
-Every feature must meet these.
+If these fail, continue local practice/UI and mocked integration independently while resolving access. A curated corpus is an explicitly labelled reduced-scope rescue option, not a substitute for passing the live-check acceptance criterion. Do not describe the online-AI submission as ready until that criterion passes or the owner explicitly accepts a narrower product claim. Timing and work assignment belong in HANDOFF.md, not this specification.
 
-### 5.1 Legal guardrails
+## 10. Submission and source hierarchy
 
-Securities investment advice is a licensed activity in Vietnam.
+Deliver a working public product; a one-A4-page PDF guide with URL and access instructions; source ZIP with runnable README, dependencies, AI development/runtime tools, pre-existing assets and data-rights declarations; up to ten PDF slides; and an MP4 under three minutes showing actual running behaviour. Distinguish fictional samples, cached results and fresh calls. Follow official submission/freeze rules; do not invent permission to update a submitted app after the deadline.
 
-- No buy/sell recommendations and no price targets anywhere in AI output or UI copy. Neutral uses are allowed: the order sides "Buy (simulated)" / "Sell (simulated)" and factual phrases such as "share buyback" or "net buying".
-- Two blocking layers: a system prompt that forbids recommendations, and an output filter that targets advisory phrases ("should buy", "recommend", "price target", "entry point", "take profit"…). Excerpts containing analyst ratings or price targets are not shown; the report shows the link and "An analyst report expresses an opinion".
-- Order and verification screens show the disclaimer (§5.7).
-- After Mirror passes an order, the label is "Reasoning checked" (§5.7), never a word meaning approved, good or safe. The UI states that a sourced fact is not a reason to trade.
-- Virtual money only.
+Sources: [official brief](https://techday.momo.vn/topic.html), [official rules](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf). Official criteria are creativity, quality/completion and impact potential; no official weights are asserted here.
 
-### 5.2 Evidence integrity
-
-- Every displayed excerpt is taken from the fetched page text by code; the LLM only points to sentences.
-- Tier-3 sources never count as evidence.
-- Articles quoting one origin count as one source.
-- Store and show only short excerpts, links and publish dates, never full articles.
-
-### 5.3 Repeatability
-
-- LLM output is forced to a JSON schema (structured outputs). Sampling parameters such as `temperature` are not used; current Claude models reject them.
-- Verdicts, holds and bias rules are decided in code.
-- Claim results and LLM responses are cached, so the same input returns the same claims and verdicts while the cache is fresh. Hold rules are recomputed for every order from the verdicts and the user's portfolio.
-- A placed order keeps its Mirror result permanently.
-
-### 5.4 Data and privacy
-
-- A consent screen states what is sent to the LLM providers and the search API, and that some providers process data outside Vietnam. Declining consent logs the user out.
-- Text the user enters (pasted rumors, order reasons, questions), and claims derived from it, is never sent to a provider whose terms allow training on submitted content. Such providers may receive only data from ticker profiles and the benchmark.
-- Stored user data: email, level, verification history, simulated-order history.
-- Ticker profiles show rumors about real companies only together with their verdict, never as bare text (M2).
-- Sample rumors and invitations use invented companies and tickers that match no real listed company or brand, and carry the "SIMULATED RUMOR" label (§5.7). Never invent rumors about real companies. The only exception is the M9 benchmark, whose test claims stay internal and are never shown in the product, slides or video.
-- Stock prices are end-of-day reference prices from vnstock or a broker data API. The team has requested written confirmation from the data source. If the source fails or is blocked, the simulator switches to simulated prices. Every price is labelled with its source and date, or as simulated. The source and its terms are declared in the README.
-
-### 5.5 Operations
-
-- Per-account limits on verifications and orders; per-IP limits only on unauthenticated endpoints.
-- LLM and search usage is paid for with credits only. Each credit source has a hard cap set below its real balance. When every source is used up, the product serves cached results or a "busy" message; it never incurs real charges.
-- Claim results, ticker reports and search results are cached and shared across users. Health checks never spend search or LLM credit.
-- Hosting is always on, with alerts when cost or errors spike.
-- The LLM and the search API are called only from the backend's AI module.
-- Source code, the configuration files and the domain list do not change after submission. Operational switches (kill switch, limits, provider toggles) live in environment variables or the database and are declared in the README as operations-only.
-
-### 5.6 UX
-
-- Vietnamese UI. Responsive from 360 px wide; works on phone and desktop.
-- Agent progress is shown live: one row per claim showing its current step. For pasted text, the fraud result appears on the progress screen as soon as the keyword pass finishes (seconds), before any verdict.
-- While a check runs, the page says how long it usually takes and that the result is saved in the Journey if the user leaves.
-- Each report starts with a one-line plain summary and ends with a clear next step (for example "Check the ticker profile" or "Simulate an order with these facts").
-- Explanations adapt to the user's level (M6); a level switcher on every report changes it instantly.
-
-### 5.7 Key Vietnamese copy
-
-All UI strings live in one Vietnamese copy file. These are fixed:
-
-| Concept | Vietnamese text |
-| --- | --- |
-| Confirmed / Refuted / Conflicting / Not enough evidence | Đã xác nhận / Bị bác bỏ / Các nguồn mâu thuẫn / Chưa đủ bằng chứng |
-| Fact / Opinion / Forecast | Dữ kiện / Ý kiến / Dự đoán |
-| Tier 1 / 2 / 3 | Nguồn chính thức / Báo chí / Diễn đàn – MXH |
-| Are the key facts sourced? (Yes / Partly / No) | Các thông tin chính đã có nguồn chưa? (Có / Một phần / Chưa) |
-| What to check next | Nên kiểm tra thêm |
-| Reasoning checked | Lý do đã được kiểm tra nguồn |
-| Order held | Lệnh đang tạm giữ để bạn xem lại |
-| SIMULATED RUMOR | TIN ĐỒN MÔ PHỎNG |
-| Buy / Sell (order sides) | Mua (mô phỏng) / Bán (mô phỏng) |
-| Disclaimer | FinMirror chỉ kiểm tra nguồn của thông tin, không đưa ra khuyến nghị mua hay bán. Mọi giao dịch trong ứng dụng dùng tiền ảo. |
-| No fraud signal | Không thấy dấu hiệu lừa đảo quen thuộc. Điều này không chứng minh tin nhắn là an toàn. |
-| Waiting | Việc kiểm tra thường mất 1–2 phút. Bạn có thể rời trang, kết quả sẽ được lưu trong Hành trình. |
-| Busy | Hệ thống đang bận. Vui lòng thử lại sau ít phút. |
-| Rate limited | Bạn đã dùng hết lượt kiểm tra trong giờ này. Vui lòng thử lại sau. |
-| Price label | Giá tham khảo đóng cửa ngày {date} ({source}), chỉ dùng cho mô phỏng / Giá mô phỏng |
-
-Never used as labels or verdicts: "được duyệt", "chấp thuận", "tốt", "an toàn", "nên mua", "nên bán", "khuyến nghị", "giá mục tiêu".
-
-## 6. Decision Mirror rules (summary)
-
-The full spec is in [M4](features/M4-decision-mirror.md).
-
-- **Reasons:** facts the user picks from earlier reports keep their verdicts; free-text reasons are split into claims and verified. Every Fact in the reasons is a key claim.
-- **Hold the order when any of these holds:**
-  - **H1:** a key Fact is Not enough evidence, Refuted or Conflicting;
-  - **H2 (buy orders only):** no key Fact is Confirmed, so the reasons are only opinions or forecasts;
-  - **H3 (buy orders only):** the position after the order exceeds 30% of the portfolio value.
-- **Bias catalog (fixed, in this order):** over-concentration, rumor-driven, FOMO, herd behavior, price anchoring. Biases are shown on every order, held or not.
-- **After a hold:** assign one catch-up lesson (M5). The user can revise, place the order anyway, or cancel; the decision is recorded in the Journey.
-- **Repeats:** every hold reason and bias is a gap mapped to a lesson. If the user already passed that lesson, Mirror marks the gap as repeated ("Bạn đã học bài này nhưng lần này vẫn mắc lại"), and the Journey shows it under knowledge gaps (M7).
-- **Simulator defaults:** 100,000,000 VND virtual capital, lot size 100, tradable universe in config.
-
-```mermaid
-flowchart TD
-    O["Order + picked facts + reasons"] --> D["Split free-text reasons into claims"]
-    D --> V["Verify new claims<br/>via the agent, cache first"]
-    V --> B["Tag biases<br/>from the fixed catalog"]
-    B --> K{"H1, H2 or H3?"}
-    K -- "Yes" --> H["Hold + challenge questions"]
-    K -- "No" --> R["Execute · Reasoning checked"]
-    H --> L["Catch-up lesson (M5)"]
-    L --> U{"User choice"}
-    U -- "Revise" --> O
-    U -- "Place anyway" --> J[("Journey (M7)")]
-    U -- "Cancel" --> J
-    R --> J
-```
-
-## 7. Acceptance criteria
-
-These are the minimum testable bar. Each feature file expands them into detailed test cases.
-
-| ID | Acceptance criteria |
-| --- | --- |
-| M1 | Works on any text, with no fixed ticker list. Every shown evidence item has a link, a publish date or "date unknown", and an excerpt taken verbatim from the fetched page. Live progress shows for each claim. A text naming an organisation that asks for money gets a license check |
-| M2 | Works for any 3-character stock ticker. The standard question set covers the latest disclosure, latest earnings, corporate events, exchange warnings and rumors in circulation. Each finding's verdict comes from the §4.3 rules. Every rumor shown has a verdict. The report has "Are the key facts sourced?" and "What to check next". No buy/sell recommendation anywhere |
-| M3 | Every pasted text gets a fraud result, even when no source is found and when no LLM is available. Signals covered: guaranteed returns, pressure to act fast, closed groups, transfers to personal accounts, impersonating an organization. Each signal points to the sentence it was found in. The keyword result shows on the progress screen before any verdict |
-| M4 | The same reasons for the same ticker, side and portfolio give the same result while the claim cache is fresh. Holds follow section 6. The post-check label is "Reasoning checked" and no forbidden word (§5.7) appears |
-| M5 | Every bias and hold reason in the catalog maps to a lesson with a 3-question quiz. A lesson opened from an order says why it was assigned. A gap repeated after its lesson was passed is flagged |
-| M6 | Changing the level changes the explanation in a report, while verdicts and evidence stay the same |
-| M7 | Every check and decision is stored, with the evidence-backed claim share per order. At least 2 decisions can be compared on one screen. Knowledge gaps show each linked lesson as not learned, learned or repeated after learning |
-| M8 | Accounts `judge1`–`judge5` exist with preloaded data and a reset button. The 1-page guide lists the sample inputs, which return pinned results instantly. Hosting is always on, with cost and request limits |
-| M9 | 30–50 claims with ground-truth labels written by the team and committed before the first run, mostly about real companies. The accuracy score x/N is reported in the slides and README with per-class recall, the confusion matrix and the failure cases |
-| S1 (deferred) | When enabled, at least 1 real alert can be triggered on demand |
-| S2 (deferred) | Every answer has a source link to a source the agent has verified |
-
-## 8. Deliverables
-
-- [ ] User guide: max 1 A4 page, PDF, with the product link, 5 judge accounts and the sample inputs
-- [ ] Source code `.zip` with a README that covers:
-  - how to run it, the tech used, pre-existing assets and open-source libraries
-  - the AI tools used, the search API and the domain list
-  - data sources and the legal basis for using them
-  - the operations-only switches (§5.5)
-- [ ] Slides: max 10 pages, PDF (cannot be edited after submission)
-- [ ] Video: max 3 minutes, MP4, recording the real running product
-- [ ] The product runs reliably through judging
-
-## 9. Open decisions
-
-Technology choices (stack, LLM, search, price source, hosting) are decided and recorded in [ARCHITECTURE.md](ARCHITECTURE.md). Infrastructure items still to confirm are listed there.
-
-| Decision | Options | Owner |
-| --- | --- | --- |
-| Team roles | One owner implements everything with several coding agents (Claude Code, Codex, Kiro), in parallel when useful. Work is split between agents per checklist item when the owner asks | Owner |
-| Tier 1–2 domain list | – | |
-
-## 10. Glossary
-
-| Term | Meaning |
-| --- | --- |
-| Claim | A single checkable statement extracted from the input |
-| Fact / Opinion / Forecast | Claim labels. Only Facts are verified |
-| Verdict | Confirmed, Refuted, Conflicting or Not enough evidence, decided by the rules in 4.3 |
-| Source tier | Trust level (1–3) from the team-curated domain list, shown to users as source type |
-| Independent sources | Sources that do not quote the same origin |
-| Decision Mirror | The step that verifies a simulated order's reasons before it executes |
-| Hold | Mirror pauses an order and asks the user to review it; the user may still proceed |
-| Catch-up lesson | A short lesson and 3-question quiz aimed at the gap Mirror just found |
-| Gap | A hold reason or bias on an order, mapped to one lesson. Repeated when it appears after the user passed that lesson |
-| License check | An implied Fact added to pasted text: the named organisation is licensed by the State Securities Commission |
-| Reasoning checked | Label shown after Mirror finds the reasons sourced. It is not a recommendation |
-| Journey | The user's saved history of checks and decisions |
-| Credit pool | One LLM or search provider plus one credential, with a hard spending cap |
+Document authority: SPEC-en.md > current ARCHITECTURE.md for implementation structure > current CHECKLIST.md for work ordering. This MVP specification replaces old feature contracts. docs/features/*, docs/archive/v1/* and SPEC-v2-* are historical/background only. README and AGENTS.md must point to this scope. A feature is not complete merely because its mock screen exists.
