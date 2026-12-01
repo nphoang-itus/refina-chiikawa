@@ -1,0 +1,42 @@
+id: herd
+title: "Đi theo đám đông"
+covers: [herd]
+read_minutes: 2
+body: |
+  *"Ai cũng mua"*, *"cả nhóm đã vào rồi"* nghe như một lý do, nhưng thực ra nó chỉ cho biết **người khác đang làm gì**, không cho biết doanh nghiệp đang thế nào.
+
+  **Vì sao ta hay đi theo đám đông?**
+  - Khi chưa chắc chắn, làm giống số đông giúp ta cảm thấy an tâm.
+  - Ta nghĩ nhiều người như vậy thì chắc ai đó đã kiểm tra rồi.
+  - Ta sợ bị bỏ lại nếu mọi người đều có lãi.
+
+  **Vấn đề nằm ở đâu?**
+  Mỗi người có số vốn, mục tiêu và mức chịu rủi ro khác nhau. Một quyết định hợp với người khác chưa chắc hợp với bạn. Thêm nữa, rất có thể cả nhóm đều đang dựa vào **cùng một tin chưa kiểm chứng**. Khi đó, đông người không làm thông tin đáng tin hơn.
+
+  **Tự hỏi lại**
+  *"Nếu không ai xung quanh mua mã này, lý do của riêng mình là gì?"* Nếu bạn không trả lời được bằng dữ kiện có nguồn, quyết định đang dựa vào đám đông chứ chưa dựa vào thông tin. Hãy viết lý do bằng chính những gì bạn đã kiểm chứng.
+quiz:
+  - question: "Câu \"cả nhóm đã mua rồi\" cho bạn biết điều gì?"
+    options:
+      - "Doanh nghiệp đang kinh doanh hiệu quả"
+      - "Người khác đang làm gì, không phải doanh nghiệp đang thế nào"
+      - "Thông tin đã được kiểm chứng"
+      - "Giá chắc chắn sẽ tăng"
+    answer: 1
+    explanation: "Hành động của đám đông không phải là dữ kiện về doanh nghiệp."
+  - question: "Vì sao đông người tin một thông tin không làm nó đáng tin hơn?"
+    options:
+      - "Vì có thể tất cả đều dựa vào cùng một tin chưa kiểm chứng"
+      - "Vì đám đông luôn sai"
+      - "Vì chỉ chuyên gia mới được tin"
+      - "Vì thông tin trên mạng đều bị cấm"
+    answer: 0
+    explanation: "Nhiều người lặp lại một nguồn vẫn chỉ là một nguồn."
+  - question: "Câu hỏi nào giúp bạn kiểm tra mình có đang đi theo đám đông không?"
+    options:
+      - "Bao nhiêu người đã mua mã này?"
+      - "Nếu không ai xung quanh mua mã này, lý do của riêng mình là gì?"
+      - "Nhóm chat nói gì về mã này hôm nay?"
+      - "Giá hôm qua là bao nhiêu?"
+    answer: 1
+    explanation: "Tách lý do của riêng bạn khỏi hành động của người khác giúp thấy quyết định dựa vào đâu."

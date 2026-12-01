@@ -1,0 +1,43 @@
+id: verify-before-trade
+title: "Kiểm chứng trước khi hành động"
+covers: [rumor_driven, H1_unverified_key_fact]
+read_minutes: 2
+body: |
+  Một tin như *"công ty X sắp được mua lại"* có thể lan rất nhanh trong các nhóm chat. Nhưng một thông tin chưa được kiểm chứng thì chưa thể là nền móng cho quyết định dùng tiền thật.
+
+  **Ba câu hỏi trước khi tin một thông tin**
+  1. **Ai nói?** Đây là công bố chính thức của công ty, của sàn (HOSE, HNX) hay của Ủy ban Chứng khoán Nhà nước, hay chỉ là "nghe nói"?
+  2. **Có bao nhiêu nguồn độc lập?** Mười bài báo cùng trích lại một bài đăng trên mạng xã hội vẫn chỉ là **một nguồn**.
+  3. **Thông tin có còn mới không?** Một tin đúng của hai năm trước có thể không còn đúng hôm nay.
+
+  **Nguồn nào đáng tin hơn?**
+  - **Nguồn chính thức:** trang công bố thông tin của sàn, website của công ty, Ủy ban Chứng khoán Nhà nước. Đây là nơi doanh nghiệp bắt buộc phải công bố thông tin quan trọng.
+  - **Báo chí:** hữu ích, nhưng cần ít nhất hai nguồn độc lập cùng nói một điều.
+  - **Diễn đàn, mạng xã hội:** không đủ để coi là bằng chứng, dù được chia sẻ nhiều đến đâu.
+
+  Khi FinMirror ghi một thông tin là "Chưa đủ bằng chứng", điều đó không có nghĩa thông tin sai, mà là chưa có nguồn đủ vững để dựa vào. Nếu lý do chính của bạn nằm ở đây, hãy chờ đến khi có công bố chính thức hoặc viết lại lý do bằng những dữ kiện đã được xác nhận.
+quiz:
+  - question: "Nguồn nào được coi là nguồn chính thức về một công ty niêm yết?"
+    options:
+      - "Một bài đăng có nhiều lượt chia sẻ"
+      - "Trang công bố thông tin của sàn hoặc website công ty"
+      - "Tin nhắn từ một nhóm chứng khoán"
+      - "Bình luận của một người có nhiều người theo dõi"
+    answer: 1
+    explanation: "Doanh nghiệp niêm yết phải công bố thông tin quan trọng trên kênh chính thức của sàn và của công ty."
+  - question: "Mười bài báo cùng trích lại một bài đăng trên mạng xã hội được tính là bao nhiêu nguồn?"
+    options:
+      - "Mười nguồn"
+      - "Năm nguồn"
+      - "Một nguồn"
+      - "Không thể biết"
+    answer: 2
+    explanation: "Các bài cùng xuất phát từ một nguồn gốc chỉ được tính là một nguồn, vì chúng không kiểm chứng độc lập."
+  - question: "Một thông tin bị ghi \"Chưa đủ bằng chứng\" nghĩa là gì?"
+    options:
+      - "Thông tin đó chắc chắn sai"
+      - "Thông tin đó chắc chắn đúng"
+      - "Chưa có nguồn đủ vững để dựa vào"
+      - "Thông tin đó bị cấm đăng"
+    answer: 2
+    explanation: "\"Chưa đủ bằng chứng\" mô tả tình trạng nguồn, không phải kết luận đúng hay sai."

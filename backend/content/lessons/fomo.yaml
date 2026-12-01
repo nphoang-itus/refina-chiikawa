@@ -1,0 +1,41 @@
+id: fomo
+title: "Sợ bỏ lỡ (FOMO)"
+covers: [fomo]
+read_minutes: 2
+body: |
+  **FOMO** (fear of missing out) là cảm giác sợ bỏ lỡ cơ hội khi thấy giá tăng nhanh hoặc nghe người khác kể chuyện lãi lớn. Những câu như *"phải vào ngay"*, *"tăng mạnh quá"*, *"kẻo lỡ"* thường là dấu hiệu cảm xúc đang dẫn dắt quyết định.
+
+  **Vì sao FOMO nguy hiểm?**
+  - Ta hành động khi giá **đã tăng nhiều**, tức là sau khi phần lớn người khác đã vào.
+  - Áp lực thời gian khiến ta bỏ qua bước kiểm tra thông tin.
+  - Kẻ lừa đảo cố tình tạo cảm giác gấp gáp (*"chỉ còn hôm nay"*) để bạn không kịp suy nghĩ.
+
+  **Một thói quen đơn giản**
+  Khi thấy mình nóng lòng muốn đặt lệnh, hãy tự hỏi: *"Nếu mình chờ thêm một tuần để kiểm tra, điều gì thực sự xảy ra?"* Thông thường, cơ hội dựa trên dữ kiện thật sẽ không biến mất sau vài ngày kiểm chứng. Nếu một lời mời chỉ có giá trị khi bạn quyết định ngay, đó là lý do để cẩn trọng hơn.
+
+  Bạn có thể ghi lại lý do và chờ đến hôm sau đọc lại. Nếu lý do vẫn đứng vững khi cảm xúc đã lắng xuống, bạn sẽ yên tâm hơn với quyết định của mình.
+quiz:
+  - question: "Câu nào cho thấy quyết định có thể đang bị FOMO dẫn dắt?"
+    options:
+      - "Công ty vừa công bố báo cáo tài chính quý"
+      - "Giá tăng mạnh quá, phải vào ngay kẻo lỡ"
+      - "Mình đã đọc công bố thông tin trên website của sàn"
+      - "Mình đã so sánh hai nguồn độc lập"
+    answer: 1
+    explanation: "Cảm giác gấp gáp và sợ lỡ cơ hội là dấu hiệu điển hình của FOMO."
+  - question: "Vì sao kẻ lừa đảo thường dùng câu \"chỉ còn hôm nay\"?"
+    options:
+      - "Để bạn không kịp kiểm tra thông tin"
+      - "Vì đó là quy định của sàn"
+      - "Để giúp bạn có giá thấp hơn"
+      - "Vì thị trường đóng cửa vào ngày mai"
+    answer: 0
+    explanation: "Áp lực thời gian khiến người nhận bỏ qua bước kiểm chứng."
+  - question: "Một thói quen giúp giảm FOMO là gì?"
+    options:
+      - "Đặt lệnh ngay khi thấy giá tăng"
+      - "Ghi lại lý do và đọc lại sau một ngày"
+      - "Theo dõi số người đang bàn về mã đó"
+      - "Chỉ đọc bình luận trên mạng xã hội"
+    answer: 1
+    explanation: "Chờ cảm xúc lắng xuống giúp bạn đánh giá lý do bằng dữ kiện."
