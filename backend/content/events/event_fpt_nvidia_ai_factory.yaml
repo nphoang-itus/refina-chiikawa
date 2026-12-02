@@ -1,0 +1,463 @@
+id: event_fpt_nvidia_ai_factory
+title: FPT công bố hợp tác với NVIDIA về nhà máy AI
+level: basic
+topics:
+- topic_event_vs_price
+company:
+  name: Công ty Cổ phần FPT
+  ticker: FPT
+  exchange: HOSE
+decision_date: '2024-04-23'
+context:
+- text: Ngày 23/4/2024, FPT công bố hợp tác với NVIDIA để thúc đẩy trí tuệ nhân tạo
+    (AI) và điện toán đám mây.
+  sources:
+  - s1
+- text: FPT dự kiến đầu tư 200 triệu USD xây dựng một nhà máy AI dùng phần mềm và
+    GPU H100 của NVIDIA.
+  sources:
+  - s2
+- text: Theo FPT, nhà máy AI sẽ cung cấp dịch vụ GPU trên đám mây cho khách hàng doanh
+    nghiệp của FPT.
+  sources:
+  - s3
+outcome:
+- text: Trong giờ giao dịch đầu tiên của phiên 24/4/2024, VN-Index tăng hơn 14 điểm;
+    cổ phiếu FPT tăng hơn 5,1% lên 118.000 đồng, vượt đỉnh giá trước đó.
+  sources:
+  - s4
+- text: Tháng 12/2024, FPT cho biết nhà máy AI tại Việt Nam có hàng nghìn GPU H100
+    của NVIDIA và sẽ cung cấp dịch vụ từ tháng 1/2025.
+  sources:
+  - s5
+sources:
+- id: s1
+  url: https://fpt.com/en/news/fpt-to-shape-the-future-of-ai-and-cloud-on-a-global-scale-in-collaboration-with-nvidia
+  publisher: FPT
+  kind: primary
+  published_at: '2024-04-23'
+  excerpt: HANOI, Vietnam – April 23, 2024 – Global leading IT firm FPT today announced
+    an initiative to promote the advancement of artificial intelligence (AI) and cloud
+    computing across the globe in collaboration with NVIDIA.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s2
+  url: https://fpt.com/en/news/fpt-to-shape-the-future-of-ai-and-cloud-on-a-global-scale-in-collaboration-with-nvidia
+  publisher: FPT
+  kind: primary
+  published_at: '2024-04-23'
+  excerpt: FPT plans to invest USD 200 million in building an AI factory that will
+    serve as a sovereign cloud. These will feature NVIDIA’s latest technologies, including
+    NVIDIA AI Enterprise software and frameworks and NVIDIA H100 Tensor Core GPUs.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s3
+  url: https://fpt.com/en/news/fpt-to-shape-the-future-of-ai-and-cloud-on-a-global-scale-in-collaboration-with-nvidia
+  publisher: FPT
+  kind: primary
+  published_at: '2024-04-23'
+  excerpt: AI Factory will provide cloud GPU services to accompany FPT's corporate
+    customers globally
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s4
+  url: https://nguoiquansat.vn/giac-mo-ai-dua-co-phieu-fpt-vuot-dinh-lich-su-127954.html
+  publisher: Người Quan Sát
+  kind: press
+  published_at: '2024-04-24'
+  excerpt: Ngay trong 1 giờ giao dịch của phiên sáng ngày 24/4, VN-Index có nhịp hồi
+    hơn 14 điểm trước thông tin tích cực khi Mỹ công bố chỉ số PMI thấp hơn dự báo
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s5
+  url: https://fpt.com/en/news/inside-fpts-first-ai-factory-in-vietnam-thousands-of-nvidia-superchips-in-action
+  publisher: FPT
+  kind: primary
+  published_at: '2024-12-06'
+  excerpt: FPT's AI Factory, the first of its kind in Vietnam, is equipped with thousands
+    of NVIDIA GPU H100 graphics chips and will be ready to provide services starting
+    January 2025.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s6
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: '- Đối với cổ phiếu, chứng chỉ quỹ đóng: Mức giá Đơn vị yết giá <10.000
+    10 đồng 10.000 - 49.950 50 đồng ≥ 50.000 100 đồng'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s7
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng
+    chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền.
+  retrieved_at: '2026-12-03T00:00:00Z'
+prices:
+  source: HOSE – Thống kê cuối ngày
+  source_url: https://www1.hsx.vn/vi/du-lieu-giao-dich/thong-ke/du-lieu-cuoi-ngay
+  retrieved_at: '2026-12-02T20:33:12.099752Z'
+  window:
+    before: 10
+    after: 20
+  sessions:
+  - date: '2024-04-08'
+    reference: 113700
+    ceiling: 121600
+    floor: 105800
+    open: 113700
+    high: 113700
+    low: 112600
+    close: 112600
+  - date: '2024-04-09'
+    reference: 112600
+    ceiling: 120400
+    floor: 104800
+    open: 112600
+    high: 113200
+    low: 112500
+    close: 113000
+  - date: '2024-04-10'
+    reference: 113000
+    ceiling: 120900
+    floor: 105100
+    open: 113500
+    high: 115600
+    low: 113300
+    close: 113800
+  - date: '2024-04-11'
+    reference: 113800
+    ceiling: 121700
+    floor: 105900
+    open: 113500
+    high: 115400
+    low: 113300
+    close: 114900
+  - date: '2024-04-12'
+    reference: 114900
+    ceiling: 122900
+    floor: 106900
+    open: 115900
+    high: 115900
+    low: 114300
+    close: 115500
+  - date: '2024-04-15'
+    reference: 115500
+    ceiling: 123500
+    floor: 107500
+    open: 115500
+    high: 115600
+    low: 111500
+    close: 111600
+  - date: '2024-04-16'
+    reference: 111600
+    ceiling: 119400
+    floor: 103800
+    open: 112000
+    high: 113200
+    low: 111500
+    close: 113000
+  - date: '2024-04-17'
+    reference: 113000
+    ceiling: 120900
+    floor: 105100
+    open: 113100
+    high: 113100
+    low: 111600
+    close: 111800
+  - date: '2024-04-19'
+    reference: 111800
+    ceiling: 119600
+    floor: 104000
+    open: 110500
+    high: 111200
+    low: 109000
+    close: 109000
+  - date: '2024-04-22'
+    reference: 109000
+    ceiling: 116600
+    floor: 101400
+    open: 110000
+    high: 111400
+    low: 108900
+    close: 110300
+  - date: '2024-04-23'
+    reference: 110300
+    ceiling: 118000
+    floor: 102600
+    open: 110900
+    high: 113300
+    low: 109900
+    close: 112300
+  - date: '2024-04-24'
+    reference: 112300
+    ceiling: 120100
+    floor: 104500
+    open: 113600
+    high: 120100
+    low: 113200
+    close: 120100
+  - date: '2024-04-25'
+    reference: 120100
+    ceiling: 128500
+    floor: 111700
+    open: 122500
+    high: 128000
+    low: 121900
+    close: 123200
+  - date: '2024-04-26'
+    reference: 123200
+    ceiling: 131800
+    floor: 114600
+    open: 123000
+    high: 125400
+    low: 122200
+    close: 123200
+  - date: '2024-05-02'
+    reference: 123200
+    ceiling: 131800
+    floor: 114600
+    open: 123800
+    high: 129000
+    low: 123500
+    close: 127300
+  - date: '2024-05-03'
+    reference: 127300
+    ceiling: 136200
+    floor: 118400
+    open: 128100
+    high: 128400
+    low: 125600
+    close: 125900
+  - date: '2024-05-06'
+    reference: 125900
+    ceiling: 134700
+    floor: 117100
+    open: 126500
+    high: 127600
+    low: 124500
+    close: 127600
+  - date: '2024-05-07'
+    reference: 127600
+    ceiling: 136500
+    floor: 118700
+    open: 128000
+    high: 131600
+    low: 127200
+    close: 131300
+  - date: '2024-05-08'
+    reference: 131300
+    ceiling: 140400
+    floor: 122200
+    open: 130100
+    high: 131000
+    low: 129300
+    close: 131000
+  - date: '2024-05-09'
+    reference: 131000
+    ceiling: 140100
+    floor: 121900
+    open: 130600
+    high: 132800
+    low: 130000
+    close: 130300
+  - date: '2024-05-10'
+    reference: 130300
+    ceiling: 139400
+    floor: 121200
+    open: 131300
+    high: 132200
+    low: 129200
+    close: 131000
+  - date: '2024-05-13'
+    reference: 131000
+    ceiling: 140100
+    floor: 121900
+    open: 131300
+    high: 131500
+    low: 128800
+    close: 129700
+  - date: '2024-05-14'
+    reference: 129700
+    ceiling: 138700
+    floor: 120700
+    open: 130000
+    high: 131700
+    low: 129600
+    close: 130500
+  - date: '2024-05-15'
+    reference: 130500
+    ceiling: 139600
+    floor: 121400
+    open: 131500
+    high: 134500
+    low: 131300
+    close: 134100
+  - date: '2024-05-16'
+    reference: 134100
+    ceiling: 143400
+    floor: 124800
+    open: 135600
+    high: 137300
+    low: 134200
+    close: 135400
+  - date: '2024-05-17'
+    reference: 135400
+    ceiling: 144800
+    floor: 126000
+    open: 135400
+    high: 136000
+    low: 133700
+    close: 134500
+  - date: '2024-05-20'
+    reference: 134500
+    ceiling: 143900
+    floor: 125100
+    open: 135200
+    high: 136100
+    low: 133000
+    close: 133000
+  - date: '2024-05-21'
+    reference: 133000
+    ceiling: 142300
+    floor: 123700
+    open: 134000
+    high: 136000
+    low: 133500
+    close: 136000
+  - date: '2024-05-22'
+    reference: 136000
+    ceiling: 145500
+    floor: 126500
+    open: 137900
+    high: 139700
+    low: 136100
+    close: 138000
+  - date: '2024-05-23'
+    reference: 138000
+    ceiling: 147600
+    floor: 128400
+    open: 137500
+    high: 137800
+    low: 135000
+    close: 137500
+  - date: '2024-05-24'
+    reference: 137500
+    ceiling: 147100
+    floor: 127900
+    open: 138000
+    high: 138000
+    low: 130600
+    close: 131900
+  corporate_actions: []
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 10
+  - from_vnd: 10000
+    tick_vnd: 50
+  - from_vnd: 50000
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s6
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: Hợp tác với NVIDIA có thể giúp mảng AI của FPT lớn hơn.
+- id: r2
+  text: Tin đã công bố rồi, giá có thể đã phản ánh phần lớn.
+- id: r3
+  text: Tôi chưa rõ 200 triệu USD là lớn hay nhỏ so với quy mô của FPT.
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm thông tin trước khi đặt lệnh. Một tin hợp tác thường
+      chưa cho biết ngay doanh thu hay chi phí thực tế.
+    question: Bạn cần biết thêm điều gì về khoản đầu tư này?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Không đặt lệnh cũng
+      là một quyết định có lý do.
+    question: Điều gì khiến bạn thấy tình huống này chưa phù hợp với mình?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua sau khi đọc tin hợp tác. Giá phiên kế tiếp phản
+      ánh kỳ vọng của nhiều người cùng đọc tin này.
+    question: Bạn đã nghĩ tới mức giá nào là quá cao để mua chưa?
+  by_reason:
+    r2:
+      reflection: Bạn để ý rằng tin đã công khai trước khi bạn đặt lệnh. Nhiều người
+        khác cũng đọc cùng một tin vào cùng lúc.
+      question: Nếu giá phiên kế tiếp mở cửa cao hơn hẳn, bạn sẽ làm gì?
+    r3:
+      reflection: Bạn muốn so khoản đầu tư với quy mô của doanh nghiệp. Đây là cách
+        đặt một con số vào đúng bối cảnh.
+      question: Bạn sẽ tìm số liệu nào để so sánh?
+reviewed: false
+index:
+  name: VN-Index
+  source_url: https://api.hsx.vn/n/api/v1/1/news/1701076
+  closes:
+  - date: '2024-04-08'
+    close: 1250.35
+  - date: '2024-04-09'
+    close: 1262.82
+  - date: '2024-04-10'
+    close: 1258.56
+  - date: '2024-04-11'
+    close: 1258.2
+  - date: '2024-04-12'
+    close: 1276.6
+  - date: '2024-04-15'
+    close: 1216.61
+  - date: '2024-04-16'
+    close: 1215.68
+  - date: '2024-04-17'
+    close: 1193.01
+  - date: '2024-04-19'
+    close: 1174.85
+  - date: '2024-04-22'
+    close: 1190.22
+  - date: '2024-04-23'
+    close: 1177.4
+  - date: '2024-04-24'
+    close: 1205.61
+  - date: '2024-04-25'
+    close: 1204.97
+  - date: '2024-04-26'
+    close: 1209.52
+  - date: '2024-05-02'
+    close: 1216.36
+  - date: '2024-05-03'
+    close: 1221.03
+  - date: '2024-05-06'
+    close: 1241.58
+  - date: '2024-05-07'
+    close: 1248.63
+  - date: '2024-05-08'
+    close: 1250.46
+  - date: '2024-05-09'
+    close: 1248.64
+  - date: '2024-05-10'
+    close: 1244.7
+  - date: '2024-05-13'
+    close: 1240.18
+  - date: '2024-05-14'
+    close: 1243.28
+  - date: '2024-05-15'
+    close: 1254.39
+  - date: '2024-05-16'
+    close: 1268.78
+  - date: '2024-05-17'
+    close: 1273.11
+  - date: '2024-05-20'
+    close: 1277.58
+  - date: '2024-05-21'
+    close: 1277.14
+  - date: '2024-05-22'
+    close: 1266.91
+  - date: '2024-05-23'
+    close: 1281.03
+  - date: '2024-05-24'
+    close: 1261.93
