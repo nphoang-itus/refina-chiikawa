@@ -1,6 +1,6 @@
 # FinMirror — Submission MVP Specification
 
-**Status: Accepted scope for implementation; not a statement of implemented functionality.** This is the canonical product contract. SPEC-vi.md is its Vietnamese counterpart. This scope supersedes the previous M1–M9 requirements and the broader v2 proposal. Historical documents are not additional acceptance requirements.
+**Status: Accepted scope for implementation; not a statement of implemented functionality.** This is the canonical product contract. SPEC-vi.md is its Vietnamese counterpart.
 
 ## 1. Product and user value
 
@@ -26,8 +26,6 @@ Success for practice means recognising an assumption or consequence and applying
 | One LLM provider eligible for user text and one search provider | Multi-provider failover, agents with arbitrary tools |
 | Session-isolated results, reset, cost limits and error recovery | Cloud learning history, mastery dashboard, level quiz, long curriculum and alerts |
 | Working public deployment, focused evaluation and complete submission assets | Return predictions, buy/sell advice, readiness scores or fraud verdicts about people |
-
-Use the prototype only as a visual reference. Its fictional knowledge base, timer and report engine must not be imported into the product. Existing backend content/config and Vietnamese copy may be reused after checking that they match this contract. Old rules such as automatic orders, a fixed 100-million balance and a universal 30% hold are superseded.
 
 ## 3. Screens and interaction
 
@@ -71,7 +69,7 @@ Search receives only necessary entity/event keywords, not raw private messages, 
 
 ### 4.2 Evidence eligibility
 
-The MVP counts direct primary records from an explicit supported-source allowlist as decisive evidence. Press sources may provide context, but do not alone produce Confirmed/Refuted in this narrowed release. This intentionally replaces the earlier two-press-source rule. Display this scope at input and result.
+The MVP counts direct primary records from an explicit supported-source allowlist as decisive evidence. Press sources may provide context, but do not alone produce Confirmed/Refuted in this release. Display this scope at input and result.
 
 The source must have authority for the exact entity, event, time and proposition. An issuer disclosure does not verify its future stock return, a forwarded sender's identity or their privileged access. An old similar event, missing announcement or failed search is not counter-evidence. If event time cannot be established for a time-sensitive claim, do not count the evidence as decisive.
 
@@ -132,7 +130,7 @@ Any curated-corpus fallback must say the document count, capture date and scope 
 
 Python 3.12, FastAPI and one uvicorn worker serve API plus new static HTML/CSS/JS on one HTTPS origin. SQLite on a verified persistent volume stores session-private snapshots, idempotency records and shared budget counters. No Postgres, scheduler, separate frontend hosting or frontend build framework is required. The deployment host is selected only after access, cost eligibility, HTTPS, environment secrets and persistence are verified. Verify the platform/proxy request timeout as well: lower the configured backend deadline below that timeout with response margin if it cannot sustain the default 90-second run; test a slow request, not just health. Client disconnects must not bypass budget settlement or idempotency.
 
-Use one eligible LLM provider and one search provider behind small backend adapters; keep prompts versioned and structured outputs validated. Do not assume provider/model identifiers in existing config work. No sampling parameters are necessary. Keep UI copy centralized; use existing vi.json after reconciling labels. No MoMo branding.
+Use one eligible LLM provider and one search provider behind small backend adapters; keep prompts versioned and structured outputs validated. Verify provider/model identifiers with a real call before relying on them. No sampling parameters are necessary. Keep UI copy centralized in one Vietnamese copy file. No MoMo branding.
 
 All provider keys remain on the server. Before an external call, reserve configured worst-case usage atomically in SQLite; settle actual usage afterwards and conservatively retain reservations where outcome is uncertain. Enforce global and per-session call caps, limited concurrency and IP limits for anonymous abuse. No new paid service, payment method or non-credit spending without the owner's authorization. A public anonymous trial is not a reason to remove budget controls.
 
@@ -170,15 +168,15 @@ Tests use mocked providers and fixed documents. A separate opt-in live smoke tes
 
 If real testers are available, report unassisted completion and transfer answers with actual sample size and observed difficulties. Otherwise state that user validation remains unperformed. Never fabricate impact metrics.
 
-## 9. Handoff questions and feasibility gate
+## 9. Feasibility gate
 
-The implementation agent must inspect the repository and available environment before asking the owner technical questions. Configured credentials are references, not proof of access. Record non-secret findings in HANDOFF.md.
+The implementation agent must inspect the repository and available environment before asking the owner technical questions. Configured credentials are references, not proof of access. Record non-secret findings in ARCHITECTURE.md.
 
 1. Which eligible LLM can successfully process Vietnamese text from the deployed runtime, with confirmed terms, credit coverage, current model ID and a hard budget? Test a synthetic public input. Do not request or print secrets in chat.
 2. Does the configured search provider work within an authorized quota, and can the deployed runtime read a real supported source and build an exact excerpt? Search snippets alone do not pass.
 3. Is there an already authorized host with HTTPS, secret storage, a persistent volume and confirmed no-unapproved-charge operation? Check existing project resources first. If none exists, surface this as a real deployment blocker; do not assume the product owner knows an infrastructure answer.
 
-If these fail, continue local practice/UI and mocked integration independently while resolving access. A curated corpus is an explicitly labelled reduced-scope rescue option, not a substitute for passing the live-check acceptance criterion. Do not describe the online-AI submission as ready until that criterion passes or the owner explicitly accepts a narrower product claim. Timing and work assignment belong in HANDOFF.md, not this specification.
+If these fail, continue local practice/UI and mocked integration independently while resolving access. A curated corpus is an explicitly labelled reduced-scope rescue option, not a substitute for passing the live-check acceptance criterion. Do not describe the online-AI submission as ready until that criterion passes or the owner explicitly accepts a narrower product claim. Timing and work assignment do not belong in this specification.
 
 ## 10. Submission and source hierarchy
 
@@ -186,4 +184,4 @@ Deliver a working public product; a one-A4-page PDF guide with URL and access in
 
 Sources: [official brief](https://techday.momo.vn/topic.html), [official rules](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf). Official criteria are creativity, quality/completion and impact potential; no official weights are asserted here.
 
-Document authority: SPEC-en.md > current ARCHITECTURE.md for implementation structure > current CHECKLIST.md for work ordering. This MVP specification replaces old feature contracts. docs/features/*, docs/archive/v1/* and SPEC-v2-* are historical/background only. README and AGENTS.md must point to this scope. A feature is not complete merely because its mock screen exists.
+Document authority: SPEC-en.md > ARCHITECTURE.md for implementation structure > CHECKLIST.md for work ordering. README and AGENTS.md must point to this scope. A feature is not complete merely because its mock screen exists.

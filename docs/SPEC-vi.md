@@ -1,6 +1,6 @@
-# FinMirror — SPEC MVP bàn giao triển khai
+# FinMirror — SPEC MVP
 
-**Trạng thái: Phạm vi đã chốt để triển khai; không có nghĩa tính năng đã hoàn thành.** Bản chuẩn tiếng Anh: SPEC-en.md. File này là bản tiếng Việt được cập nhật đồng bộ. Phạm vi này thay yêu cầu M1–M9 cũ và đề xuất v2 rộng hơn. Tài liệu lịch sử không bổ sung điều kiện nghiệm thu.
+**Trạng thái: Phạm vi đã chốt để triển khai; không có nghĩa tính năng đã hoàn thành.** Bản chuẩn tiếng Anh: SPEC-en.md. File này là bản tiếng Việt được cập nhật đồng bộ.
 
 ## 1. Sản phẩm và giá trị người dùng
 
@@ -26,8 +26,6 @@ Thực hành thành công khi nhận ra một giả định/hệ quả và áp d
 | Một LLM đủ điều kiện nhận text người dùng và một search provider | Đa provider/failover hoặc agent tự chọn tool tùy ý |
 | Kết quả riêng theo phiên, reset, giới hạn chi phí, phục hồi lỗi | Lịch sử học trên cloud, dashboard năng lực, level quiz, giáo trình dài và alerts |
 | Public deployment hoạt động, đánh giá tập trung và đủ bộ nộp | Dự báo lợi nhuận, khuyến nghị mua/bán, điểm sẵn sàng đầu tư hoặc kết luận một người lừa đảo |
-
-Prototype chỉ tham khảo giao diện. Không nhập kho kiến thức hư cấu, timer hoặc engine report của prototype vào sản phẩm. Nội dung/config backend và copy tiếng Việt được tái dùng sau khi đối chiếu contract này. Quy tắc cũ như tự khớp lệnh, vốn cố định 100 triệu và hold 30% được thay thế.
 
 ## 3. Màn hình và tương tác
 
@@ -71,7 +69,7 @@ Search chỉ nhận từ khóa thực thể/sự kiện cần thiết, không nh
 
 ### 4.2 Điều kiện bằng chứng
 
-MVP chỉ dùng hồ sơ gốc trực tiếp trên danh sách nguồn được hỗ trợ làm bằng chứng quyết định. Báo chí là ngữ cảnh, không tự tạo Confirmed/Refuted. Đây là thay đổi có chủ ý so với quy tắc hai nguồn báo chí cũ. Hiển thị giới hạn ở đầu vào và kết quả.
+MVP chỉ dùng hồ sơ gốc trực tiếp trên danh sách nguồn được hỗ trợ làm bằng chứng quyết định. Báo chí là ngữ cảnh, không tự tạo Confirmed/Refuted. Hiển thị giới hạn ở đầu vào và kết quả.
 
 Nguồn phải có thẩm quyền với đúng thực thể, sự kiện, thời gian và phát biểu. Công bố doanh nghiệp không xác nhận lợi nhuận tương lai, người chuyển tin hoặc quyền biết trước. Sự kiện cũ tương tự, thiếu công bố hoặc search thất bại không phải bằng chứng bác bỏ. Không xác định được thời điểm cho claim nhạy theo thời gian thì không tính quyết định.
 
@@ -132,7 +130,7 @@ Fallback kho tài liệu tuyển chọn phải nêu số tài liệu, ngày ch�
 
 Python 3.12, FastAPI, một uvicorn worker phục vụ API cùng HTML/CSS/JS mới trên một HTTPS origin. SQLite trên ổ bền đã xác minh giữ snapshot riêng, chống gửi lặp và budget chung. Không cần Postgres, scheduler, host frontend riêng hoặc framework build frontend. Chỉ chọn host sau khi kiểm tra quyền, chi phí, HTTPS, secrets và ổ bền. Kiểm tra cả timeout platform/proxy: nếu không chịu được lượt 90 giây mặc định thì hạ deadline backend thấp hơn timeout, chừa thời gian trả kết quả; thử yêu cầu chậm, không chỉ health. Client ngắt kết nối không được bỏ qua đối soát budget hoặc chống gửi lặp.
 
-Một LLM đủ điều kiện và một search provider qua adapter backend nhỏ; prompt có phiên bản, structured output được validate. Không mặc định ID model/provider trong config còn chạy. Không cần sampling parameters. Copy UI tập trung trong vi.json sau khi đồng bộ nhãn. Không dùng thương hiệu MoMo.
+Một LLM đủ điều kiện và một search provider qua adapter backend nhỏ; prompt có phiên bản, structured output được validate. Kiểm tra ID model/provider bằng lệnh gọi thật trước khi dựa vào. Không cần sampling parameters. Copy UI tập trung trong một file copy tiếng Việt. Không dùng thương hiệu MoMo.
 
 Keys chỉ trên server. Trước gọi ngoài, giữ chỗ mức dùng tối đa có cấu hình bằng thao tác SQLite nguyên tử; đối soát sau và giữ phần dự phòng thận trọng nếu chưa rõ kết quả. Cap toàn hệ thống/theo phiên, giới hạn đồng thời và IP chống lạm dụng ẩn danh. Không thêm dịch vụ tính phí, thẻ hoặc chi ngoài credit khi chưa được chủ dự án cho phép. Trial ẩn danh không loại bỏ kiểm soát chi phí.
 
@@ -170,20 +168,20 @@ Test dùng provider mock và tài liệu cố định. Live smoke riêng, opt-in
 
 Có người thử thì báo hoàn thành không trợ giúp, đáp án áp dụng, cỡ mẫu thật và vướng mắc. Chưa thử thì ghi rõ chưa xác thực người dùng. Không bịa tác động.
 
-## 9. Câu hỏi bàn giao và kiểm tra khả thi
+## 9. Kiểm tra khả thi
 
-Agent triển khai phải đọc repo và kiểm tra môi trường trước khi hỏi chủ dự án câu kỹ thuật. Credential reference trong config không chứng minh đã có quyền. Ghi kết quả không chứa secrets vào HANDOFF.md.
+Agent triển khai phải đọc repo và kiểm tra môi trường trước khi hỏi chủ dự án câu kỹ thuật. Credential reference trong config không chứng minh đã có quyền. Ghi kết quả không chứa secrets vào ARCHITECTURE.md.
 
 1. LLM nào đủ điều kiện chạy tiếng Việt từ môi trường đã deploy, có điều khoản, credit, model ID hiện tại và hard budget đã xác nhận? Thử đầu vào công khai nhân tạo. Không yêu cầu hoặc in keys trong chat.
 2. Search cấu hình có chạy trong quota được phép không; deployment có đọc được nguồn hỗ trợ thật và tạo trích nguyên văn không? Snippet không đủ đạt.
 3. Có host đã được cho phép với HTTPS, secret storage, ổ bền và vận hành không chi ngoài quyền không? Tìm tài nguyên dự án hiện có trước. Nếu chưa có, báo blocker triển khai thật; không mặc định chủ sản phẩm biết trả lời hạ tầng.
 
-Không đạt thì vẫn làm thực hành/UI và tích hợp mock độc lập trong lúc xử lý quyền. Kho tuyển chọn là cứu bài có phạm vi giảm và nhãn rõ, không thay tiêu chí live. Không gọi sản phẩm AI online sẵn sàng cho tới đạt hoặc chủ dự án chấp nhận rõ phạm vi tuyên bố hẹp hơn. Lịch và phân việc ở HANDOFF.md, không ở SPEC này.
+Không đạt thì vẫn làm thực hành/UI và tích hợp mock độc lập trong lúc xử lý quyền. Kho tuyển chọn là cứu bài có phạm vi giảm và nhãn rõ, không thay tiêu chí live. Không gọi sản phẩm AI online sẵn sàng cho tới đạt hoặc chủ dự án chấp nhận rõ phạm vi tuyên bố hẹp hơn. Lịch và phân việc không thuộc SPEC này.
 
 ## 10. Bài nộp và thứ tự tài liệu
 
-Sản phẩm public chạy được; PDF hướng dẫn một trang A4 có URL/cách truy cập; ZIP source với README chạy được, dependencies, công cụ AI phát triển/runtime, tài sản cũ và quyền dữ liệu; tối đa mười slide PDF; MP4 dưới ba phút quay hành vi thật. Phân biệt mẫu hư cấu/cache/lượt mới. Tuân thủ nộp/đóng băng chính thức, không tự đặt quyền sửa app sau hạn.
+Sản phẩm public chạy được; PDF hướng dẫn một trang A4 có URL/cách truy cập; ZIP source với README chạy được, dependencies, công cụ AI phát triển/runtime, tài sản có sẵn và quyền dữ liệu; tối đa mười slide PDF; MP4 dưới ba phút quay hành vi thật. Phân biệt mẫu hư cấu/cache/lượt mới. Tuân thủ nộp/đóng băng chính thức, không tự đặt quyền sửa app sau hạn.
 
 Nguồn: [đề bài](https://techday.momo.vn/topic.html), [thể lệ](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf). Tiêu chí chính thức: sáng tạo, chất lượng/hoàn thiện, tiềm năng tác động; không đặt trọng số chính thức.
 
-Thứ tự: SPEC-en.md > ARCHITECTURE.md hiện hành về cấu trúc > CHECKLIST.md hiện hành về thứ tự việc. SPEC MVP thay các contract feature cũ. docs/features/*, docs/archive/v1/* và SPEC-v2-* chỉ là lịch sử/tham khảo. README và AGENTS.md phải dẫn về phạm vi này. Có màn mock không đồng nghĩa hoàn thành tính năng.
+Thứ tự: SPEC-en.md > ARCHITECTURE.md về cấu trúc > CHECKLIST.md về thứ tự việc. README và AGENTS.md phải dẫn về phạm vi này. Có màn mock không đồng nghĩa hoàn thành tính năng.
