@@ -1,4 +1,4 @@
-# FinMirror — Architecture
+# refina — Architecture
 
 **Status:** implementation target. Nothing here is built or verified yet unless the feasibility record (§13) says so.
 
@@ -262,16 +262,16 @@ Environment variables (names only; values never in the repo):
 
 | Name | Purpose |
 | --- | --- |
-| `FM_ENV` | `development` or `production` |
-| `FM_PUBLIC_ORIGIN` | Release origin, e.g. `https://1-2-3-4.sslip.io` |
-| `FM_DB_PATH` | SQLite file path on the volume |
-| `FM_IP_HASH_SALT` | Salt for hashing client IPs |
-| `FM_FORWARDED_ALLOW_IPS` | Trusted proxy addresses for uvicorn |
+| `REFINA_ENV` | `development` or `production` |
+| `REFINA_PUBLIC_ORIGIN` | Release origin, e.g. `https://1-2-3-4.sslip.io` |
+| `REFINA_DB_PATH` | SQLite file path on the volume |
+| `REFINA_IP_HASH_SALT` | Salt for hashing client IPs |
+| `REFINA_FORWARDED_ALLOW_IPS` | Trusted proxy addresses for uvicorn |
 | `AWS_BEARER_TOKEN_BEDROCK` | Bedrock API key (or `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` of the restricted IAM user) |
 | `AWS_REGION` | `ap-southeast-1` |
 | `TAVILY_API_KEY` | Tavily production key |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client created by the owner; sign-in is hidden when unset |
-| `FM_ACCOUNT_KEY_SECRET` | Secret for the HMAC account key; changing it orphans every account |
+| `REFINA_ACCOUNT_KEY_SECRET` | Secret for the HMAC account key; changing it orphans every account |
 | `SITE_ADDRESS` | Caddy site address (the sslip.io hostname) |
 
 `config/app.yaml` (defaults from the feature files):
@@ -504,7 +504,7 @@ SPEC §9 requires non-secret evidence here. Update each row with what was observ
 | 5 | `pypdfium2` vs `pypdf` on real Vietnamese disclosure PDFs; legacy-font detection | 5 real PDFs (SSC inspection conclusion, issuer governance report, issuer annual report, two bank AGM proposals). Text equal (word-level similarity 0.998), all Unicode Vietnamese; `pypdfium2` 5–10× faster and uses `\r` line ends. One scanned PDF gave 14 characters in both libraries (correctly rejectable). A 26 MB annual report exceeds the 10 MB limit. No legacy-font (TCVN3/VNI) PDF found yet | **`pypdfium2` chosen**; legacy-font check tested with a generated fixture (P5.6) |
 | 6 | Caddy obtains a certificate for the sslip.io hostname; a review run near the 90 s deadline finishes and polling shows it | Not tested (P9.5, P9.7) | To verify |
 | 7 | Exact Nova 2 Lite prices for the reservation table | AWS Price List API, `ap-southeast-1`, `global` cross-region, standard tier: input 0.41 USD and output 3.39 USD per million tokens (batch and flex half price; priority 1.75×). For comparison: Nova 2 Pro 1.69 / 13.56, Nova Pro 1.08 / 4.32, Nova Lite 0.081 / 0.324 | Done |
-| 8 | Google OAuth client accepts the deployed redirect URI with `openid` only, for any Google account without verification review | Project `finmirror` (owner's organisation), Google Auth Platform with user type External, OAuth client `finmirror-web` (web application) with redirect URIs for `localhost:8000` and `localhost:5173`; client JSON kept outside the repo. Publishing status is Testing (only listed test users, cap 100); publishing needs the Branding page completed with a home page and privacy policy on the deployed domain. Sign-in not yet exercised (P1.10) | Client created; local sign-in and publishing after deploy to verify |
+| 8 | Google OAuth client accepts the deployed redirect URI with `openid` only, for any Google account without verification review | Existing project in the owner's organisation, Google Auth Platform with user type External, and an existing web OAuth client with redirect URIs for `localhost:8000` and `localhost:5173`; client JSON kept outside the repo. Publishing status is Testing (only listed test users, cap 100); publishing needs the Branding page completed with a home page and privacy policy on the deployed domain. Sign-in not yet exercised (P1.10) | Client created; local sign-in and publishing after deploy to verify |
 | 9 | Historical closes for chosen events: obtainable, equal to official exchange closes, data rights | Exchange pages checked by hand: HOSE “Thống kê cuối ngày” shows every ticker's end-of-day prices for a chosen past date; HNX publishes daily statistics as one PDF per date. Neither site states terms for reusing the data; HOSE sells historical data packages and HNX asks to be contacted before republishing website information. `vnstock` takes data from broker APIs and no licence terms for that data were found. Tool not run yet (P1.11, P1.12) | To verify |
 
 **End-to-end probe (developer machine, app IAM credential, P1 review):** search → read 3 documents → split → `evidence` → code-built excerpt.

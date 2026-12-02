@@ -147,7 +147,7 @@ def text_pdf() -> bytes:
         contents,
         font,
         [stream(cmap)],
-        b"<< /Producer (FinMirror fixture) /CreationDate (D:20260702111905+07'00') >>",
+        b"<< /Producer (refina fixture) /CreationDate (D:20260702111905+07'00') >>",
     )
 
 
@@ -164,7 +164,7 @@ def scanned_pdf() -> bytes:
         [b"q 495 0 0 742 50 50 cm /Im1 Do Q"],
         font,
         [image],
-        b"<< /Producer (FinMirror fixture) >>",
+        b"<< /Producer (refina fixture) >>",
     )
 
 
@@ -175,7 +175,7 @@ def legacy_pdf() -> bytes:
     )
     lines = [tcvn3(line) for line in LEGACY_LINES]
     return pages_pdf(
-        [text_content(lines)], font, [], b"<< /Producer (FinMirror fixture) >>"
+        [text_content(lines)], font, [], b"<< /Producer (refina fixture) >>"
     )
 
 

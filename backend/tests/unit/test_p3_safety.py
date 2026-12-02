@@ -317,8 +317,8 @@ async def test_toggle_affects_existing_connection(
 def test_ops_cli_changes_flag_and_reports_usage(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("FM_ENV", "development")
-    monkeypatch.setenv("FM_DB_PATH", str(tmp_path / "ops.db"))
+    monkeypatch.setenv("REFINA_ENV", "development")
+    monkeypatch.setenv("REFINA_DB_PATH", str(tmp_path / "ops.db"))
     for args, expected in (
         (["kill-switch", "status"], "off"),
         (["kill-switch", "on"], "on"),

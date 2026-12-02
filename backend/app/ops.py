@@ -47,7 +47,7 @@ def main() -> int:
     try:
         asyncio.run(_run(arguments.command, getattr(arguments, "action", None)))
     except (RuntimeError, sqlite3.Error, OSError):
-        print("Unable to read or update FinMirror operations state.", file=sys.stderr)
+        print("Unable to read or update refina operations state.", file=sys.stderr)
         return 1
     return 0
 

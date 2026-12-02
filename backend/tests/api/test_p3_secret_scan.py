@@ -12,7 +12,7 @@ from app.main import create_app
 from app.providers.search_tavily import SEARCH_URL, SearchUnavailable, Tavily
 from app.settings import Settings
 
-ORIGIN = "https://finmirror.example"
+ORIGIN = "https://refina.example"
 AWS_KEY = "FAKE_RUNTIME_KEY_FOR_SECRET_SCAN"
 SEARCH_KEY = "FAKE_SEARCH_KEY_FOR_SECRET_SCAN"
 BODY_TEXT = "PRIVATE_INPUT_SENTINEL_FOR_SECRET_SCAN"
@@ -29,7 +29,7 @@ def test_p3_provider_failures_redact_credentials_text_and_query(
 ) -> None:
     dist = tmp_path / "dist"
     dist.mkdir()
-    (dist / "index.html").write_text("<!doctype html><title>FinMirror</title>")
+    (dist / "index.html").write_text("<!doctype html><title>refina</title>")
     app = create_app(
         frontend_dir=dist,
         settings=Settings(

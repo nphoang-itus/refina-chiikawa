@@ -1,4 +1,4 @@
-# FinMirror — Work checklist
+# refina — Work checklist
 
 **Authority:** [SPEC-en.md](SPEC-en.md) > [features/](features/README.md) > [ARCHITECTURE.md](ARCHITECTURE.md) > this file. This file only orders the work. It never adds or changes behaviour: if a task here disagrees with a document above it, that document wins and this file is fixed.
 
@@ -75,7 +75,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P1.1 AWS credits.** Confirm in Billing / Cost Explorer that credits cover Bedrock (Nova) and Lightsail; set an AWS Budgets alert. (§13 row 2) Owner decision: the billing account cannot charge real money, so Bedrock usage can only be paid by credits; confirming the Cost Explorer credit line is not required. If calls fail because credits run out, the owner decides then.
 - [x] **P1.2 Nova 2 Lite access.** Find the inference profile ID (prefer `apac.`); call it with a synthetic Vietnamese input using Converse + forced tool choice; then with reasoning on for the `evidence` shape. Record whether forced tool choice and reasoning work together. (§13 row 1)
 - [x] **P1.3 Prices.** Record Nova 2 Lite input/output prices for `providers.yaml`; derive per-task worst-case cost and the daily cap from the confirmed credit. (§13 row 7) Daily cap set to 1.5 USD (owner approved).
-- [x] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/finmirror/` locally and in the server `.env`.
+- [x] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/refina/` locally and in the server `.env`.
 - [x] **P1.5 Tavily.** With `include_domains` set to the draft allowlist, run sample Vietnamese queries; record which primary domains return results. (§13 row 3)
 - [x] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
 - [x] **P1.7 PDF library.** Compare `pypdfium2` and `pypdf` on 3–5 real Vietnamese disclosure PDFs; pick one and record why. (§13 row 5) No real legacy-font PDF was found; the legacy-font check is tested with a generated fixture in P5.6.
@@ -96,7 +96,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
   Done when: concurrent writers in a test never interleave a read-check-write.
 - [x] **P2.3 Errors.** Error envelope and codes from the features README; unhandled errors return a generic error with the request ID.
 - [x] **P2.4 Middleware.** Request ID, `Origin` check on `POST`/`DELETE` (`403 origin_rejected`), security headers and CSP (F6), `Cache-Control: private, no-store` on API responses.
-- [x] **P2.5 Session (F1).** Cookie `fm_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
+- [x] **P2.5 Session (F1).** Cookie `refina_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
 - [x] **P2.6 Static frontend serving.** Serve `frontend/dist/`: `/assets/*` immutable cache, `index.html` no-cache, API routes take priority.
 - [x] **P2.7 `/healthz`.** No provider calls, no credit.
 - [ ] **P2.8 Logging.** JSON logs with the allowed fields only (F6 “Logging”).

@@ -12,7 +12,7 @@ from app.practice.scenarios import ContentError
 from app.session import COOKIE_NAME
 from app.settings import Settings
 
-ORIGIN = "https://finmirror.example"
+ORIGIN = "https://refina.example"
 
 
 def make_app(tmp_path: Path, scenario_dir: Path = DEFAULT_SCENARIO_DIR) -> TestClient:

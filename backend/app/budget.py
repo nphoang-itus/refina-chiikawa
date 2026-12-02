@@ -15,7 +15,7 @@ type TaskName = Literal["extract", "evidence", "explain", "reflect", "lesson"]
 type Provider = Literal["bedrock", "tavily", "fetch"]
 KILL_SWITCH = "kill_switch"
 TOKEN_UNIT = Decimal(1_000_000)
-USAGE_LOG = logging.getLogger("finmirror.requests")
+USAGE_LOG = logging.getLogger("refina.requests")
 
 
 @dataclass(frozen=True)

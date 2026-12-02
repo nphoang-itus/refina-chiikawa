@@ -47,7 +47,7 @@ Sign-in attempts are limited per IP, 20 per hour *(config)* (`429 signin_quota`)
 
 - Asked once after the first sign-in, in an in-page sheet `account.store_reasons_*`, default off. It says that chosen and written reasons will be kept with the user's progress so they can be read again, and that turning it off deletes them.
 - Changed later in the account sheet. Turning it off deletes every stored reason at once.
-- Independent of AI consent (F1): AI consent covers sending text to the AI provider for this page session; storage consent covers keeping reasons on FinMirror's server.
+- Independent of AI consent (F1): AI consent covers sending text to the AI provider for this page session; storage consent covers keeping reasons on refina's server.
 
 ## Account sheet
 

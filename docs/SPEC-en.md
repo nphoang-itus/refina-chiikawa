@@ -1,10 +1,10 @@
-# FinMirror — Submission MVP Specification
+# refina — Submission MVP Specification
 
 **Status: Accepted scope for implementation; not a statement of implemented functionality.** This is the canonical product contract. SPEC-vi.md is its Vietnamese counterpart.
 
 ## 1. Product and user value
 
-FinMirror helps Vietnamese-speaking adult beginners learn to make investment decisions with virtual money and examine the public evidence behind investment information. Primary contest topic: AI Assistant; supporting capability: Anti-Fraud.
+refina helps Vietnamese-speaking adult beginners learn to make investment decisions with virtual money and examine the public evidence behind investment information. Primary contest topic: AI Assistant; supporting capability: Anti-Fraud.
 
 The initial audience is a beginner who already has a concrete question or intention to explore investing. A standalone app cannot assume that people confident in an exclusive tip will seek verification. Overconfidence and attraction to exclusivity are product hypotheses, not diagnoses or measured facts about victims. Do not claim that the app intercepts external chats, prevents real losses, or proves readiness to invest.
 
@@ -169,12 +169,12 @@ No background monitor. Keep local curated practice usable during AI/search outag
 - Uncertainty: “Chưa đủ bằng chứng không có nghĩa là tin sai, và cũng không có nghĩa là tin đáng tin.”
 - Incomplete: “Việc kiểm tra chưa hoàn tất. Một số nguồn chưa được truy cập; đây không phải kết luận rằng thông tin không tồn tại.”
 - Simulation: “Đây là kịch bản giả định, không phải dự báo hoặc xác suất thị trường.”
-- Disclaimer: “FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
+- Disclaimer: “refina hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
 - Consent: name the actual configured processors and external processing locations when known; explain that pasted text/reasons go to the eligible AI provider and selected keywords go to search. Never promise unverified provider terms.
 - Historical outcome: “Đây là diễn biến giá đã xảy ra của sự kiện này, không phải dự báo cho tương lai.”
 - Real event: “Sự kiện có thật, tóm tắt từ các nguồn được dẫn. Đây không phải đánh giá hay khuyến nghị về doanh nghiệp.”
 - AI lesson: “Nội dung do AI viết từ ghi chú bài học có sẵn.”
-- Mastery: “Mức nắm bài chỉ phản ánh câu trả lời của bạn trong FinMirror, không cho biết bạn đã sẵn sàng đầu tư.”
+- Mastery: “Mức nắm bài chỉ phản ánh câu trả lời của bạn trong refina, không cho biết bạn đã sẵn sàng đầu tư.”
 - Sign-in notice: what is stored, why, for how long, that reasons are stored only if turned on, how to export and delete, and that the demo's account data is deleted when the demo ends.
 
 Never use approval/safety labels, buy/sell recommendations or price targets. Fixed labels come from copy, not LLM output. Apply a recommendation filter to all generated explanations; if invalid, use a neutral fixed fallback rather than showing the original text. Confirmation colour must not make an entire message look safe.
