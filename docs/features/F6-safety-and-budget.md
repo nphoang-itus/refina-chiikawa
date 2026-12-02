@@ -1,0 +1,122 @@
+# F6 – Safety, budget and operations
+
+**SPEC:** §5 (idempotency, retention), §6, §7 · **Used by:** F1–F5
+
+## Purpose
+
+Keep an anonymous public demo safe and inside its credits: no double spending, hard caps, a kill switch, no advice wording, no unsafe fetches, no leaked text or keys, and private data that expires.
+
+## Idempotency
+
+Applies to `POST /api/practice`, `POST /api/reviews` and `POST /api/reviews/{id}/recheck`.
+
+| Rule | Behaviour |
+| --- | --- |
+| Header | `Idempotency-Key`: 16–64 characters `[A-Za-z0-9_-]`; missing or invalid → `400 idempotency_key_required` |
+| Scope | Key is unique per (session, endpoint, path id) |
+| Request digest | SHA-256 of the canonical JSON body (sorted keys; for reviews the text is normalised first) |
+| First use | Record `pending` with the digest and a start time before any provider work |
+| Same key, same digest, `done` | Return the stored response (status and body); no provider work |
+| Same key, same digest, `pending` | `409 pending`. A `pending` record older than the end-to-end deadline + 30 s *(config)* (for example after a crash or restart) is turned into a stored failure `500 interrupted`; usage reserved for it stays spent |
+| Same key, different digest | `409 idempotency_conflict` |
+| Same key after a failure | Return the stored failure; the user's explicit retry uses a new key |
+| Expiry | With the session (24 h) |
+
+The browser creates a new key for every user action (submit, recheck, get reflection) and reuses it only for automatic replays of that same action (F3 waiting state).
+
+## Usage reservation and caps
+
+Usage is counted per provider in **call units**: each LLM task, search call and fetch has a worst-case cost per call in config (for LLM tasks: max input and output tokens × price). Actual token usage is recorded when the provider reports it.
+
+1. Before an external call, atomically: check all caps including open reservations, then insert a reservation with that call's worst-case cost.
+2. After the call: settle the reservation with the actual cost when known.
+3. If the outcome is unknown (timeout after sending, connection lost), keep the worst-case cost as spent.
+4. A client disconnect does not cancel settlement: the pipeline runs as its own task, shielded from request cancellation, and settles when it finishes or times out.
+
+**SQLite access:** WAL mode, `busy_timeout` 5 s, one shared connection opened in autocommit mode, every read-check-write sequence done under one `asyncio.Lock` inside an explicit `BEGIN IMMEDIATE … COMMIT`. No network call is awaited while a transaction is open.
+
+**Review quota charging** is separate from credit: a review counts against session and IP quotas only when its report is stored (F3).
+
+| Cap *(config)* | Default | When reached |
+| --- | --- | --- |
+| Reviews per session | 5 per 24 h (rechecks count; cached reuse does not) | `429 session_quota` |
+| AI reflections per session | 20 per 24 h | Curated reflection (`ai_unavailable`) |
+| Reviews per IP | 20 per 24 h; IP stored as a salted hash | `429 ip_quota` |
+| Concurrent reviews | 2 server-wide, enforced with an in-process semaphore (one worker) | `503 busy` (`capacity`) |
+| Daily spend per provider | Set from the confirmed credit balance | `503 busy` (`budget`); practice falls back to curated |
+
+**Client IP:** behind the platform proxy or TLS terminator, the client IP comes from the forwarded header set by that proxy only (uvicorn `--proxy-headers` with `--forwarded-allow-ips` set to the proxy address *(config)*). Without a trusted proxy the socket address is used. Never trust a forwarded header from an unknown sender.
+
+## Kill switch
+
+- A flag stored in SQLite, read before every external call, disables all LLM and search calls without a redeploy. It is set and cleared with a documented server command (`ops kill-switch on|off`); the initial value may come from an environment variable at startup.
+- When on: practice returns curated reflections with `ai_unavailable`; reviews return `503 busy` (`kill_switch`); saved reports stay readable; `/healthz` still `ok`.
+
+## Recommendation filter
+
+A code module applied to every generated text shown to users (reflections, questions, explanations).
+
+- Phrase list in config, matched case-insensitively on word boundaries. Each phrase is matched with diacritics; multi-word phrases are also matched on diacritic-stripped text (single words are not, to avoid false hits). Groups: buy/sell advice (“nên mua”, “nên bán”, “khuyến nghị”, “mua vào”, “chốt lời”, “cắt lỗ”, “điểm vào”), price targets (“giá mục tiêu”, “sẽ lên”, “sẽ tăng”, “x2 tài khoản”), approval or safety wording (“an toàn”, “đáng tin cậy”, “được duyệt”, “chấp thuận”, “uy tín”), and person labels (“FOMO”, “tham lam”, “cả tin”, “bạn là người”).
+- Allowed neutral phrases (“mua lại cổ phiếu quỹ”, “mua ròng”, “bán ra”) are listed and excluded.
+- A hit replaces the whole text with its fixed fallback (`explain.<verdict>` or the curated reflection); the original is never shown or stored.
+- Fixed labels (verdicts, authorities, signals) always come from copy, never from the LLM.
+- Test sets: a positive list that must be caught and a negative list that must pass.
+
+## Provider eligibility
+
+Provider config lists `trains_on_input`. The LLM adapter refuses to send any task carrying user text (`extract`, `evidence`, `explain`, `reflect`) to a provider with `trains_on_input: true`, and there is no automatic fallback to another provider. If the eligible provider fails, the request ends as described in F2/F3.
+
+## Safe fetching
+
+| Rule | Detail |
+| --- | --- |
+| Source | Only URLs returned by search whose host is on the allowlist; never a URL pasted by the user |
+| Scheme and port | `https` only, port 443, no credentials in the URL; environment proxy settings are ignored |
+| Address | Resolve DNS, reject private, loopback, link-local, multicast and reserved addresses (IPv4 and IPv6); connect to the checked address (no second lookup) while sending the original hostname for TLS SNI, certificate verification and the `Host` header |
+| Redirects | At most 3; each target re-checked against the allowlist and address rules |
+| Limits | Connect 5 s, total 15 s per document, 5 MB HTML / 10 MB PDF *(config)*. Accepted: `text/html`, `application/pdf`, or any body starting with `%PDF-` (F4) |
+| Content | Treated as untrusted data; never executed; never shown except as code-built excerpts |
+
+## Output safety
+
+- All user input, source titles and excerpts are inserted into the page as text (`textContent`), never as HTML.
+- Security headers: `Content-Security-Policy` allowing only same-origin scripts and styles (so pages use no inline `<script>`, no `on…=` attributes and no `style=` attributes), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`.
+- POST responses carry `Cache-Control: private, no-store`.
+
+## Logging
+
+- Log per request: request ID, endpoint, status, step timings, provider, usage, error codes.
+- Never log: pasted text, reasons, claims, spans, excerpts, cookies, IPs in clear, or keys.
+- Unhandled errors return a generic error with the request ID.
+
+## Retention
+
+| Data | Kept | Removal |
+| --- | --- | --- |
+| Session, snapshots, idempotency records | 24 h *(config)* | Checked on every read (expired = not found); a bounded cleanup (at most 100 rows) runs during writes; reset deletes at once |
+| Usage counters and reservations | 30 days *(config)* | Bounded cleanup during writes; no user content |
+| Full fetched text | Only in memory during the run | — |
+
+No scheduler is required.
+
+## Secrets
+
+- Provider keys only in server environment variables or the host's secret store.
+- The repository and the submission ZIP contain only an example env file with names and no values.
+- A test scans responses and logs in the test run for configured key values.
+
+## Acceptance tests
+
+- [ ] Two concurrent requests with the same key → one provider run, the other `409 pending`.
+- [ ] A `pending` record older than its limit becomes `interrupted`; a new key works.
+- [ ] With a trusted proxy configured, two clients with different forwarded IPs get separate IP quotas; a forwarded header from an untrusted sender is ignored.
+- [ ] Same key with a different body → `409 idempotency_conflict`.
+- [ ] Two concurrent reviews when one slot of the daily cap remains → exactly one reserves and runs.
+- [ ] Provider timeout after sending → reservation kept as spent.
+- [ ] Session quota, IP quota and concurrency limit each return their status.
+- [ ] Kill switch on (set by the ops command, no restart) → no provider call in any flow; practice still completes.
+- [ ] Filter catches every phrase in the positive list (with and without diacritics) and passes every negative phrase.
+- [ ] A provider with `trains_on_input: true` is never called for `extract`/`evidence`/`explain`/`reflect`.
+- [ ] Fetcher rejects `http://`, `https://127.0.0.1`, `https://10.0.0.1`, a redirect to a private address, a non-allowlisted host and an oversize body.
+- [ ] Logs from a full test run contain none of the input fixture texts and no key values.
+- [ ] Expired snapshots return `404`; cleanup never deletes more than its bound in one write.
