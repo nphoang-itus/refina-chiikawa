@@ -27,7 +27,8 @@ flowchart LR
 | Part | Choice | Why |
 | --- | --- | --- |
 | Language and runtime | Python 3.12 | SPEC §6 |
-| Web framework | FastAPI, one uvicorn worker, Pydantic v2 | SPEC §6; one worker makes in-process locks and the concurrency semaphore correct (F6) |
+| Web framework | FastAPI, one uvicorn worker, Pydantic v2 | SPEC §6; one worker makes in-process locks, the run registry and the concurrency semaphore correct (F6) |
+| Review runs | Server-owned `asyncio` tasks; the page polls `GET /api/reviews/{id}` | Honest stage progress, survives locked screens and lost connections, no proxy timeout limit (SPEC §3.3, F3); no queue or worker process needed |
 | Settings and config | `pydantic-settings` for environment variables; `PyYAML` + Pydantic models for YAML config | Typed, validated at startup; numbers marked *(config)* in features live here |
 | Storage | SQLite through stdlib `sqlite3`, WAL, one connection, one `asyncio.Lock` | F6 atomic reservation and idempotency; queries take milliseconds; no ORM or migration tool needed |
 | LLM | Amazon Bedrock, **Nova 2 Lite** for all four tasks; low reasoning on `evidence` only | Bedrock does not train on prompts (SPEC §4.1); one model ID to verify; reasoning helps the hardest judgement (F4 step 5). Nova Pro is kept as a measured alternative on the held-out set (F7) |
@@ -98,7 +99,9 @@ backend/
     guardrails/
       recommendation_filter.py
     budget.py            reservations, caps, kill switch, semaphore
-    ops.py               CLI: `python -m app.ops kill-switch on|off|status`
+    runs.py              run registry: start, stage updates, semaphore with wait, interrupted-run recovery
+    ops.py               CLI: `python -m app.ops kill-switch on|off|status`, `usage`
+    eval.py              CLI: `python -m app.eval --cases ../eval/cases.yaml` (in-process, real providers)
   config/
     app.yaml             limits, caps, timeouts, presets, origins
     providers.yaml       LLM and search provider settings
@@ -130,8 +133,10 @@ shared/
   maths_cases.json       one maths table used by pytest and Vitest (F2)
 eval/
   cases.yaml             held-out cases (F7), labelled before tuning
-  run.py                 runs cases against a target URL, writes results
-  results/               versioned result files
+  smoke.py               1–2 live reviews through the public URL
+  results/               versioned result files written by `app.eval`
+scripts/
+  check.sh               the one pre-push check (no CI): backend + frontend lint, types, tests, API type drift
 infra/
   docker-compose.yml, Caddyfile, .env.example
 README.md, AGENTS.md
@@ -142,7 +147,7 @@ README.md, AGENTS.md
 ### 4.1 Common path
 
 1. Caddy forwards with `X-Forwarded-For`. Uvicorn runs with `--proxy-headers --forwarded-allow-ips` set to the Compose network (the app port is not published to the host, so only Caddy can reach it).
-2. Middleware assigns a request ID, checks `Origin` on `POST`/`DELETE`, sets security headers (CSP `default-src 'self'`, no inline script or style; `X-Content-Type-Options: nosniff`; `Referrer-Policy: no-referrer`) and `Cache-Control: private, no-store` on POST responses.
+2. Middleware assigns a request ID, checks `Origin` on `POST`/`DELETE`, sets security headers (CSP from F6: `script-src 'self'` strict, `style-src 'self' 'unsafe-inline'` for runtime-injected component styles; `X-Content-Type-Options: nosniff`; `Referrer-Policy: no-referrer`) and `Cache-Control: private, no-store` on API responses.
 3. Session lookup (F1): only `GET` creates a session; `POST`/`DELETE` without one get `401 no_session`.
 4. Idempotency (F6) for the three POST endpoints, before any work.
 
@@ -161,21 +166,28 @@ sequenceDiagram
     participant T as Tavily
     participant W as Sources
     B->>A: POST /api/reviews (key, text, consent)
-    A->>A: validate, quotas, same-text reuse, idempotency pending
-    A->>P: start shielded task (deadline 90 s)
+    A->>A: validate, quotas (+ running), same-text reuse, slot (wait ≤ 10 s)
+    A->>P: start run task (deadline 90 s), record running/analysing
+    A-->>B: 202 report_id
+    loop every 2 s
+        B->>A: GET /api/reviews/{id}
+        A-->>B: running + stage
+    end
     P->>L: extract
     P->>T: search (≤ 2)
-    P->>W: fetch (≤ 3 documents)
+    P->>W: fetch (≤ 3 documents, in parallel)
     P->>L: evidence (batched, low reasoning)
     P->>P: validate, verdict
     P->>L: explain (batched)
-    P->>A: report
-    A->>A: store snapshot, charge quota, idempotency done
-    A-->>B: 201 report
+    P->>A: store snapshot (done), charge quota
+    B->>A: GET /api/reviews/{id}
+    A-->>B: done + report
 ```
 
-- The pipeline runs as an `asyncio` task awaited through `asyncio.shield`, so a client disconnect cannot skip settlement or the idempotency update.
-- Concurrency: an in-process `asyncio.Semaphore(2)`; if no slot is free the request returns `503 busy (capacity)` at once.
+- Runs are `asyncio` tasks held in an in-process registry, not tied to the request. A client disconnect cannot cancel a run, its settlement or its stored result.
+- Concurrency: an in-process `asyncio.Semaphore(4)`; a new review waits up to 10 s for a slot, then gets `503 busy (capacity)`. One running review per session.
+- On startup, runs left `running` by a restart are marked `failed (interrupted)` (F6).
+- Documents are fetched in parallel with `asyncio.gather`, each with its own timeout.
 - CPU work (HTML/PDF parsing, splitting) runs in `asyncio.to_thread`.
 - Each external call goes through `budget.reserve()` → call → `budget.settle()`.
 
@@ -237,14 +249,16 @@ review:
   results_per_query: 5
   max_documents: 3
   deadline_s: 90
-  client_margin_s: 10
+  poll_interval_s: 2
+  poll_give_up_after_deadline_s: 30
+  capacity_wait_s: 10
   sentences_per_document: 150
   excerpt_max_chars: 400
   search_press_context: false
 timeouts_s: { extract: 20, evidence: 30, explain: 15, reflect: 15, search: 10, fetch_connect: 5, fetch_total: 15 }
 html: { max_bytes: 5242880 }
 pdf: { max_pages: 20, max_bytes: 10485760, min_valid_char_ratio: 0.95 }
-quotas: { window_hours: 24, reviews_per_session: 5, reflections_per_session: 20, reviews_per_ip: 20, concurrent_reviews: 2 }
+quotas: { window_hours: 24, reviews_per_session: 10, reflections_per_session: 20, reviews_per_ip: 60, concurrent_reviews: 4, running_reviews_per_session: 1 }
 signals: { max_shown: 6 }
 retention: { session_hours: 24, usage_days: 30, cleanup_batch: 100 }
 idempotency: { pending_grace_s: 30 }
@@ -269,7 +283,7 @@ llm:
 search:
   provider: tavily
   depth: basic
-  daily_cap_calls: 30
+  daily_cap_calls: 150
 ```
 
 `config/sources.yaml` follows the F4 step 4 shape. `config/filter.yaml` holds the phrase groups and allowed phrases from F6. All files are validated at startup; the app refuses to start on an invalid file.
@@ -281,10 +295,16 @@ CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);           -- sche
 CREATE TABLE sessions (
   id TEXT PRIMARY KEY,                 -- SHA-256 of the cookie token
   created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
-CREATE TABLE snapshots (
+CREATE TABLE snapshots (               -- one row per review run
   id TEXT PRIMARY KEY, session_id TEXT NOT NULL, prior_id TEXT,
-  digest TEXT NOT NULL, checked_at TEXT NOT NULL, status TEXT NOT NULL,
-  report_json TEXT NOT NULL, expires_at TEXT NOT NULL);
+  digest TEXT NOT NULL,
+  state TEXT NOT NULL,                 -- running | done | failed
+  stage TEXT,                          -- analysing | searching | reading | preparing
+  error_code TEXT, error_reason TEXT,  -- for failed runs
+  started_at TEXT NOT NULL, checked_at TEXT,
+  status TEXT,                         -- done | incomplete (report status)
+  report_json TEXT,                    -- null until done
+  expires_at TEXT NOT NULL);
 CREATE INDEX snapshots_session_digest ON snapshots (session_id, digest, checked_at);
 CREATE TABLE idempotency (
   session_id TEXT NOT NULL, endpoint TEXT NOT NULL, key TEXT NOT NULL,
@@ -317,7 +337,7 @@ CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 - Rendering is text only: JSX escaping everywhere; `dangerouslySetInnerHTML` is forbidden (lint rule). No external fonts, scripts or images, so CSP stays `default-src 'self'`.
 - `t(key, params)` reads `copy/vi.json` (bundled at build time). Every visible string comes from it; a Vitest test fails on keys used in code but missing from the file.
 - `lib/maths.ts` is pure (BigInt VND, returns in basis points, round half up) and is tested against `shared/maths_cases.json`, the same table pytest uses.
-- `api/client.ts` wraps `fetch` with idempotency keys (`crypto.randomUUID()`), the same-key replay rule (F3), `credentials: "same-origin"` and error mapping to copy keys. Request and response types come from `api/schema.d.ts`, regenerated with `pnpm gen:api` whenever the backend schema changes.
+- `api/client.ts` wraps `fetch` with idempotency keys (`crypto.randomUUID()`), `credentials: "same-origin"` and error mapping to copy keys. A `useReviewRun(id)` hook polls every 2 s, pauses on `visibilitychange` when hidden, and stops on `done` or `failed`. Request and response types come from `api/schema.d.ts`, regenerated with `pnpm gen:api` whenever the backend schema changes.
 - State (consent, pasted text, practice state) lives in React state and module variables only; nothing in `localStorage` or `sessionStorage`.
 - shadcn/ui components are copied into `components/ui/` and only those used are kept (button, sheet, accordion, badge, input, textarea, radio group, alert). Tailwind tokens define the colours; no brand assets.
 - Mobile-first layout from 360 px; touch targets ≥ 44 px.
@@ -329,10 +349,10 @@ CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 | --- | --- | --- |
 | Unit and API | `pytest`, FastAPI `TestClient`, `respx` for httpx, a fake Bedrock adapter, fixture documents | Blocked by `pytest-socket` |
 | Frontend | Vitest (maths with `shared/maths_cases.json`, copy keys, api client with mocked `fetch`), `tsc --noEmit`, ESLint | None |
-| Live smoke | `eval/run.py --smoke <url>` | Real, opt-in, spends credit |
-| Held-out evaluation | `eval/run.py --cases eval/cases.yaml <url>` | Real, opt-in, spends credit |
+| Live smoke | `eval/smoke.py <url>`: 1–2 reviews through the public URL | Real, opt-in, spends credit |
+| Held-out evaluation | `python -m app.eval --cases ../eval/cases.yaml` on the server, in-process (user quotas do not apply; usage reservations and daily caps do) | Real, opt-in, spends credit |
 
-Without CI, the developer runs `ruff format --check`, `ruff check`, `mypy` and `pytest` (backend) and `pnpm lint`, `pnpm typecheck`, `pnpm test` (frontend) before every push. Exact commands are recorded in README and AGENTS.md once the skeleton exists and they have been run.
+Without CI, every developer and agent runs `scripts/check.sh` before every push. It runs `ruff format --check`, `ruff check`, `mypy`, `pytest` (backend), `pnpm lint`, `pnpm typecheck`, `pnpm test` (frontend), and regenerates `api/schema.d.ts` from the app's OpenAPI schema to fail on any difference. Exact commands are recorded in README and AGENTS.md once the skeleton exists and they have been run.
 
 ## 10. Deployment
 
@@ -345,6 +365,9 @@ Without CI, the developer runs `ruff format --check`, `ruff check`, `mypy` and `
 | Image | Multi-stage `backend/Dockerfile` (build context: repo root): stage 1 `node` + `pnpm build` → `frontend/dist`; stage 2 Python 3.12 slim with `uv sync --frozen`, copies the app and `dist/` |
 | Memory | Add 2 GB swap on the instance so the frontend build does not run out of memory |
 | Restart | `restart: unless-stopped` for both |
+| Logs | Docker `json-file` driver with `max-size: 10m`, `max-file: 3` for both services, so logs cannot fill the disk |
+| Alerts | Lightsail metric alarm on the instance status check, notifying the team by email; an external check of `/healthz` before and during judging |
+| Certificate | Issued at the first deploy and kept in the `caddy_data` volume; never delete that volume, to stay clear of certificate rate limits near submission |
 | Secrets | `infra/.env` on the server, mode 600, never committed; `infra/.env.example` lists names only |
 | Deploy | On the server: `git pull`, then `docker compose up -d --build` in `infra/` |
 | Health | `curl https://<host>/healthz` |
@@ -366,9 +389,9 @@ Cost guard outside the app: an AWS Budgets alert on the account for Bedrock and 
 
 | Threat | Control |
 | --- | --- |
-| Cost abuse | Session, IP and global caps; atomic reservation; concurrency limit; kill switch; Budgets alert |
+| Cost abuse | Session, IP and global caps; one running review per session; atomic reservation; concurrency limit; kill switch; Budgets alert |
 | SSRF | Allowlist-only fetch, IP checks, pinned connections, re-checked redirects, size and time limits |
-| XSS | `textContent` rendering only; strict CSP; no LLM HTML |
+| XSS | Text-only rendering (JSX escaping, no `dangerouslySetInnerHTML`); CSP with strict `script-src 'self'`; no LLM HTML |
 | Prompt injection from sources | Source text wrapped as data; outputs validated against schemas, sentence ids and spans; verdicts by code |
 | Cross-session access | Session-scoped queries; `404` for foreign IDs |
 | CSRF | `Origin` check on state-changing requests; `SameSite=Lax` cookie |

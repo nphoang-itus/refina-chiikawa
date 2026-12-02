@@ -53,7 +53,7 @@ Mất AI vẫn tính được và có phản hồi soạn sẵn, ghi “Phản h
 
 1. Nhận 20–3.000 ký tự sau trim; từ chối quá dài, không cắt ngầm. Chỉ có URL thì báo “Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.” Hỗ trợ đầu vào tiếng Việt; ngôn ngữ khác nhận thông báo ngoài phạm vi. Nêu phạm vi trước khi gửi.
 2. Xin đồng ý xử lý AI ngắn gọn trước lần gọi ngoài đầu tiên, không chặn thực hành cục bộ. Chưa đồng ý thì không gửi text ra ngoài.
-3. Tiến trình trung thực: phân tích, tìm nguồn công khai, đọc bằng chứng, tạo kết quả. HTTP request có thời hạn và loading không xác định phần trăm là đủ; có thể liệt kê các bước để mô tả quy trình nhưng không hiện là đã xong nếu server chưa báo. Cấm timer giả. Chặn gửi lặp.
+3. Tiến trình trung thực: phân tích, tìm nguồn công khai, đọc bằng chứng, tạo kết quả. Gửi đi sẽ bắt đầu một lượt chạy có giới hạn trên server và trả về ngay; trang hỏi lại trạng thái và chỉ hiện bước mà server báo. Cấm timer giả. Lượt chạy vẫn tiếp tục khi người dùng đóng trang, khoá màn hình hoặc mất mạng; quay lại thì tiếp tục theo dõi. Chặn gửi lặp; mỗi phiên chỉ một lượt kiểm tra đang chạy.
 4. Tóm tắt dễ hiểu, kết quả từng claim, ý kiến/dự đoán, đoạn thuyết phục, thời điểm và phạm vi. Mở evidence dưới từng claim. Không có Fact kiểm tra được thì report nói rõ và vẫn hiện ý kiến, dự đoán, dấu hiệu. Không bắt trả lời phản chiếu để xem kết quả.
 5. Cho mở nguồn, kiểm tra lại (lượt mới; cũng là cách thử lại khi chưa hoàn tất), tùy chọn thực hành hoặc kết thúc. Không tự theo dõi tương lai.
 
@@ -111,9 +111,9 @@ Cho câu hỏi tùy chọn về hệ quả nếu tin sai. Không xin tài liệu
 | GET /healthz | Chỉ sức khỏe dịch vụ/lưu trữ; không gọi ngoài hoặc tiêu credit |
 | GET /api/scenarios | Hai tình huống, lựa chọn, giả định và copy; không secrets |
 | POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; có Idempotency-Key; server tính và trả hệ quả, phản chiếu, `reflection_mode: ai/curated/none` (`none` khi không có lý do) |
-| POST /api/reviews | text, ai_consent; có Idempotency-Key; HTTP đồng bộ giới hạn thời gian, trả report ID hoặc lỗi rõ validation/busy/incomplete |
-| GET /api/reviews/{id} | Chỉ snapshot thuộc phiên hiện tại |
-| POST /api/reviews/{id}/recheck | Text gốc, ai_consent và Idempotency-Key; kiểm tra mới theo budget; ID mới liên kết bản trước |
+| POST /api/reviews | text, ai_consent; có Idempotency-Key; bắt đầu lượt chạy có giới hạn và trả report ID ngay (202), hoặc lỗi rõ validation/quota/busy |
+| GET /api/reviews/{id} | Chỉ thuộc phiên hiện tại: bước đang chạy khi chưa xong, sau đó là snapshot đã lưu hoặc lỗi có cấu trúc |
+| POST /api/reviews/{id}/recheck | Text gốc, ai_consent và Idempotency-Key; bắt đầu lượt mới theo cùng budget; ID mới liên kết bản trước |
 | DELETE /api/session | Xoá snapshot riêng của phiên và reset trạng thái thực hành cục bộ |
 
 Phiên ngẫu nhiên do server cấp, cookie HttpOnly/Secure/SameSite; không có tài khoản danh tính. Endpoint thay đổi dữ liệu kiểm tra origin. POST response private/no-store. Biết ID cũng không đọc được report phiên khác. Reset đồng thời xoá trạng thái trình duyệt liên quan.
@@ -128,11 +128,11 @@ Fallback kho tài liệu tuyển chọn phải nêu số tài liệu, ngày ch�
 
 ## 6. Kiến trúc và vận hành
 
-Python 3.12, FastAPI, một uvicorn worker phục vụ API cùng HTML/CSS/JS mới trên một HTTPS origin. SQLite trên ổ bền đã xác minh giữ snapshot riêng, chống gửi lặp và budget chung. Không cần Postgres, scheduler, host frontend riêng hoặc framework build frontend. Chỉ chọn host sau khi kiểm tra quyền, chi phí, HTTPS, secrets và ổ bền. Kiểm tra cả timeout platform/proxy: nếu không chịu được lượt 90 giây mặc định thì hạ deadline backend thấp hơn timeout, chừa thời gian trả kết quả; thử yêu cầu chậm, không chỉ health. Client ngắt kết nối không được bỏ qua đối soát budget hoặc chống gửi lặp.
+Python 3.12, FastAPI, một uvicorn worker phục vụ API cùng bản build frontend tĩnh trên một HTTPS origin. SQLite trên ổ bền đã xác minh giữ snapshot riêng, chống gửi lặp và budget chung. Không cần Postgres, scheduler, hàng đợi tác vụ hoặc host frontend riêng. Chỉ chọn host sau khi kiểm tra quyền, chi phí, HTTPS, secrets và ổ bền. Lượt kiểm tra thuộc về server, không thuộc HTTP request, nên timeout proxy hoặc client ngắt kết nối không cắt ngang lượt chạy và không bỏ qua đối soát budget hoặc chống gửi lặp; lượt bị gián đoạn do khởi động lại kết thúc bằng lỗi có cấu trúc. Thử một lượt chạy sát deadline, không chỉ health.
 
 Một LLM đủ điều kiện và một search provider qua adapter backend nhỏ; prompt có phiên bản, structured output được validate. Kiểm tra ID model/provider bằng lệnh gọi thật trước khi dựa vào. Không cần sampling parameters. Copy UI tập trung trong một file copy tiếng Việt. Không dùng thương hiệu MoMo.
 
-Keys chỉ trên server. Trước gọi ngoài, giữ chỗ mức dùng tối đa có cấu hình bằng thao tác SQLite nguyên tử; đối soát sau và giữ phần dự phòng thận trọng nếu chưa rõ kết quả. Cap toàn hệ thống/theo phiên, giới hạn đồng thời và IP chống lạm dụng ẩn danh. Mặc định (config): mỗi phiên 5 lượt kiểm tra và 20 phản chiếu AI trong 24 giờ; mỗi IP 20 lượt kiểm tra trong 24 giờ; tối đa 2 lượt kiểm tra chạy cùng lúc; cap chi tiêu theo ngày cho mỗi provider. Có công tắc tắt khẩn cấp phía server, tắt AI và search không cần deploy lại: thực hành chuyển sang phản chiếu soạn sẵn, kiểm tra text trả busy. Không thêm dịch vụ tính phí, thẻ hoặc chi ngoài credit khi chưa được chủ dự án cho phép. Trial ẩn danh không loại bỏ kiểm soát chi phí.
+Keys chỉ trên server. Trước gọi ngoài, giữ chỗ mức dùng tối đa có cấu hình bằng thao tác SQLite nguyên tử; đối soát sau và giữ phần dự phòng thận trọng nếu chưa rõ kết quả. Cap toàn hệ thống/theo phiên, giới hạn đồng thời và IP chống lạm dụng ẩn danh. Mặc định (config): mỗi phiên 10 lượt kiểm tra và 20 phản chiếu AI trong 24 giờ; mỗi IP 60 lượt kiểm tra trong 24 giờ (nhiều người cùng mạng văn phòng hoặc sự kiện dùng chung IP); tối đa 4 lượt kiểm tra chạy cùng lúc, lượt mới chờ tối đa 10 giây để có chỗ; 150 lượt search mỗi ngày; cap chi tiêu theo ngày cho mỗi provider. Có công tắc tắt khẩn cấp phía server, tắt AI và search không cần deploy lại: thực hành chuyển sang phản chiếu soạn sẵn, kiểm tra text trả busy. Không thêm dịch vụ tính phí, thẻ hoặc chi ngoài credit khi chưa được chủ dự án cho phép. Trial ẩn danh không loại bỏ kiểm soát chi phí.
 
 Chỉ fetch nguồn HTTPS trong allowlist từ search. Kiểm tra IP công khai và từng redirect, chặn credentials/cổng lạ, kiểm tra DNS/địa chỉ, giới hạn kích thước/thời gian; chặn private/link-local/loopback. PDF có text từ nguồn allowlist được đọc trong giới hạn trang và dung lượng (mặc định 20 trang, 10 MB); PDF không có lớp text được ghi là không đọc được, không phải bằng chứng. Không fetch URL tùy ý được dán. Nội dung nguồn là dữ liệu không tin cậy, không phải chỉ thị tool; escape nội dung hiển thị. Không hiển thị HTML LLM chưa validate.
 

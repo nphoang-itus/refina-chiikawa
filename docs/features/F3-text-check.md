@@ -16,11 +16,21 @@ Let a user paste a message about an investment, see which statements were checke
 | URL only | If the trimmed text is one or more URLs and nothing else: `check.url_only`: “Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.” URLs inside longer text are kept as text and never fetched |
 | Submit | `check.submit`: “Kiểm tra”. Opens the consent sheet first if needed (F1). Disabled while a request is in flight |
 
+## Run model
+
+A check is a bounded server-side run that the page follows by polling (SPEC §3.3, §5):
+
+1. `POST /api/reviews` validates, checks consent and quotas, and either reuses a same-text snapshot or starts a run; it answers at once.
+2. The run continues on the server whether or not the page stays open (F4, F6). Its deadline is 90 s *(config)*.
+3. The page polls `GET /api/reviews/{id}` every 2 s *(config)* and shows the stage the server reports. When the run ends, the same response carries the report or the failure.
+
+The report ID is put in the URL (`#/report/<id>`), so a reload, a locked screen or a lost connection only pauses polling; it resumes when the page is visible again.
+
 ## Waiting state
 
-- One `POST /api/reviews` request; the screen shows an indeterminate indicator and `check.waiting`.
-- The steps may be listed as a description (`check.steps`: “Phân tích nội dung → Tìm nguồn công khai → Đọc bằng chứng → Tổng hợp kết quả”) but are never ticked off; there is no per-step progress from the server.
-- Client timeout = backend deadline + 10 s *(config)*. On client timeout the browser re-sends the **same** request with the **same** idempotency key once: if the server finished, it returns the stored result without new provider work; if still pending, it returns `409 pending` and the screen shows `check.still_running` with a manual “Thử tải lại kết quả” button that repeats the same-key request.
+- The screen shows the four stages as a list (`stage.analysing` “Phân tích nội dung”, `stage.searching` “Tìm nguồn công khai”, `stage.reading` “Đọc bằng chứng”, `stage.preparing` “Tổng hợp kết quả”). A stage is marked active or done **only** from the `stage` the server returns; nothing is animated on a timer.
+- If polling sees no end after deadline + 30 s *(config)*, the page shows `check.still_running` with a “Tải lại kết quả” button; the server marks such runs `interrupted` (F6).
+- Polling pauses while the page is hidden (`visibilitychange`) and resumes on return.
 
 ## Text normalisation and digest
 
@@ -28,7 +38,7 @@ Let a user paste a message about an investment, see which statements were checke
 
 ## Same text in the same session
 
-Validation and consent are checked first. Then, if the session already has an unexpired snapshot with the same digest, `POST /api/reviews` returns the most recent such snapshot (including one created by a recheck) with `source_mode = cache`, its original `checked_at`, and `reused: true`. No provider work, no quota use. Only an explicit recheck runs again.
+Validation and consent are checked first. Then, if the session already has an unexpired snapshot with the same digest, `POST /api/reviews` returns the most recent one (including one created by a recheck) with `reused: true`: a finished one is shown with `source_mode = cache` and its original `checked_at`; a running one is simply followed. No provider work, no quota use. Only an explicit recheck runs again.
 
 ## API
 
@@ -40,22 +50,37 @@ Validation and consent are checked first. Then, if the session already has an un
 
 | Outcome | Status | Body |
 | --- | --- | --- |
-| Report produced (done or incomplete) | `201` (`200` when `reused`) | `{ "report_id": "...", "reused": false, "report": { ... } }` |
+| Run started | `202` | `{ "report_id": "...", "reused": false, "state": "running", "stage": "analysing" }` |
+| Same text reused | `200` | `{ "report_id": "...", "reused": true, "state": "done" or "running" }` |
 | Too short / too long / URL only | `422` | `too_short` · `too_long` · `url_only` |
 | No consent | `422` | `consent_required` |
-| Not Vietnamese (from extraction, F4) | `422` | `out_of_scope_language`, shown as `check.out_of_scope_language`: “Bản này chỉ hỗ trợ nội dung tiếng Việt.” No report; no review is charged |
 | Session or IP quota reached | `429` | `session_quota` · `ip_quota` |
-| Kill switch, concurrency limit or daily cap before extraction; extraction failed | `503` | `busy` with `reason`: `kill_switch` · `capacity` · `budget` · `ai_unavailable` |
-| Kill switch or cap reached after extraction | `201` | Report with `status = incomplete` and limitation `budget_reached` (F4) |
-
-Shared errors (`400`, `401`, `403`) are listed in the features README.
-
-**Charging:** a review counts against the session and IP quotas only when a report is stored (a `201` from `/api/reviews` or `/recheck`). `422`, `429`, `503` and cache reuse are not counted. Credit spent on provider calls is accounted separately by the usage reservation (F6).
+| A review of this session is already running | `409` | `review_running` |
+| Kill switch, daily cap, or no run slot free within 10 s *(config)* | `503` | `busy` with `reason`: `kill_switch` · `budget` · `capacity` |
 | Idempotency conflict / pending | `409` | `idempotency_conflict` · `pending` |
 
-A `503 busy` has no report and is shown as `check.busy`: “Hệ thống đang bận hoặc tạm dừng AI. Bạn chưa bị tính lượt; hãy thử lại sau.” It must look different from a finished report whose claims are “Chưa đủ bằng chứng”.
+Shared errors (`400`, `401`, `403`) are listed in the features README. A repeated request with the same key and body returns the first response (F6).
 
-`GET /api/reviews/{id}` → the snapshot if it belongs to the caller's session and has not expired; otherwise `404` (never `403`, so IDs of other sessions are not confirmed).
+`GET /api/reviews/{id}` (session-owned, unexpired; otherwise `404`, never `403`, so IDs of other sessions are not confirmed):
+
+| `state` | Body |
+| --- | --- |
+| `running` | `{ "state": "running", "stage": "analysing | searching | reading | preparing" }` |
+| `done` | `{ "state": "done", "report": { ... } }`; the report's own `status` is `done` or `incomplete` |
+| `failed` | `{ "state": "failed", "error": { "code": "...", "reason": "...", "message_key": "..." } }`, no report |
+
+Failure codes of a run (no report is stored and no review is charged):
+
+| Code | When | Shown as |
+| --- | --- | --- |
+| `out_of_scope_language` | Extraction says the text is not Vietnamese (F4) | `check.out_of_scope_language`: “Bản này chỉ hỗ trợ nội dung tiếng Việt.” |
+| `busy` (`ai_unavailable`) | Extraction failed: provider error, timeout or invalid output after one retry | `check.busy` |
+| `busy` (`kill_switch`, `budget`) | Kill switch or cap reached before extraction finished | `check.busy` |
+| `interrupted` | The server restarted or the run passed its deadline without ending (F6) | `check.interrupted`: “Lượt kiểm tra bị gián đoạn. Bạn chưa bị tính lượt; hãy thử lại.” |
+
+`check.busy`: “Hệ thống đang bận hoặc tạm dừng AI. Bạn chưa bị tính lượt; hãy thử lại sau.” A busy or failed run must look different from a finished report whose claims are “Chưa đủ bằng chứng”. If the kill switch or a cap trips **after** extraction, the run still finishes as a report with `status = incomplete` and limitation `budget_reached` (F4).
+
+**Charging:** a review counts against the session and IP quotas only when its report is stored (`state = done`). Quota checks at submission count finished reviews plus the running one, so starting runs cannot exceed the cap. Rejections, failed runs and same-text reuse are not counted. Credit spent on provider calls is accounted separately by the usage reservation (F6).
 
 `POST /api/reviews/{id}/recheck` (requires `Idempotency-Key`)
 
@@ -64,7 +89,7 @@ A `503 busy` has no report and is shown as `check.busy`: “Hệ thống đang b
 ```
 
 - `digest(text)` must equal the prior snapshot's digest, else `409 text_mismatch` with `check.text_changed`: “Nội dung đã thay đổi. Hãy dùng Kiểm tra để tạo lượt mới.”
-- Runs the full pipeline fresh (no same-session reuse), with the same quotas, and stores a new snapshot with `prior_id` set. The prior snapshot is unchanged.
+- Starts a fresh run (no same-session reuse) with the same checks and responses as `POST /api/reviews` (`202` with a new `report_id`); the new snapshot has `prior_id` set. The prior snapshot is unchanged.
 - If the browser no longer has the text (after reload), the recheck button opens the text box with `check.paste_again`: “Hãy dán lại nội dung gốc để kiểm tra lại.”
 
 ## Report
@@ -127,24 +152,27 @@ If extraction finds no Fact, the report has `coverage = complete`, the summary k
 
 | Case | Behaviour |
 | --- | --- |
-| Double tap on submit | Button disabled after the first tap; a second request with the same key would return `409 pending` |
-| Network drop after submit | Same-key retry as in “Waiting state”; never a new key automatically |
+| Double tap on submit | Button disabled after the first tap; a second request with the same key returns the first response |
+| Second submit while a run is going | `409 review_running`; the page follows the running one |
+| Network drop or locked screen while waiting | Polling resumes on return; the run is unaffected |
 | Report ID from another session | `404` |
 | Report expired | `404`; the UI shows `check.expired` and offers a new check |
-| Recheck while a recheck is pending | `409 pending` |
 
 ## Acceptance tests
 
 - [ ] 19 characters → `422 too_short`; 3,001 → `too_long`; text is never truncated.
 - [ ] A bare URL → `url_only`; a URL inside longer text is not fetched (mock fetcher asserts no call).
-- [ ] Same text twice in a session → second response `reused: true`, `source_mode = cache`, no provider calls.
+- [ ] `POST` returns `202` within 1 s with mocked providers that take 20 s; polling shows `analysing` → … → `done`.
+- [ ] Stages shown are only those returned by the server (no timer in the client code).
+- [ ] Closing the client connection right after `202` does not stop the run; the report is readable later.
+- [ ] Same text twice in a session → second response `reused: true`, no provider calls; a finished one shows `source_mode = cache`.
 - [ ] Recheck with changed text → `409 text_mismatch`; with the same text → new ID, `prior_id` set, old snapshot unchanged.
 - [ ] Another session's report ID → `404`.
-- [ ] Mocked extraction failure → `503 busy` with no report and no review charged; mocked search failure after extraction → report with `status = incomplete`.
+- [ ] Mocked extraction failure → `state = failed`, `busy (ai_unavailable)`, no review charged; mocked search failure after extraction → report with `status = incomplete`.
 - [ ] Daily cap reached after extraction → report with limitation `budget_reached`.
-- [ ] Mocked `extract` returning `language = en` → `422 out_of_scope_language`, no review charged.
+- [ ] Mocked `extract` returning `language = en` → `failed` with `out_of_scope_language`, no review charged.
+- [ ] A second `POST` while a run is going → `409 review_running`; quota counts the running review.
 - [ ] The result screen shows the scope note.
-- [ ] Same idempotency key after the request finished returns the stored report without provider calls.
 - [ ] No Fact in the input → `summary.no_facts`, opinions and signals still shown.
 - [ ] Rendering a source title containing `<script>` shows it as text.
 - [ ] The summary contains no LLM-generated text (asserted from the report structure).

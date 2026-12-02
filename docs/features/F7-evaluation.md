@@ -11,8 +11,8 @@ Show, with honest numbers, that the release does what SPEC §8 requires: mocked 
 | Layer | Providers | When | Spends credit |
 | --- | --- | --- | --- |
 | Unit and integration | Mocked LLM, search and fetcher; fixed documents | Every change | No |
-| Live smoke | Real eligible LLM, real search, real fetch, from the deployed runtime | Opt-in, after each deploy | Yes, within caps |
-| Held-out evaluation | Real providers, fixed case set | Before tuning and once on the final configuration | Yes, within caps |
+| Live smoke | Real eligible LLM, real search, real fetch, through the public URL (1–2 reviews) | Opt-in, after each deploy | Yes, within caps |
+| Held-out evaluation | Real providers, fixed case set, run **in-process** on the server by a CLI command (not through the public API, so user quotas do not block it; usage reservations and daily caps still apply) | Before tuning and once on the final configuration | Yes, within caps |
 
 Mocked tests never open a network connection; a guard in the test setup fails any test that tries.
 
@@ -24,7 +24,7 @@ One synthetic, public input (no personal data) run against the public HTTPS depl
 - [ ] A review completes with real extraction, a real search, at least one fetched allowlisted primary source (HTML or text PDF) and an excerpt that is found in that source when opened by hand (equal after whitespace normalisation).
 - [ ] For each primary source domain on the allowlist, record whether the deployed runtime can find and read it, and whether its disclosures are HTML, text PDF, scanned PDF or script-rendered (SPEC §9 item 2). Unreadable domains are removed from the allowlist or reported as a blocker.
 - [ ] A practice reflection returns `reflection_mode = ai`.
-- [ ] A slow request near the deadline returns a report or a structured error, not a proxy error page.
+- [ ] A run near the deadline ends as a report (`incomplete` if needed) or a structured failure, and polling shows it.
 
 Results (date, provider, model, outcome, latency) are recorded in the project docs, not in SPEC.
 

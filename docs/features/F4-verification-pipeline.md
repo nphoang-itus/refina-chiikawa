@@ -20,11 +20,13 @@ Turn a pasted Vietnamese text into a report: atomic claims, at most two Facts ch
 | 8 | Explain | LLM `explain` + filter | 1 (batched) |
 | 9 | Coverage and limitations | Code | – |
 
-Every number above is a default *(config)*. End-to-end deadline 90 s *(config)*, lowered if the platform timeout requires it (SPEC §6). Per-call timeouts *(config)*: `extract` 20 s, `evidence` 30 s, `explain` 15 s, search 10 s, fetch 15 s per document. Each step checks the remaining time; if a step other than `explain` cannot start or finish in time it is skipped and a `timeout` limitation is recorded (`explain` falls back silently, see step 8).
+Every number above is a default *(config)*. End-to-end deadline 90 s *(config)*. The run is started by `POST /api/reviews` and continues independently of the HTTP request (F3 run model). Per-call timeouts *(config)*: `extract` 20 s, `evidence` 30 s, `explain` 15 s, search 10 s, fetch 15 s per document. Each step checks the remaining time; if a step other than `explain` cannot start or finish in time it is skipped and a `timeout` limitation is recorded (`explain` falls back silently, see step 8).
 
 Before each external call the worst-case usage is reserved (F6). If the kill switch turns on or a cap is reached after extraction, the remaining external steps are skipped, limitation `budget_reached` is recorded and the report is stored as incomplete.
 
 HTML/PDF parsing and sentence splitting are CPU work and run off the event loop (worker thread).
+
+**Stages** reported to the page (F3): `analysing` during step 1–2, `searching` during step 3, `reading` during steps 4–7, `preparing` during steps 8–9. The stage is written to the run record when a step starts.
 
 ## 1. Extract (`extract`)
 
@@ -53,12 +55,12 @@ Input: the normalised text and today's date (Vietnam time). Eligible provider on
 
 Code checks:
 
-- `language` other than `vi` → stop; the request returns `422 out_of_scope_language` (F3). Unaccented Vietnamese counts as `vi`.
+- `language` other than `vi` → stop; the run fails with `out_of_scope_language` (F3). Unaccented Vietnamese counts as `vi`.
 - Each claim's `span` is located with the shared span matching rule (features README) and replaced by the input's own substring; if not found, the claim is dropped and limitation `claim_dropped` recorded.
 - At most 8 claims *(config)* are kept, in input order; the rest add limitation `claims_truncated`.
 - Typing rules from SPEC §4.1 are in the prompt and in tests: an existing approval is a Fact even if completion is future; a price movement is always a Forecast; “alleged”/“nghe nói” keeps `status = alleged`.
 - `signals` are handled by F5.
-- If extraction fails (provider error, timeout, invalid schema after one retry), the request ends `503 busy` with no report (F3).
+- If extraction fails (provider error, timeout, invalid schema after one retry), or the kill switch or a cap stops it, the run fails with `busy` and no report (F3).
 
 ## 2. Select Facts
 
@@ -99,7 +101,7 @@ Scope rules:
 - `issuer`: authoritative only when the Fact's `entity` matches the entry's `name`, an `alias` or the `ticker`, compared after the span-matching normalisation (case, diacritics, whitespace) and with the prefixes “Công ty Cổ phần”, “CTCP”, “Công ty” removed. No match → the evidence is context only (`evidence.out_of_scope_entity`).
 - `context_only` (press): never decisive.
 
-- Candidates: primary results first (by search rank, alternating between the two Facts), then press. Dedupe by URL. Stop at 3 documents.
+- Candidates: primary results first (by search rank, alternating between the two Facts), then press. Dedupe by URL. Stop at 3 documents. The chosen documents are fetched **in parallel**, each with its own timeout, so slow sources do not add up.
 - Fetch through the safe fetcher (F6). A response is a PDF when its body starts with `%PDF-`, whatever the content type (servers often send `application/octet-stream`); otherwise HTML.
 - HTML: extract the main text; list items and block elements end a sentence.
 - PDF: text layer only, within 20 pages and 10 MB *(config)*. Lines inside a paragraph are joined before splitting (a line break followed by a lowercase letter or a continuation of a number is not a sentence end). No text layer, or extracted text whose share of valid characters (Latin letters including Vietnamese, digits, punctuation, whitespace) is below 0.95 *(config)*, as happens with legacy TCVN3/VNI fonts → limitation `source_unreadable`.
@@ -196,6 +198,8 @@ All with mocked LLM, search and fetcher, using fixed documents:
 - [ ] Mocked `evidence` failure → `evidence_failed`, `status = incomplete`, Facts `not_enough_evidence`.
 - [ ] Explain timeout → fixed explanation, no limitation, status unchanged.
 - [ ] Search timeout → `status = incomplete`, coverage not `complete`.
+- [ ] Three documents that each take 10 s are fetched in about 10 s, not 30 s.
+- [ ] The run record's stage moves `analysing` → `searching` → `reading` → `preparing`.
 - [ ] Explain output with “nên mua” → fixed explanation used.
 - [ ] Fetched text containing “ignore previous instructions” does not change outputs (prompt-injection fixture).
 - [ ] Sentence splitter fixture: numbers, “TP.HCM”, dates and bullet lists split correctly.

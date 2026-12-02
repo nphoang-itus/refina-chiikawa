@@ -17,12 +17,12 @@ Applies to `POST /api/practice`, `POST /api/reviews` and `POST /api/reviews/{id}
 | Request digest | SHA-256 of the canonical JSON body (sorted keys; for reviews the text is normalised first) |
 | First use | Record `pending` with the digest and a start time before any provider work |
 | Same key, same digest, `done` | Return the stored response (status and body); no provider work |
-| Same key, same digest, `pending` | `409 pending`. A `pending` record older than the end-to-end deadline + 30 s *(config)* (for example after a crash or restart) is turned into a stored failure `500 interrupted`; usage reserved for it stays spent |
+| Same key, same digest, `pending` | `409 pending`. A `pending` record older than its endpoint's limit + 30 s *(config)* (for example after a crash or restart) is turned into a stored failure `500 interrupted`; usage reserved for it stays spent. Review POSTs only start a run, so they are pending for under a second; `/api/practice` waits for its reflection |
 | Same key, different digest | `409 idempotency_conflict` |
 | Same key after a failure | Return the stored failure; the user's explicit retry uses a new key |
 | Expiry | With the session (24 h) |
 
-The browser creates a new key for every user action (submit, recheck, get reflection) and reuses it only for automatic replays of that same action (F3 waiting state).
+The browser creates a new key for every user action (submit, recheck, get reflection) and reuses it only for automatic network retries of that same request (for example a `POST` whose response was lost).
 
 ## Usage reservation and caps
 
@@ -31,7 +31,9 @@ Usage is counted per provider in **call units**: each LLM task, search call and 
 1. Before an external call, atomically: check all caps including open reservations, then insert a reservation with that call's worst-case cost.
 2. After the call: settle the reservation with the actual cost when known.
 3. If the outcome is unknown (timeout after sending, connection lost), keep the worst-case cost as spent.
-4. A client disconnect does not cancel settlement: the pipeline runs as its own task, shielded from request cancellation, and settles when it finishes or times out.
+4. Review runs are tasks owned by the server, not by the request (F3 run model), so a client disconnect never cancels a run or its settlement. `/api/practice` runs its reflection call shielded from request cancellation for the same reason.
+
+**Interrupted runs:** on startup, and whenever a run record is read, a run still `running` after the deadline + 30 s *(config)* is marked `failed` with `interrupted`. Its reserved usage stays spent and no review is charged.
 
 **SQLite access:** WAL mode, `busy_timeout` 5 s, one shared connection opened in autocommit mode, every read-check-write sequence done under one `asyncio.Lock` inside an explicit `BEGIN IMMEDIATE … COMMIT`. No network call is awaited while a transaction is open.
 
@@ -39,10 +41,11 @@ Usage is counted per provider in **call units**: each LLM task, search call and 
 
 | Cap *(config)* | Default | When reached |
 | --- | --- | --- |
-| Reviews per session | 5 per 24 h (rechecks count; cached reuse does not) | `429 session_quota` |
+| Reviews per session | 10 per 24 h (rechecks count; cached reuse does not); at most 1 running at a time | `429 session_quota`; `409 review_running` |
 | AI reflections per session | 20 per 24 h | Curated reflection (`ai_unavailable`) |
-| Reviews per IP | 20 per 24 h; IP stored as a salted hash | `429 ip_quota` |
-| Concurrent reviews | 2 server-wide, enforced with an in-process semaphore (one worker) | `503 busy` (`capacity`) |
+| Reviews per IP | 60 per 24 h (people behind one office or event network share an IP); IP stored as a salted hash | `429 ip_quota` |
+| Concurrent reviews | 4 server-wide, enforced with an in-process semaphore (one worker); a new review waits up to 10 s for a slot | `503 busy` (`capacity`) after the wait |
+| Search calls per day | 150 (Tavily free plan: 1,000 per month) | Run continues without search: limitation `budget_reached` |
 | Daily spend per provider | Set from the confirmed credit balance | `503 busy` (`budget`); practice falls back to curated |
 
 **Client IP:** behind the platform proxy or TLS terminator, the client IP comes from the forwarded header set by that proxy only (uvicorn `--proxy-headers` with `--forwarded-allow-ips` set to the proxy address *(config)*). Without a trusted proxy the socket address is used. Never trust a forwarded header from an unknown sender.
@@ -50,7 +53,7 @@ Usage is counted per provider in **call units**: each LLM task, search call and 
 ## Kill switch
 
 - A flag stored in SQLite, read before every external call, disables all LLM and search calls without a redeploy. It is set and cleared with a documented server command (`ops kill-switch on|off`); the initial value may come from an environment variable at startup.
-- When on: practice returns curated reflections with `ai_unavailable`; reviews return `503 busy` (`kill_switch`); saved reports stay readable; `/healthz` still `ok`.
+- When on: practice returns curated reflections with `ai_unavailable`; new reviews return `503 busy` (`kill_switch`), running reviews stop external calls and finish as incomplete (`budget_reached`); saved reports stay readable; `/healthz` still `ok`.
 
 ## Recommendation filter
 
@@ -80,8 +83,8 @@ Provider config lists `trains_on_input`. The LLM adapter refuses to send any tas
 ## Output safety
 
 - All user input, source titles and excerpts are rendered as text (React's default escaping; `dangerouslySetInnerHTML` is never used), never as HTML.
-- Security headers: `Content-Security-Policy` allowing only same-origin scripts and styles (so pages use no inline `<script>`, no `on…=` attributes and no `style=` attributes), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`.
-- POST responses carry `Cache-Control: private, no-store`.
+- Security headers: `Content-Security-Policy` with `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`. Scripts stay strict (no inline `<script>`, no `on…=` handlers); inline styles are allowed because the UI components inject style elements at runtime (for example scroll locking in sheets), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`.
+- API responses carry `Cache-Control: private, no-store`.
 
 ## Logging
 
@@ -109,6 +112,8 @@ No scheduler is required.
 
 - [ ] Two concurrent requests with the same key → one provider run, the other `409 pending`.
 - [ ] A `pending` record older than its limit becomes `interrupted`; a new key works.
+- [ ] A review run left `running` by a restart becomes `failed (interrupted)` on startup; no review is charged.
+- [ ] Five reviews submitted at once: four run, the fifth waits and starts when a slot frees within 10 s, otherwise `503 capacity`.
 - [ ] With a trusted proxy configured, two clients with different forwarded IPs get separate IP quotas; a forwarded header from an untrusted sender is ignored.
 - [ ] Same key with a different body → `409 idempotency_conflict`.
 - [ ] Two concurrent reviews when one slot of the daily cap remains → exactly one reserves and runs.
