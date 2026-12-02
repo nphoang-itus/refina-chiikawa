@@ -16,6 +16,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Practice */
+        post: operations["practice_api_practice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/scenarios": {
         parameters: {
             query?: never;
@@ -65,6 +82,13 @@ export interface components {
             /** Max Vnd */
             max_vnd: number;
         };
+        /** ConsequencesOut */
+        ConsequencesOut: {
+            /** Allocation Pct */
+            allocation_pct: number;
+            favourable: components["schemas"]["OutcomeOut"];
+            adverse: components["schemas"]["OutcomeOut"];
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /** Code */
@@ -89,6 +113,8 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** @enum {string} */
+        FallbackReason: "no_consent" | "ai_unavailable" | "invalid_output";
         /** HealthStatus */
         HealthStatus: {
             /**
@@ -104,12 +130,66 @@ export interface components {
              */
             db: "ok";
         };
+        /** OutcomeOut */
+        OutcomeOut: {
+            /** Return */
+            return: number;
+            /** Allocated Vnd */
+            allocated_vnd: number;
+            /** Total Vnd */
+            total_vnd: number;
+        };
+        /** PracticeRequest */
+        PracticeRequest: {
+            /** Scenario Id */
+            scenario_id: string;
+            /**
+             * Choice
+             * @enum {string}
+             */
+            choice: "wait" | "decline" | "allocate";
+            /** Virtual Budget Vnd */
+            virtual_budget_vnd: number;
+            /** Allocation Vnd */
+            allocation_vnd: number;
+            reason?: components["schemas"]["ReasonIn"] | null;
+            /**
+             * Ai Consent
+             * @default false
+             */
+            ai_consent: boolean;
+        };
+        /** PracticeResponse */
+        PracticeResponse: {
+            consequences: components["schemas"]["ConsequencesOut"];
+            reflection: components["schemas"]["ReflectionOut"] | null;
+            reflection_mode: components["schemas"]["ReflectionMode"];
+            fallback_reason: components["schemas"]["FallbackReason"] | null;
+        };
         /** Reason */
         Reason: {
             /** Id */
             id: string;
             /** Text */
             text: string;
+        };
+        /** ReasonIn */
+        ReasonIn: {
+            /** Preset Id */
+            preset_id?: string | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** @enum {string} */
+        ReflectionMode: "none" | "ai" | "curated";
+        /** ReflectionOut */
+        ReflectionOut: {
+            /** Text */
+            text: string;
+            /** Question */
+            question: string;
+            /** Span */
+            span: string | null;
         };
         /** ReturnsOut */
         ReturnsOut: {
@@ -207,6 +287,86 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    practice_api_practice_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
