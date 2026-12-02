@@ -26,17 +26,6 @@ dev = [
     "ruff",
 ]
 
-tools = ["vnstock==6.0.2", "vnstock-oapi==0.1.3"]
-
-[[tool.uv.index]]
-name = "vnstock"
-url = "https://vnstocks.com/api/packages"
-explicit = true
-
-[tool.uv.sources]
-vnstock = { index = "vnstock" }
-vnstock-oapi = { index = "vnstock" }
-
 [tool.ruff]
 target-version = "py312"
 

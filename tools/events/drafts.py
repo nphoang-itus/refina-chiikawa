@@ -21,13 +21,14 @@ def require_unreviewed(draft: dict[str, Any]) -> None:
 
 def write_draft(path: Path, draft: dict[str, Any]) -> None:
     text = yaml.safe_dump(draft, allow_unicode=True, sort_keys=False)
-    handle = NamedTemporaryFile(
-        dir=path.parent, mode="w", encoding="utf-8", delete=False
-    )
-    scratch = Path(handle.name)
+    scratch: Path | None = None
     try:
-        with handle:
+        with NamedTemporaryFile(
+            dir=path.parent, mode="w", encoding="utf-8", delete=False
+        ) as handle:
+            scratch = Path(handle.name)
             handle.write(text)
         scratch.replace(path)
     finally:
-        scratch.unlink(missing_ok=True)
+        if scratch is not None:
+            scratch.unlink(missing_ok=True)
