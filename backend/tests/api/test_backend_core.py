@@ -181,7 +181,8 @@ def test_reset_deletes_owned_rows_and_keeps_usage_and_quota_charges(
     with closing(sqlite3.connect(db_path)) as connection:
         with connection:
             connection.execute(
-                "INSERT INTO sessions VALUES ('other', ?, ?)", (now, expires_at)
+                "INSERT INTO sessions (id, created_at, expires_at) VALUES ('other', ?, ?)",
+                (now, expires_at),
             )
             connection.executemany(
                 "INSERT INTO snapshots (id, session_id, digest, state, started_at, expires_at) "

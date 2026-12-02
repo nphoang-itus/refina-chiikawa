@@ -6,6 +6,7 @@ import secrets
 import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 from starlette.requests import Request
 
@@ -18,7 +19,24 @@ from .settings import Settings
 
 REVIEW_SESSION = "review_session"
 REVIEW_IP = "review_ip"
-REFLECTION_SESSION = "reflection_session"
+REFLECTION_SESSION: Literal["reflection_session"] = (
+    "reflection_session"  # subject: account id when signed in (F6)
+)
+LESSON: Literal["lesson"] = "lesson"
+SIGNIN_IP = "signin_ip"
+
+
+@dataclass(frozen=True)
+class QuotaCharge:
+    """An LLM quota charged with the first reserved attempt (F6).
+
+    ``subject`` is the account id for a signed-in user, otherwise the session id;
+    ``session_id`` must still exist when the charge is made.
+    """
+
+    kind: Literal["reflection_session", "lesson"]
+    session_id: str
+    subject: str
 
 
 def client_subject(request: Request, salt: bytes) -> str:
@@ -148,12 +166,38 @@ class Quotas:
         self, connection: sqlite3.Connection, session_id: str, now: datetime
     ) -> None:
         """Charge the first reserved LLM attempt, in that reservation's transaction."""
-        if not repos.session_exists(connection, session_id, now):
+        self.charge_llm(
+            connection, QuotaCharge(REFLECTION_SESSION, session_id, session_id), now
+        )
+
+    def charge_llm(
+        self, connection: sqlite3.Connection, charge: QuotaCharge, now: datetime
+    ) -> None:
+        if not repos.session_exists(connection, charge.session_id, now):
             raise no_session()
-        used = _count(connection, REFLECTION_SESSION, session_id, self._cutoff(now))
-        if used >= self.config.reflections_per_session:
-            raise ApiError(429, "reflection_quota", "error.reflection_quota")
+        limit, code = (
+            (self.config.reflections_per_session, "reflection_quota")
+            if charge.kind == REFLECTION_SESSION
+            else (self.config.lessons_per_subject, "lesson_quota")
+        )
+        used = _count(connection, charge.kind, charge.subject, self._cutoff(now))
+        if used >= limit:
+            raise ApiError(429, code, f"error.{code}")
         connection.execute(
             "INSERT INTO quota_charges (kind, subject, created_at) VALUES (?, ?, ?)",
-            (REFLECTION_SESSION, session_id, utc_timestamp(now)),
+            (charge.kind, charge.subject, utc_timestamp(now)),
+        )
+
+    def charge_signin(
+        self, connection: sqlite3.Connection, ip_subject: str, now: datetime
+    ) -> None:
+        """Google sign-in attempts per IP per hour (F8)."""
+        cutoff = utc_timestamp(now - timedelta(hours=1))
+        if _count(connection, SIGNIN_IP, ip_subject, cutoff) >= (
+            self.config.signins_per_ip_per_hour
+        ):
+            raise ApiError(429, "signin_quota", "error.signin_quota")
+        connection.execute(
+            "INSERT INTO quota_charges (kind, subject, created_at) VALUES (?, ?, ?)",
+            (SIGNIN_IP, ip_subject, utc_timestamp(now)),
         )

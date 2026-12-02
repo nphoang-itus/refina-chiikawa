@@ -15,7 +15,7 @@ from .session import no_session
 from .text.normalize import normalize
 
 KEY = re.compile(r"[A-Za-z0-9_-]{16,64}")
-type Endpoint = Literal["practice", "review", "recheck"]
+type Endpoint = Literal["practice", "review", "recheck", "lesson", "quiz"]
 type Body = dict[str, JsonValue]
 
 
@@ -61,6 +61,8 @@ class Idempotency:
         self.db = db
         self.grace = config.idempotency.pending_grace_s
         self.practice_limit = config.timeouts_s.reflect
+        # Two attempts (schema retry) of the lesson task.
+        self.lesson_limit = 2 * config.timeouts_s.lesson
         self.review_limit = config.review.capacity_wait_s
 
     async def begin(
@@ -110,7 +112,11 @@ class Idempotency:
             if row["state"] != "pending":
                 return Replay(row["status_code"], json.loads(row["response_json"]))
 
-            limit = self.practice_limit if endpoint == "practice" else self.review_limit
+            limit = {
+                "practice": self.practice_limit,
+                "lesson": self.lesson_limit,
+                "quiz": self.practice_limit,
+            }.get(endpoint, self.review_limit)
             stale_before = utc_timestamp(
                 current - timedelta(seconds=limit + self.grace)
             )

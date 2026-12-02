@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS meta (
 );
 CREATE TABLE IF NOT EXISTS sessions (
     id TEXT PRIMARY KEY,
+    account_id TEXT,
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL
 );
@@ -49,7 +50,7 @@ CREATE TABLE IF NOT EXISTS usage (
 CREATE INDEX IF NOT EXISTS usage_provider_day ON usage (provider, day);
 CREATE TABLE IF NOT EXISTS quota_charges (
     id INTEGER PRIMARY KEY,
-    kind TEXT NOT NULL CHECK (kind IN ('review_session', 'review_ip', 'reflection_session')),
+    kind TEXT NOT NULL CHECK (kind IN ('review_session', 'review_ip', 'reflection_session', 'lesson', 'signin_ip')),
     subject TEXT NOT NULL,
     created_at TEXT NOT NULL
 );

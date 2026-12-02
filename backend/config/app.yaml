@@ -24,9 +24,11 @@ timeouts_s:
   evidence: 30
   explain: 15
   reflect: 15
+  lesson: 20
   search: 10
   fetch_connect: 5
   fetch_total: 15
+  google: 10
 html: { max_bytes: 5242880 }
 search_text: { min_body_chars: 200 }
 pdf: { max_pages: 20, max_bytes: 10485760, min_valid_char_ratio: 0.95 }
@@ -34,9 +36,23 @@ quotas:
   window_hours: 24
   reviews_per_session: 10
   reflections_per_session: 20
+  lessons_per_subject: 20
   reviews_per_ip: 60
   concurrent_reviews: 4
   running_reviews_per_session: 1
+  signins_per_ip_per_hour: 20
 signals: { max_shown: 6 }
 retention: { session_hours: 24, usage_days: 30, cleanup_batch: 100 }
 idempotency: { pending_grace_s: 30 }
+learning:
+  quiz_questions: 3
+  min_questions_per_topic: 4
+  mastery_window: 3
+  mastery_correct_needed: 2
+  lesson: { min_sections: 2, max_sections: 4, heading_max_chars: 80, body_max_chars: 600, personal_max_chars: 300 }
+accounts:
+  signed_in_session_days: 30
+  inactive_account_days: 90
+  signin_state_minutes: 10
+  notice_version: 1
+  store_reasons_version: 1

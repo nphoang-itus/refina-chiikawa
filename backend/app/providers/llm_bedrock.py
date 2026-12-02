@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from ..budget import Budget, TaskName, TokenUsage
 from ..config import AppConfig, LlmConfig, TaskConfig
+from ..quotas import QuotaCharge
 from ..settings import Settings
 
 TOOL_NAME = "finmirror_result"
@@ -53,6 +54,7 @@ class LanguageModel(Protocol):
         schema: type[Model],
         *,
         reflection_session: str | None = None,
+        quota: QuotaCharge | None = None,
     ) -> Generation[Model]: ...
 
 
@@ -201,6 +203,7 @@ class Bedrock:
         schema: type[Model],
         *,
         reflection_session: str | None = None,
+        quota: QuotaCharge | None = None,
     ) -> Generation[Model]:
         _require_eligible(self.config)
         if self.client_factory is None:
@@ -214,8 +217,12 @@ class Bedrock:
 
         timeout = float(getattr(self.app.timeouts_s, task))
         for attempt in range(2):
+            if attempt == 0 and reflection_session is not None:
+                quota = QuotaCharge(
+                    "reflection_session", reflection_session, reflection_session
+                )
             response, usage = await self._invoke(
-                task, payload, timeout, reflection_session if attempt == 0 else None
+                task, payload, timeout, quota if attempt == 0 else None
             )
             try:
                 envelope = _ConverseResponse.model_validate(response)
@@ -239,13 +246,11 @@ class Bedrock:
         task: TaskName,
         payload: dict[str, object],
         timeout: float,
-        reflection_session: str | None,
+        quota: QuotaCharge | None,
     ) -> tuple[Mapping[str, object], TokenUsage | None]:
         factory = self.client_factory
         assert factory is not None
-        reservation = await self.budget.reserve(
-            "bedrock", task=task, reflection_session=reflection_session
-        )
+        reservation = await self.budget.reserve("bedrock", task=task, quota=quota)
         usage: TokenUsage | None = None
 
         def dispatch() -> Mapping[str, object]:
@@ -283,6 +288,7 @@ class FakeBedrock:
         schema: type[Model],
         *,
         reflection_session: str | None = None,
+        quota: QuotaCharge | None = None,
     ) -> Generation[Model]:
         self.calls.append(task)
         output = next(self._outputs, None)

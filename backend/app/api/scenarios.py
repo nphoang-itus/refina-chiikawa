@@ -1,4 +1,4 @@
-"""GET /api/scenarios (F2 “API”): both scenarios without ``curated``, budget rules."""
+"""GET /api/scenarios (F2 “API”): scenarios in path order without ``curated``, budget rules."""
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
@@ -18,18 +18,22 @@ class ReturnsOut(BaseModel):
 
 class ScenarioOut(BaseModel):
     id: str
+    order: int
+    topic: str
     title: str
     label: str
     setup: list[SetupItem]
     evidence: list[EvidenceItem]
     returns: ReturnsOut
     reasons: list[Reason]
-    transfer: Transfer
+    transfer: Transfer | None
 
     @classmethod
     def of(cls, scenario: Scenario) -> "ScenarioOut":
         return cls(
             id=scenario.id,
+            order=scenario.order,
+            topic=scenario.topic,
             title=scenario.title,
             label=scenario.label,
             setup=scenario.setup,
@@ -73,7 +77,7 @@ async def list_scenarios(request: Request, response: Response) -> ScenariosRespo
     scenarios: dict[str, Scenario] = request.state.scenarios
     practice, review = config.app.practice, config.app.review
     return ScenariosResponse(
-        scenarios=[ScenarioOut.of(scenarios[key]) for key in sorted(scenarios)],
+        scenarios=[ScenarioOut.of(scenario) for scenario in scenarios.values()],
         budget=BudgetRules(
             presets_vnd=practice.budget_presets,
             default_vnd=practice.budget_default,

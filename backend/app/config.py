@@ -83,9 +83,11 @@ class TimeoutsConfig(ConfigModel):
     evidence: PositiveFloat
     explain: PositiveFloat
     reflect: PositiveFloat
+    lesson: PositiveFloat
     search: PositiveFloat
     fetch_connect: PositiveFloat
     fetch_total: PositiveFloat
+    google: PositiveFloat
 
     @model_validator(mode="after")
     def valid_fetch_timeouts(self) -> Self:
@@ -112,9 +114,11 @@ class QuotasConfig(ConfigModel):
     window_hours: PositiveInt
     reviews_per_session: PositiveInt
     reflections_per_session: PositiveInt
+    lessons_per_subject: PositiveInt
     reviews_per_ip: PositiveInt
     concurrent_reviews: PositiveInt
     running_reviews_per_session: Literal[1]
+    signins_per_ip_per_hour: PositiveInt
 
 
 class SignalsConfig(ConfigModel):
@@ -131,6 +135,44 @@ class IdempotencyConfig(ConfigModel):
     pending_grace_s: PositiveFloat
 
 
+class LessonLimits(ConfigModel):
+    min_sections: PositiveInt
+    max_sections: PositiveInt
+    heading_max_chars: PositiveInt
+    body_max_chars: PositiveInt
+    personal_max_chars: PositiveInt
+
+    @model_validator(mode="after")
+    def valid_sections(self) -> Self:
+        if self.min_sections > self.max_sections:
+            raise ValueError("min_sections must not exceed max_sections")
+        return self
+
+
+class LearningConfig(ConfigModel):
+    quiz_questions: PositiveInt
+    min_questions_per_topic: PositiveInt
+    mastery_window: PositiveInt
+    mastery_correct_needed: PositiveInt
+    lesson: LessonLimits
+
+    @model_validator(mode="after")
+    def valid_mastery(self) -> Self:
+        if self.mastery_correct_needed > self.mastery_window:
+            raise ValueError("mastery_correct_needed must not exceed mastery_window")
+        if self.quiz_questions > self.min_questions_per_topic:
+            raise ValueError("quiz_questions must not exceed min_questions_per_topic")
+        return self
+
+
+class AccountsConfig(ConfigModel):
+    signed_in_session_days: PositiveInt
+    inactive_account_days: PositiveInt
+    signin_state_minutes: PositiveInt
+    notice_version: PositiveInt
+    store_reasons_version: PositiveInt
+
+
 class AppConfig(ConfigModel):
     origins_dev: list[Origin]
     practice: PracticeConfig
@@ -143,6 +185,8 @@ class AppConfig(ConfigModel):
     signals: SignalsConfig
     retention: RetentionConfig
     idempotency: IdempotencyConfig
+    learning: LearningConfig
+    accounts: AccountsConfig
 
 
 class TaskConfig(ConfigModel):
@@ -156,6 +200,7 @@ class TasksConfig(ConfigModel):
     evidence: TaskConfig
     explain: TaskConfig
     reflect: TaskConfig
+    lesson: TaskConfig
 
 
 class TokenPrices(ConfigModel):

@@ -37,14 +37,15 @@ def test_scenarios_without_curated_and_with_budget_rules(client: TestClient) -> 
     assert response.status_code == 200
     assert response.headers["cache-control"] == "private, no-store"
     body = response.json()
-    assert [s["id"] for s in body["scenarios"]] == ["scenario_a", "scenario_b"]
+    assert [s["id"] for s in body["scenarios"]][:2] == ["scenario_a", "scenario_b"]
+    assert [s["order"] for s in body["scenarios"]][:2] == [1, 2]
     assert "curated" not in response.text
     assert "by_reason" not in response.text
     first = body["scenarios"][0]
     assert first["returns"] == {"favourable_bp": 1000, "adverse_bp": -2000}
     assert first["label"] == "Tình huống hư cấu"
     assert {r["id"] for r in first["reasons"]} == {"r1", "r2", "r3", "r4"}
-    assert first["transfer"]["prompt"].endswith("?")
+    assert first["topic"] == "topic_exclusive_tip"
     assert body["budget"] == {
         "presets_vnd": [500000, 2000000, 5000000],
         "default_vnd": 2000000,
