@@ -1,0 +1,106 @@
+# Real-event candidates approved by the owner (CHECKLIST P8.9).
+# Each entry becomes content/events/<id>.yaml in P8.10: sessions from
+# fetch_sessions.py, sources checked by check_sources.py, text drafted from the
+# excerpts only, then reviewed sentence by sentence.
+# `leads` are press articles used to find the date; they are starting points
+# for finding primary sources, not citations.
+# `probe` records the fetch_sessions.py result for a 10/20 session window.
+
+approved:
+  - id: event_fpt_nvidia_ai_factory
+    company: { ticker: FPT, exchange: HOSE }
+    decision_date: "2024-04-23"
+    kind: official announcement
+    level: basic
+    summary: FPT and NVIDIA sign a cooperation agreement; FPT announces a USD 200 million AI factory.
+    leads:
+      - https://fpt.com/en/news/fpt-to-shape-the-future-of-ai-and-cloud-on-a-global-scale-in-collaboration-with-nvidia
+      - https://e.vnexpress.net/news/business/companies/fpt-and-nvidia-to-build-200m-ai-factory-in-vietnam-4737788.html
+    probe: ok; VN-Index window available
+
+  - id: event_pow_electricity_price
+    company: { ticker: POW, exchange: HOSE }
+    decision_date: "2023-05-04"   # 2023-04-29 to 2023-05-03 was a market holiday
+    kind: policy beneficiary
+    level: basic
+    summary: Average retail electricity price raised by 3 % from this date.
+    leads:
+      - https://moit.gov.vn/tin-tuc/bao-chi-voi-nguoi-dan/dieu-chinh-gia-ban-le-dien-binh-quan-tu-ngay-04-5-2023.html
+    probe: ok; no index window
+
+  - id: event_nvl_decree_08
+    company: { ticker: NVL, exchange: HOSE }
+    decision_date: "2023-03-06"   # Decree 08/2023/ND-CP issued on Sunday 2023-03-05
+    kind: policy beneficiary
+    level: advanced
+    summary: Decree 08/2023 lets bond issuers extend maturities and pay with assets.
+    leads:
+      - https://kpmg.com/vn/vi/home/phan-tich-chuyen-sau/2023/12/technical-update-december-2023.html
+      - https://vov.vn/kinh-te/lay-lai-niem-tin-trai-phieu-doanh-nghiep-nghi-dinh-08-la-buoc-mo-dau-post1005970.vov
+    probe: ok; no index window
+
+  - id: event_vic_vinfast_nasdaq
+    company: { ticker: VIC, exchange: HOSE }
+    decision_date: "2023-08-15"   # VinFast began trading on Nasdaq that evening (Vietnam time)
+    kind: strategy change
+    level: basic
+    summary: VinFast completes its merger with Black Spade and lists on Nasdaq.
+    leads:
+      - https://nhadautu.vn/vic-bay-cao-sau-tin-vinfast-len-san-my-d78898.html
+      - https://vneconomy.vn/vinfast-chinh-thuc-niem-yet-tren-san-chung-khoan-my-voi-von-hoa-50-ty-usd.htm
+    probe: ok; D+1 locked at ceiling; VN-Index window available
+
+  - id: event_acv_long_thanh_phase_2
+    company: { ticker: ACV, exchange: UPCOM }
+    decision_date: "2026-01-09"
+    kind: policy beneficiary
+    level: basic
+    summary: Ministry of Construction Decision 26/QD-BXD names ACV investor of Long Thanh airport phase 2.
+    leads:
+      - https://diendandoanhnghiep.vn/trien-vong-co-phieu-acv-khi-niem-yet-san-hose-10170209.html
+    probe: ok; no index window; UPCOM corporate actions need a manual check
+
+  - id: event_flc_unreported_sale
+    company: { ticker: FLC, exchange: HOSE }
+    decision_date: "2022-01-11"
+    kind: scandal
+    level: advanced
+    summary: The regulator orders the exchange to cancel the chairman's unreported sale of 74.8 million shares.
+    leads:
+      - https://thoibaotaichinhvietnam.vn/chinh-thuc-huy-giao-dich-ban-co-phieu-flc-cua-ong-trinh-van-quyet-98696.html
+    probe: ok; D+1 locked at floor; no index window
+
+  - id: event_bii_louis_manipulation
+    company: { ticker: BII, exchange: HNX }
+    decision_date: "2022-04-20"
+    kind: scandal
+    level: advanced
+    summary: The Louis Holdings chairman is prosecuted and detained for market manipulation.
+    leads:
+      - https://tuoitre.vn/bat-chu-tich-louis-holdings-do-thanh-nhan-vi-thao-tung-thi-truong-chung-khoan-20220420155155267.htm
+    probe: ok; D+1 locked at floor; HNX-Index window available
+
+  - id: event_ldg_chairman_detained
+    company: { ticker: LDG, exchange: HOSE }
+    decision_date: "2023-11-30"
+    kind: scandal
+    level: advanced
+    summary: The LDG chairman is prosecuted and detained.
+    leads:
+      - https://nhadautu.vn/lua-doi-khach-hang-chu-tich-ldg-nguyen-khanh-hung-bi-bat-d82034.html
+    probe: ok; D+1 locked at floor; VN-Index window available
+
+reserve:
+  - id: event_tgg_louis_manipulation
+    company: { ticker: TGG, exchange: HOSE }
+    decision_date: "2022-04-20"
+    kind: scandal
+    level: advanced
+    summary: Same case as event_bii_louis_manipulation, on HOSE.
+    probe: ok; D+1 locked at floor; no index window
+
+rejected:
+  - company: { ticker: PVS, exchange: HNX }
+    decision_date: "2023-10-30"
+    summary: Block B EPCI#1 limited letter of award.
+    reason: A corporate action (reference differs from the previous close on 2023-10-26) falls inside the window.
