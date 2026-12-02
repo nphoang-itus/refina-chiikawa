@@ -1,5 +1,6 @@
 import json
 import logging
+import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -12,6 +13,7 @@ from .quotas import Quotas
 
 type TaskName = Literal["extract", "evidence", "explain", "reflect"]
 type Provider = Literal["bedrock", "tavily", "fetch"]
+KILL_SWITCH = "kill_switch"
 TOKEN_UNIT = Decimal(1_000_000)
 USAGE_LOG = logging.getLogger("finmirror.requests")
 
@@ -30,6 +32,13 @@ class TokenUsage:
 class Reservation:
     id: int
     provider: Provider
+
+
+def _enabled(connection: sqlite3.Connection) -> bool:
+    row = connection.execute(
+        "SELECT value FROM meta WHERE key = ?", (KILL_SWITCH,)
+    ).fetchone()
+    return row is not None and row["value"] == "on"
 
 
 def _busy(reason: str) -> ApiError:
@@ -79,6 +88,8 @@ class Budget:
             raise ValueError("Unexpected provider or task")
 
         async with self.db.transaction() as connection:
+            if _enabled(connection):
+                raise _busy("kill_switch")
             now = datetime.now(UTC)
             day = now.date().isoformat()
             if provider == "bedrock":
@@ -155,6 +166,22 @@ class Budget:
                         },
                     }
                 )
+            )
+
+    async def kill_switch(self) -> bool:
+        async with self.db.read() as connection:
+            return _enabled(connection)
+
+    async def ensure_enabled(self) -> None:
+        if await self.kill_switch():
+            raise _busy("kill_switch")
+
+    async def set_kill_switch(self, enabled: bool) -> None:
+        async with self.db.transaction() as connection:
+            connection.execute(
+                "INSERT INTO meta (key, value) VALUES (?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (KILL_SWITCH, "on" if enabled else "off"),
             )
 
     async def usage_today(self) -> list[dict[str, object]]:

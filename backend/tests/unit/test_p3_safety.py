@@ -14,6 +14,7 @@ from app.db.store import Database
 from app.errors import ApiError
 from app.idempotency import Body, Claim, Idempotency, Replay
 from app.main import DEFAULT_CONFIG_DIR
+from app.ops import main as ops_main
 from app.quotas import Quotas, client_subject
 from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -282,6 +283,48 @@ async def test_reflection_quota_charged_in_same_reservation(
         await budget.reserve("bedrock", task="reflect", reflection_session=IDS[0])
     # A schema retry uses its own reservation but belongs to the same reflection.
     await budget.reserve("bedrock", task="reflect")
+
+
+@pytest.mark.anyio
+async def test_toggle_affects_existing_connection(
+    tmp_path: Path, config: Config
+) -> None:
+    path = tmp_path / "shared.db"
+    first = Database(path, config.app.retention, config.app.quotas.window_hours)
+    second = Database(path, config.app.retention, config.app.quotas.window_hours)
+    try:
+        reader = Budget(first, bounded_providers(config))
+        writer = Budget(second, config.providers)
+        assert not await reader.kill_switch()
+        await writer.set_kill_switch(True)
+        for provider in ("fetch", "tavily"):
+            with pytest.raises(ApiError, match="busy") as blocked:
+                await reader.reserve(provider)
+            assert blocked.value.reason == "kill_switch"
+        with pytest.raises(ApiError, match="busy") as llm_blocked:
+            await reader.reserve("bedrock", task="extract")
+        assert llm_blocked.value.reason == "kill_switch"
+        await writer.set_kill_switch(False)
+        await reader.reserve("tavily")
+    finally:
+        second.close()
+        first.close()
+
+
+def test_ops_cli_changes_flag_and_reports_usage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("FM_ENV", "development")
+    monkeypatch.setenv("FM_DB_PATH", str(tmp_path / "ops.db"))
+    for args, expected in (
+        (["kill-switch", "status"], "off"),
+        (["kill-switch", "on"], "on"),
+        (["kill-switch", "status"], "on"),
+        (["usage"], "[]"),
+    ):
+        monkeypatch.setattr("sys.argv", ["ops", *args])
+        assert ops_main() == 0
+        assert capsys.readouterr().out.strip() == expected
 
 
 @pytest.mark.anyio
