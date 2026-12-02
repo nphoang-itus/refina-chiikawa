@@ -26,6 +26,7 @@ from app.providers.fetcher import DEFAULT_CA_BUNDLE, _ssl_context
 from app.text.dates import today_vietnam
 from tools.events.check_official import exchange_session, statistics_page
 from tools.events.drafts import read_draft, require_unreviewed, write_draft
+from tools.events.market_index import read_market_index
 
 DAY = timedelta(days=1)
 EXCHANGE_NAMES = {
@@ -91,7 +92,13 @@ async def populate_sessions(
     )
     draft["prices"] = prices.model_dump(mode="json")
     draft.pop("return_bp", None)
-    draft.pop("index", None)
+    index = await read_market_index(
+        client, company.exchange, [session.date for session in sessions], config
+    )
+    if index is None:
+        draft.pop("index", None)
+    else:
+        draft["index"] = index.model_dump(mode="json")
     write_draft(path, draft)
 
 
