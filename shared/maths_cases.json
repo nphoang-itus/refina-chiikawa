@@ -1,5 +1,5 @@
 {
-  "description": "F2 and F10 maths tables. Read by backend pytest and frontend Vitest. Returns are in basis points; amounts in whole VND.",
+  "description": "F2 and F10 maths tables. Event order cases use order_event. Read by backend pytest and frontend Vitest. Returns are in basis points; amounts in whole VND.",
   "cases": [
     { "budget": 2000000, "allocation": 500000, "favourable_bp": 1000, "adverse_bp": -2000, "allocation_pct": 25.0,
       "favourable_allocated": 550000, "favourable_total": 2050000, "adverse_allocated": 400000, "adverse_total": 1900000 },
@@ -14,11 +14,130 @@
     { "budget": 100001, "allocation_preset_pct": 25, "allocation": 25000, "favourable_bp": 1000, "adverse_bp": -2000, "allocation_pct": 25.0,
       "favourable_allocated": 27500, "favourable_total": 102501, "adverse_allocated": 20000, "adverse_total": 95001 }
   ],
-  "historical_cases": [
-    { "budget": 2000000, "allocation": 500000, "return_bp": -1250, "allocation_pct": 25.0, "allocated": 437500, "total": 1937500 },
-    { "budget": 2000000, "allocation": 0, "return_bp": -1250, "allocation_pct": 0.0, "allocated": 0, "total": 2000000 },
-    { "budget": 2000000, "allocation": 5, "return_bp": 1000, "allocation_pct": 0.0, "allocated": 6, "total": 2000001 },
-    { "budget": 2000000, "allocation": 5, "return_bp": -1000, "allocation_pct": 0.0, "allocated": 5, "total": 2000000 },
-    { "budget": 2000000, "allocation": 2000000, "return_bp": -10000, "allocation_pct": 100.0, "allocated": 0, "total": 0 }
+  "order_event": {
+    "decision_date": "2024-01-03",
+    "sessions": [
+      {
+        "date": "2024-01-02",
+        "reference": 19000,
+        "ceiling": 20300,
+        "floor": 17700,
+        "open": 19000,
+        "high": 19500,
+        "low": 18800,
+        "close": 19000
+      },
+      {
+        "date": "2024-01-03",
+        "reference": 19000,
+        "ceiling": 20300,
+        "floor": 17700,
+        "open": 19500,
+        "high": 20200,
+        "low": 19300,
+        "close": 20000
+      },
+      {
+        "date": "2024-01-04",
+        "reference": 20000,
+        "ceiling": 21400,
+        "floor": 18600,
+        "open": 20100,
+        "high": 20700,
+        "low": 19600,
+        "close": 20500
+      },
+      {
+        "date": "2024-01-05",
+        "reference": 20500,
+        "ceiling": 21900,
+        "floor": 19100,
+        "open": 20200,
+        "high": 21000,
+        "low": 20000,
+        "close": 20400
+      },
+      {
+        "date": "2024-01-08",
+        "reference": 20400,
+        "ceiling": 21800,
+        "floor": 19000,
+        "open": 20600,
+        "high": 21300,
+        "low": 20500,
+        "close": 21000
+      },
+      {
+        "date": "2024-01-09",
+        "reference": 21000,
+        "ceiling": 22400,
+        "floor": 19600,
+        "open": 20900,
+        "high": 21100,
+        "low": 20000,
+        "close": 20500
+      }
+    ],
+    "window": {
+      "before": 1,
+      "after": 4
+    },
+    "rules": {
+      "lot": 100,
+      "ticks": [
+        {
+          "from_vnd": 0,
+          "tick_vnd": 100
+        }
+      ],
+      "settlement_sessions": 2,
+      "source": "s3"
+    },
+    "fees": {
+      "broker_bp": 15,
+      "sell_tax_bp": 10
+    },
+    "index": {
+      "name": "HNX-Index",
+      "source_url": "https://www.hnx.vn/fixture/index",
+      "closes": [
+        {
+          "date": "2024-01-02",
+          "close": 1000
+        },
+        {
+          "date": "2024-01-03",
+          "close": 1005
+        },
+        {
+          "date": "2024-01-04",
+          "close": 1010
+        },
+        {
+          "date": "2024-01-05",
+          "close": 1000
+        },
+        {
+          "date": "2024-01-08",
+          "close": 1012
+        },
+        {
+          "date": "2024-01-09",
+          "close": 1000
+        }
+      ]
+    }
+  },
+  "order_cases": [
+    {"name": "No order", "budget": 50000000, "order": null, "expected": {"buy": null, "sell": null, "buy_fee": 0, "sell_fee": 0, "sell_tax": 0, "cash_end": 50000000, "profit": 0, "profit_pct": 0, "index_change_pct": -0.5}},
+    {"name": "ATO then ATC", "budget": 50000000, "order": {"shares": 300, "buy": {"type": "ATO"}, "sell": {"type": "ATC", "date": "2024-01-08"}}, "expected": {"buy": {"filled": true, "date": "2024-01-04", "price_vnd": 20100}, "sell": {"filled": true, "date": "2024-01-08", "price_vnd": 21000, "estimate": null}, "buy_fee": 9045, "sell_fee": 9450, "sell_tax": 6300, "cash_end": 50245205, "profit": 245205, "profit_pct": 4.1, "index_change_pct": 0.2}},
+    {"name": "Marketable LO buys at open", "budget": 50000000, "order": {"shares": 300, "buy": {"type": "LO", "price_vnd": 20400}, "sell": {"type": "ATC", "date": "2024-01-08"}}, "expected": {"buy": {"filled": true, "date": "2024-01-04", "price_vnd": 20100}, "sell": {"filled": true, "date": "2024-01-08", "price_vnd": 21000, "estimate": null}, "buy_fee": 9045, "sell_fee": 9450, "sell_tax": 6300, "cash_end": 50245205, "profit": 245205, "profit_pct": 4.1, "index_change_pct": 0.2}},
+    {"name": "Resting LO buys at the low", "budget": 50000000, "order": {"shares": 300, "buy": {"type": "LO", "price_vnd": 19600}, "sell": {"type": "ATC", "date": "2024-01-08"}}, "expected": {"buy": {"filled": true, "date": "2024-01-04", "price_vnd": 19600}, "sell": {"filled": true, "date": "2024-01-08", "price_vnd": 21000, "estimate": null}, "buy_fee": 8820, "sell_fee": 9450, "sell_tax": 6300, "cash_end": 50395430, "profit": 395430, "profit_pct": 6.7, "index_change_pct": 0.2}},
+    {"name": "Buy LO below low expires", "budget": 50000000, "order": {"shares": 300, "buy": {"type": "LO", "price_vnd": 19500}, "sell": null}, "expected": {"buy": {"filled": false, "date": "2024-01-04", "price_vnd": null}, "sell": null, "buy_fee": 0, "sell_fee": 0, "sell_tax": 0, "cash_end": 50000000, "profit": 0, "profit_pct": 0, "index_change_pct": -1.0}},
+    {"name": "Marketable sell LO fills at open", "budget": 50000000, "order": {"shares": 300, "buy": {"type": "ATO"}, "sell": {"date": "2024-01-08", "type": "LO", "price_vnd": 20500}}, "expected": {"buy": {"filled": true, "date": "2024-01-04", "price_vnd": 20100}, "sell": {"filled": true, "date": "2024-01-08", "price_vnd": 20600, "estimate": null}, "buy_fee": 9045, "sell_fee": 9270, "sell_tax": 6180, "cash_end": 50125505, "profit": 125505, "profit_pct": 2.1, "index_change_pct": 0.2}},
+    {"name": "Resting sell LO fills at the high", "budget": 50000000, "order": {"shares": 300, "buy": {"type": "ATO"}, "sell": {"date": "2024-01-08", "type": "LO", "price_vnd": 21300}}, "expected": {"buy": {"filled": true, "date": "2024-01-04", "price_vnd": 20100}, "sell": {"filled": true, "date": "2024-01-08", "price_vnd": 21300, "estimate": null}, "buy_fee": 9045, "sell_fee": 9585, "sell_tax": 6390, "cash_end": 50334980, "profit": 334980, "profit_pct": 5.5, "index_change_pct": 0.2}},
+    {"name": "Sell LO above high is marked", "budget": 50000000, "order": {"shares": 300, "buy": {"type": "ATO"}, "sell": {"date": "2024-01-08", "type": "LO", "price_vnd": 21400}}, "expected": {"buy": {"filled": true, "date": "2024-01-04", "price_vnd": 20100}, "sell": {"filled": false, "date": "2024-01-08", "price_vnd": null, "estimate": {"date": "2024-01-09", "price_vnd": 20500}}, "buy_fee": 9045, "sell_fee": 9225, "sell_tax": 6150, "cash_end": 50095580, "profit": 95580, "profit_pct": 1.6, "index_change_pct": -1.0}},
+    {"name": "Open position is marked", "budget": 50000000, "order": {"shares": 300, "buy": {"type": "ATO"}, "sell": null}, "expected": {"buy": {"filled": true, "date": "2024-01-04", "price_vnd": 20100}, "sell": {"filled": false, "date": null, "price_vnd": null, "estimate": {"date": "2024-01-09", "price_vnd": 20500}}, "buy_fee": 9045, "sell_fee": 9225, "sell_tax": 6150, "cash_end": 50095580, "profit": 95580, "profit_pct": 1.6, "index_change_pct": -1.0}},
+    {"name": "Fees and tax round half up independently", "budget": 50000000, "order": {"shares": 100, "buy": {"type": "LO", "price_vnd": 20010}, "sell": {"date": "2024-01-08", "type": "LO", "price_vnd": 20805}}, "tick_vnd": 5, "expected": {"buy": {"filled": true, "date": "2024-01-04", "price_vnd": 20010}, "sell": {"filled": true, "date": "2024-01-08", "price_vnd": 20805, "estimate": null}, "buy_fee": 3002, "sell_fee": 3121, "sell_tax": 2081, "cash_end": 50071296, "profit": 71296, "profit_pct": 3.6, "index_change_pct": 0.2}}
   ]
 }

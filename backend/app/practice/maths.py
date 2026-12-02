@@ -51,25 +51,6 @@ def preset_allocation(budget: int, percent: int) -> int:
     return int((Decimal(budget) * percent / 100).quantize(ONE_VND, rounding=ROUND_DOWN))
 
 
-@dataclass(frozen=True)
-class Historical:
-    """F10: one outcome, what the price actually did."""
-
-    allocation_pct: Decimal
-    historical: Outcome
-
-
-def historical(budget: int, allocation: int, rate: Decimal) -> Historical:
-    if budget <= 0 or not 0 <= allocation <= budget:
-        raise ValueError("allocation must be between 0 and the budget")
-    if rate < -1:
-        raise ValueError("a return cannot lose more than the allocation")
-    return Historical(
-        allocation_pct=allocation_pct(budget, allocation),
-        historical=_outcome(budget, allocation, rate),
-    )
-
-
 def consequences(budget: int, allocation: int, returns: Returns) -> Consequences:
     if budget <= 0 or not 0 <= allocation <= budget:
         raise ValueError("allocation must be between 0 and the budget")
