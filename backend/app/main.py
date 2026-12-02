@@ -14,6 +14,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from .api import health, session_api
+from .budget import Budget
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
@@ -34,6 +35,7 @@ class AppState(TypedDict):
     allowed_origins: frozenset[str]
     idempotency: Idempotency
     quotas: Quotas
+    budget: Budget
 
 
 class BuiltAssets(StaticFiles):
@@ -72,6 +74,7 @@ def create_app(
             raise RuntimeError(f"Cannot initialize SQLite ({code})") from None
 
         quotas = Quotas(db, config.app, app_settings)
+        budget = Budget(db, config.providers, quotas=quotas)
         handler = logging.StreamHandler(sys.stdout)
         access_log = logging.getLogger("uvicorn.access")
         access_disabled = access_log.disabled
@@ -88,6 +91,7 @@ def create_app(
                 "allowed_origins": frozenset(origins),
                 "idempotency": Idempotency(db, config.app),
                 "quotas": quotas,
+                "budget": budget,
             }
         finally:
             REQUEST_LOG.removeHandler(handler)

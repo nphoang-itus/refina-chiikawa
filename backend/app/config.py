@@ -145,6 +145,7 @@ class AppConfig(ConfigModel):
 
 
 class TaskConfig(ConfigModel):
+    max_input_tokens: PositiveInt
     max_output_tokens: PositiveInt
     reasoning: Literal["off", "low"]
 

@@ -7,7 +7,8 @@ from typing import cast
 
 import httpx
 import pytest
-from app.config import Config, load_config
+from app.budget import Budget, TokenUsage
+from app.config import Config, ProvidersConfig, load_config
 from app.db import repos
 from app.db.store import Database
 from app.errors import ApiError
@@ -43,6 +44,19 @@ def db(tmp_path: Path, config: Config) -> Iterator[Database]:
         yield store
     finally:
         store.close()
+
+
+def bounded_providers(config: Config) -> ProvidersConfig:
+    tasks = config.providers.llm.tasks
+    bounded = tasks.model_copy(
+        update={
+            name: getattr(tasks, name).model_copy(update={"max_input_tokens": 16000})
+            for name in type(tasks).model_fields
+        }
+    )
+    return config.providers.model_copy(
+        update={"llm": config.providers.llm.model_copy(update={"tasks": bounded})}
+    )
 
 
 async def seed_sessions(db: Database, now: datetime | None = None) -> None:
@@ -135,6 +149,55 @@ async def test_stale_and_failed_idempotency_never_repeat(
 
 
 @pytest.mark.anyio
+async def test_llm_budget_reserves_atomically_and_keeps_uncertain_cost(
+    db: Database, config: Config
+) -> None:
+    providers = bounded_providers(config)
+    cap = providers.model_copy(
+        update={"llm": providers.llm.model_copy(update={"daily_cap_usd": 0.016})}
+    )
+    budget = Budget(db, cap)
+
+    results = await asyncio.gather(
+        budget.reserve("bedrock", task="extract"),
+        budget.reserve("bedrock", task="extract"),
+        return_exceptions=True,
+    )
+    successful = [result for result in results if not isinstance(result, BaseException)]
+    assert len(successful) == 1
+    assert [error.reason for error in results if isinstance(error, ApiError)] == [
+        "budget"
+    ]
+    await budget.settle(successful[0])
+    assert (await budget.usage_today())[0]["state"] == "kept"
+    with pytest.raises(ApiError, match="busy") as blocked:
+        await budget.reserve("bedrock", task="extract")
+    assert blocked.value.reason == "budget"
+
+
+@pytest.mark.anyio
+async def test_settled_usage_frees_budget_and_caps_search_calls(
+    db: Database, config: Config
+) -> None:
+    providers = bounded_providers(config)
+    providers = providers.model_copy(
+        update={
+            "llm": providers.llm.model_copy(update={"daily_cap_usd": 0.016}),
+            "search": providers.search.model_copy(update={"daily_cap_calls": 1}),
+        }
+    )
+    budget = Budget(db, providers)
+    initial = await budget.reserve("bedrock", task="extract")
+    await budget.settle(initial, tokens=TokenUsage(10, 10))
+    await budget.reserve("bedrock", task="extract")
+    search = await budget.reserve("tavily")
+    await budget.settle(search, certain=True)
+    with pytest.raises(ApiError, match="busy") as blocked:
+        await budget.reserve("tavily")
+    assert blocked.value.reason == "budget"
+
+
+@pytest.mark.anyio
 async def test_usage_only_charges_stored_reviews_and_reserves_ip_slots(
     db: Database, config: Config
 ) -> None:
@@ -199,6 +262,29 @@ async def test_review_capacity_waits_then_reuses_slot(
 
 
 @pytest.mark.anyio
+async def test_reflection_quota_charged_in_same_reservation(
+    db: Database, config: Config
+) -> None:
+    await seed_sessions(db)
+    quotas = Quotas(
+        db,
+        config.app.model_copy(
+            update={
+                "quotas": config.app.quotas.model_copy(
+                    update={"reflections_per_session": 1}
+                ),
+            }
+        ),
+    )
+    budget = Budget(db, bounded_providers(config), quotas=quotas)
+    await budget.reserve("bedrock", task="reflect", reflection_session=IDS[0])
+    with pytest.raises(ApiError, match="reflection_quota"):
+        await budget.reserve("bedrock", task="reflect", reflection_session=IDS[0])
+    # A schema retry uses its own reservation but belongs to the same reflection.
+    await budget.reserve("bedrock", task="reflect")
+
+
+@pytest.mark.anyio
 async def test_peers_are_salted_and_only_server_trusted_headers_take_effect() -> None:
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         request = Request(scope, receive)
@@ -224,3 +310,29 @@ async def test_peers_are_salted_and_only_server_trusted_headers_take_effect() ->
             second = await client.get("/", headers={"X-Forwarded-For": "203.0.113.2"})
         assert (first.text != second.text) == trusted
         assert peer not in first.text and len(first.text) == 64
+
+
+@pytest.mark.anyio
+async def test_default_bedrock_reservations_use_each_approved_token_cap(
+    db: Database, config: Config
+) -> None:
+    budget = Budget(db, config.providers)
+    assert config.providers.llm.tasks.extract.max_input_tokens == 16000
+    assert config.providers.llm.tasks.evidence.max_input_tokens == 96000
+    assert config.providers.llm.tasks.explain.max_input_tokens == 32000
+    assert config.providers.llm.tasks.reflect.max_input_tokens == 16000
+
+    await budget.reserve("bedrock", task="extract")
+    await budget.reserve("bedrock", task="evidence")
+    await budget.reserve("bedrock", task="explain")
+    await budget.reserve("bedrock", task="reflect")
+    async with db.read() as connection:
+        costs = dict(connection.execute("SELECT task, reserved_cost FROM usage"))
+    assert costs == pytest.approx(
+        {
+            "extract": 0.01334,
+            "evidence": 0.04953,
+            "explain": 0.015832,
+            "reflect": 0.007916,
+        }
+    )

@@ -278,17 +278,17 @@ llm:
   price_per_million_tokens: { input: 0.41, output: 3.39 }   # standard tier, ap-southeast-1
   daily_cap_usd: 1.5
   tasks:
-    extract:  { max_output_tokens: 2000, reasoning: off }
-    evidence: { max_output_tokens: 3000, reasoning: off }   # if set to low, reasoning tokens count as output
-    explain:  { max_output_tokens: 800,  reasoning: off }
-    reflect:  { max_output_tokens: 400,  reasoning: off }
+    extract:  { max_input_tokens: 16000, max_output_tokens: 2000, reasoning: off }
+    evidence: { max_input_tokens: 96000, max_output_tokens: 3000, reasoning: off }   # if set to low, reasoning tokens count as output
+    explain:  { max_input_tokens: 32000, max_output_tokens: 800,  reasoning: off }
+    reflect:  { max_input_tokens: 16000, max_output_tokens: 400,  reasoning: off }
 search:
   provider: tavily
   depth: basic
   daily_cap_calls: 150
 ```
 
-`config/sources.yaml` follows the F4 step 4 shape. `config/filter.yaml` holds the phrase groups and allowed phrases from F6. All files are validated at startup; the app refuses to start on an invalid file.
+Before calling Bedrock, the adapter checks the serialized input size in UTF-8 bytes and reserves against the configured input and output token ceilings. `config/sources.yaml` follows the F4 step 4 shape. `config/filter.yaml` holds the phrase groups and allowed phrases from F6. All files are validated at startup; the app refuses to start on an invalid file.
 
 ## 7. Data model (SQLite)
 
