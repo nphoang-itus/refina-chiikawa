@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
@@ -127,23 +128,33 @@ class Idempotency:
         self, claim: Claim, response: Replay, *, now: datetime | None = None
     ) -> bool:
         """Store a replayable response containing no original text or reasons."""
+        async with self.db.transaction(now=now) as connection:
+            return self.finish_in_transaction(
+                connection, claim, response, now or datetime.now(UTC)
+            )
+
+    @staticmethod
+    def finish_in_transaction(
+        connection: sqlite3.Connection,
+        claim: Claim,
+        response: Replay,
+        now: datetime,
+    ) -> bool:
         encoded = json.dumps(response.body, ensure_ascii=False, allow_nan=False)
         state = "done" if response.status < 400 else "failed"
-        async with self.db.transaction(now=now) as connection:
-            current = utc_timestamp(now or datetime.now(UTC))
-            result = connection.execute(
-                "UPDATE idempotency SET state = ?, status_code = ?, response_json = ? "
-                "WHERE session_id = ? AND endpoint = ? AND key = ? AND started_at = ? "
-                "AND state = 'pending' AND expires_at > ?",
-                (
-                    state,
-                    response.status,
-                    encoded,
-                    claim.session_id,
-                    claim.endpoint,
-                    claim.key,
-                    claim.started_at,
-                    current,
-                ),
-            )
-            return result.rowcount == 1
+        result = connection.execute(
+            "UPDATE idempotency SET state = ?, status_code = ?, response_json = ? "
+            "WHERE session_id = ? AND endpoint = ? AND key = ? AND started_at = ? "
+            "AND state = 'pending' AND expires_at > ?",
+            (
+                state,
+                response.status,
+                encoded,
+                claim.session_id,
+                claim.endpoint,
+                claim.key,
+                claim.started_at,
+                utc_timestamp(now),
+            ),
+        )
+        return result.rowcount == 1

@@ -123,18 +123,18 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 ## P6 — Verification pipeline and reviews (F3, F4, F5)
 
-- [ ] **P6.1 Extract.** `extract` prompt and schema (claims, types, qualifiers, status, language, signals); `language ≠ vi` → failed `out_of_scope_language`; extraction failure → failed `busy (ai_unavailable)`.
+- [x] **P6.1 Extract.** `extract` prompt and schema (claims, types, qualifiers, status, language, signals); `language ≠ vi` → failed `out_of_scope_language`; extraction failure → failed `busy (ai_unavailable)`.
 - [x] **P6.2 Select Facts.** Max 8 claims, central Facts first, at most 2 checked.
 - [x] **P6.3 Search.** One query per Fact, primary-only, results deduped.
 - [x] **P6.4 Documents.** Pick ≤ 3 candidates, fetch **in parallel** with per-document timeouts, parse, split, pre-filter to 150 sentences.
-- [ ] **P6.5 Evidence.** `evidence` prompt, forced tool choice, reasoning off by default (configurable), batched; `evidence_failed` handling; runs of consecutive sentence ids become separate evidence items.
+- [x] **P6.5 Evidence.** `evidence` prompt, forced tool choice, reasoning off by default (configurable), batched; `evidence_failed` handling; runs of consecutive sentence ids become separate evidence items.
 - [x] **P6.6 Validate.** Sentence IDs exist, excerpts built by code, decisive vs context rules (authority scope, entity, time match, same origin counted once).
 - [x] **P6.7 Verdict.** Conflicting > Refuted > Confirmed > Not enough evidence; forecasts and opinions never get a verdict.
 - [x] **P6.8 Explain.** `explain` prompt after the verdict, filter, fixed fallback that never adds a limitation.
-- [ ] **P6.9 Coverage and limitations.** Codes and mapping (F4 step 9); `budget_reached`, `timeout`, `cap_reached`.
+- [x] **P6.9 Coverage and limitations.** Codes and mapping (F4 step 9); `budget_reached`, `timeout`, `cap_reached`.
 - [x] **P6.10 Signals and leaks (F5).** Six types, span check, `endorsed`, dedupe, max 6; leak rules and consequence question flag.
 - [x] **P6.11 Report model.** Summary from counts and copy keys only; claim and evidence fields as in F3.
-- [ ] **P6.12 Run registry (`runs.py`).** Start run as a server-owned task, stage updates, semaphore(4) with 10 s wait, one running per session, deadline 90 s, interrupted-run recovery on startup and on read.
+- [x] **P6.12 Run registry (`runs.py`).** Start run as a server-owned task, stage updates, semaphore(4) with 10 s wait, one running per session, deadline 90 s, interrupted-run recovery on startup and on read.
 - [ ] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
   Done when: F3, F4 and F5 acceptance tests pass with mocked providers and fixture documents.
 
