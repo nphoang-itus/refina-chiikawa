@@ -1,0 +1,109 @@
+# UI and UX redesign brief
+
+This brief is for redesigning the FinMirror frontend. The current UI works and is wired to the real API, but it is a plain single-column page. The goal is an interface that feels like a polished app on phones and also works well on desktop, because judges may open it on a laptop.
+
+You have wide freedom. Layout, navigation, visual style, component structure, motion and the flow between steps are yours to decide. Only the rules in "Must keep" are fixed. Everything else in this file is context.
+
+Behaviour and scope come from [SPEC-en.md](SPEC-en.md) and the feature files [F1](features/F1-home-and-session.md), [F2](features/F2-practice.md), [F3](features/F3-text-check.md) and [F5](features/F5-persuasion-and-leaks.md). Read their screen and display sections before you start. If a design idea needs a behaviour change, propose it to the owner first (AGENTS.md §5).
+
+## Goals
+
+- **Phone:** feels like a native app. Clear hierarchy, comfortable spacing, one obvious next action, readable numbers.
+- **Desktop:** uses the width well, for example side-by-side reading and deciding, or a summary column next to the report. It is not just the phone layout stretched.
+- **Calm and trustworthy:** this is a learning tool about money and misinformation, so the tone is calm rather than flashy.
+- **Fast to understand:** a first-time visitor reaches either flow without onboarding. A judge understands what happened in a report at a glance.
+
+## Must keep
+
+These rules come from the SPEC, the feature files, or security. Do not drop them.
+
+### Product rules
+
+- **Home:**
+  - The two actions (“Thử trước khi đầu tư”, “Kiểm tra thông tin”) have equal size, weight and colour. Neither is primary.
+  - No login, onboarding or quiz before either action.
+- **Practice:**
+  - The favourable and adverse outcomes always appear together, with the simulation note. Nothing (no colour, arrow or ordering emphasis) may suggest which one is more likely.
+  - Consequences appear before the optional reason question.
+- **Report:**
+  - Verdict badges use fixed labels and must not rely on colour alone.
+  - There is no green “safe” state.
+  - A “confirmed” badge never colours the whole card or page.
+  - “Chưa đủ bằng chứng” must not look like a failure. A busy or failed run must look different from a finished report.
+- **Waiting screen:** a stage is shown as active or done only from the `stage` the server returns. No timer-driven progress or fake animation of progress.
+- **Fixed copy on screen:**
+  - The disclaimer (`common.disclaimer`) is visible on the home, practice and report screens.
+  - The scope note (`check.scope`) is visible on the check and report screens.
+  - When a report is incomplete, its incomplete text is prominent.
+- **Consent:** an in-page panel, never a browser `alert` or `confirm`. Shown before the first request that sends user text to the AI.
+- **Branding:** no MoMo name, logo or brand colours anywhere.
+- **No advice in design:** no visual language of buy/sell advice, price targets, risk scores or “safe” approval.
+
+### Technical rules
+
+- **Copy:**
+  - Every visible string comes from `frontend/src/copy/vi.json` through `t()`. You may add keys and reword UI copy.
+  - Texts quoted verbatim in SPEC §7 or named with exact Vietnamese text in the feature files must stay word for word.
+  - Keys sent by the server must keep existing: `verdict.*`, `explain.*`, `limit.*`, `evidence.*`, `signal.*`, `leak.*`, `claim.*`, `summary.*`, `check.*`, `error.*`. `tests/copy.test.ts` lists them.
+- **Rendering:** render data as text only. `dangerouslySetInnerHTML` is banned. Links to sources open with `rel="noopener noreferrer"` and only for `https:` URLs.
+- **CSP is `default-src 'self'`:**
+  - no external fonts, scripts, images or CDNs; bundle any font or icon with the app;
+  - no inline `<script>` and no `on…=` attributes;
+  - inline styles are allowed.
+- **Storage:** nothing goes in `localStorage`, `sessionStorage` or IndexedDB. Consent, pasted text and practice state live in memory only.
+- **Accessibility and layout:**
+  - usable from 360 px wide with no horizontal page scroll;
+  - touch targets at least 44 × 44 px;
+  - body text at least 16 px;
+  - semantic headings in order, `<label>` for every input, visible focus.
+- **Config numbers:** numbers marked *(config)* come from `GET /api/scenarios` → `client` and `budget`, never from frontend constants.
+- **API and logic:**
+  - API types come from the generated `frontend/src/api/schema.d.ts`.
+  - Keep the API client, polling hook and maths behaviour (`api/`, `lib/maths.ts`, `lib/text.ts`); restyle around them.
+  - The browser maths must keep matching `shared/maths_cases.json`.
+- **Libraries:**
+  - The stack is React, TypeScript, Vite and Tailwind.
+  - Approved: Be Vietnam Pro through `@fontsource/be-vietnam-pro` and icons from `lucide-react` (ARCHITECTURE §2, §8). Components stay small and own, in the shadcn/ui style; no component library.
+  - Any other new library must be small, work offline under the CSP and have a clear reason. Ask the owner before adding it, then record it in [ARCHITECTURE.md](ARCHITECTURE.md) §2 and §8.
+
+## Free to change
+
+- Visual language: colour palette (within the verdict rules above), typography, spacing, radius, shadows, light or dark theme, illustrations made in code or bundled.
+- Navigation: app bar, bottom bar, tabs, step flows, sheets, sticky action areas, desktop side panels.
+- How practice is paced. For example, split it into steps or keep it on one screen, as long as consequences come before the reason question.
+- How the report is organised and progressively disclosed, as long as every section listed in F3 “Layout” is still reachable.
+- The `components/` and `components/ui/` structure, screen file layout, Tailwind tokens in `styles.css`.
+- Non-normative UI copy: labels, hints, empty states.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `frontend/src/App.tsx`, `lib/router.ts` | Hash routes: `#/`, `#/practice`, `#/practice/<id>`, `#/check`, `#/report/<id>` |
+| `frontend/src/screens/` | Home, Practice (list, scenario, transfer), Check, Report (waiting, failed, report) |
+| `frontend/src/components/` | Page layout, disclaimer, consent sheet, evidence list and verdict badge; `ui/` holds button, sheet, alert |
+| `frontend/src/styles.css` | Tailwind entry and colour tokens |
+| `frontend/src/copy/vi.json` | All visible text |
+| `frontend/src/api/` | Client, generated types, `useAppConfig`, `useReviewRun` |
+| `frontend/tests/` | Vitest: maths table, copy keys, client, report rendering, home |
+
+## Running and checking
+
+- **Dev:** run the backend (`cd backend && uv run --locked uvicorn app.main:create_app --factory --reload`) and the frontend (`cd frontend && pnpm dev`), then open http://localhost:5173.
+  - Without provider keys, practice works fully and a text check ends in the busy state.
+  - A real report needs keys and spends credit, so keep it to a few runs. A report can also be previewed with the fixture in `tests/report.test.ts`.
+- **Production-like:** run `pnpm build`, run the backend only, and open http://localhost:8000. Check the browser console for CSP errors here.
+- **Before handing back:**
+  - `scripts/check.sh` passes; update tests that assert on markup you changed;
+  - screenshots of home, practice (with consequences and a reflection), check, waiting and a report, at about 375 px and 1280 px wide.
+
+## Decisions
+
+- Light theme only, one ink-blue accent; no green and no pink or magenta anywhere.
+- Motion: 150 ms transitions on hover and selection only, none under `prefers-reduced-motion`. No spinner or animation on the waiting screen; the active stage is a static ring and its label.
+- Practice stays on one screen; later sections open once earlier ones are valid, and a stepper marks progress and links to each section.
+- The report summary keeps the fixed sentence and adds a short outline of the checked facts with their badges, linking to each claim. No verdict counters or score-like tiles.
+- Consent buttons (“Đồng ý và tiếp tục”, “Không đồng ý”) have equal visual weight.
+- Desktop layouts start at 1024 px, with content up to about 1200 px wide.
+
+Work on a branch named `phase/7-ui-redesign` from the latest `main`, with tasks P7.9–P7.13 in [CHECKLIST.md](CHECKLIST.md), and follow [AGENTS.md](../AGENTS.md) for commits and reporting.

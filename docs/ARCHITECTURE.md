@@ -38,7 +38,7 @@ flowchart LR
 | HTML text | `trafilatura` (XML output) with an `lxml` body-text fallback; `lxml` XPath region for allowlist entries with `content_xpath` | Main-text extraction; XML keeps list and block boundaries for sentence ends (F4 step 4) |
 | PDF text | `pypdfium2`; `pypdf` kept as the alternative if it tests better on real disclosures | Better Vietnamese text extraction; permissive licences (PyMuPDF is AGPL and not used) |
 | Vietnamese text | Own modules: NFC normalisation, regex sentence splitter, diacritic-insensitive span matching with an offset map (`unicodedata`), regex date parser; `tzdata` for `Asia/Ho_Chi_Minh` | No suitable small library; Unidecode is GPL and loses offsets |
-| Frontend | React + TypeScript, built with Vite into static files; Tailwind CSS; a few small own components in the shadcn/ui style (native `<dialog>`, `<details>`, radio inputs), no component library | Report and practice screens have nested data and many states; types generated from the API schema keep frontend and backend in step; Vite output has no inline scripts, so the strict CSP holds (F6) |
+| Frontend | React + TypeScript, built with Vite into static files; Tailwind CSS; a few small own components in the shadcn/ui style (native `<dialog>`, `<details>`, radio inputs), no component library; Be Vietnam Pro font bundled with `@fontsource/be-vietnam-pro` (Vietnamese and Latin subsets); icons from `lucide-react` (inline SVG, tree-shaken) | Report and practice screens have nested data and many states; types generated from the API schema keep frontend and backend in step; Vite output has no inline scripts, so the strict CSP holds (F6); the font is designed for Vietnamese diacritics and, like the icons, is served from the app's own origin |
 | API types | `openapi-typescript` generates TypeScript types from FastAPI's `/openapi.json` | One source of truth for the report and error schemas |
 | Hosting | Amazon Lightsail, 2 GB plan, `ap-southeast-1`, static IP, Docker Compose (Caddy + app) | Persistent disk for SQLite, HTTPS via Caddy, covered by AWS credits (to verify, §13) |
 | Hostname and TLS | `<static-ip-with-dashes>.sslip.io`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled) | No domain purchase |
@@ -126,7 +126,7 @@ frontend/
     copy/t.ts            t(key, params) with {name} placeholders
     lib/maths.ts         pure maths (BigInt VND, basis points, round half up)
     state/consent.ts     in-memory consent for the page session
-    components/ui/       small own components: button, sheet (dialog), alert
+    components/ui/       small own components: button, card, choice inputs, badge, stepper, sheet (dialog), alert, state screen
     components/          shared pieces: Disclaimer, VerdictBadge, EvidenceList, SignalList
     screens/             Home, Practice, Check, Report
     styles.css           Tailwind entry
@@ -344,7 +344,9 @@ CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 - `lib/maths.ts` is pure (BigInt VND, returns in basis points, round half up) and is tested against `shared/maths_cases.json`, the same table pytest uses.
 - `api/client.ts` wraps `fetch` with idempotency keys (`crypto.randomUUID()`), `credentials: "same-origin"` and error mapping to copy keys. A `useReviewRun(id)` hook polls every 2 s, pauses on `visibilitychange` when hidden, and stops on `done` or `failed`. Request and response types come from `api/schema.d.ts`, regenerated with `pnpm gen:api` whenever the backend schema changes.
 - State (consent, pasted text, practice state) lives in React state and module variables only; nothing in `localStorage` or `sessionStorage`.
-- `components/ui/` holds a few small own components (button, sheet on native `<dialog>`, alert); collapsible parts use `<details>` and choices use native radio inputs. No component library (Radix and similar) is added. Tailwind tokens define the colours; no brand assets.
+- `components/ui/` holds a few small own components (button, card, choice inputs, badge, stepper, sheet on native `<dialog>`, alert, state screen); collapsible parts use `<details>` and choices use native radio inputs. No component library (Radix and similar) is added. Tailwind tokens define the colours, type scale and radius; no brand assets.
+- Font: Be Vietnam Pro from `@fontsource/be-vietnam-pro` (weights 400–700, Vietnamese and Latin subsets only), bundled by Vite and set through one `--font-sans` token so it can be swapped in one place. Icons: `lucide-react`, decorative only (`aria-hidden`) and always next to text.
+- Visual rules for the redesign are in [UI-DESIGN.md](UI-DESIGN.md).
 - Mobile-first layout from 360 px; touch targets ≥ 44 px.
 - Development: `pnpm dev` runs Vite with a proxy for `/api` and `/healthz` to the local backend, so the browser still sees one origin.
 

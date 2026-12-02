@@ -51,7 +51,7 @@ If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do n
   Done when: the tree matches ARCHITECTURE §3; `.gitignore` covers `.env`, `*.db`, `node_modules/`, `dist/`, `.venv/`.
 - [x] **P0.2 Backend toolchain.** `backend/pyproject.toml` with Python 3.12, FastAPI, uvicorn, pydantic, pydantic-settings, PyYAML, httpx, boto3, trafilatura, lxml, pypdfium2, tzdata; dev: ruff, mypy, pytest, respx, pytest-socket. `uv.lock` committed.
   Done when: `uv sync` works on a clean machine; `pytest` passes a minimal test that verifies network sockets are blocked.
-- [x] **P0.3 Frontend toolchain.** Vite + React + TypeScript + Tailwind; shadcn/ui initialised; ESLint (with a rule banning `dangerouslySetInnerHTML`), Prettier, Vitest. `pnpm-lock.yaml` committed. Scripts: `dev` (proxy `/api`, `/healthz`), `build`, `lint`, `typecheck`, `test`, `gen:api`.
+- [x] **P0.3 Frontend toolchain.** Vite + React + TypeScript + Tailwind; small own components in the shadcn/ui style (no component library); ESLint (with a rule banning `dangerouslySetInnerHTML`), Prettier, Vitest. `pnpm-lock.yaml` committed. Scripts: `dev` (proxy `/api`, `/healthz`), `build`, `lint`, `typecheck`, `test`, `gen:api`.
   Done when: `pnpm build` outputs `dist/` with hashed assets and no inline scripts.
 - [x] **P0.4 `scripts/check.sh`.** Runs backend `ruff format --check`, `ruff check`, `mypy`, `pytest`, and frontend `pnpm lint`, `pnpm typecheck`, `pnpm test`, then regenerates `api/schema.d.ts` and fails on any diff (ARCHITECTURE §9).
   Done when: it exits non-zero on a deliberate lint error and on a schema drift.
@@ -148,7 +148,13 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P7.6 Check screen (F3).** Input rules, counter, URL-only, submit, waiting state with server stages only, still-running and failure states, busy vs finished distinction.
 - [x] **P7.7 Report screen (F3, F5).** Header, coverage and limitations, summary, checked facts with badges and evidence, not checked, opinions/forecasts, signals, leak notes, consequence question, actions (recheck, paste again, try practice, done).
 - [ ] **P7.8 Hardening.** No external assets; CSP passes in the browser console; source titles with `<script>` render as text; no `localStorage`/`sessionStorage`; tested on iPhone Safari and Android Chrome at 360 px.
-  Done when: frontend items of the F1, F2, F3 and F5 acceptance lists pass against the local backend.
+  Done when: frontend items of the F1, F2, F3 and F5 acceptance lists pass against the local backend. Run after P7.9–P7.13 so device testing covers the final UI.
+- [ ] **P7.9 Design foundation.** Tokens in `styles.css` (colour, type scale, radius, shadow), Be Vietnam Pro, `lucide-react`, own primitives in `components/ui/` ([UI-DESIGN.md](UI-DESIGN.md)).
+- [ ] **P7.10 App shell and home.** App bar, footer disclaimer, sticky action bar on phones, desktop container; home with two equal actions.
+- [ ] **P7.11 Practice redesign.** Progressive sections with a stepper, chat-style setup, desktop reading and deciding side by side, equal consequence cards.
+- [ ] **P7.12 Check, waiting and failure redesign.** Input with sticky submit, static server-driven stepper, failure and busy as a state screen distinct from a report.
+- [ ] **P7.13 Report redesign.** Summary with a short claim outline, verdict badges with icon and label, desktop summary column, section links, sticky actions on phones.
+  Done when (P7.9–P7.13): every UI-DESIGN.md “Must keep” rule holds, `scripts/check.sh` passes, and screenshots of home, practice, check, waiting and report exist at about 375 px and 1280 px.
 
 ## P8 — Content and configuration
 
