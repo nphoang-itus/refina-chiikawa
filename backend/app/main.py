@@ -23,6 +23,7 @@ from .idempotency import Idempotency
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .providers.fetcher import SafeFetcher
 from .providers.llm_bedrock import Bedrock, LanguageModel
+from .providers.search_tavily import Tavily
 from .quotas import Quotas
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
@@ -42,6 +43,7 @@ class AppState(TypedDict):
     recommendation_filter: RecommendationFilter
     fetcher: SafeFetcher
     llm: LanguageModel
+    tavily: Tavily
 
 
 class BuiltAssets(StaticFiles):
@@ -107,6 +109,13 @@ def create_app(
                 ),
                 "llm": Bedrock.from_settings(
                     config.app, config.providers.llm, budget, app_settings
+                ),
+                "tavily": Tavily(
+                    config.app,
+                    config.providers.search,
+                    config.sources,
+                    budget,
+                    app_settings.tavily_api_key,
                 ),
             }
         finally:

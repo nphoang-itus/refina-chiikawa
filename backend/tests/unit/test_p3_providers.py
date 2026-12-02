@@ -17,6 +17,12 @@ from app.errors import ApiError
 from app.main import DEFAULT_CONFIG_DIR
 from app.providers.fetcher import FetchError, SafeFetcher
 from app.providers.llm_bedrock import TOOL_NAME, Bedrock, FakeBedrock, LlmUnavailable
+from app.providers.search_tavily import (
+    SEARCH_URL,
+    SearchResult,
+    SearchUnavailable,
+    Tavily,
+)
 from app.quotas import Quotas
 from app.settings import Settings
 from pydantic import BaseModel, SecretStr
@@ -203,6 +209,64 @@ def test_longest_allowlisted_domain_wins(config: Config) -> None:
     assert candidate is not None and candidate.entity is not None
     assert candidate.entity.ticker == "HPA"
     assert config.sources.match_host("not-hoaphat.com.vn") is None
+
+
+@pytest.mark.anyio
+@respx.mock
+async def test_tavily_sends_basic_bounded_search_and_preserves_raw_text(
+    config: Config, budget: Budget
+) -> None:
+    route = respx.post(SEARCH_URL).mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "url": "https://ssc.gov.vn/page",
+                        "title": "Primary",
+                        "raw_content": "FULL TEXT",
+                        "content": "snippet",
+                    },
+                    {"url": "https://example.org/foreign", "title": "Outside"},
+                    {"url": "http://ssc.gov.vn/insecure", "title": "Insecure"},
+                ],
+            },
+        )
+    )
+    client = Tavily(
+        config.app, config.providers.search, config.sources, budget, TAVILY_KEY
+    )
+    assert await client.search("SSC disclosure") == [
+        SearchResult("https://ssc.gov.vn/page", "Primary", "FULL TEXT")
+    ]
+    request = route.calls.last.request
+    data = json.loads(request.content)
+    assert request.headers["authorization"] == f"Bearer {TAVILY_KEY.get_secret_value()}"
+    assert data["include_raw_content"] == "text"
+    assert data["search_depth"] == "basic" and data["max_results"] == 5
+    assert "ssc.gov.vn" in data["include_domains"]
+    assert data["query"] == "SSC disclosure"
+
+
+@pytest.mark.anyio
+@respx.mock
+async def test_tavily_errors_are_redacted_and_timeout_reservation_is_kept(
+    config: Config, budget: Budget
+) -> None:
+    route = respx.post(SEARCH_URL).mock(
+        side_effect=httpx.ReadTimeout("TEST_TAVILY_KEY")
+    )
+    client = Tavily(
+        config.app, config.providers.search, config.sources, budget, TAVILY_KEY
+    )
+    with pytest.raises(SearchUnavailable, match="search_failed") as error:
+        await client.search("QUERY_SENTINEL")
+    assert "TEST_TAVILY_KEY" not in str(error.value)
+    assert (await budget.usage_today())[0]["state"] == "kept"
+    await budget.set_kill_switch(True)
+    with pytest.raises(ApiError, match="busy"):
+        await client.search("QUERY_SENTINEL")
+    assert route.call_count == 1
 
 
 class Value(BaseModel):
@@ -420,6 +484,38 @@ async def test_fetch_rechecks_kill_switch_after_dns(
     with pytest.raises(ApiError) as error:
         await operation
     assert error.value.reason == "kill_switch"
+
+
+@pytest.mark.anyio
+@respx.mock
+async def test_tavily_discards_raw_content_for_fetch_sources(
+    config: Config, budget: Budget
+) -> None:
+    respx.post(SEARCH_URL).mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "url": "\nhttps://ssc.gov.vn/invalid",
+                        "title": "Bad URL",
+                        "raw_content": "discard",
+                    },
+                    {
+                        "url": URL,
+                        "title": "Primary",
+                        "raw_content": "Unused search text",
+                    },
+                ],
+            },
+        )
+    )
+    tavily = Tavily(
+        config.app, config.providers.search, config.sources, budget, TAVILY_KEY
+    )
+    assert await tavily.search("exchange disclosure") == [
+        SearchResult(URL, "Primary", None)
+    ]
 
 
 @pytest.mark.anyio
