@@ -115,7 +115,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 - [x] **P5.1 `normalize`** and digest (F3).
 - [x] **P5.2 Span matching.** NFC, strip diacritics with đ→d, lowercase, collapse whitespace, offset map back to the original substring.
-- [ ] **P5.3 Sentence splitter** with stable sentence IDs; list and block boundaries end sentences.
+- [x] **P5.3 Sentence splitter** with stable sentence IDs; list and block boundaries end sentences.
 - [ ] **P5.4 Date parser** (F4 date order) and GMT+7 display helper.
 - [ ] **P5.5 HTML text.** trafilatura (XML) with lxml fallback, in a worker thread.
 - [ ] **P5.6 PDF text.** Chosen library (P1.7), 20 pages / 10 MB, line joining, legacy-font check at 0.95, scanned PDFs rejected. Generate the fixtures in `backend/tests/fixtures/`: a text PDF, an image-only PDF, and a legacy-font PDF whose text layer holds TCVN3-encoded Vietnamese (for example “Cæ tøc” bytes instead of “Cổ tức”), with the script that builds them committed.
