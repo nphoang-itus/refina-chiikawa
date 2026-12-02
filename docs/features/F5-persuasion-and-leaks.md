@@ -52,6 +52,7 @@ A purported leak is a Fact with `status = alleged`, or any checked Fact in a tex
 Rules (SPEC §4.5):
 
 - Separate the parts in the report: the alleged event (a Fact, checked if selected), the claimed exclusive access (a signal, never checked), the future return (a Forecast, no verdict) and the request to act (a signal such as `urgency` or `payment_request`).
+- The claim's `leak_note_key` carries the note below (null otherwise).
 - If such a Fact ends `not_enough_evidence`, show `leak.unresolved`: “Chưa có đủ bằng chứng công khai để xác nhận hoặc bác bỏ thông tin này tại thời điểm kiểm tra.” instead of the generic uncertainty line.
 - A missing announcement is never counter-evidence (F4 rule).
 - If the event is `confirmed`, show `leak.confirmed_note`: “Sự kiện đã được xác nhận không chứng minh người gửi biết trước, cũng không đảm bảo lợi nhuận đã hứa.”
@@ -59,7 +60,7 @@ Rules (SPEC §4.5):
 
 ## Consequence question
 
-When at least one Fact is `not_enough_evidence` or a `guarantee`/`payment_request` signal is kept, the report offers one optional, fixed question under the claims: `leak.consequence_question`: “Nếu thông tin này sai, bạn có thể mất gì?” It is a prompt for the reader's own thinking: no input box is required, nothing is sent to the server.
+When at least one Fact is `not_enough_evidence` or a `guarantee`/`payment_request` signal is kept, the report sets `consequence_question: true` and the page offers one optional, fixed question under the claims: `leak.consequence_question`: “Nếu thông tin này sai, bạn có thể mất gì?” It is a prompt for the reader's own thinking: no input box is required, nothing is sent to the server.
 
 ## Acceptance tests
 

@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from .api import health, practice, scenarios, session_api
+from .api import health, practice, reviews, scenarios, session_api
 from .budget import Budget
 from .config import Config, load_config
 from .db.store import Database
@@ -27,8 +27,12 @@ from .providers.fetcher import SafeFetcher
 from .providers.llm_bedrock import Bedrock, ClientFactory, LanguageModel
 from .providers.search_tavily import Tavily
 from .quotas import Quotas
+from .runs import RunRegistry
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
+from .verification.documents import FetchClient
+from .verification.pipeline import ReviewPipeline
+from .verification.search import SearchClient
 
 DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
 DEFAULT_FRONTEND_DIR = BACKEND_DIR.parent / "frontend" / "dist"
@@ -49,6 +53,7 @@ class AppState(TypedDict):
     llm: LanguageModel
     prompts: dict[str, Prompt]
     tavily: Tavily
+    reviews: RunRegistry
 
 
 class BuiltAssets(StaticFiles):
@@ -66,6 +71,9 @@ def create_app(
     frontend_dir: Path = DEFAULT_FRONTEND_DIR,
     scenario_dir: Path = DEFAULT_SCENARIO_DIR,
     bedrock_client: ClientFactory | None = None,
+    review_model: LanguageModel | None = None,
+    review_search: SearchClient | None = None,
+    review_fetcher: FetchClient | None = None,
 ) -> FastAPI:
     """``bedrock_client`` replaces the SDK client (tests use a fake runtime)."""
 
@@ -114,38 +122,57 @@ def create_app(
         REQUEST_LOG.setLevel(logging.INFO)
         REQUEST_LOG.propagate = False
         REQUEST_LOG.addHandler(handler)
+        registry: RunRegistry | None = None
         try:
+            fetcher = SafeFetcher(
+                config.app,
+                config.sources,
+                budget,
+                extra_ca_bundle=config_dir / "extra-ca.pem",
+            )
+            model = (
+                Bedrock.from_settings(
+                    config.app, config.providers.llm, budget, app_settings
+                )
+                if bedrock_client is None
+                else Bedrock(config.app, config.providers.llm, budget, bedrock_client)
+            )
+            tavily = Tavily(
+                config.app,
+                config.providers.search,
+                config.sources,
+                budget,
+                app_settings.tavily_api_key,
+            )
+            pipeline = ReviewPipeline(
+                config,
+                prompts,
+                review_model if review_model is not None else model,
+                review_search if review_search is not None else tavily,
+                review_fetcher if review_fetcher is not None else fetcher,
+                recommendation_filter,
+            )
+            registry = RunRegistry(db, config.app, quotas, pipeline)
+            await registry.recover()
             yield {
                 "settings": app_settings,
                 "config": config,
-                "db": db,
                 "scenarios": practice_scenarios,
+                "prompts": prompts,
+                "db": db,
                 "allowed_origins": frozenset(origins),
                 "idempotency": Idempotency(db, config.app),
                 "quotas": quotas,
                 "budget": budget,
                 "recommendation_filter": recommendation_filter,
-                "prompts": prompts,
-                "fetcher": SafeFetcher(
-                    config.app,
-                    config.sources,
-                    budget,
-                    extra_ca_bundle=config_dir / "extra-ca.pem",
-                ),
-                "llm": Bedrock.from_settings(
-                    config.app, config.providers.llm, budget, app_settings
-                )
-                if bedrock_client is None
-                else Bedrock(config.app, config.providers.llm, budget, bedrock_client),
-                "tavily": Tavily(
-                    config.app,
-                    config.providers.search,
-                    config.sources,
-                    budget,
-                    app_settings.tavily_api_key,
-                ),
+                "fetcher": fetcher,
+                "llm": model,
+                "tavily": tavily,
+                "reviews": registry,
             }
         finally:
+            if registry is not None:
+                await registry.close()
             REQUEST_LOG.removeHandler(handler)
             REQUEST_LOG.setLevel(request_level)
             REQUEST_LOG.propagate = request_propagate
@@ -170,6 +197,7 @@ def create_app(
     app.include_router(practice.router)
     app.include_router(scenarios.router)
     app.include_router(session_api.router)
+    app.include_router(reviews.router)
 
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     @app.api_route("/index.html", methods=["GET", "HEAD"], include_in_schema=False)

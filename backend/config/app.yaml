@@ -16,6 +16,7 @@ review:
   poll_give_up_after_deadline_s: 30
   capacity_wait_s: 10
   sentences_per_document: 150
+  max_sentence_ids: 3
   excerpt_max_chars: 400
   search_press_context: false
 timeouts_s:

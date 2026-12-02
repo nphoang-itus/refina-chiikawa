@@ -131,3 +131,7 @@ def test_invalid_content_xpath_is_rejected(
     }
     with pytest.raises(ValidationError, match=problem):
         SourcesConfig.model_validate({"sources": [source]})
+
+
+def test_review_sentence_id_limit_is_configured() -> None:
+    assert load_config(DEFAULT_CONFIG_DIR).app.review.max_sentence_ids == 3

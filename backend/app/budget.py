@@ -60,6 +60,39 @@ class Budget:
             + Decimal(str(price.output)) * tokens.output_tokens
         ) / TOKEN_UNIT
 
+    def _check_llm(
+        self, connection: sqlite3.Connection, day: str, reserved: Decimal
+    ) -> None:
+        rows = connection.execute(
+            "SELECT state, reserved_cost, actual_cost FROM usage WHERE provider = 'bedrock' AND day = ?",
+            (day,),
+        )
+        spent = sum(
+            (
+                Decimal(
+                    str(
+                        row["actual_cost"]
+                        if row["state"] == "settled"
+                        else row["reserved_cost"]
+                    )
+                )
+                for row in rows
+            ),
+            Decimal(0),
+        )
+        if spent + reserved > Decimal(str(self.config.llm.daily_cap_usd)):
+            raise _busy("budget")
+
+    async def check_llm_available(self, task: TaskName) -> None:
+        limits = getattr(self.config.llm.tasks, task)
+        reserved = self._cost(
+            TokenUsage(limits.max_input_tokens, limits.max_output_tokens)
+        )
+        async with self.db.read() as connection:
+            if _enabled(connection):
+                raise _busy("kill_switch")
+            self._check_llm(connection, datetime.now(UTC).date().isoformat(), reserved)
+
     async def reserve(
         self,
         provider: Provider,
@@ -93,25 +126,7 @@ class Budget:
             now = datetime.now(UTC)
             day = now.date().isoformat()
             if provider == "bedrock":
-                rows = connection.execute(
-                    "SELECT state, reserved_cost, actual_cost FROM usage WHERE provider = ? AND day = ?",
-                    (provider, day),
-                )
-                spent = sum(
-                    (
-                        Decimal(
-                            str(
-                                row["actual_cost"]
-                                if row["state"] == "settled"
-                                else row["reserved_cost"]
-                            )
-                        )
-                        for row in rows
-                    ),
-                    Decimal(0),
-                )
-                if spent + reserved > Decimal(str(self.config.llm.daily_cap_usd)):
-                    raise _busy("budget")
+                self._check_llm(connection, day, reserved)
             elif provider == "tavily":
                 count = connection.execute(
                     "SELECT COUNT(*) FROM usage WHERE provider = ? AND day = ?",
