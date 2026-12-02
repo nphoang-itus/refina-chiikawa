@@ -35,7 +35,7 @@ flowchart LR
 | LLM client | `boto3` Bedrock Runtime **Converse** API with a forced tool call for JSON output, called through `asyncio.to_thread` | Structured output (F4 “Prompts”); boto3 is synchronous |
 | Search | Tavily, `search_depth: basic`, `include_domains`, called with `httpx` | Free plan (1,000 credits/month ≈ 500 reviews at 2 searches each); domain filtering (F4 step 3) |
 | HTTP and fetch | `httpx` with a custom safe fetcher | IP pinning with SNI, manual redirects, `trust_env=False` (F6) |
-| HTML text | `trafilatura` (XML output) with an `lxml` body-text fallback | Main-text extraction; XML keeps list and block boundaries for sentence ends (F4 step 4) |
+| HTML text | `trafilatura` (XML output) with an `lxml` body-text fallback; `lxml` XPath region for allowlist entries with `content_xpath` | Main-text extraction; XML keeps list and block boundaries for sentence ends (F4 step 4) |
 | PDF text | `pypdfium2`; `pypdf` kept as the alternative if it tests better on real disclosures | Better Vietnamese text extraction; permissive licences (PyMuPDF is AGPL and not used) |
 | Vietnamese text | Own modules: NFC normalisation, regex sentence splitter, diacritic-insensitive span matching with an offset map (`unicodedata`), regex date parser; `tzdata` for `Asia/Ho_Chi_Minh` | No suitable small library; Unidecode is GPL and loses offsets |
 | Frontend | React + TypeScript, built with Vite into static files; Tailwind CSS; shadcn/ui components (only those used) | Report and practice screens have nested data and many states; types generated from the API schema keep frontend and backend in step; Vite output has no inline scripts, so the strict CSP holds (F6) |

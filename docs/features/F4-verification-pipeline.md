@@ -89,6 +89,7 @@ Source allowlist entry *(config)*:
   read_via: fetch            # fetch (default) | search_text
   body_start_after: null     # search_text only: text marker; keep text after its first occurrence
   body_end_before: null      # search_text only: text marker; drop text from its first occurrence
+  content_xpath: null        # fetch HTML only: XPath of the article blocks (see “HTML” below)
 - domain: example-issuer.com.vn
   authority: issuer
   scope: issuer
@@ -116,7 +117,7 @@ Scope rules:
 
 - Candidates: primary results first (by search rank, alternating between the two Facts), then press. Dedupe by URL. Stop at 3 documents. The chosen documents are fetched **in parallel**, each with its own timeout, so slow sources do not add up.
 - Read each document as its entry's `read_via` says: through the safe fetcher (F6), or from the search raw content (`retrieved_at` = search time; date from the text only). A response is a PDF when its body starts with `%PDF-`, whatever the content type (servers often send `application/octet-stream`); otherwise HTML.
-- HTML: extract the main text; list items and block elements end a sentence.
+- HTML: extract the main text; list items and block elements end a sentence. For an entry with `content_xpath`, the text is taken only from the elements that XPath selects, in page order, instead of the generic main-text extractor; this is for layouts where the extractor drops label/value grids or keeps lists of other articles (for example vsdc.vn notices). No element matched, or no text in them → `source_unreadable` (never the whole page). An XPath that does not compile, or one on a `search_text` entry or an entry without `html`, is rejected at startup.
 - PDF: text layer only, within 20 pages and 10 MB *(config)*. Lines inside a paragraph are joined before splitting (a line break followed by a lowercase letter or a continuation of a number is not a sentence end). No text layer, or extracted text whose share of valid characters (Latin letters including Vietnamese, digits, punctuation, whitespace) is below 0.95 *(config)*, as happens with legacy TCVN3/VNI fonts → limitation `source_unreadable`.
 - Date: parsed by code from, in order, HTML meta (`article:published_time`, `date`, `DC.date`), PDF `CreationDate`, then the first visible date in the text matching `dd/mm/yyyy`, `d-m-yyyy`, `yyyy-mm-dd` or “ngày d tháng m năm yyyy”. Nothing parseable → `unknown`.
 - Split into sentences with the shared splitter: never split inside numbers (“1.000.000”, “30%.”), abbreviations (“TP.HCM”, “CTCP”, “Tp.”), or dates. Number sentences from 0.
@@ -208,6 +209,7 @@ All with mocked LLM, search and fetcher, using fixed documents:
 - [ ] No announcement found for a purported leak → `not_enough_evidence`, never `refuted`.
 - [ ] A forecast in a text whose event is confirmed keeps `verdict = null`.
 - [ ] Scanned PDF and a legacy-font PDF fixture → `source_unreadable`, not evidence.
+- [ ] An entry with `content_xpath`: a fixture page with a label/value grid and a list of other notices yields the grid lines and never the other titles; a page where the XPath matches nothing → `source_unreadable`.
 - [ ] A PDF served as `application/octet-stream` is read as PDF; PDF line breaks inside a sentence do not split it.
 - [ ] Issuer source whose entity matches only by ticker or alias is decisive; an unmatched issuer source is context only.
 - [ ] Mocked `evidence` failure → `evidence_failed`, `status = incomplete`, Facts `not_enough_evidence`.
