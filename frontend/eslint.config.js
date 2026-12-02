@@ -6,6 +6,19 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+        URL: "readonly",
+        // Used inside page.evaluate callbacks.
+        document: "readonly",
+        window: "readonly",
+      },
+    },
+  },
+  {
     rules: {
       "no-restricted-syntax": [
         "error",
