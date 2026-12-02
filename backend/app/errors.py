@@ -49,9 +49,12 @@ def _validation_error(request: Request, error: RequestValidationError) -> ApiErr
     codes: dict[str, str] = getattr(getattr(route, "endpoint", None), FIELD_ERRORS, {})
     for item in error.errors():
         location = item.get("loc", ())
-        if len(location) > 1 and location[0] == "body" and location[1] in codes:
-            code = codes[str(location[1])]
-            return ApiError(422, code, f"error.{code}")
+        if len(location) > 1 and location[0] == "body":
+            fields = [str(field) for field in location[1:]]
+            for size in range(len(fields), 0, -1):
+                code = codes.get(".".join(fields[:size]))
+                if code is not None:
+                    return ApiError(422, code, f"error.{code}")
     return ApiError(422, "invalid_request", "error.invalid_request")
 
 

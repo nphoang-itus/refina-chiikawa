@@ -41,7 +41,7 @@ import {
   markScenarioFinished,
 } from "@/state/session";
 
-type Choice = PracticeRequest["choice"];
+type Choice = Exclude<PracticeRequest["choice"], "buy">;
 type AllocationMode = "25" | "100" | "custom";
 
 const CHOICE_ICON: Record<Choice, ReactNode> = {
@@ -360,7 +360,11 @@ function ScenarioView({
       index <= reached && index !== stageIndex ? () => go(key) : undefined,
   }));
 
-  const shown = reflection?.consequences;
+  const serverConsequences = reflection?.consequences;
+  const shown =
+    serverConsequences && "favourable" in serverConsequences
+      ? serverConsequences
+      : undefined;
   const reasonShown =
     presetId !== null
       ? scenario.reasons.find((r) => r.id === presetId)?.text
@@ -585,10 +589,7 @@ function ScenarioView({
                     <div className="grid gap-2.5 sm:grid-cols-2">
                       {(["favourable", "adverse"] as const).map((side) => {
                         const local = result[side];
-                        const server =
-                          shown && "favourable" in shown
-                            ? shown[side]
-                            : undefined;
+                        const server = shown?.[side];
                         return (
                           <div
                             key={side}

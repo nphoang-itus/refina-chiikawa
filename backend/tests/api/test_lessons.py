@@ -3,6 +3,7 @@
 import sqlite3
 from collections.abc import Iterator, Mapping
 from contextlib import closing
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.config import load_config
 from app.guardrails.recommendation_filter import RecommendationFilter
+from app.learning.lesson import LessonInput, LessonOutput, check_lesson
 from app.learning.mastery import PathEvent, level, suggest
 from app.learning.progress import Answer
 from app.learning.quiz import choose
@@ -22,6 +24,7 @@ from app.main import (
     create_app,
 )
 from app.practice.scenarios import ContentError, load_scenarios
+from app.prompts import load_prompt
 from app.providers.llm_bedrock import TOOL_NAME
 from app.settings import Settings
 
@@ -109,6 +112,16 @@ def client(tmp_path: Path, runtime: FakeRuntime) -> Iterator[TestClient]:
     with TestClient(app, base_url=ORIGIN) as test_client:
         assert test_client.get("/api/scenarios").status_code == 200
         yield test_client
+
+
+EVENT_BODY: dict[str, Any] = {
+    "scenario_id": "event_fixture",
+    "choice": "buy",
+    "virtual_budget_vnd": 50_000_000,
+    "order": {"shares": 300, "buy": {"type": "ATO"}},
+    "reason": {"preset_id": "r1"},
+    "ai_consent": True,
+}
 
 
 KEYS = iter(f"lesson-key-{n:06d}" for n in range(1_000_000))
@@ -450,17 +463,35 @@ def test_event_api_and_progress(client: TestClient) -> None:
     detail = client.get(f"/api/events/{event_id}").json()
     assert {"curated", "checks", "reviewed"}.isdisjoint(detail)
     assert "checks" not in detail["prices"]
+    assert detail["budget"] == {
+        "presets_vnd": [20000000, 50000000, 100000000],
+        "default_vnd": 50000000,
+        "min_vnd": 10000000,
+        "max_vnd": 1000000000,
+    }
+    assert detail["prices"]["sessions"][2]["open"] == 20100
+    assert detail["rules"]["lot"] == 100
     assert all(source["url"].startswith("https:") for source in detail["sources"])
     assert client.get("/api/events/event_unknown").status_code == 404
 
-    body = {**BASE, "scenario_id": event_id, "ai_consent": False}
+    body = {**EVENT_BODY, "ai_consent": False}
     expected = {
-        "allocation_pct": 25,
         "historical": {
-            "return": -0.125,
-            "allocated_vnd": 437500,
-            "total_vnd": 1937500,
-        },
+            "buy": {"filled": True, "date": "2024-01-04", "price_vnd": 20100},
+            "sell": {
+                "filled": False,
+                "date": None,
+                "price_vnd": None,
+                "estimate": {"date": "2024-01-09", "price_vnd": 20500},
+            },
+            "buy_fee": 9045,
+            "sell_fee": 9225,
+            "sell_tax": 6150,
+            "cash_end": 50095580,
+            "profit": 95580,
+            "profit_pct": 1.6,
+            "index_change_pct": -1.0,
+        }
     }
     practice = post(client, "/api/practice", body)
     assert practice.status_code == 200, practice.text
@@ -469,19 +500,24 @@ def test_event_api_and_progress(client: TestClient) -> None:
     assert client.get("/api/events").json()[0]["state"] == "new"
     for choice in ("wait", "decline"):
         skipped = post(
-            client, "/api/practice", {**body, "choice": choice, "allocation_vnd": 0}
+            client, "/api/practice", {**body, "choice": choice, "order": None}
         )
-        assert skipped.json()["consequences"]["historical"] == {
-            "return": -0.125,
-            "allocated_vnd": 0,
-            "total_vnd": 2000000,
-        }
+        historical = skipped.json()["consequences"]["historical"]
+        assert historical["buy"] is None
+        assert historical["sell"] is None
+        assert historical["cash_end"] == 50000000
+        assert historical["profit"] == 0
 
     for scenario in client.get("/api/path").json()["lessons"]:
         result = post(
             client,
             "/api/lessons",
-            {**body, "scenario_id": scenario["id"], "reason": None},
+            {
+                **BASE,
+                "scenario_id": scenario["id"],
+                "reason": None,
+                "ai_consent": False,
+            },
         )
         assert result.status_code == 200, result.text
     assert client.get("/api/path").json()["suggestion"] == {
@@ -507,6 +543,11 @@ def test_event_api_and_progress(client: TestClient) -> None:
     ("body", "mode"),
     [
         ("ZZX công bố kế hoạch.", "ai"),
+        ("Sở Giao dịch Chứng khoán đã công bố lịch giao dịch.", "ai"),
+        ("Trung tâm Lưu ký cập nhật thông tin.", "ai"),
+        ("Giá đóng cửa trên HNX được ghi nhận.", "ai"),
+        ("Từ HNX, thông tin được cập nhật theo phiên.", "ai"),
+        ("Bảng giá trên HOSE và UPCOM dùng làm bối cảnh.", "ai"),
         ("ZZY công bố kế hoạch.", "authored"),
         ("Another Company công bố kế hoạch.", "authored"),
         ("Công ty Vịnh Xanh công bố kế hoạch.", "authored"),
@@ -531,8 +572,7 @@ def test_event_lesson_restricts_entities(
         client,
         "/api/lessons",
         {
-            **BASE,
-            "scenario_id": "event_fixture",
+            **EVENT_BODY,
             "reason": {"text": "Another Company (ZZY) cũng từng công bố."},
         },
     )
@@ -545,10 +585,52 @@ def test_event_lesson_restricts_entities(
     assert "Fixture Harbor (ZZX)" in prompt
     assert "Doanh nghiệp công bố kế hoạch mới." in prompt
     assert "Doanh nghiệp công bố tiến độ sau đó." in prompt
-    assert "17500" not in prompt
+    assert "20500" not in prompt
 
 
-def test_event_reflection_sees_predecision_context_only(
+@pytest.mark.parametrize(
+    ("text", "valid"),
+    [
+        ("Trung tâm Dữ liệu giải thích cách đọc số liệu.", True),
+        ("ZZY cũng được ghi nhận trong bảng.", False),
+    ],
+)
+def test_event_lesson_allows_names_from_key_points_but_not_other_tickers(
+    text: str, valid: bool
+) -> None:
+    topic = load_topics(DEFAULT_TOPIC_DIR, LEARNING)["topic_event_vs_price"]
+    topic.key_points[0] = topic.key_points[0].model_copy(
+        update={"text": "Trung tâm Dữ liệu giải thích cách đọc số liệu."}
+    )
+    data = LessonInput(
+        title="Fixture",
+        summary="Fixture Harbor (ZZX)",
+        choice="wait",
+        allocation_pct=Decimal(0),
+        reason=None,
+        mastery="new",
+        context=["Trong bảng có các mã ZZX và ZZY."],
+        event_company=("Fixture Harbor", "ZZX"),
+    )
+    output = LessonOutput.model_validate(
+        {
+            "sections": [
+                {"heading": "Dữ kiện", "body": text, "key_point_ids": ["k1"]},
+                {
+                    "heading": "Bối cảnh",
+                    "body": "Đọc thông tin đã công bố.",
+                    "key_point_ids": ["k2"],
+                },
+            ]
+        }
+    )
+    checked = check_lesson(
+        output, topic, data, RecommendationFilter(CONFIG.filter), LEARNING.lesson
+    )
+    assert (checked is not None) == valid
+
+
+def test_event_reflection_uses_v2_and_only_predecision_context(
     client: TestClient, runtime: FakeRuntime
 ) -> None:
     runtime.outputs.append(
@@ -558,10 +640,74 @@ def test_event_reflection_sees_predecision_context_only(
             "question": "Bạn còn thiếu thông tin gì?",
         }
     )
-    response = post(client, "/api/practice", {**BASE, "scenario_id": "event_fixture"})
+    response = post(client, "/api/practice", EVENT_BODY)
     assert response.status_code == 200, response.text
     assert response.json()["reflection_mode"] == "ai"
     prompt = str(runtime.calls[-1]["messages"])
     assert "Doanh nghiệp công bố kế hoạch mới." in prompt
     assert "Doanh nghiệp công bố tiến độ sau đó." not in prompt
-    assert "17500" not in prompt
+    assert "20500" not in prompt
+    assert runtime.calls[-1]["system"] == [
+        {"text": load_prompt("reflect", version=2).system}
+    ]
+
+
+def test_fictional_reflection_still_uses_v1(
+    client: TestClient, runtime: FakeRuntime
+) -> None:
+    runtime.outputs.append(
+        {
+            "span": "chỉ vài người biết",
+            "reflection": "Bạn dựa vào thông tin trong nhóm.",
+            "question": "Bạn còn thiếu thông tin gì?",
+        }
+    )
+    response = post(client, "/api/practice", BASE)
+    assert response.status_code == 200, response.text
+    assert response.json()["reflection_mode"] == "ai"
+    assert runtime.calls[-1]["system"] == [{"text": load_prompt("reflect").system}]
+
+
+@pytest.mark.parametrize("endpoint", ["/api/practice", "/api/lessons"])
+@pytest.mark.parametrize(
+    ("order", "code"),
+    [
+        ({"shares": 101, "buy": {"type": "ATO"}}, "invalid_lot"),
+        ({"shares": True, "buy": {"type": "ATO"}}, "invalid_lot"),
+        ({"shares": 100, "buy": {"type": "LO", "price_vnd": 21500}}, "invalid_price"),
+        ({"shares": 100, "buy": {"type": "LO", "price_vnd": 20110}}, "invalid_price"),
+        ({"shares": 100, "buy": {"type": "LO"}}, "invalid_price"),
+        ({"shares": 100, "buy": {"type": "ATO", "price_vnd": 20100}}, "invalid_price"),
+        ({"shares": 2400, "buy": {"type": "ATO"}}, "insufficient_cash"),
+        (
+            {
+                "shares": 100,
+                "buy": {"type": "ATO"},
+                "sell": {"type": "ATC", "date": "2024-01-05"},
+            },
+            "invalid_sell_date",
+        ),
+        (
+            {
+                "shares": 100,
+                "buy": {"type": "ATO"},
+                "sell": {"type": "ATC", "date": "unknown"},
+            },
+            "invalid_sell_date",
+        ),
+        (
+            {
+                "shares": 100,
+                "buy": {"type": "ATO"},
+                "sell": {"type": "LO", "date": "2024-01-08", "price_vnd": 21900},
+            },
+            "invalid_price",
+        ),
+    ],
+)
+def test_event_order_validation(
+    client: TestClient, endpoint: str, order: dict[str, object], code: str
+) -> None:
+    response = post(client, endpoint, {**EVENT_BODY, "order": order})
+    assert response.status_code == 422, response.text
+    assert response.json()["error"]["code"] == code

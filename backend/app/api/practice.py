@@ -1,6 +1,7 @@
 """POST /api/practice (F2 “API”): validation, idempotency, consequences, reflection."""
 
 import asyncio
+from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import APIRouter, Header, Request
@@ -10,8 +11,15 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from ..config import Config
 from ..errors import ApiError, ErrorEnvelope, field_errors
 from ..idempotency import Body, Claim, Idempotency, Replay
-from ..practice.events import Event
-from ..practice.maths import Consequences, Historical, Outcome, consequences, historical
+from ..practice.events import Event, EventChoice
+from ..practice.maths import Consequences, Outcome, consequences
+from ..practice.orders import (
+    EventOrder,
+    Historical,
+    OrderError,
+    Simulation,
+    simulate_order,
+)
 from ..practice.reflect import (
     MAX_REASON_CHARS,
     FallbackReason,
@@ -34,11 +42,36 @@ class ReasonIn(Strict):
 
 class PracticeRequest(Strict):
     scenario_id: str
-    choice: Choice
+    choice: Choice | EventChoice
     virtual_budget_vnd: StrictInt
-    allocation_vnd: StrictInt
+    allocation_vnd: StrictInt | None = None
+    order: EventOrder | None = None
     reason: ReasonIn | None = None
     ai_consent: StrictBool = False
+
+    def idempotency_body(self, scenario: Scenario | Event) -> Body:
+        unused = "allocation_vnd" if isinstance(scenario, Event) else "order"
+        return self.model_dump(mode="json", exclude={unused})
+
+
+PRACTICE_ERRORS = {
+    "scenario_id": "unknown_scenario",
+    "choice": "invalid_choice",
+    "virtual_budget_vnd": "invalid_budget",
+    "allocation_vnd": "invalid_allocation",
+    "reason": "invalid_reason",
+    "order": "invalid_price",
+    "order.shares": "invalid_lot",
+    "order.sell.date": "invalid_sell_date",
+}
+
+
+@dataclass(frozen=True)
+class CheckedPractice:
+    scenario: Scenario | Event
+    result: Consequences | Simulation
+    preset_id: str | None
+    reason: str | None
 
 
 class OutcomeOut(BaseModel):
@@ -72,15 +105,7 @@ class ConsequencesOut(BaseModel):
 
 
 class HistoricalOut(BaseModel):
-    allocation_pct: float
-    historical: OutcomeOut
-
-    @classmethod
-    def of(cls, value: Historical) -> "HistoricalOut":
-        return cls(
-            allocation_pct=float(value.allocation_pct),
-            historical=OutcomeOut.of(value.historical),
-        )
+    historical: Historical
 
 
 class ReflectionOut(BaseModel):
@@ -100,26 +125,45 @@ def _invalid(code: str) -> ApiError:
     return ApiError(422, code, f"error.{code}")
 
 
-def _checked(
-    body: PracticeRequest, request: Request
-) -> tuple[Scenario | Event, str | None, str | None]:
-    """F2 validation table. Returns the scenario, preset id and reason text."""
+def _checked(body: PracticeRequest, request: Request) -> CheckedPractice:
+    """Validate both practice flows and compute the authoritative outcome."""
     scenarios: dict[str, Scenario] = request.state.scenarios
     events: dict[str, Event] = request.state.events
     scenario = scenarios.get(body.scenario_id) or events.get(body.scenario_id)
     config: Config = request.state.config
     if scenario is None:
         raise _invalid("unknown_scenario")
-    rules = config.app.practice
-    if not rules.budget_min <= body.virtual_budget_vnd <= rules.budget_max:
+    rules = config.app.events if isinstance(scenario, Event) else config.app.practice
+    budget = body.virtual_budget_vnd
+    if not rules.budget_min <= budget <= rules.budget_max:
         raise _invalid("invalid_budget")
-    if body.choice == "allocate":
-        if not 1 <= body.allocation_vnd <= body.virtual_budget_vnd:
+    result: Consequences | Simulation
+    if isinstance(scenario, Event):
+        if body.choice == "allocate" or (
+            body.choice != "buy" and body.order is not None
+        ):
+            raise _invalid("invalid_choice")
+        if "allocation_vnd" in body.model_fields_set:
             raise _invalid("invalid_allocation")
-    elif body.allocation_vnd != 0:
-        raise _invalid("invalid_allocation")
+        if body.choice == "buy" and body.order is None:
+            raise _invalid("invalid_lot")
+        try:
+            result = simulate_order(scenario, budget, body.order)
+        except OrderError as error:
+            raise _invalid(str(error)) from None
+    else:
+        if body.choice == "buy" or body.order is not None:
+            raise _invalid("invalid_choice")
+        allocation = body.allocation_vnd
+        if allocation is None or (
+            not 1 <= allocation <= budget
+            if body.choice == "allocate"
+            else allocation != 0
+        ):
+            raise _invalid("invalid_allocation")
+        result = consequences(budget, allocation, scenario.returns)
     if body.reason is None:
-        return scenario, None, None
+        return CheckedPractice(scenario, result, None, None)
     preset_id, text = body.reason.preset_id, body.reason.text
     if (preset_id is None) == (text is None):
         raise _invalid("invalid_reason")
@@ -127,41 +171,37 @@ def _checked(
         preset = scenario.reason(preset_id)
         if preset is None:
             raise _invalid("invalid_reason")
-        return scenario, preset_id, preset.text
+        return CheckedPractice(scenario, result, preset_id, preset.text)
     assert text is not None
     trimmed = text.strip()
     if len(trimmed) > MAX_REASON_CHARS:
         raise _invalid("invalid_reason")
-    return scenario, None, trimmed or None  # whitespace only = no reason
+    return CheckedPractice(scenario, result, None, trimmed or None)
 
 
 async def _run(
-    request: Request, body: PracticeRequest, claim: Claim
+    request: Request, body: PracticeRequest, claim: Claim, checked: CheckedPractice
 ) -> PracticeResponse:
-    scenario, preset_id, reason = _checked(body, request)
-    amounts = body.virtual_budget_vnd, body.allocation_vnd
-    result = (
-        historical(*amounts, scenario.rate)
-        if isinstance(scenario, Event)
-        else consequences(*amounts, scenario.returns)
-    )
+    scenario, result = checked.scenario, checked.result
     reflection = await reflect(
         scenario=scenario,
         choice=body.choice,
         allocation_pct=result.allocation_pct,
-        preset_id=preset_id,
-        reason=reason,
+        preset_id=checked.preset_id,
+        reason=checked.reason,
         ai_consent=body.ai_consent,
         session_id=claim.session_id,
         llm=request.state.llm,
-        prompt=request.state.prompts["reflect"],
+        prompt=request.state.prompts[
+            "reflect_event" if isinstance(scenario, Event) else "reflect"
+        ],
         recommendation_filter=request.state.recommendation_filter,
     )
     text = reflection.reflection
     return PracticeResponse(
         consequences=(
-            HistoricalOut.of(result)
-            if isinstance(result, Historical)
+            HistoricalOut(historical=result.historical)
+            if isinstance(result, Simulation)
             else ConsequencesOut.of(result)
         ),
         reflection=None
@@ -188,10 +228,12 @@ def _failure(error: ApiError) -> Replay:
     return Replay(error.status, payload)
 
 
-async def _work(request: Request, body: PracticeRequest, claim: Claim) -> JSONResponse:
+async def _work(
+    request: Request, body: PracticeRequest, claim: Claim, checked: CheckedPractice
+) -> JSONResponse:
     idempotency: Idempotency = request.state.idempotency
     try:
-        response = await _run(request, body, claim)
+        response = await _run(request, body, claim, checked)
     except ApiError as error:
         await idempotency.finish(claim, _failure(error))
         raise
@@ -215,29 +257,23 @@ async def _work(request: Request, body: PracticeRequest, claim: Claim) -> JSONRe
         422: {"model": ErrorEnvelope},
     },
 )
-@field_errors(
-    {
-        "scenario_id": "unknown_scenario",
-        "choice": "invalid_choice",
-        "virtual_budget_vnd": "invalid_budget",
-        "allocation_vnd": "invalid_allocation",
-        "reason": "invalid_reason",
-    }
-)
+@field_errors(PRACTICE_ERRORS)
 async def practice(
     request: Request,
     body: PracticeRequest,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
-    _checked(body, request)  # 422 before any record
+    checked = _checked(body, request)  # 422 before any record
     idempotency: Idempotency = request.state.idempotency
     claim = await idempotency.begin(
         request.state.session_id,
         "practice",
         idempotency_key,
-        body.model_dump(mode="json"),
+        body.idempotency_body(checked.scenario),
     )
     if isinstance(claim, Replay):
         return JSONResponse(claim.body, status_code=claim.status)
     # The reflection call and its settlement survive a client disconnect (F6).
-    return await asyncio.shield(asyncio.ensure_future(_work(request, body, claim)))
+    return await asyncio.shield(
+        asyncio.ensure_future(_work(request, body, claim, checked))
+    )

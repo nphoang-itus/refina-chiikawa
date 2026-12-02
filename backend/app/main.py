@@ -117,6 +117,7 @@ def create_app(
             task: load_prompt(task)
             for task in ("extract", "evidence", "explain", "reflect", "lesson")
         }
+        prompts["reflect_event"] = load_prompt("reflect", version=2)
         origins = (
             set(config.app.origins_dev)
             if app_settings.environment == "development"

@@ -21,12 +21,18 @@ from ..learning.mastery import Level, PathEvent, last_answer_at, levels, suggest
 from ..learning.quiz import choose
 from ..learning.topics import QuizQuestion, Topic
 from ..practice.events import Event
-from ..practice.maths import allocation_pct, historical
+from ..practice.orders import Simulation
 from ..practice.scenarios import Scenario
 from ..quotas import LESSON, QuotaCharge
 from ..session import Owner, ensure_session, optional_owner, require_owner
 from .events import EventSummary
-from .practice import HistoricalOut, PracticeRequest, _checked
+from .practice import (
+    PRACTICE_ERRORS,
+    CheckedPractice,
+    HistoricalOut,
+    PracticeRequest,
+    _checked,
+)
 
 router = APIRouter(prefix="/api")
 
@@ -191,13 +197,16 @@ async def _idempotent(
     request: Request,
     endpoint: Endpoint,
     key: str | None,
-    body: BaseModel,
+    body: Body | BaseModel,
     work: Callable[[Claim], Awaitable[BaseModel]],
     stored: Callable[[BaseModel], BaseModel] = lambda response: response,
 ) -> JSONResponse:
     idempotency: Idempotency = request.state.idempotency
     claim = await idempotency.begin(
-        request.state.session_id, endpoint, key, body.model_dump(mode="json")
+        request.state.session_id,
+        endpoint,
+        key,
+        body.model_dump(mode="json") if isinstance(body, BaseModel) else body,
     )
     if isinstance(claim, Replay):
         return JSONResponse(claim.body, status_code=claim.status)
@@ -231,25 +240,17 @@ def _summary(scenario: Scenario) -> str:
 @router.post(
     "/lessons", response_model=EventLessonResponse | LessonResponse, responses=ERRORS
 )
-@field_errors(
-    {
-        "scenario_id": "unknown_scenario",
-        "choice": "invalid_choice",
-        "virtual_budget_vnd": "invalid_budget",
-        "allocation_vnd": "invalid_allocation",
-        "reason": "invalid_reason",
-    }
-)
+@field_errors(PRACTICE_ERRORS)
 async def create_lesson(
     request: Request,
     body: LessonRequest,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
-    _checked(body, request)  # 422 before any record
+    checked = _checked(body, request)  # 422 before any record
     owner = await require_owner(request)
 
     async def work(_claim: Claim) -> LessonResponse:
-        return await _create(request, body, owner)
+        return await _create(request, body, owner, checked)
 
     def without_span(response: BaseModel) -> BaseModel:
         copy = response.model_copy(deep=True)
@@ -259,19 +260,23 @@ async def create_lesson(
         return copy
 
     return await _idempotent(
-        request, "lesson", idempotency_key, body, work, without_span
+        request,
+        "lesson",
+        idempotency_key,
+        body.idempotency_body(checked.scenario),
+        work,
+        without_span,
     )
 
 
 async def _create(
-    request: Request, body: LessonRequest, owner: Owner
+    request: Request, body: LessonRequest, owner: Owner, checked: CheckedPractice
 ) -> LessonResponse:
     config: Config = request.state.config
-    scenario, preset_id, reason = _checked(body, request)
+    scenario, result = checked.scenario, checked.result
     topics: dict[str, Topic] = request.state.topics
     topic = topics[scenario.topic]
-    amounts = body.virtual_budget_vnd, body.allocation_vnd
-    allocation = allocation_pct(*amounts)
+    allocation = result.allocation_pct
     event = scenario if isinstance(scenario, Event) else None
     db: Database = request.state.db
     async with db.read() as connection:
@@ -294,7 +299,7 @@ async def _create(
             else (event.company.name, event.company.ticker),
             choice=body.choice,
             allocation_pct=allocation,
-            reason=reason,
+            reason=checked.reason,
             mastery=mastery[topic.id],
         ),
         ai_consent=body.ai_consent,
@@ -323,8 +328,8 @@ async def _create(
             scenario_id=scenario.id,
             choice=body.choice,
             allocation_pct=allocation,
-            preset_id=preset_id,
-            reason=reason,
+            preset_id=checked.preset_id,
+            reason=checked.reason,
             now=now,
         )
         progress.insert_lesson(
@@ -355,11 +360,11 @@ async def _create(
         questions=[_question_out(t, q) for t, q in chosen],
     )
 
-    if event is None:
+    if not isinstance(result, Simulation):
         return response
     return EventLessonResponse(
         **response.model_dump(),
-        consequences=HistoricalOut.of(historical(*amounts, event.rate)),
+        consequences=HistoricalOut(historical=result.historical),
     )
 
 

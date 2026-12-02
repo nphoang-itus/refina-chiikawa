@@ -4,14 +4,25 @@ from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
+from ..config import Config
 from ..db.store import Database
 from ..errors import ApiError, ErrorEnvelope
 from ..learning.progress import done_items
-from ..practice.events import Close, Company, Event, Sentence, Source, Window
+from ..practice.events import (
+    Company,
+    Event,
+    Fees,
+    MarketIndex,
+    Prices,
+    Sentence,
+    Source,
+    TradingRules,
+)
 from ..practice.scenarios import Reason
 from ..session import ensure_session, optional_owner
+from .scenarios import BudgetRules
 
 router = APIRouter(prefix="/api")
 
@@ -39,22 +50,15 @@ class EventSummary(EventHeader):
         )
 
 
-class EventPrices(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    source: str
-    adjusted: bool
-    corporate_actions: list[str]
-    closes: list[Close]
-    window: Window
-
-
 class EventDetail(EventHeader):
     context: list[Sentence]
     outcome: list[Sentence]
     sources: list[Source]
-    prices: EventPrices
-    return_bp: int
+    prices: Prices
+    index: MarketIndex | None = None
+    rules: TradingRules
+    fees: Fees
+    budget: BudgetRules
     reasons: list[Reason]
 
 
@@ -78,4 +82,16 @@ async def get_event(request: Request, response: Response, event_id: str) -> Even
     if event is None:
         raise ApiError(404, "unknown_event", "error.unknown_event")
     await ensure_session(request, response)
-    return EventDetail.model_validate(event, from_attributes=True)
+    config: Config = request.state.config
+    budget = config.app.events
+    return EventDetail.model_validate(
+        {
+            **event.model_dump(exclude={"curated", "reviewed"}),
+            "budget": BudgetRules(
+                presets_vnd=budget.budget_presets,
+                default_vnd=budget.budget_default,
+                min_vnd=budget.budget_min,
+                max_vnd=budget.budget_max,
+            ),
+        }
+    )

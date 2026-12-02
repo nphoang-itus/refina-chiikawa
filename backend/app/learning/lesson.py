@@ -21,15 +21,20 @@ type LessonMode = Literal["ai", "authored"]
 type FallbackReason = Literal["no_consent", "ai_unavailable", "invalid_output"]
 
 TICKER = re.compile(r"\b[A-Z][A-Z0-9]{2}\b")
+EXCHANGE_NAMES = frozenset({"HNX", "HOSE", "UPCOM"})
 WORDS = re.compile(r"[^\W_]+|[^\w\s]")
 
 
-def _capitalised_runs(text: str) -> list[list[str]]:
+def _capitalised_runs(text: str, *, ignore_exchanges: bool = False) -> list[list[str]]:
     """Runs of two or more consecutive words that start with a capital letter."""
     runs: list[list[str]] = []
     current: list[str] = []
     for token in [*WORDS.findall(text), "."]:
-        if token[0].isalpha() and token[0].isupper():
+        if (
+            token[0].isalpha()
+            and token[0].isupper()
+            and not (ignore_exchanges and token in EXCHANGE_NAMES)
+        ):
             current.append(token)
             continue
         if len(current) >= 2:
@@ -113,9 +118,11 @@ def _names_outside(text: str, allowed: str, ticker: str | None = None) -> bool:
     tickers = TICKER.findall(text)
     if ticker is None and any(token not in allowed for token in tickers):
         return True
-    if ticker is not None and any(token != ticker for token in tickers):
+    if ticker is not None and any(
+        token != ticker and token not in EXCHANGE_NAMES for token in tickers
+    ):
         return True
-    for words in _capitalised_runs(text):
+    for words in _capitalised_runs(text, ignore_exchanges=ticker is not None):
         # The first word may only be capitalised because it starts a sentence.
         if " ".join(words).casefold() in folded:
             continue
@@ -164,11 +171,13 @@ def check_lesson(
         texts.append(personal.text)
     if any(recommendation_filter.rejects(text) for text in texts):
         return None
-    allowed = data.text(topic) + "\n" + (data.reason or "")
-    if data.event_company is not None:
-        allowed, ticker = data.event_company
+    allowed = data.text(topic)
+    ticker = None
+    if data.event_company is None:
+        allowed += "\n" + (data.reason or "")
     else:
-        ticker = None
+        company, ticker = data.event_company
+        allowed += "\n" + company
     if any(_names_outside(text, allowed, ticker) for text in texts):
         return None
     return (

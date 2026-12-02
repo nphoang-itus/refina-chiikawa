@@ -361,6 +361,16 @@ export interface components {
             /** Max Vnd */
             max_vnd: number;
         };
+        /** BuyOrder */
+        BuyOrder: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "LO" | "ATO";
+            /** Price Vnd */
+            price_vnd?: number | null;
+        };
         /** CheckedSourceOut */
         CheckedSourceOut: {
             /** Url */
@@ -419,27 +429,13 @@ export interface components {
             /** Still Running After S */
             still_running_after_s: number;
         };
-        /** Close */
-        Close: {
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Close Vnd */
-            close_vnd: number;
-        };
         /** Company */
         Company: {
             /** Name */
             name: string;
             /** Ticker */
             ticker: string;
-            /**
-             * Exchange
-             * @enum {string}
-             */
-            exchange: "HOSE" | "HNX" | "UPCOM";
+            exchange: components["schemas"]["Exchange"];
         };
         /** ConsequencesOut */
         ConsequencesOut: {
@@ -473,6 +469,8 @@ export interface components {
         ErrorEnvelope: {
             error: components["schemas"]["ErrorDetail"];
         };
+        /** @enum {string} */
+        EventChoice: "wait" | "decline" | "buy";
         /** EventDetail */
         EventDetail: {
             /** Id */
@@ -498,9 +496,11 @@ export interface components {
             outcome: components["schemas"]["Sentence"][];
             /** Sources */
             sources: components["schemas"]["Source"][];
-            prices: components["schemas"]["EventPrices"];
-            /** Return Bp */
-            return_bp: number;
+            prices: components["schemas"]["Prices"];
+            index?: components["schemas"]["MarketIndex"] | null;
+            rules: components["schemas"]["TradingRules"];
+            fees: components["schemas"]["Fees"];
+            budget: components["schemas"]["BudgetRules"];
             /** Reasons */
             reasons: components["schemas"]["Reason"][];
         };
@@ -521,17 +521,12 @@ export interface components {
             questions: components["schemas"]["QuestionOut"][];
             consequences: components["schemas"]["HistoricalOut"];
         };
-        /** EventPrices */
-        EventPrices: {
-            /** Source */
-            source: string;
-            /** Adjusted */
-            adjusted: boolean;
-            /** Corporate Actions */
-            corporate_actions: string[];
-            /** Closes */
-            closes: components["schemas"]["Close"][];
-            window: components["schemas"]["Window"];
+        /** EventOrder */
+        EventOrder: {
+            /** Shares */
+            shares: number;
+            buy: components["schemas"]["BuyOrder"];
+            sell?: components["schemas"]["SellOrder"] | null;
         };
         /** EventSummary */
         EventSummary: {
@@ -604,6 +599,8 @@ export interface components {
             /** Note Key */
             note_key: string | null;
         };
+        /** @enum {string} */
+        Exchange: "HOSE" | "HNX" | "UPCOM";
         /** Failed */
         Failed: {
             /**
@@ -616,6 +613,25 @@ export interface components {
         };
         /** @enum {string} */
         FallbackReason: "no_consent" | "ai_unavailable" | "invalid_output";
+        /** Fees */
+        Fees: {
+            /** Broker Bp */
+            broker_bp: number;
+            /** Sell Tax Bp */
+            sell_tax_bp: number;
+        };
+        /** Fill */
+        Fill: {
+            /** Filled */
+            filled: boolean;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Price Vnd */
+            price_vnd: number | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -636,11 +652,53 @@ export interface components {
              */
             db: "ok";
         };
+        /** Historical */
+        Historical: {
+            buy?: components["schemas"]["Fill"] | null;
+            sell?: components["schemas"]["SellResult"] | null;
+            /**
+             * Buy Fee
+             * @default 0
+             */
+            buy_fee: number;
+            /**
+             * Sell Fee
+             * @default 0
+             */
+            sell_fee: number;
+            /**
+             * Sell Tax
+             * @default 0
+             */
+            sell_tax: number;
+            /** Cash End */
+            cash_end: number;
+            /**
+             * Profit
+             * @default 0
+             */
+            profit: number;
+            /**
+             * Profit Pct
+             * @default 0
+             */
+            profit_pct: number;
+            /** Index Change Pct */
+            index_change_pct?: number | null;
+        };
         /** HistoricalOut */
         HistoricalOut: {
-            /** Allocation Pct */
-            allocation_pct: number;
-            historical: components["schemas"]["OutcomeOut"];
+            historical: components["schemas"]["Historical"];
+        };
+        /** IndexClose */
+        IndexClose: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Close */
+            close: number;
         };
         /** @enum {string} */
         LessonMode: "ai" | "authored";
@@ -648,15 +706,13 @@ export interface components {
         LessonRequest: {
             /** Scenario Id */
             scenario_id: string;
-            /**
-             * Choice
-             * @enum {string}
-             */
-            choice: "wait" | "decline" | "allocate";
+            /** Choice */
+            choice: ("wait" | "decline" | "allocate") | components["schemas"]["EventChoice"];
             /** Virtual Budget Vnd */
             virtual_budget_vnd: number;
             /** Allocation Vnd */
-            allocation_vnd: number;
+            allocation_vnd?: number | null;
+            order?: components["schemas"]["EventOrder"] | null;
             reason?: components["schemas"]["ReasonIn"] | null;
             /**
              * Ai Consent
@@ -707,6 +763,31 @@ export interface components {
             code: "cap_reached" | "claims_truncated" | "claim_dropped" | "search_failed" | "no_relevant_result" | "source_unreadable" | "source_truncated" | "fetch_blocked" | "evidence_failed" | "budget_reached" | "timeout";
             /** Detail Key */
             detail_key: string;
+        };
+        /** Mark */
+        Mark: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Price Vnd */
+            price_vnd: number;
+        };
+        /** MarketIndex */
+        MarketIndex: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "VN-Index" | "HNX-Index";
+            /**
+             * Source Url
+             * Format: uri
+             */
+            source_url: string;
+            /** Closes */
+            closes: components["schemas"]["IndexClose"][];
         };
         /** MeResponse */
         MeResponse: {
@@ -780,15 +861,13 @@ export interface components {
         PracticeRequest: {
             /** Scenario Id */
             scenario_id: string;
-            /**
-             * Choice
-             * @enum {string}
-             */
-            choice: "wait" | "decline" | "allocate";
+            /** Choice */
+            choice: ("wait" | "decline" | "allocate") | components["schemas"]["EventChoice"];
             /** Virtual Budget Vnd */
             virtual_budget_vnd: number;
             /** Allocation Vnd */
-            allocation_vnd: number;
+            allocation_vnd?: number | null;
+            order?: components["schemas"]["EventOrder"] | null;
             reason?: components["schemas"]["ReasonIn"] | null;
             /**
              * Ai Consent
@@ -803,6 +882,26 @@ export interface components {
             reflection: components["schemas"]["ReflectionOut"] | null;
             reflection_mode: components["schemas"]["ReflectionMode"];
             fallback_reason: components["schemas"]["FallbackReason"] | null;
+        };
+        /** Prices */
+        Prices: {
+            /** Source */
+            source: string;
+            /**
+             * Source Url
+             * Format: uri
+             */
+            source_url: string;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            window: components["schemas"]["Window"];
+            /** Sessions */
+            sessions: components["schemas"]["SessionPrices"][];
+            /** Corporate Actions */
+            corporate_actions: string[];
         };
         /** QuestionOut */
         QuestionOut: {
@@ -991,12 +1090,59 @@ export interface components {
             /** Key Point Ids */
             key_point_ids: string[];
         };
+        /** SellOrder */
+        SellOrder: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "LO" | "ATC";
+            /** Price Vnd */
+            price_vnd?: number | null;
+        };
+        /** SellResult */
+        SellResult: {
+            /** Filled */
+            filled: boolean;
+            /** Date */
+            date: string | null;
+            /** Price Vnd */
+            price_vnd: number | null;
+            estimate: components["schemas"]["Mark"] | null;
+        };
         /** Sentence */
         Sentence: {
             /** Text */
             text: string;
             /** Sources */
             sources: string[];
+        };
+        /** SessionPrices */
+        SessionPrices: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Reference */
+            reference: number;
+            /** Ceiling */
+            ceiling: number;
+            /** Floor */
+            floor: number;
+            /** Open */
+            open: number;
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+            /** Close */
+            close: number;
         };
         /** SettingsRequest */
         SettingsRequest: {
@@ -1103,6 +1249,24 @@ export interface components {
             counts: {
                 [key: string]: number;
             };
+        };
+        /** Tick */
+        Tick: {
+            /** From Vnd */
+            from_vnd: number;
+            /** Tick Vnd */
+            tick_vnd: number;
+        };
+        /** TradingRules */
+        TradingRules: {
+            /** Lot */
+            lot: number;
+            /** Ticks */
+            ticks: components["schemas"]["Tick"][];
+            /** Settlement Sessions */
+            settlement_sessions: number;
+            /** Source */
+            source: string;
         };
         /** Transfer */
         Transfer: {
