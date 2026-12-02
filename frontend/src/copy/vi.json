@@ -5,6 +5,10 @@
   "error": {
     "bad_request": "Yêu cầu chưa hợp lệ.",
     "db_unavailable": "Hệ thống tạm thời không truy cập được dữ liệu. Hãy thử lại sau.",
+    "idempotency_conflict": "Yêu cầu trùng mã nhưng có nội dung khác. Hãy gửi lại.",
+    "idempotency_key_required": "Thiếu mã yêu cầu hợp lệ. Hãy thử lại.",
+    "interrupted": "Yêu cầu đã bị gián đoạn. Hãy gửi lại.",
+    "pending": "Yêu cầu này đang được xử lý.",
     "internal_error": "Hệ thống gặp sự cố. Hãy thử lại sau.",
     "invalid_request": "Nội dung yêu cầu chưa hợp lệ.",
     "method_not_allowed": "Thao tác này chưa được hỗ trợ.",

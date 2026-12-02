@@ -17,6 +17,7 @@ from .api import health, session_api
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
+from .idempotency import Idempotency
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
@@ -30,6 +31,7 @@ class AppState(TypedDict):
     config: Config
     db: Database
     allowed_origins: frozenset[str]
+    idempotency: Idempotency
 
 
 class BuiltAssets(StaticFiles):
@@ -81,6 +83,7 @@ def create_app(
                 "config": config,
                 "db": db,
                 "allowed_origins": frozenset(origins),
+                "idempotency": Idempotency(db, config.app),
             }
         finally:
             REQUEST_LOG.removeHandler(handler)
