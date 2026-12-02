@@ -103,12 +103,12 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 ## P4 — Practice (F2)
 
-- [ ] **P4.1 Scenario loader and content checks.** YAML schema, returns in whole basis points, curated coverage, `by_reason` keys, questions end with “?”, filter on `curated`/`reasons`/`transfer`.
-- [ ] **P4.2 Maths.** `Decimal`, round half up per displayed value; `allocation_pct` to one decimal.
-- [ ] **P4.3 Shared maths table.** `shared/maths_cases.json` with every row of the F2 table; pytest reads it (Vitest reads it in P7.5).
-- [ ] **P4.4 `GET /api/scenarios`.** Without `curated`; with presets and bounds.
-- [ ] **P4.5 `POST /api/practice`.** Validation table, idempotency, consequences.
-- [ ] **P4.6 Reflection.** `reflect` prompt, span check, length and “?” checks, filter, person-label check; `reflection_mode` and `fallback_reason` table; reflection quota; curated selection by reason then choice.
+- [x] **P4.1 Scenario loader and content checks.** YAML schema, returns in whole basis points, curated coverage, `by_reason` keys, questions end with “?”, filter on `curated`/`reasons`/`transfer`.
+- [x] **P4.2 Maths.** `Decimal`, round half up per displayed value; `allocation_pct` to one decimal.
+- [x] **P4.3 Shared maths table.** `shared/maths_cases.json` with every row of the F2 table; pytest reads it (Vitest reads it in P7.5).
+- [x] **P4.4 `GET /api/scenarios`.** Without `curated`; with presets and bounds.
+- [x] **P4.5 `POST /api/practice`.** Validation table, idempotency, consequences.
+- [x] **P4.6 Reflection.** `reflect` prompt, span check, length and “?” checks, filter, person-label check; `reflection_mode` and `fallback_reason` table; reflection quota; curated selection by reason then choice.
   Done when: F2 backend acceptance tests pass with the fake adapter.
 
 ## P5 — Vietnamese text utilities (features README, F4 step 4)
@@ -152,7 +152,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 ## P8 — Content and configuration
 
-- [ ] **P8.1 Scenarios A and B.** Fictional names, setup, authored evidence, returns, reasons, curated reflections (per choice and per reason), transfer question, options and unknowns; passes P4.1.
+- [x] **P8.1 Scenarios A and B.** Fictional names, setup, authored evidence, returns, reasons, curated reflections (per choice and per reason), transfer question, options and unknowns; passes P4.1.
 - [ ] **P8.2 Copy review.** All Vietnamese copy reviewed for tone, no advice wording, no MoMo name or branding, SPEC §7 texts verbatim.
 - [x] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, `read_via` (with body markers for `search_text`), issuer entities (name, aliases, ticker). Every domain, including each new issuer, must pass `eval/probe_sources.py` and be added to the ARCHITECTURE §13 per-domain table before it enters the list (ARCHITECTURE §13 per-domain table: `vsdc.vn` not `vsd.vn`; ssc.gov.vn `read_via: search_text`; hsx.vn left out). `extra-ca.pem` with the hnx.vn intermediate.
 - [x] **P8.4 Filter phrases.** `filter.yaml` positive and negative lists (F6).
