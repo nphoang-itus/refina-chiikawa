@@ -152,7 +152,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P7.9 Design foundation.** Tokens in `styles.css` (colour, type scale, radius, shadow), Be Vietnam Pro, `lucide-react`, own primitives in `components/ui/` ([UI-DESIGN.md](UI-DESIGN.md)).
 - [x] **P7.10 App shell and home.** App bar, footer disclaimer, sticky action bar on phones, desktop container; home with two equal actions.
 - [x] **P7.11 Practice redesign.** Four steps with a stepper (read, decide, outcomes and reason, reflection), chat-style setup, desktop reading and deciding side by side, equal consequence cards.
-- [ ] **P7.12 Check, waiting and failure redesign.** Input with sticky submit, static server-driven stepper, failure and busy as a state screen distinct from a report.
+- [x] **P7.12 Check, waiting and failure redesign.** Input with sticky submit, static server-driven stepper, failure and busy as a state screen distinct from a report.
 - [ ] **P7.13 Report redesign.** Summary with a short claim outline, verdict badges with icon and label, desktop summary column, section links, sticky actions on phones.
   Done when (P7.9–P7.13): every UI-DESIGN.md “Must keep” rule holds, `scripts/check.sh` passes, and screenshots of home, practice, check, waiting and report exist at about 375 px and 1280 px.
 
