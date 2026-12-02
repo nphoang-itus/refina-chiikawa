@@ -62,3 +62,9 @@ backups/
 
 # Benchmark: keep claims and committed result folders; ignore scratch runs
 benchmark/results/tmp-*/
+
+# SQLite databases and sidecars
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
