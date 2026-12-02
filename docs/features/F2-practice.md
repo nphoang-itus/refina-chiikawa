@@ -101,7 +101,7 @@ Practice state lives only in browser memory; reload starts over.
 
 ## API
 
-`GET /api/scenarios` → both scenarios without the `curated` block (reflections are served only by `/api/practice`), plus budget presets and bounds.
+`GET /api/scenarios` → both scenarios without the `curated` block (reflections are served only by `/api/practice`), plus budget presets and bounds, and `client`: the config the page needs (text length bounds, reason length, polling interval, and the deadline + 30 s after which the page offers a reload; F3), so the frontend holds no *(config)* number of its own.
 
 `POST /api/practice` (requires `Idempotency-Key`, F6)
 

@@ -38,7 +38,7 @@ flowchart LR
 | HTML text | `trafilatura` (XML output) with an `lxml` body-text fallback; `lxml` XPath region for allowlist entries with `content_xpath` | Main-text extraction; XML keeps list and block boundaries for sentence ends (F4 step 4) |
 | PDF text | `pypdfium2`; `pypdf` kept as the alternative if it tests better on real disclosures | Better Vietnamese text extraction; permissive licences (PyMuPDF is AGPL and not used) |
 | Vietnamese text | Own modules: NFC normalisation, regex sentence splitter, diacritic-insensitive span matching with an offset map (`unicodedata`), regex date parser; `tzdata` for `Asia/Ho_Chi_Minh` | No suitable small library; Unidecode is GPL and loses offsets |
-| Frontend | React + TypeScript, built with Vite into static files; Tailwind CSS; shadcn/ui components (only those used) | Report and practice screens have nested data and many states; types generated from the API schema keep frontend and backend in step; Vite output has no inline scripts, so the strict CSP holds (F6) |
+| Frontend | React + TypeScript, built with Vite into static files; Tailwind CSS; a few small own components in the shadcn/ui style (native `<dialog>`, `<details>`, radio inputs), no component library | Report and practice screens have nested data and many states; types generated from the API schema keep frontend and backend in step; Vite output has no inline scripts, so the strict CSP holds (F6) |
 | API types | `openapi-typescript` generates TypeScript types from FastAPI's `/openapi.json` | One source of truth for the report and error schemas |
 | Hosting | Amazon Lightsail, 2 GB plan, `ap-southeast-1`, static IP, Docker Compose (Caddy + app) | Persistent disk for SQLite, HTTPS via Caddy, covered by AWS credits (to verify, §13) |
 | Hostname and TLS | `<static-ip-with-dashes>.sslip.io`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled) | No domain purchase |
@@ -126,7 +126,7 @@ frontend/
     copy/t.ts            t(key, params) with {name} placeholders
     lib/maths.ts         pure maths (BigInt VND, basis points, round half up)
     state/consent.ts     in-memory consent for the page session
-    components/ui/       shadcn/ui components actually used
+    components/ui/       small own components: button, sheet (dialog), alert
     components/          shared pieces: Disclaimer, VerdictBadge, EvidenceList, SignalList
     screens/             Home, Practice, Check, Report
     styles.css           Tailwind entry
@@ -339,10 +339,11 @@ CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 - React + TypeScript single-page app built by Vite into `frontend/dist/` (hashed file names). FastAPI serves `dist/` at `/`: `/assets/*` with `Cache-Control: public, max-age=31536000, immutable`, `index.html` with `no-cache`. Hash routes (`#/report/<id>`) avoid server-side route handling.
 - Rendering is text only: JSX escaping everywhere; `dangerouslySetInnerHTML` is forbidden (lint rule). No external fonts, scripts or images, so CSP stays `default-src 'self'`.
 - `t(key, params)` reads `copy/vi.json` (bundled at build time). Every visible string comes from it; a Vitest test fails on keys used in code but missing from the file.
+- Numbers marked *(config)* that the page needs (text bounds, polling interval, still-running threshold) come from `GET /api/scenarios` `client`, never from frontend constants.
 - `lib/maths.ts` is pure (BigInt VND, returns in basis points, round half up) and is tested against `shared/maths_cases.json`, the same table pytest uses.
 - `api/client.ts` wraps `fetch` with idempotency keys (`crypto.randomUUID()`), `credentials: "same-origin"` and error mapping to copy keys. A `useReviewRun(id)` hook polls every 2 s, pauses on `visibilitychange` when hidden, and stops on `done` or `failed`. Request and response types come from `api/schema.d.ts`, regenerated with `pnpm gen:api` whenever the backend schema changes.
 - State (consent, pasted text, practice state) lives in React state and module variables only; nothing in `localStorage` or `sessionStorage`.
-- shadcn/ui components are copied into `components/ui/` and only those used are kept (button, sheet, accordion, badge, input, textarea, radio group, alert). Tailwind tokens define the colours; no brand assets.
+- `components/ui/` holds a few small own components (button, sheet on native `<dialog>`, alert); collapsible parts use `<details>` and choices use native radio inputs. No component library (Radix and similar) is added. Tailwind tokens define the colours; no brand assets.
 - Mobile-first layout from 360 px; touch targets ≥ 44 px.
 - Development: `pnpm dev` runs Vite with a proxy for `/api` and `/healthz` to the local backend, so the browser still sees one origin.
 
