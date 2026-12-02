@@ -197,9 +197,9 @@ Each row is checked on the public deployment from a fresh mobile session outside
 ## P12 — Submission (SPEC §10, F7 delivery checks)
 
 - [ ] **P12.1 Freeze.** Tag the submitted commit; config and allowlist frozen; follow the official freeze rules.
-- [ ] **P12.2 README (final).** Setup, run, test, deploy; AI tools used for development and at runtime; pre-existing assets and data-rights declarations; evaluation summary; user-testing statement.
+- [ ] **P12.2 README (final).** Setup, run, test, deploy; AI tools used for development and at runtime; pre-existing assets and data-rights declarations; evaluation summary; the supported source list and the unsupported domains (F4: hsx.vn, pvgas.com.vn and any later exclusions); user-testing statement.
 - [ ] **P12.3 Source ZIP.** Built from the tagged commit; no secrets, `.env`, databases, `node_modules` or `dist`; extracted and run on a clean machine by following the README.
-- [ ] **P12.4 One-page PDF guide.** Public URL, how to use both flows, what is fictional, cached or live, known limits.
+- [ ] **P12.4 One-page PDF guide.** Public URL, how to use both flows, what is fictional, cached or live, known limits including the unsupported source domains (F4).
 - [ ] **P12.5 Slides.** At most 10 pages, PDF; evaluation numbers as counts; no MoMo branding; no invented impact.
 - [ ] **P12.6 Video.** MP4 under 3 minutes showing the real running product; fictional samples, cached results and fresh calls clearly distinguished.
 - [ ] **P12.7 Final check.** Everything from P12.2–P12.6 matches the running product; the deployment is up with the kill switch off and caps set for judging.
