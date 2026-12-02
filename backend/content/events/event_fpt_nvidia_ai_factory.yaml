@@ -22,10 +22,13 @@ context:
   sources:
   - s3
 outcome:
-- text: Trong giờ giao dịch đầu tiên của phiên 24/4/2024, VN-Index tăng hơn 14 điểm;
-    cổ phiếu FPT tăng hơn 5,1% lên 118.000 đồng, vượt đỉnh giá trước đó.
+- text: Trong giờ giao dịch đầu tiên của phiên 24/4/2024, VN-Index tăng hơn 14 điểm.
   sources:
   - s4
+- text: Cũng trong giờ đầu phiên này, cổ phiếu FPT tăng hơn 5,1% lên 118.000 đồng,
+    vượt đỉnh giá trước đó.
+  sources:
+  - s8
 - text: Tháng 12/2024, FPT cho biết nhà máy AI tại Việt Nam có hàng nghìn GPU H100
     của NVIDIA và sẽ cung cấp dịch vụ từ tháng 1/2025.
   sources:
@@ -93,6 +96,14 @@ sources:
   published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
   excerpt: Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng
     chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s8
+  url: https://nguoiquansat.vn/giac-mo-ai-dua-co-phieu-fpt-vuot-dinh-lich-su-127954.html
+  publisher: Người Quan Sát
+  kind: press
+  published_at: '2024-04-24'
+  excerpt: Hòa chung nhịp tăng với thị trường, cổ phiếu FPT cũng bứt phá tăng hơn
+    5,1% chạm mức 118.000 đồng/cp - vượt đỉnh lịch sử ghi nhận vào phiên ngày 14/3.
   retrieved_at: '2026-12-03T00:00:00Z'
 prices:
   source: HOSE – Thống kê cuối ngày
@@ -394,7 +405,7 @@ curated:
       reflection: Bạn muốn so khoản đầu tư với quy mô của doanh nghiệp. Đây là cách
         đặt một con số vào đúng bối cảnh.
       question: Bạn sẽ tìm số liệu nào để so sánh?
-reviewed: false
+reviewed: true
 index:
   name: VN-Index
   source_url: https://api.hsx.vn/n/api/v1/1/news/1701076
