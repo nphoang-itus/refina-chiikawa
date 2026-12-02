@@ -113,8 +113,8 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 ## P5 — Vietnamese text utilities (features README, F4 step 4)
 
-- [ ] **P5.1 `normalize`** and digest (F3).
-- [ ] **P5.2 Span matching.** NFC, strip diacritics with đ→d, lowercase, collapse whitespace, offset map back to the original substring.
+- [x] **P5.1 `normalize`** and digest (F3).
+- [x] **P5.2 Span matching.** NFC, strip diacritics with đ→d, lowercase, collapse whitespace, offset map back to the original substring.
 - [ ] **P5.3 Sentence splitter** with stable sentence IDs; list and block boundaries end sentences.
 - [ ] **P5.4 Date parser** (F4 date order) and GMT+7 display helper.
 - [ ] **P5.5 HTML text.** trafilatura (XML) with lxml fallback, in a worker thread.
