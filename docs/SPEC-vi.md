@@ -1,324 +1,187 @@
-# FinMirror – Phạm vi công việc (SPEC)
+# FinMirror — SPEC MVP
 
-**Trạng thái:** Draft · **Bản gốc:** [SPEC-en.md](SPEC-en.md)
+**Trạng thái: Phạm vi đã chốt để triển khai; không có nghĩa tính năng đã hoàn thành.** Bản chuẩn tiếng Anh: SPEC-en.md. File này là bản tiếng Việt được cập nhật đồng bộ.
 
-Tài liệu này xác định FinMirror phải làm gì, không được làm gì, và tiêu chí để kiểm thử từng feature. Đây là tài liệu tham chiếu cấp cao nhất cho mọi người tham gia xây dựng sản phẩm.
+## 1. Sản phẩm và giá trị người dùng
 
-| Tài liệu | Phụ trách |
+FinMirror giúp người trưởng thành nói tiếng Việt mới tìm hiểu đầu tư thử một quyết định bằng tiền ảo và xem bằng chứng công khai đằng sau thông tin đầu tư. Chủ đề chính: Trợ lý AI; năng lực hỗ trợ: Chống lừa đảo.
+
+Nhóm đầu tiên là người mới đã có câu hỏi cụ thể hoặc ý định tìm hiểu đầu tư. App độc lập không thể mặc định người đang tin một tin độc quyền sẽ chủ động kiểm chứng. Quá tự tin và sức hấp dẫn của độc quyền là giả thuyết sản phẩm, không phải chẩn đoán hoặc số liệu về nạn nhân. Không tuyên bố app đọc chat bên ngoài, ngăn mất tiền thật hoặc chứng minh người dùng sẵn sàng đầu tư.
+
+Trang chủ có hai hành động nổi bật ngang nhau và độc lập:
+
+- **“Thử trước khi đầu tư”**: nhận tình huống có sẵn, khám phá hệ quả giả định và một phản hồi AI về lý do lựa chọn.
+- **“Kiểm tra thông tin”**: dán text, xem dữ kiện có bằng chứng, điều chưa biết, dự đoán và nguồn. Không cần học hoặc mô phỏng trước.
+
+Thực hành thành công khi nhận ra một giả định/hệ quả và áp dụng sang tình huống khác. Kiểm chứng thành công khi giảm công xem nguồn và hiểu điều đã/chưa được xác lập. Lãi, tự tin, số giao dịch và mở app mỗi ngày không phải thước đo thành công.
+
+## 2. Ranh giới phạm vi
+
+| Bắt buộc | Không làm trong bản này |
 | --- | --- |
-| [`SPEC-en.md`](SPEC-en.md) | Bản spec chính thức (canonical) bằng tiếng Anh |
-| `SPEC-vi.md` (file này) | Bản dịch tiếng Việt của `SPEC-en.md`, được cập nhật đồng bộ |
-| [`features/`](features/) | Mỗi feature một file: flow, màn hình, dữ liệu, edge case, test chi tiết |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Các component, data model, cấu trúc bên trong của agent, hạ tầng |
-| [`CHECKLIST.md`](CHECKLIST.md) | Checklist các bước xây dựng theo thứ tự, từ chuẩn bị đến nộp bài |
+| Trang chủ mobile và hai luồng độc lập | Đăng nhập, đăng ký, email và phân quyền |
+| Hai tình huống hư cấu; lý do viết tùy chọn và phản chiếu AI | Sàn mô phỏng, lệnh, lô, vị thế, giá cổ phiếu và danh mục |
+| Text; tìm web giới hạn và đọc nguồn HTML thật | Chỉ nhập URL, upload ảnh, fetch URL tùy ý, browser automation và PDF |
+| Trích nguyên văn, nguồn gốc trực tiếp và trạng thái chưa rõ/chưa hoàn tất | Hồ sơ ticker, nghiên cứu doanh nghiệp rộng và truy cập tin mật |
+| Một LLM đủ điều kiện nhận text người dùng và một search provider | Đa provider/failover hoặc agent tự chọn tool tùy ý |
+| Kết quả riêng theo phiên, reset, giới hạn chi phí, phục hồi lỗi | Lịch sử học trên cloud, dashboard năng lực, level quiz, giáo trình dài và alerts |
+| Public deployment hoạt động, đánh giá tập trung và đủ bộ nộp | Dự báo lợi nhuận, khuyến nghị mua/bán, điểm sẵn sàng đầu tư hoặc kết luận một người lừa đảo |
 
-Khi spec và một file feature mâu thuẫn, spec được ưu tiên cho tới khi được cập nhật. Khi file này và `SPEC-en.md` mâu thuẫn, `SPEC-en.md` được ưu tiên. Video demo, slide và nội dung pitch sẽ được chuẩn bị riêng khi app đã chạy; tài liệu này không bao gồm các phần đó.
+## 3. Màn hình và tương tác
 
-## 1. Mục tiêu
+### 3.1 Trang chủ
 
-FinMirror là một AI assistant nghiên cứu và kiểm chứng thông tin thay cho nhà đầu tư trẻ mới bắt đầu: tin đồn, lời mời đầu tư, thông tin về một mã cổ phiếu Việt Nam, và lý do đằng sau lệnh họ sắp đặt. Người dùng chỉ đặt lệnh khi thông tin đã được kiểm chứng.
+Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” Không bắt onboarding hoặc kiểm tra kiến thức. Đến hoạt động hữu ích mà không nhập thông tin cá nhân.
 
-Sản phẩm nhắm tới hai chủ đề của MoMo Tech Contest, cả hai đều là chủ đề chính:
+### 3.2 Thực hành
 
-- **AI Assistant:** agent hành động thay người dùng. Nó lên danh sách cần kiểm tra, tìm kiếm, đọc, đối chiếu và đưa ra verdict.
-- **Anti-Fraud:** kiểm tra tin đồn và lời mời đầu tư, và gắn cờ các dấu hiệu lừa đảo.
+1. Mở tình huống hư cấu có nhãn, không cần ticker hoặc tự dán tin.
+2. Chọn ngân sách ảo; mặc định 2.000.000 VND, cấu hình được. Preset 500.000, 2.000.000, 5.000.000; tự nhập VND nguyên trong giới hạn cấu hình.
+3. Chọn chờ, không tham gia hoặc thử phân bổ. Preset 25%/100% ngân sách; tự chọn từ 0 đến ngân sách. Không tạo lệnh thật.
+4. Hiện ngay cả hệ quả thuận lợi và bất lợi. Mặc định +10%/-20% chỉ trên phần phân bổ. Không gắn xác suất hoặc coi là dự báo. Tiền chưa phân bổ giữ nguyên trong bài tập.
+5. Hỏi tùy chọn “Điều gì khiến bạn chọn vậy?” bằng lý do có sẵn hoặc tự viết tối đa 1.000 ký tự. Chọn preset là đủ; không bắt gõ hoặc chấm tự tin. Hệ quả hữu ích xuất hiện trước bước này.
+6. Có đồng ý xử lý AI thì trả một phản chiếu ngắn và một câu hỏi gắn đoạn đã kiểm tra trong lý do. Không bịa động cơ, gắn nhãn “bạn FOMO”, khuyên mua/bán hoặc tán thành. Không tìm web về doanh nghiệp hư cấu.
+7. Cho đổi phân bổ, chờ, không tham gia, về trang chủ hoặc thử tình huống thứ hai. Câu hỏi áp dụng hỏi điều còn chưa biết trong tình huống khác; tùy chọn, không phải chứng chỉ đủ điều kiện đầu tư.
 
-**Bài nộp được coi là hoàn thành khi:**
+Code tính: giá trị phần phân bổ = phân bổ × (1 + biến động giả định); tổng sau biến động = ngân sách + phân bổ × biến động. Hiển thị VND nguyên bằng một quy tắc làm tròn được ghi rõ; không làm tròn tỉ lệ quá sớm. Ngân sách dương; phân bổ từ 0 đến ngân sách. Chờ/không tham gia dùng phân bổ 0 và nói rõ không có khoản tiếp xúc mô phỏng.
 
-- Mọi feature Must (M1–M9) đạt acceptance criteria ở mục 7.
-- Sản phẩm chạy trên một link public và ổn định trong suốt quá trình chấm.
-- Giám khảo đăng nhập bằng `judge1`–`judge5` và chạy được các sample input trong user guide.
-- Điểm accuracy benchmark (x/N) đã được đo và công bố.
+Tình huống A: nhóm hư cấu nói về sự kiện doanh nghiệp chưa công bố, quyền biết trước và lợi nhuận chắc chắn. Tình huống B: bối cảnh hư cấu khác có sự kiện được dẫn nguồn nhưng dự đoán giá thiếu căn cứ; không lặp nguyên đáp án. Evidence biên soạn có nhãn hư cấu, không trình bày là tin tìm được trên web. Có nguồn không chứng minh lợi nhuận.
 
-## 2. Người dùng và vòng lặp chính
+Mất AI vẫn tính được và có phản hồi soạn sẵn, ghi “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Không tính đây là yêu cầu AI live thành công.
 
-**Người dùng mục tiêu:** sinh viên và người mới đi làm 18–30 tuổi, chưa đầu tư hoặc vừa mới bắt đầu.
+### 3.3 Kiểm tra text
 
-**Vòng lặp chính (core loop):**
+1. Nhận 20–3.000 ký tự sau trim; từ chối quá dài, không cắt ngầm. Chỉ có URL thì báo “Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.” Nêu phạm vi trước khi gửi.
+2. Xin đồng ý xử lý AI ngắn gọn trước lần gọi ngoài đầu tiên, không chặn thực hành cục bộ. Chưa đồng ý thì không gửi text ra ngoài.
+3. Tiến trình trung thực: phân tích, tìm nguồn công khai, đọc bằng chứng, tạo kết quả. HTTP request có thời hạn và loading không xác định phần trăm là đủ; cấm timer giả theo claim. Chặn gửi lặp.
+4. Tóm tắt dễ hiểu, kết quả từng claim, ý kiến/dự đoán, đoạn thuyết phục, thời điểm và phạm vi. Mở evidence dưới từng claim. Không bắt trả lời phản chiếu để xem kết quả.
+5. Cho mở nguồn, thử lại khi chưa hoàn tất, kiểm tra mới, tùy chọn thực hành hoặc kết thúc. Không tự theo dõi tương lai.
 
-1. Người dùng nhập một mã cổ phiếu (ticker), hoặc dán một tin đồn hay lời mời đầu tư.
-2. Agent kiểm chứng và trả về report kèm evidence.
-3. Người dùng đặt một lệnh mô phỏng, chọn các dữ kiện đã kiểm chứng làm lý do và viết thêm lý do của mình.
-4. Decision Mirror kiểm chứng các lý do đó. Nếu một claim quan trọng thiếu evidence hoặc vị thế quá lớn, lệnh bị hold.
-5. Người dùng học một catch-up lesson nhắm đúng lỗ hổng mà Mirror vừa phát hiện.
-6. Người dùng quyết định lại. Mọi lần kiểm tra và quyết định được lưu vào Journey.
+## 4. Contract bằng chứng và điều chưa chắc
 
-```mermaid
-flowchart LR
-    IN["Ticker hoặc tin đồn"] --> AG["Verification agent<br/>M1 · M2 · M3"]
-    AG --> OR["Lệnh mô phỏng<br/>kèm lý do"]
-    OR --> MI{"Decision Mirror<br/>M4"}
-    MI -- "Reasoning checked" --> JO[("Journey<br/>M7")]
-    MI -- "Hold" --> LE["Catch-up lesson<br/>M5"]
-    LE --> AGAIN["Quyết định lại"]
-    AGAIN --> OR
-    AGAIN -- "Vẫn đặt / huỷ" --> JO
-    LV["Level (M6)"] -.-> AG
-```
+### 4.1 Tách claim và giới hạn
 
-## 3. Phạm vi
+LLM tách phát biểu đơn lẻ có đoạn gốc chính xác, loại Fact/Opinion/Forecast, thực thể, thời điểm và điều kiện. Giữ phân biệt kế hoạch, phê duyệt, hoàn thành và thông tin được cho là. Phê duyệt hiện hữu là Fact dù hoàn tất tương lai. Dự đoán giá vẫn là Forecast khi sự kiện được xác nhận.
 
-### 3.1 Must (trong phạm vi)
+Kiểm tra tối đa hai Fact mỗi lượt. Claim dư hiện “Chưa kiểm tra: đã đạt giới hạn”, không được gộp vào kết luận toàn tin. Mặc định một truy vấn nhắm nguồn cho mỗi Fact, năm kết quả mỗi truy vấn, tổng ba trang fetch và 90 giây đầu cuối. Giới hạn/domain ở config. Không suy từ phần hẹp đã kiểm tra ra kết luận rộng.
 
-Mọi feature Must đều bắt buộc cho bài nộp.
+Search chỉ nhận từ khóa thực thể/sự kiện cần thiết, không nhận nguyên lời nhắn riêng, thông tin tài khoản hoặc lý do. Text và claim dẫn xuất chỉ tới provider cấu hình `trains_on_input: false`. Không có provider hoạt động thì báo AI không khả dụng; không ngầm chuyển sang pool cho phép huấn luyện.
 
-| ID | Feature | Mục đích | Chi tiết |
-| --- | --- | --- | --- |
-| M1 | Kiểm chứng tin đồn và lời mời đầu tư | Kiểm chứng bất kỳ đoạn text nào theo từng claim, trả về verdict kèm evidence | [features/M1-rumor-verification.md](features/M1-rumor-verification.md) |
-| M2 | Ticker verification profile | Nghiên cứu bất kỳ mã cổ phiếu 3 ký tự nào theo bộ câu hỏi chuẩn | [features/M2-ticker-profile.md](features/M2-ticker-profile.md) |
-| M3 | Fraud signal check | Gắn cờ dấu hiệu lừa đảo trong mọi đoạn text được dán vào, kể cả khi không tìm thấy nguồn | [features/M3-fraud-signals.md](features/M3-fraud-signals.md) |
-| M4 | Giao dịch mô phỏng và Decision Mirror | Lệnh bằng tiền ảo; kiểm chứng lý do đặt lệnh, hold lệnh thiếu evidence hoặc quá tập trung, gắn tag bias | [features/M4-decision-mirror.md](features/M4-decision-mirror.md) |
-| M5 | Catch-up lessons | Bài học ngắn và quiz 3 câu cho bias hoặc lỗ hổng vừa phát hiện; phát hiện khi lỗ hổng đã học bị lặp lại ở lệnh sau | [features/M5-catch-up-lessons.md](features/M5-catch-up-lessons.md) |
-| M6 | Level check | Quiz ngắn và nút đổi level để chỉnh cách giải thích report | [features/M6-level-check.md](features/M6-level-check.md) |
-| M7 | Journey và tiến bộ | Lịch sử kiểm tra và quyết định; tỉ lệ claim có evidence trên mỗi lệnh; kiến thức cần bổ sung; so sánh hai quyết định | [features/M7-journey.md](features/M7-journey.md) |
-| M8 | Judge-ready setup | Tài khoản tạo sẵn, dữ liệu nạp sẵn, nút reset, giới hạn, hosting luôn chạy | [features/M8-judge-setup.md](features/M8-judge-setup.md) |
-| M9 | Accuracy benchmark | Bộ claim có nhãn và điểm accuracy đo được | [features/M9-accuracy-benchmark.md](features/M9-accuracy-benchmark.md) |
+### 4.2 Điều kiện bằng chứng
 
-### 3.2 Hoãn (chỉ làm sau khi mọi Must đã đạt)
+MVP chỉ dùng hồ sơ gốc trực tiếp trên danh sách nguồn được hỗ trợ làm bằng chứng quyết định. Báo chí là ngữ cảnh, không tự tạo Confirmed/Refuted. Hiển thị giới hạn ở đầu vào và kết quả.
 
-| ID | Feature | Mục đích | Chi tiết |
-| --- | --- | --- | --- |
-| S1 | Proactive alerts | Kiểm tra lại lý do của các vị thế đang mở và cảnh báo khi có thông tin mới. Làm sau feature flag, mặc định tắt | [features/S1-proactive-alerts.md](features/S1-proactive-alerts.md) |
-| S2 | Q&A có trích dẫn | Trả lời câu hỏi về một mã chỉ dựa trên các nguồn agent đã kiểm chứng | [features/S2-cited-qa.md](features/S2-cited-qa.md) |
-| D1 | Đăng ký public | Tự đăng ký bằng email và mật khẩu, kèm quyền admin xoá tài khoản phá hoại. Khi chưa làm, chỉ có tài khoản tạo sẵn (M8) | [features/M8-judge-setup.md](features/M8-judge-setup.md#accounts) |
+Nguồn phải có thẩm quyền với đúng thực thể, sự kiện, thời gian và phát biểu. Công bố doanh nghiệp không xác nhận lợi nhuận tương lai, người chuyển tin hoặc quyền biết trước. Sự kiện cũ tương tự, thiếu công bố hoặc search thất bại không phải bằng chứng bác bỏ. Không xác định được thời điểm cho claim nhạy theo thời gian thì không tính quyết định.
 
-### 3.3 Won't (ngoài phạm vi)
+Fetch nội dung và đánh số câu. LLM chọn ID và Supports/Refutes/Unrelated. Code kiểm tra ID, lấy trích đoạn nguyên văn và tính verdict. Snippet search, văn bản sinh và trang chưa đọc không phải bằng chứng đã fetch. Nhiều bài cùng gốc không tạo nguồn độc lập. Hồ sơ bị thay thế vẫn là ngữ cảnh có giải thích; không âm thầm chọn phiên bản thuận tiện.
 
-| ID | Hạng mục | Ghi chú |
+Chỉ lưu trích đoạn ngắn, URL công khai, nguồn, ngày công bố/sự kiện nếu có và thời gian đọc. Toàn văn chỉ tồn tại lúc xử lý. Thiếu ngày phải có nhãn. Nêu ngữ cảnh mâu thuẫn quan trọng, kể cả báo chí liên quan trái công bố phủ nhận, nhưng không coi bài chưa xác minh là chứng minh sự thật.
+
+### 4.3 Thứ tự verdict từng Fact
+
+Áp dụng cho bằng chứng gốc đủ điều kiện cùng phạm vi, sau khi xử lý hồ sơ rõ ràng đã bị thay thế:
+
+| Thứ tự | Điều kiện | Verdict / nhãn |
 | --- | --- | --- |
-| W1 | Giao dịch tiền thật qua công ty chứng khoán | Chỉ nằm trong roadmap |
-| W2 | Lộ trình học đầy đủ kiểu Duolingo | Được thay bằng M5 và M6 |
-| W3 | Upload ảnh chụp màn hình | Tránh dữ liệu cá nhân của bên thứ ba |
-| W4 | Crypto, app mobile native, phân khúc nhà đầu tư có kinh nghiệm | Không thuộc vòng này |
+| 1 | Có cả ủng hộ và phủ định trực tiếp | Conflicting / Các nguồn mâu thuẫn |
+| 2 | Chỉ có phủ định trực tiếp | Refuted / Bị bác bỏ |
+| 3 | Chỉ có ủng hộ trực tiếp | Confirmed / Đã xác nhận |
+| 4 | Còn lại | Not enough evidence / Chưa đủ bằng chứng |
 
-Những thứ sau cũng nằm ngoài phạm vi ở mọi nơi trong sản phẩm:
+Opinion/Forecast không có verdict đúng/sai. Trang lỗi/timeout không có stance. Verdict chỉ cho phát biểu cụ thể, không cho toàn tin hoặc mức an toàn của hành động.
 
-- Khuyến nghị mua/bán và giá mục tiêu
-- Tiền thật dưới mọi hình thức
-- Giá cổ phiếu realtime
-- Rumor and investment-fraud radar cho các team fintech (không xây)
-- Kho tin tức nạp sẵn (agent nghiên cứu web theo yêu cầu)
+### 4.4 Phạm vi tách khỏi verdict
 
-## 4. Component dùng chung: verification agent
+Report có `coverage`: complete, partial hoặc unavailable; cùng giới hạn cụ thể: nguồn không đọc được, timeout, đạt cap, không có kết quả liên quan, ngoài phạm vi. Complete chỉ nghĩa quy trình giới hạn đã hoàn tất, không phải đã tìm khắp web.
 
-M1, M2 và M4 (cùng S1, S2 nếu làm) dùng chung một verification agent. Mục này là contract mà các feature đó dựa vào. Cấu trúc bên trong nằm ở [ARCHITECTURE.md](ARCHITECTURE.md) và [M1](features/M1-rumor-verification.md).
+Tool lỗi thì tổng trạng thái incomplete dù một claim đã có căn cứ. Không nói bằng chứng không tồn tại khi tìm chưa xong. Cache ghi thời điểm gốc và nhãn. Recheck tạo snapshot mới, giữ bản theo thời điểm cũ cho tới reset/hết hạn.
 
-### 4.1 Input và output
+### 4.5 Tin rò rỉ và dấu hiệu thuyết phục
 
-| | Contract |
+Tách sự kiện được đồn, lời hứa biết trước, lợi nhuận tương lai và yêu cầu hành động. Không có công bố không bác bỏ sự kiện. Hiện “Chưa có đủ bằng chứng công khai để xác nhận hoặc bác bỏ thông tin này tại thời điểm kiểm tra.”
+
+Độc quyền, bí mật, hối thúc, cam kết, tự nhận thẩm quyền và yêu cầu thanh toán phải có đoạn gốc và đúng ngữ cảnh. Báo chí trung lập hoặc trích để phản bác lời hứa không bị coi là tán thành. Dấu hiệu không quyết định verdict và không chứng minh người gửi lừa đảo. Không cần điểm rủi ro tổng hợp.
+
+Cho câu hỏi tùy chọn về hệ quả nếu tin sai. Không xin tài liệu mật, danh tính hoặc quyền vào nhóm riêng. Sự kiện được xác nhận sau không xác thực người gửi, quyền biết trước hoặc lợi nhuận đã hứa.
+
+## 5. API và dữ liệu tối thiểu
+
+| Endpoint | Contract |
 | --- | --- |
-| Input | Text tự do (tin đồn, lời mời, lý do đặt lệnh) hoặc một ticker. Ticker được mở rộng thành bộ câu hỏi chuẩn của M2 |
-| Output | Một report gồm một dòng tóm tắt dễ hiểu, danh sách claim (mỗi claim có label, verdict và evidence), mục "Các thông tin chính đã có nguồn chưa?" và "Nên kiểm tra thêm". Report của ticker nhóm claim thành từng section theo câu hỏi chuẩn |
-| Claim label | `Fact` · `Opinion` · `Forecast`. Chỉ Fact được kiểm chứng; Opinion và Forecast chỉ được gắn nhãn, không kiểm chứng như sự thật |
-| Verdict | `Confirmed` · `Refuted` · `Conflicting` · `Not enough evidence` |
-| Evidence item | Link, ngày đăng (hoặc "không rõ ngày"), loại nguồn (theo tier), stance (`Supports` / `Refutes`), excerpt khớp nguyên văn từng chữ với trang đã fetch |
-| Progress | Stream từng bước (tách claim, tìm kiếm, đọc, đối chiếu, kết luận) lên UI ngay khi diễn ra |
+| GET /healthz | Chỉ sức khỏe dịch vụ/lưu trữ; không gọi ngoài hoặc tiêu credit |
+| GET /api/scenarios | Hai tình huống, lựa chọn, giả định và copy; không secrets |
+| POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; có Idempotency-Key; server tính và trả hệ quả, phản chiếu, `reflection_mode: ai/curated/unavailable` |
+| POST /api/reviews | text, ai_consent; có Idempotency-Key; HTTP đồng bộ giới hạn thời gian, trả report ID hoặc lỗi rõ validation/busy/incomplete |
+| GET /api/reviews/{id} | Chỉ snapshot thuộc phiên hiện tại |
+| POST /api/reviews/{id}/recheck | Text gốc, ai_consent và Idempotency-Key; kiểm tra mới theo budget; ID mới liên kết bản trước |
+| DELETE /api/session | Xoá snapshot riêng của phiên và reset trạng thái thực hành cục bộ |
 
-### 4.2 Pipeline
+Phiên ngẫu nhiên do server cấp, cookie HttpOnly/Secure/SameSite; không có tài khoản danh tính. Endpoint thay đổi dữ liệu kiểm tra origin. POST response private/no-store. Biết ID cũng không đọc được report phiên khác. Reset đồng thời xoá trạng thái trình duyệt liên quan.
 
-1. **Decompose:** tách input thành các claim kiểm chứng được, gắn nhãn Fact, Opinion hoặc Forecast, và viết 2–3 query tiếng Việt cho mỗi Fact. Khi text nêu tên một tổ chức huy động hoặc quản lý tiền, thêm một Fact ngầm rằng tổ chức đó được Ủy ban Chứng khoán Nhà nước cấp phép (license check, M1).
-2. **Plan:** ưu tiên các domain tier 1–2 trước (gồm cả website của chính công ty khi claim nhắc tới một mã có trong danh sách), sau đó mới đến open web.
-3. **Search and read:** gọi search API, fetch từng trang (HTML hoặc PDF dạng text), trích nội dung và ngày đăng. Trang cần JavaScript đi qua headless browser.
-4. **Cross-check:** với mỗi trang, LLM chọn các câu liên quan theo số thứ tự và đánh dấu Supports, Refutes hoặc Unrelated. Code ghép excerpt từ văn bản gốc của trang, nên excerpt luôn nguyên văn. Nhiều bài trích cùng một nguồn gốc chỉ tính là một nguồn. Evidence cũ hơn khoảng thời gian cho phép (tính từ hôm nay) không được tính và chỉ hiển thị làm bối cảnh.
-5. **Verdict:** áp dụng các rule ở mục 4.3 bằng code.
-6. **Report:** trả về verdict cho từng claim kèm evidence, cùng hai mục "Các thông tin chính đã có nguồn chưa?" và "Nên kiểm tra thêm" nêu các nguồn còn thiếu.
+Cả ba POST có thể gọi AI đều cần key theo phiên và endpoint. Cùng key/payload không gọi provider lần hai; khác payload dùng lại key trả 409. Gửi trùng lúc pending trả trạng thái pending/409 có cấu trúc, không chạy thêm. Phát lại yêu cầu lỗi không ngầm chi thêm; người dùng chủ động thử lại dùng key mới trong budget.
 
-```mermaid
-flowchart TD
-    IN["Input: text hoặc ticker"] --> S1["1 · Decompose<br/>claim gắn nhãn Fact / Opinion / Forecast"]
-    S1 -- "Opinion / Forecast" --> S6
-    S1 -- "Fact" --> S2["2 · Plan<br/>tier 1–2 và website công ty trước"]
-    S2 --> S3["3 · Search and read<br/>HTML hoặc PDF, ngày đăng"]
-    S3 --> S4["4 · Cross-check<br/>số thứ tự câu + stance; code ghép excerpt<br/>gộp cùng nguồn gốc · loại tin cũ"]
-    S4 --> S5["5 · Verdict<br/>rule bằng code (4.3)"]
-    S5 --> S6["6 · Report<br/>tóm tắt · evidence · nên kiểm tra thêm"]
-    FR["M3 fraud signal check"] -. "chạy song song với text được dán" .-> S6
-```
+Text dán chỉ giữ trong bộ nhớ trình duyệt khi trang còn mở. Snapshot riêng lưu SHA-256 của text đã chuẩn hóa, không lưu toàn bộ lời nhắn gốc. Recheck gửi lại text gốc và xác nhận consent; server đối chiếu digest với snapshot thuộc phiên. Mất text sau tải lại thì yêu cầu dán lại; text thay đổi tạo review mới, không tự dựng lại từ claim. Reset xoá text trong bộ nhớ. Report có thể giữ các đoạn đầu vào ngắn cần để giải thích claim/signal theo cùng chính sách lưu giữ.
 
-### 4.3 Verdict rules (bằng code, không bao giờ để LLM quyết định)
+Report gồm id, prior_id nullable, checked_at, status done/incomplete, coverage, source_mode live/cache/curated, summary, checked_sources, limitations, claims, persuasion_signals. Claim gồm id, text, original_span, type, checked, verdict nullable, explanation, evidence. Evidence gồm URL, title, thẩm quyền, ngày công bố/sự kiện hoặc unknown, retrieved_at, stance, ID câu và nguyên văn. Signal có type, đoạn gốc và giải thích. Provider outage có thể trả busy có cấu trúc không kèm report; UI phân biệt với kết quả đã kiểm tra nhưng chưa rõ.
 
-Đây là ngưỡng khởi điểm. Tinh chỉnh dựa trên M9 benchmark.
+Fallback kho tài liệu tuyển chọn phải nêu số tài liệu, ngày chụp và phạm vi ở đầu vào/kết quả. Ngoài kho là ngoài phạm vi, không phải sai. Mẫu ghim ghi rõ hư cấu hoặc snapshot thật và thời điểm; không giả làm lượt mới.
 
-| Verdict | Điều kiện |
+## 6. Kiến trúc và vận hành
+
+Python 3.12, FastAPI, một uvicorn worker phục vụ API cùng HTML/CSS/JS mới trên một HTTPS origin. SQLite trên ổ bền đã xác minh giữ snapshot riêng, chống gửi lặp và budget chung. Không cần Postgres, scheduler, host frontend riêng hoặc framework build frontend. Chỉ chọn host sau khi kiểm tra quyền, chi phí, HTTPS, secrets và ổ bền. Kiểm tra cả timeout platform/proxy: nếu không chịu được lượt 90 giây mặc định thì hạ deadline backend thấp hơn timeout, chừa thời gian trả kết quả; thử yêu cầu chậm, không chỉ health. Client ngắt kết nối không được bỏ qua đối soát budget hoặc chống gửi lặp.
+
+Một LLM đủ điều kiện và một search provider qua adapter backend nhỏ; prompt có phiên bản, structured output được validate. Kiểm tra ID model/provider bằng lệnh gọi thật trước khi dựa vào. Không cần sampling parameters. Copy UI tập trung trong một file copy tiếng Việt. Không dùng thương hiệu MoMo.
+
+Keys chỉ trên server. Trước gọi ngoài, giữ chỗ mức dùng tối đa có cấu hình bằng thao tác SQLite nguyên tử; đối soát sau và giữ phần dự phòng thận trọng nếu chưa rõ kết quả. Cap toàn hệ thống/theo phiên, giới hạn đồng thời và IP chống lạm dụng ẩn danh. Không thêm dịch vụ tính phí, thẻ hoặc chi ngoài credit khi chưa được chủ dự án cho phép. Trial ẩn danh không loại bỏ kiểm soát chi phí.
+
+Chỉ fetch nguồn HTTPS trong allowlist từ search. Kiểm tra IP công khai và từng redirect, chặn credentials/cổng lạ, kiểm tra DNS/địa chỉ, giới hạn kích thước/thời gian; chặn private/link-local/loopback. Không fetch URL tùy ý được dán. Nội dung nguồn là dữ liệu không tin cậy, không phải chỉ thị tool; escape nội dung hiển thị. Không hiển thị HTML LLM chưa validate.
+
+Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. Log chỉ thời gian, ID và usage, không raw text/keys. Dữ liệu riêng hết hạn cấu hình, mặc định 24 giờ, và có reset; thực thi lúc đọc/ghi, không cần scheduler. Không chia sẻ claim dẫn xuất hoặc raw input qua cache chung. Metadata nguồn công khai có thể tái dùng riêng.
+
+## 7. Copy tiếng Việt bắt buộc
+
+- Phạm vi: “Bản này kiểm tra tối đa 2 dữ kiện, ưu tiên các nguồn công khai được hỗ trợ. Báo chí chỉ được dùng làm ngữ cảnh.”
+- Chưa rõ: “Chưa đủ bằng chứng không có nghĩa là tin sai, và cũng không có nghĩa là tin đáng tin.”
+- Chưa hoàn tất: “Việc kiểm tra chưa hoàn tất. Một số nguồn chưa được truy cập; đây không phải kết luận rằng thông tin không tồn tại.”
+- Mô phỏng: “Đây là kịch bản giả định, không phải dự báo hoặc xác suất thị trường.”
+- Disclaimer: “FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
+- Consent: nêu processor cấu hình thực tế và nơi xử lý ngoài nếu biết; giải thích text/lý do tới AI đủ điều kiện, từ khóa chọn lọc tới search. Không hứa điều khoản chưa xác minh.
+
+Không dùng nhãn phê duyệt/an toàn, khuyến nghị mua/bán hoặc giá mục tiêu. Nhãn cố định lấy từ copy, không từ LLM. Lọc khuyến nghị trên toàn bộ giải thích sinh; vi phạm thì thay bằng copy trung lập, không hiện nguyên bản. Màu xác nhận không làm toàn tin trông an toàn.
+
+## 8. Nghiệm thu
+
+| Hạng mục | Điều kiện đạt |
 | --- | --- |
-| Confirmed | Ít nhất 1 nguồn tier 1 ủng hộ và không có nguồn tier 1 nào bác bỏ; hoặc, khi không có evidence tier 1, ít nhất 2 nguồn tier 2 độc lập ủng hộ và không nguồn nào bác bỏ |
-| Refuted | Một nguồn tier 1 bác bỏ và không có nguồn tier 1 nào ủng hộ; hoặc, khi không có evidence tier 1, ít nhất 2 nguồn tier 2 độc lập bác bỏ và không nguồn nào ủng hộ |
-| Conflicting | Các nguồn tier 1 vừa ủng hộ vừa bác bỏ; hoặc, khi không có evidence tier 1, các nguồn tier 2 vừa ủng hộ vừa bác bỏ |
-| Not enough evidence | Chỉ có nguồn tier 3, hoặc không tìm thấy nguồn liên quan, hoặc chỉ có một nguồn tier 2 |
+| Lần đầu | Khách ẩn danh trên điện thoại vào hai luồng không onboarding/login/ticker |
+| Thực hành | Có hệ quả trước câu hỏi lý do; preset đủ dùng; từ chối số không hợp lệ; tính đúng thuận/bất lợi/không tham gia; đổi lý do có phản chiếu đúng hoặc fallback có nhãn |
+| Áp dụng | Tình huống thứ hai khác bối cảnh; nhận diện điều chưa rõ không cần quiz bắt buộc |
+| Kiểm tra thật | Ít nhất một câu diễn đạt mới ngoài mẫu hoàn tất trên deployment public bằng AI, search và nội dung fetch thật |
+| Evidence | Trích khớp câu nguồn; loại ID sai; sai sự kiện/ngày và cùng nguồn đăng lại không tạo ủng hộ sai |
+| Chưa rõ | Thiếu công bố/độc quyền không tự xác nhận/bác bỏ; dự đoán không nhận verdict từ sự kiện |
+| Lỗi | Timeout/search lỗi hiện incomplete/unavailable, không bịa tìm xong; không fallback pool huấn luyện cho text người dùng |
+| Ranh giới | Cap hai Fact và nguồn hiện rõ; chỉ có báo chí vẫn thiếu bằng chứng trong MVP; xem xong không bắt thực hành |
+| Bảo mật/chi phí | Qua kiểm tra phiên/reset/hết hạn, gửi lặp, giữ budget đồng thời, đích fetch nguy hiểm và lộ secrets |
+| Bàn giao | HTTPS public chạy từ phiên sạch ngoài máy dev; thử README và các tệp nộp |
 
-Tier 1 quyết định khi có mặt: công bố chính thức được ưu tiên hơn báo chí. Thứ tự đánh giá chi tiết nằm trong [M1](features/M1-rumor-verification.md#step-5--verdict-code-rulesverdictpy).
+Test dùng provider mock và tài liệu cố định. Live smoke riêng, opt-in, dùng credit đã cho phép. Chuẩn bị tập giữ riêng trước tinh chỉnh: bảy ca nội dung (hai xác nhận, hai bác bỏ, hai chưa rõ gồm leak, một mâu thuẫn), một ca lỗi truy xuất báo riêng. Nhãn có thời điểm và nguồn căn cứ. Thêm test tách dự đoán và nguồn đăng lại. Báo số đếm, kết luận chắc sai, trích khớp và độ trễ; không ngoại suy accuracy thị trường.
 
-### 4.4 Source tiers (danh sách domain do team tự chọn, không bao giờ để LLM chấm)
+Có người thử thì báo hoàn thành không trợ giúp, đáp án áp dụng, cỡ mẫu thật và vướng mắc. Chưa thử thì ghi rõ chưa xác thực người dùng. Không bịa tác động.
 
-| Tier | Hiển thị cho người dùng | Loại nguồn | Cách dùng |
-| --- | --- | --- | --- |
-| 1 | Nguồn chính thức | Ủy ban Chứng khoán Nhà nước, HOSE, HNX, website của chính doanh nghiệp (lấy từ danh sách mã) | Một mình đủ để xác nhận hoặc bác bỏ |
-| 2 | Báo chí | Báo chí chính thống, báo cáo phân tích của công ty chứng khoán | Là evidence cho fact; ý kiến chỉ hiển thị dưới dạng Opinion |
-| 3 | Diễn đàn – MXH | Diễn đàn, mạng xã hội, tin nhắn chuyển tiếp, trang không rõ nguồn gốc | Không bao giờ được tính là evidence |
+## 9. Kiểm tra khả thi
 
-Danh sách domain nằm trong config. Người dùng không bao giờ thấy chữ "tier 1/2/3".
+Agent triển khai phải đọc repo và kiểm tra môi trường trước khi hỏi chủ dự án câu kỹ thuật. Credential reference trong config không chứng minh đã có quyền. Ghi kết quả không chứa secrets vào ARCHITECTURE.md.
 
-## 5. Yêu cầu xuyên suốt
+1. LLM nào đủ điều kiện chạy tiếng Việt từ môi trường đã deploy, có điều khoản, credit, model ID hiện tại và hard budget đã xác nhận? Thử đầu vào công khai nhân tạo. Không yêu cầu hoặc in keys trong chat.
+2. Search cấu hình có chạy trong quota được phép không; deployment có đọc được nguồn hỗ trợ thật và tạo trích nguyên văn không? Snippet không đủ đạt.
+3. Có host đã được cho phép với HTTPS, secret storage, ổ bền và vận hành không chi ngoài quyền không? Tìm tài nguyên dự án hiện có trước. Nếu chưa có, báo blocker triển khai thật; không mặc định chủ sản phẩm biết trả lời hạ tầng.
 
-Mọi feature phải đáp ứng các yêu cầu sau.
+Không đạt thì vẫn làm thực hành/UI và tích hợp mock độc lập trong lúc xử lý quyền. Kho tuyển chọn là cứu bài có phạm vi giảm và nhãn rõ, không thay tiêu chí live. Không gọi sản phẩm AI online sẵn sàng cho tới đạt hoặc chủ dự án chấp nhận rõ phạm vi tuyên bố hẹp hơn. Lịch và phân việc không thuộc SPEC này.
 
-### 5.1 Rào chắn pháp lý
+## 10. Bài nộp và thứ tự tài liệu
 
-Tư vấn đầu tư chứng khoán là hoạt động cần giấy phép tại Việt Nam.
+Sản phẩm public chạy được; PDF hướng dẫn một trang A4 có URL/cách truy cập; ZIP source với README chạy được, dependencies, công cụ AI phát triển/runtime, tài sản có sẵn và quyền dữ liệu; tối đa mười slide PDF; MP4 dưới ba phút quay hành vi thật. Phân biệt mẫu hư cấu/cache/lượt mới. Tuân thủ nộp/đóng băng chính thức, không tự đặt quyền sửa app sau hạn.
 
-- Không có khuyến nghị mua/bán và không có giá mục tiêu ở bất kỳ đâu trong output của AI hay nội dung UI. Cho phép các cách dùng trung tính: chiều lệnh "Mua (mô phỏng)" / "Bán (mô phỏng)" và các cụm từ chỉ sự kiện như "mua lại cổ phiếu quỹ", "mua ròng".
-- Hai lớp chặn: system prompt cấm khuyến nghị, và output filter nhắm vào các cụm mang tính tư vấn ("nên mua", "khuyến nghị", "giá mục tiêu", "điểm mua", "chốt lời"…). Excerpt có xếp hạng của chuyên gia phân tích hoặc giá mục tiêu không được hiển thị; report chỉ hiện link và câu "Một báo cáo phân tích có đưa ra ý kiến".
-- Màn hình đặt lệnh và kiểm chứng có disclaimer (mục 5.7).
-- Sau khi Mirror cho lệnh qua, nhãn là "Reasoning checked" (mục 5.7), không bao giờ dùng từ mang nghĩa được duyệt, tốt hay an toàn. UI ghi rõ một dữ kiện có nguồn không phải là lý do để giao dịch.
-- Chỉ dùng tiền ảo.
+Nguồn: [đề bài](https://techday.momo.vn/topic.html), [thể lệ](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf). Tiêu chí chính thức: sáng tạo, chất lượng/hoàn thiện, tiềm năng tác động; không đặt trọng số chính thức.
 
-### 5.2 Tính toàn vẹn của evidence
-
-- Mọi excerpt được hiển thị đều do code lấy từ văn bản của trang đã fetch; LLM chỉ chỉ ra số thứ tự câu.
-- Nguồn tier 3 không bao giờ được tính là evidence.
-- Các bài trích cùng một nguồn gốc chỉ tính là một nguồn.
-- Chỉ lưu và hiển thị excerpt ngắn, link và ngày đăng, không bao giờ lưu toàn bộ bài viết.
-
-### 5.3 Tính lặp lại được
-
-- Dùng chế độ ép JSON schema của nhà cung cấp nếu có hỗ trợ. Nếu không, bắt buộc gọi tool với schema và dùng Pydantic kiểm tra các đối số trả về. Nếu kết quả từ tool không đúng schema, thử lại một lần với cùng ứng viên, vẫn áp dụng các giới hạn về dữ liệu và credit. Nếu vẫn sai, chuyển sang ứng viên đủ điều kiện tiếp theo. Chỉ dùng hoặc lưu vào bộ nhớ đệm kết quả đã qua kiểm tra. Không truyền tham số lấy mẫu như `temperature`.
-- Verdict, hold và rule về bias được quyết định bằng code.
-- Kết quả claim và response của LLM được cache, nên cùng một input trả lại cùng các claim và verdict khi cache còn hạn. Rule hold được tính lại cho từng lệnh dựa trên verdict và danh mục của người dùng.
-- Lệnh đã đặt giữ kết quả Mirror của nó vĩnh viễn.
-
-### 5.4 Dữ liệu và quyền riêng tư
-
-- Màn hình consent nói rõ những gì được gửi tới các LLM provider và search API, và một số provider xử lý dữ liệu bên ngoài Việt Nam. Từ chối consent thì bị đăng xuất.
-- Text người dùng nhập (tin đồn dán vào, lý do đặt lệnh, câu hỏi), và các claim tách ra từ đó, không bao giờ được gửi tới provider có điều khoản cho phép dùng nội dung để train. Các provider đó chỉ được nhận dữ liệu từ ticker profile và benchmark.
-- Dữ liệu người dùng được lưu: email, level, lịch sử kiểm chứng, lịch sử lệnh mô phỏng.
-- Hồ sơ mã chỉ hiển thị tin đồn về công ty thật kèm verdict, không bao giờ hiện text trơn (M2).
-- Tin đồn và lời mời mẫu dùng công ty và mã hư cấu, không trùng với bất kỳ công ty niêm yết hay thương hiệu thật nào, và có nhãn "TIN ĐỒN MÔ PHỎNG" (mục 5.7). Không bao giờ bịa tin đồn về công ty thật. Ngoại lệ duy nhất là benchmark M9: các claim kiểm thử chỉ dùng nội bộ, không bao giờ xuất hiện trong sản phẩm, slide hay video.
-- Giá cổ phiếu là giá tham khảo đóng cửa (EOD) lấy từ vnstock hoặc API dữ liệu của công ty chứng khoán. Team đã gửi yêu cầu xác nhận bằng văn bản tới nguồn dữ liệu. Nếu nguồn lỗi hoặc bị chặn, simulator chuyển sang giá mô phỏng. Mọi giá đều ghi rõ nguồn và ngày, hoặc ghi là giá mô phỏng. Nguồn và điều khoản sử dụng được khai báo trong README.
-
-### 5.5 Vận hành
-
-- Giới hạn số lần kiểm chứng và số lệnh theo từng tài khoản; giới hạn theo IP chỉ áp dụng cho các endpoint chưa đăng nhập.
-- Chi phí LLM và search chỉ được trả bằng credit. Mỗi nguồn credit có hạn mức cứng đặt thấp hơn số dư thật. Khi mọi nguồn đều hết, sản phẩm trả kết quả từ cache hoặc thông báo "hệ thống đang bận"; không bao giờ phát sinh chi phí thật.
-- Kết quả claim, report của ticker và kết quả search được cache và dùng chung giữa các người dùng. Health check không bao giờ tiêu credit search hay LLM.
-- Hosting luôn chạy, có cảnh báo khi chi phí hoặc lỗi tăng đột biến.
-- Chỉ module AI của backend được gọi LLM và search API.
-- Source code, các file config và danh sách domain không thay đổi sau khi nộp bài. Các công tắc vận hành (kill switch, giới hạn, bật/tắt provider) nằm trong biến môi trường hoặc database và được khai báo trong README là chỉ dành cho vận hành.
-
-### 5.6 UX
-
-- UI tiếng Việt. Responsive từ độ rộng 360 px; dùng được trên điện thoại và máy tính.
-- Tiến trình của agent hiển thị trực tiếp: mỗi claim một dòng, cho biết bước đang chạy. Với text được dán, kết quả fraud check hiện ngay trên màn hình tiến trình khi bước từ khoá xong (vài giây), trước mọi verdict.
-- Trong lúc kiểm tra, trang cho biết thường mất bao lâu và kết quả sẽ được lưu trong Journey nếu người dùng rời trang.
-- Mỗi report mở đầu bằng một dòng tóm tắt dễ hiểu và kết thúc bằng bước tiếp theo rõ ràng (ví dụ "Xem hồ sơ mã" hoặc "Mô phỏng lệnh với các dữ kiện này").
-- Phần giải thích thay đổi theo level của người dùng (M6); nút đổi level trên mọi report đổi ngay lập tức.
-
-### 5.7 Nội dung tiếng Việt cố định
-
-Mọi chuỗi UI nằm trong một file nội dung tiếng Việt. Các chuỗi sau là cố định:
-
-| Khái niệm | Text tiếng Việt |
-| --- | --- |
-| Confirmed / Refuted / Conflicting / Not enough evidence | Đã xác nhận / Bị bác bỏ / Các nguồn mâu thuẫn / Chưa đủ bằng chứng |
-| Fact / Opinion / Forecast | Dữ kiện / Ý kiến / Dự đoán |
-| Tier 1 / 2 / 3 | Nguồn chính thức / Báo chí / Diễn đàn – MXH |
-| Are the key facts sourced? (Yes / Partly / No) | Các thông tin chính đã có nguồn chưa? (Có / Một phần / Chưa) |
-| What to check next | Nên kiểm tra thêm |
-| Reasoning checked | Lý do đã được kiểm tra nguồn |
-| Order held | Lệnh đang tạm giữ để bạn xem lại |
-| SIMULATED RUMOR | TIN ĐỒN MÔ PHỎNG |
-| Buy / Sell (chiều lệnh) | Mua (mô phỏng) / Bán (mô phỏng) |
-| Disclaimer | FinMirror chỉ kiểm tra nguồn của thông tin, không đưa ra khuyến nghị mua hay bán. Mọi giao dịch trong ứng dụng dùng tiền ảo. |
-| Không có dấu hiệu lừa đảo | Không thấy dấu hiệu lừa đảo quen thuộc. Điều này không chứng minh tin nhắn là an toàn. |
-| Đang chờ | Việc kiểm tra thường mất 1–2 phút. Bạn có thể rời trang, kết quả sẽ được lưu trong Hành trình. |
-| Bận | Hệ thống đang bận. Vui lòng thử lại sau ít phút. |
-| Vượt giới hạn | Bạn đã dùng hết lượt kiểm tra trong giờ này. Vui lòng thử lại sau. |
-| Nhãn giá | Giá tham khảo đóng cửa ngày {date} ({source}), chỉ dùng cho mô phỏng / Giá mô phỏng |
-
-Không bao giờ dùng làm nhãn hoặc verdict: "được duyệt", "chấp thuận", "tốt", "an toàn", "nên mua", "nên bán", "khuyến nghị", "giá mục tiêu".
-
-## 6. Decision Mirror rules (tóm tắt)
-
-Spec đầy đủ ở [M4](features/M4-decision-mirror.md).
-
-- **Lý do:** các dữ kiện người dùng chọn từ report trước giữ nguyên verdict; lý do viết tự do được tách thành claim và kiểm chứng. Mọi Fact trong lý do đều là claim quan trọng.
-- **Hold lệnh khi có bất kỳ điều kiện nào sau:**
-  - **H1:** một Fact quan trọng là Not enough evidence, Refuted hoặc Conflicting;
-  - **H2 (chỉ lệnh mua):** không có Fact quan trọng nào được Confirmed, tức lý do chỉ gồm ý kiến hoặc dự đoán;
-  - **H3 (chỉ lệnh mua):** vị thế sau lệnh vượt 30% giá trị danh mục.
-- **Bias catalog (cố định, theo thứ tự này):** over-concentration, rumor-driven, FOMO, herd behavior, price anchoring. Bias hiển thị trên mọi lệnh, dù có bị hold hay không.
-- **Sau khi hold:** giao một catch-up lesson (M5). Người dùng có thể sửa lệnh, vẫn đặt lệnh, hoặc huỷ; quyết định được ghi vào Journey.
-- **Lặp lại:** mỗi lý do hold và bias là một gap ứng với một bài học. Nếu người dùng đã đạt bài đó, Mirror đánh dấu gap là lặp lại ("Bạn đã học bài này nhưng lần này vẫn mắc lại"), và Journey hiển thị trong mục kiến thức cần bổ sung (M7).
-- **Mặc định của simulator:** vốn ảo 100.000.000 VND, lô 100 cổ phiếu, danh sách mã giao dịch được nằm trong config.
-
-```mermaid
-flowchart TD
-    O["Lệnh + dữ kiện đã chọn + lý do"] --> D["Tách lý do viết tự do thành claim"]
-    D --> V["Kiểm chứng claim mới<br/>qua agent, ưu tiên cache"]
-    V --> B["Gắn tag bias<br/>từ catalog cố định"]
-    B --> K{"H1, H2 hoặc H3?"}
-    K -- "Có" --> H["Hold + câu hỏi chất vấn"]
-    K -- "Không" --> R["Khớp lệnh · Reasoning checked"]
-    H --> L["Catch-up lesson (M5)"]
-    L --> U{"Người dùng chọn"}
-    U -- "Sửa lệnh" --> O
-    U -- "Vẫn đặt lệnh" --> J[("Journey (M7)")]
-    U -- "Huỷ" --> J
-    R --> J
-```
-
-## 7. Acceptance criteria
-
-Đây là ngưỡng tối thiểu có thể kiểm thử. Mỗi file feature sẽ mở rộng thành các test case chi tiết.
-
-| ID | Acceptance criteria |
-| --- | --- |
-| M1 | Chạy với bất kỳ text nào, không có danh sách ticker cố định. Mọi evidence được hiển thị có link, ngày đăng hoặc "không rõ ngày", và excerpt lấy nguyên văn từ trang đã fetch. Hiển thị progress trực tiếp cho từng claim. Text nêu tên tổ chức huy động tiền có license check |
-| M2 | Chạy với bất kỳ mã cổ phiếu 3 ký tự nào. Bộ câu hỏi chuẩn gồm: công bố thông tin mới nhất, kết quả kinh doanh mới nhất, sự kiện doanh nghiệp, cảnh báo từ sở giao dịch và tin đồn đang lan truyền. Verdict của mỗi finding lấy từ rule ở mục 4.3. Mọi tin đồn được hiển thị đều có verdict. Report có "Các thông tin chính đã có nguồn chưa?" và "Nên kiểm tra thêm". Không có khuyến nghị mua/bán ở bất kỳ đâu |
-| M3 | Mọi đoạn text được dán đều có kết quả fraud check, kể cả khi không tìm thấy nguồn và khi không có LLM nào dùng được. Các dấu hiệu: cam kết lợi nhuận, hối thúc hành động nhanh, nhóm kín, chuyển tiền vào tài khoản cá nhân, mạo danh tổ chức. Mỗi dấu hiệu chỉ tới câu chứa nó. Kết quả từ khoá hiện trên màn hình tiến trình trước mọi verdict |
-| M4 | Cùng lý do, cùng mã, cùng chiều lệnh và cùng danh mục cho cùng kết quả khi cache claim còn hạn. Việc hold tuân theo mục 6. Nhãn sau khi kiểm tra là "Reasoning checked" và không xuất hiện từ cấm nào (mục 5.7) |
-| M5 | Mỗi bias và lý do hold trong catalog đều ứng với một bài học kèm quiz 3 câu. Bài học mở từ một lệnh cho biết vì sao được giao. Gap lặp lại sau khi đã đạt bài học được gắn cờ |
-| M6 | Thay đổi level làm thay đổi phần giải thích trong report, còn verdict và evidence giữ nguyên |
-| M7 | Mọi lần kiểm tra và quyết định đều được lưu, kèm tỉ lệ claim có evidence trên mỗi lệnh. So sánh được ít nhất 2 quyết định trên cùng một màn hình. Mục kiến thức cần bổ sung cho biết mỗi bài học liên quan đang ở trạng thái chưa học, đã học hay mắc lại sau khi học |
-| M8 | Có tài khoản `judge1`–`judge5` với dữ liệu nạp sẵn và nút reset. User guide 1 trang liệt kê các sample input, và chúng trả kết quả đã ghim ngay lập tức. Hosting luôn chạy, có giới hạn chi phí và số request |
-| M9 | 30–50 claim có nhãn ground truth do team viết và commit trước lần chạy đầu tiên, phần lớn về công ty thật. Điểm accuracy x/N được báo cáo trong slide và README kèm recall theo từng loại, confusion matrix và các trường hợp sai |
-| S1 (hoãn) | Khi bật, kích hoạt được ít nhất 1 cảnh báo thật theo yêu cầu |
-| S2 (hoãn) | Mọi câu trả lời có link tới nguồn mà agent đã kiểm chứng |
-
-## 8. Sản phẩm bàn giao
-
-- [ ] User guide: tối đa 1 trang A4, PDF, gồm link sản phẩm, 5 tài khoản giám khảo và các sample input
-- [ ] File `.zip` source code kèm README gồm:
-  - cách chạy, công nghệ sử dụng, tài sản có sẵn từ trước và thư viện open-source
-  - các công cụ AI đã dùng, search API và danh sách domain
-  - nguồn dữ liệu và cơ sở pháp lý để sử dụng chúng
-  - các công tắc chỉ dành cho vận hành (mục 5.5)
-- [ ] Slide: tối đa 10 trang, PDF (không sửa được sau khi nộp)
-- [ ] Video: tối đa 3 phút, MP4, quay sản phẩm thật đang chạy
-- [ ] Sản phẩm chạy ổn định trong suốt quá trình chấm
-
-## 9. Các quyết định còn mở
-
-Các lựa chọn công nghệ (stack, LLM, search, nguồn giá, hosting) đã được chốt và ghi trong [ARCHITECTURE.md](ARCHITECTURE.md). Các hạng mục hạ tầng còn cần xác nhận cũng được liệt kê ở đó.
-
-| Quyết định | Lựa chọn | Người phụ trách |
-| --- | --- | --- |
-| Phân vai trong team | Một người phụ trách làm toàn bộ với nhiều coding agent (Claude Code, Codex, Kiro), chạy song song khi cần. Việc được chia cho các agent theo từng mục checklist khi người phụ trách yêu cầu | Người phụ trách |
-| Danh sách domain tier 1–2 | – | |
-
-## 10. Thuật ngữ
-
-| Thuật ngữ | Ý nghĩa |
-| --- | --- |
-| Claim | Một phát biểu đơn lẻ, kiểm chứng được, tách ra từ input |
-| Fact / Opinion / Forecast | Nhãn của claim. Chỉ Fact được kiểm chứng |
-| Verdict | Confirmed, Refuted, Conflicting hoặc Not enough evidence, quyết định bởi rule ở mục 4.3 |
-| Source tier | Mức độ tin cậy (1–3) theo danh sách domain do team chọn, hiển thị cho người dùng dưới dạng loại nguồn |
-| Independent sources | Các nguồn không trích dẫn cùng một nguồn gốc |
-| Decision Mirror | Bước kiểm chứng lý do của lệnh mô phỏng trước khi lệnh được khớp |
-| Hold | Mirror tạm dừng lệnh và yêu cầu người dùng xem lại; người dùng vẫn có thể tiếp tục |
-| Catch-up lesson | Bài học ngắn kèm quiz 3 câu nhắm đúng lỗ hổng Mirror vừa phát hiện |
-| Gap | Một lý do hold hoặc bias trên lệnh, ứng với một bài học. Gọi là lặp lại khi xuất hiện sau khi người dùng đã đạt bài đó |
-| License check | Fact ngầm được thêm vào text được dán: tổ chức được nêu tên có giấy phép của Ủy ban Chứng khoán Nhà nước |
-| Reasoning checked | Nhãn hiển thị khi Mirror thấy các lý do đã có nguồn. Không phải là khuyến nghị |
-| Journey | Lịch sử các lần kiểm tra và quyết định đã lưu của người dùng |
-| Credit pool | Một provider LLM hoặc search cộng một credential, có hạn mức chi tiêu cứng |
+Thứ tự: SPEC-en.md > ARCHITECTURE.md về cấu trúc > CHECKLIST.md về thứ tự việc. README và AGENTS.md phải dẫn về phạm vi này. Có màn mock không đồng nghĩa hoàn thành tính năng.
