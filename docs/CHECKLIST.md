@@ -82,7 +82,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
 - [ ] **P1.10 Google OAuth client.** The owner creates an OAuth client (web application) with the `openid` scope only and the redirect URIs for the local origin and the deployed origin; the agent checks the consent screen settings and records whether any Google account can sign in without a verification review. (§13 row 8; SPEC §9 item 4)
   Done when: a local sign-in with a test Google account completes against the real client, and the result is recorded.
-- [ ] **P1.11 Price data probe.** With `vnstock` in the `tools` group, fetch daily closes for 2–3 tickers on HOSE and HNX around past dates; compare the closes at two dates per ticker with HOSE “Thống kê cuối ngày” and HNX daily statistics; note adjusted vs unadjusted behaviour around a dividend or split. (§13 row 9; SPEC §9 item 5)
+- [x] **P1.11 Price data probe.** Read official daily session prices for 2–3 tickers on each of HOSE, HNX and UPCOM at several past dates from the exchanges' own statistics pages. (§13 row 9; SPEC §9 item 5)
   Done when: matches and mismatches are recorded per ticker and date, with the page used.
 - [ ] **P1.12 Price data rights.** The agent drafts a short request to HOSE and HNX asking whether a non-commercial contest demo may show a few cited historical closes; the owner sends it. Record the answer (or no answer) in §13 row 9.
   Done when: the owner decides, with the recorded evidence, whether events show prices or only cited outcome text (F10).
@@ -174,7 +174,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
   Done when (P7.9–P7.13): every UI-DESIGN.md “Must keep” rule holds, `scripts/check.sh` passes, and screenshots of home, practice, check, waiting and report exist at about 375 px and 1280 px.
 - [ ] **P7.14 Path screen (F9).** Beginner lessons in order with their state, real events with the level note, topic mastery labels with the mastery note, the suggested item, `#/path`.
 - [ ] **P7.15 Lesson and quiz (F9).** Lesson sections with the AI label or the authored label, the personal note, “Tự kiểm tra một tin thật” to the check screen, three questions with per-answer explanations and no total score, saved lessons at `#/lessons/<id>`.
-- [ ] **P7.16 Event screen (F10).** Header with the real-event note, context with source chips and excerpts, the before chart without post-decision closes, the same budget and choice controls, the historical outcome with the full chart and the historical label, outcome sentences with sources.
+- [ ] **P7.16 Event screen (F10).** Header with the real-event note, context with source chips and excerpts, the before chart without post-decision closes; order form (budget, shares in lots, LO or ATO, price with band and tick shown, cash with fee) with reasons for invalid input; buy fill; sell session and order; result with marked chart, money table, index change when present, outcome sentences with sources, the historical and simulation labels; the browser maths matches the shared table.
 - [ ] **P7.17 Account UI (F8).** Sign-in entry, notice sheet, reason-storage sheet, account sheet (switch, export, sign out, delete with confirm), sign-in failure message; hidden when sign-in is not configured or cookies are blocked.
 - [ ] **P7.18 Remove the transfer question.** Practice UI and copy keys of the transfer question removed; the scenario screen offers the lesson after the consequences.
   Done when (P7.14–P7.18): the frontend items of F8, F9 and F10 pass against the local backend and the UI-DESIGN.md rules hold on the new screens.
@@ -193,6 +193,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P8.7 Topics.** One file per topic for the ten beginner lessons: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
 - [ ] **P8.8 Beginner lessons C onwards.** Fictional scenarios after A and B up to about ten in total, one new topic each, with reasons and curated reflections; passes P4.7.
 - [ ] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building.
+- [ ] **P8.12 Order topics.** Topic files for lots and ticks, price bands, and fees, tax and settlement (F9 content checks), with key points citing a rules source; tagged on events.
 - [ ] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
 - [x] **P8.11 Prompt `lesson` v1.** Topic key points and scenario as data; cite key point ids; personal note only from the reason; no other company, no advice, no person labels.
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
@@ -233,7 +234,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [ ] **P11.9 Security and cost.** Session isolation, reset, expiry, duplicate submission, concurrent quota reservation, kill switch, unsafe fetch targets and secret exposure checks pass.
 - [ ] **P11.10 Delivery.** Public HTTPS from a fresh session; README setup verified on a clean machine.
 - [ ] **P11.11 Path.** The suggested item follows progress and mastery; nothing is locked; a guest finishes lessons without signing in.
-- [ ] **P11.12 Real event.** The before view shows only pre-decision information and closes; every sentence has a cited excerpt; the outcome matches the stored closes and the recorded official checks; the historical label is shown.
+- [ ] **P11.12 Real event.** The before view shows only pre-decision information and closes; every sentence has a cited excerpt; the simulated fills, fees and tax match the official session prices and F10 rules; the historical and simulation labels are shown.
 - [ ] **P11.13 Account.** Google sign-in merges guest progress; no email, name or token stored; reasons only with storage consent; export and deletion work.
 
 ## P12 — Submission (SPEC §10, F7 delivery checks)
@@ -271,9 +272,11 @@ Each row is checked on the public deployment from a fresh mobile session outside
 
 ## P15 — Real-event library (F10)
 
-- [ ] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, closes, `return_bp`, reviewed only in production).
-- [ ] **P15.2 Price fetch.** `tools/events/fetch_prices.py` with `vnstock` in the `tools` group only.
-- [ ] **P15.3 Official check.** Closes at the decision date and the last session compared with exchange pages and recorded in `checks`; mismatch stops the build.
-- [ ] **P15.4 Source check.** `tools/events/check_sources.py` verifies every excerpt with the safe fetcher rules and the shared span rule.
-- [ ] **P15.5 API and maths.** `GET /api/events`, `GET /api/events/{id}`; event ids in `POST /api/practice` and `POST /api/lessons` with the `historical` block; event rows in `shared/maths_cases.json`.
+- [x] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, sessions, bands, corporate-action check, rules, fees, reviewed only in production).
+- [x] **P15.2 Session fetch.** `tools/events/fetch_sessions.py` reads each session of the window (reference, ceiling, floor, open, high, low, close) from the exchange statistics pages; no third-party price library.
+- [x] **P15.3 Session checks.** The tool stops on a missing ticker or date, a session outside its band, or (HOSE, HNX) a reference that differs from the previous close.
+- [x] **P15.4 Source check.** `tools/events/check_sources.py` verifies every excerpt with the safe fetcher rules and the shared span rule.
+- [x] **P15.5 API.** `GET /api/events`, `GET /api/events/{id}`; event ids with an `order` in `POST /api/practice` and `POST /api/lessons`, validation errors, the `historical` block.
+- [x] **P15.6 Order simulation.** Buy and sell fill rules, fees, tax and rounding (F10 “Order simulation”); order rows in `shared/maths_cases.json`.
+- [x] **P15.7 Market index.** Find whether the exchanges publish VN-Index and HNX-Index closes per date; if so the tool writes `index`, otherwise record the result and leave `index` out.
   Done when: F10 acceptance tests pass; P1.11 and P1.12 are recorded.

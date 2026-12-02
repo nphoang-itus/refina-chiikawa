@@ -31,7 +31,7 @@ class Reading:
     limitation: LimitationCode | None = None
 
 
-def _parse(
+def parse_document(
     data: FetchedDocument, config: AppConfig, xpath: str | None
 ) -> PageText | PdfText | None:
     if is_pdf(data.body):
@@ -92,7 +92,7 @@ async def read_candidate(
                     return Reading(attempt(False), limitation="source_unreadable")
                 configured_xpath = source.content_xpath if kind == "html" else None
                 parsed = await asyncio.to_thread(
-                    _parse, response, config, configured_xpath
+                    parse_document, response, config, configured_xpath
                 )
                 retrieved_at = datetime.now(UTC)
             if parsed is None or not parsed.text:

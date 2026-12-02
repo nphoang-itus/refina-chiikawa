@@ -15,7 +15,7 @@ flowchart LR
     A --> T["Tavily search"]
     A --> F["Allowlisted primary sources<br/>HTML / text PDF"]
     A --> G["Google OpenID Connect<br/>optional sign-in"]
-    D["Event tool (development only)<br/>vnstock, exchange pages"] -. "reviewed YAML in the repo" .-> A
+    D["Event tool (development only)<br/>exchange statistics pages"] -. "reviewed YAML in the repo" .-> A
 ```
 
 - One public HTTPS origin. Caddy terminates TLS and forwards to the app. The app serves both the API (`/api/*`, `/healthz`) and the built frontend files.
@@ -46,7 +46,7 @@ flowchart LR
 | API types | `openapi-typescript` generates TypeScript types from FastAPI's `/openapi.json` | One source of truth for the report and error schemas |
 | Google sign-in | OpenID Connect authorization code with PKCE, implemented in `accounts.py`: `httpx` for the token request, `PyJWT[crypto]` (`PyJWKClient`) to verify the ID token against Google's published keys | Small and explicit; no auth framework or session library; only `sub` is used (F8) |
 | Price charts | Own inline SVG line chart component | A few dozen points per event; no chart library needed under the CSP |
-| Event tool | `tools/events/` scripts; `vnstock` in a separate `tools` dependency group, never installed in the app image | Historical closes fetched once per event and cross-checked with exchange pages (F10, §13 row 9) |
+| Event tool | `tools/events/` scripts using the backend's own dependencies (httpx, lxml); no third-party price library; never imported by the app | Historical closes fetched once per event and cross-checked with exchange pages (F10, §13 row 9) |
 | Hosting | Amazon Lightsail, 2 GB plan, `ap-southeast-1`, static IP, Docker Compose (Caddy + app) | Persistent disk for SQLite, HTTPS via Caddy, covered by AWS credits (to verify, §13) |
 | Hostname and TLS | `<static-ip-with-dashes>.sslip.io`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled) | No domain purchase |
 | Tooling | Backend: `uv` + `pyproject.toml`, `ruff` (format and lint), `mypy`, `pytest`, `respx`, `pytest-socket`. Frontend: `pnpm`, ESLint, Prettier, `tsc`, Vitest; Playwright (dev only) for `pnpm screens`, a screenshot script with the review API mocked | No CI: these run locally before every push |
@@ -132,7 +132,7 @@ backend/
   content/
     scenarios/          about ten fictional lessons (scenario_a.yaml, scenario_b.yaml, …)
     topics/             topic key points, authored lessons, question banks (F9)
-    events/             reviewed real events with sources and closes (F10)
+    events/             reviewed real events with sources and session prices (F10)
   prompts/
     extract.v1.md, evidence.v1.md, explain.v1.md, reflect.v1.md, lesson.v1.md
   tests/
@@ -156,7 +156,7 @@ frontend/
 shared/
   maths_cases.json       one maths table used by pytest and Vitest (F2, F10)
 tools/
-  events/                event tool: fetch_prices.py, check_sources.py (development only, F10)
+  events/                event tool: fetch_sessions.py, check_sources.py (development only, F10)
 eval/
   cases.yaml             held-out cases (F7), labelled before tuning
   smoke.py               1–2 live reviews through the public URL
@@ -283,6 +283,11 @@ practice:
   budget_default: 2000000
   budget_min: 100000
   budget_max: 100000000
+events:                      # real-event order simulation (F10); fees and rules live in each event file
+  budget_presets: [20000000, 50000000, 100000000]
+  budget_default: 50000000
+  budget_min: 10000000
+  budget_max: 1000000000
 review:
   min_chars: 20
   max_chars: 3000
@@ -506,7 +511,7 @@ SPEC §9 requires non-secret evidence here. Update each row with what was observ
 | 6 | Caddy obtains a certificate for the sslip.io hostname; a review run near the 90 s deadline finishes and polling shows it | Not tested (P9.5, P9.7) | To verify |
 | 7 | Exact Nova 2 Lite prices for the reservation table | AWS Price List API, `ap-southeast-1`, `global` cross-region, standard tier: input 0.41 USD and output 3.39 USD per million tokens (batch and flex half price; priority 1.75×). For comparison: Nova 2 Pro 1.69 / 13.56, Nova Pro 1.08 / 4.32, Nova Lite 0.081 / 0.324 | Done |
 | 8 | Google OAuth client accepts the deployed redirect URI with `openid` only, for any Google account without verification review | Existing project in the owner's organisation, Google Auth Platform with user type External, and an existing web OAuth client with redirect URIs for `localhost:8000` and `localhost:5173`; client JSON kept outside the repo. Publishing status is Testing (only listed test users, cap 100); publishing needs the Branding page completed with a home page and privacy policy on the deployed domain. Sign-in not yet exercised (P1.10) | Client created; local sign-in and publishing after deploy to verify |
-| 9 | Historical closes for chosen events: obtainable, equal to official exchange closes, data rights | Exchange pages checked by hand: HOSE “Thống kê cuối ngày” shows every ticker's end-of-day prices for a chosen past date; HNX publishes daily statistics as one PDF per date. Neither site states terms for reusing the data; HOSE sells historical data packages and HNX asks to be contacted before republishing website information. `vnstock` takes data from broker APIs and no licence terms for that data were found. Tool not run yet (P1.11, P1.12) | To verify |
+| 9 | Historical closes for chosen events: obtainable, equal to official exchange closes, data rights | Exchange pages checked by hand: HOSE “Thống kê cuối ngày” shows every ticker's end-of-day prices for a chosen past date; HNX publishes daily statistics as one PDF per date. Neither site states terms for reusing the data; HOSE sells historical data packages and HNX asks to be contacted before republishing website information. P1.11 probe of the exchange endpoints used by `tools/events/check_official.py`: HOSE (VNM, FPT), HNX (SHS, PVS) and UPCOM (ACV, VEA) each returned an unadjusted closing price for 2018-11-06, 2021-11-09, 2023-11-07 and 2025-11-04 (16 of 16 for HNX/UPCOM, 8 of 8 for HOSE), about one second per request. The HNX/UPCOM request must repeat the requested date as the last search field; with the page's default date it returns no rows. The session parser also read all seven official price fields for one historical session per market. A sampled HOSE ex-rights session had a reference different from the previous close. VN-Index closes were confirmed on three sampled sessions in the dated HOSE trading bulletins. HNX-Index closes were confirmed on three sampled sessions in the public daily index PDF archive. An index is stored only when all dates in an event window are present. Rights not answered yet (P1.12) | Prices obtainable; rights to verify |
 
 **End-to-end probe (developer machine, app IAM credential, P1 review):** search → read 3 documents → split → `evidence` → code-built excerpt.
 

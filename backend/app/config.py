@@ -176,6 +176,7 @@ class AccountsConfig(ConfigModel):
 class AppConfig(ConfigModel):
     origins_dev: list[Origin]
     practice: PracticeConfig
+    events: PracticeConfig
     review: ReviewConfig
     timeouts_s: TimeoutsConfig
     html: HtmlConfig

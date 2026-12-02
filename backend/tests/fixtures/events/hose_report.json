@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "data": [
+    {
+      "securitySymbol": "ZZX", "priorClosePrice": "20.00", "ceiling": "21.40",
+      "floor": "18.60", "openPrice": "20.10", "highPrice": "20.70",
+      "lowPrice": "19.60", "closePrice": "20.50"
+    }
+  ]
+}

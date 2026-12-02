@@ -17,14 +17,22 @@ from ..errors import ApiError, ErrorEnvelope, field_errors
 from ..idempotency import Body, Claim, Endpoint, Idempotency, Replay
 from ..learning import progress
 from ..learning.lesson import FallbackReason, LessonInput, LessonMode, write_lesson
-from ..learning.mastery import Level, last_answer_at, levels, suggest
+from ..learning.mastery import Level, PathEvent, last_answer_at, levels, suggest
 from ..learning.quiz import choose
 from ..learning.topics import QuizQuestion, Topic
-from ..practice.maths import consequences
+from ..practice.events import Event
+from ..practice.orders import Simulation
 from ..practice.scenarios import Scenario
 from ..quotas import LESSON, QuotaCharge
 from ..session import Owner, ensure_session, optional_owner, require_owner
-from .practice import PracticeRequest, _checked
+from .events import EventSummary
+from .practice import (
+    PRACTICE_ERRORS,
+    CheckedPractice,
+    HistoricalOut,
+    PracticeRequest,
+    _checked,
+)
 
 router = APIRouter(prefix="/api")
 
@@ -78,6 +86,10 @@ class LessonResponse(BaseModel):
     lesson_mode: LessonMode
     fallback_reason: FallbackReason | None
     questions: list[QuestionOut]
+
+
+class EventLessonResponse(LessonResponse):
+    consequences: HistoricalOut
 
 
 class SavedLesson(LessonResponse):
@@ -134,7 +146,7 @@ class SuggestionOut(BaseModel):
 
 class PathResponse(BaseModel):
     lessons: list[PathLesson]
-    events: list[dict[str, Any]]
+    events: list[EventSummary]
     topics: list[PathTopic]
     suggestion: SuggestionOut | None
 
@@ -185,13 +197,16 @@ async def _idempotent(
     request: Request,
     endpoint: Endpoint,
     key: str | None,
-    body: BaseModel,
+    body: Body | BaseModel,
     work: Callable[[Claim], Awaitable[BaseModel]],
     stored: Callable[[BaseModel], BaseModel] = lambda response: response,
 ) -> JSONResponse:
     idempotency: Idempotency = request.state.idempotency
     claim = await idempotency.begin(
-        request.state.session_id, endpoint, key, body.model_dump(mode="json")
+        request.state.session_id,
+        endpoint,
+        key,
+        body.model_dump(mode="json") if isinstance(body, BaseModel) else body,
     )
     if isinstance(claim, Replay):
         return JSONResponse(claim.body, status_code=claim.status)
@@ -207,9 +222,9 @@ async def _idempotent(
             await idempotency.finish(claim, _failure(internal))
             raise internal from None
         await idempotency.finish(
-            claim, Replay(200, stored(response).model_dump(mode="json"))
+            claim, Replay(200, stored(response).model_dump(mode="json", by_alias=True))
         )
-        return JSONResponse(response.model_dump(mode="json"))
+        return JSONResponse(response.model_dump(mode="json", by_alias=True))
 
     # The lesson call and its settlement survive a client disconnect (F6).
     return await asyncio.shield(asyncio.ensure_future(run()))
@@ -222,28 +237,20 @@ def _summary(scenario: Scenario) -> str:
     )
 
 
-@router.post("/lessons", response_model=LessonResponse, responses=ERRORS)
-@field_errors(
-    {
-        "scenario_id": "unknown_scenario",
-        "choice": "invalid_choice",
-        "virtual_budget_vnd": "invalid_budget",
-        "allocation_vnd": "invalid_allocation",
-        "reason": "invalid_reason",
-    }
+@router.post(
+    "/lessons", response_model=EventLessonResponse | LessonResponse, responses=ERRORS
 )
+@field_errors(PRACTICE_ERRORS)
 async def create_lesson(
     request: Request,
     body: LessonRequest,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
-    config: Config = request.state.config
-    scenarios: dict[str, Scenario] = request.state.scenarios
-    _checked(body, scenarios, config)  # 422 before any record
+    checked = _checked(body, request)  # 422 before any record
     owner = await require_owner(request)
 
     async def work(_claim: Claim) -> LessonResponse:
-        return await _create(request, body, owner)
+        return await _create(request, body, owner, checked)
 
     def without_span(response: BaseModel) -> BaseModel:
         copy = response.model_copy(deep=True)
@@ -253,20 +260,24 @@ async def create_lesson(
         return copy
 
     return await _idempotent(
-        request, "lesson", idempotency_key, body, work, without_span
+        request,
+        "lesson",
+        idempotency_key,
+        body.idempotency_body(checked.scenario),
+        work,
+        without_span,
     )
 
 
 async def _create(
-    request: Request, body: LessonRequest, owner: Owner
+    request: Request, body: LessonRequest, owner: Owner, checked: CheckedPractice
 ) -> LessonResponse:
     config: Config = request.state.config
-    scenario, preset_id, reason = _checked(body, request.state.scenarios, config)
+    scenario, result = checked.scenario, checked.result
     topics: dict[str, Topic] = request.state.topics
     topic = topics[scenario.topic]
-    result = consequences(
-        body.virtual_budget_vnd, body.allocation_vnd, scenario.returns
-    )
+    allocation = result.allocation_pct
+    event = scenario if isinstance(scenario, Event) else None
     db: Database = request.state.db
     async with db.read() as connection:
         history = progress.answers(connection, owner)
@@ -275,10 +286,20 @@ async def _create(
         topic=topic,
         data=LessonInput(
             title=scenario.title,
-            summary=_summary(scenario),
+            summary=(
+                f"{scenario.company.name} ({scenario.company.ticker})"
+                if isinstance(scenario, Event)
+                else _summary(scenario)
+            ),
+            context=[]
+            if event is None
+            else [s.text for s in (*event.context, *event.outcome)],
+            event_company=None
+            if event is None
+            else (event.company.name, event.company.ticker),
             choice=body.choice,
-            allocation_pct=result.allocation_pct,
-            reason=reason,
+            allocation_pct=allocation,
+            reason=checked.reason,
             mastery=mastery[topic.id],
         ),
         ai_consent=body.ai_consent,
@@ -306,9 +327,9 @@ async def _create(
             owner,
             scenario_id=scenario.id,
             choice=body.choice,
-            allocation_pct=result.allocation_pct,
-            preset_id=preset_id,
-            reason=reason,
+            allocation_pct=allocation,
+            preset_id=checked.preset_id,
+            reason=checked.reason,
             now=now,
         )
         progress.insert_lesson(
@@ -328,7 +349,7 @@ async def _create(
             questions=[(t.id, q.id) for t, q in chosen],
             now=now,
         )
-    return LessonResponse(
+    response = LessonResponse(
         lesson_id=lesson_id,
         scenario_id=scenario.id,
         topic_id=topic.id,
@@ -339,11 +360,21 @@ async def _create(
         questions=[_question_out(t, q) for t, q in chosen],
     )
 
+    if not isinstance(result, Simulation):
+        return response
+    return EventLessonResponse(
+        **response.model_dump(),
+        consequences=HistoricalOut(historical=result.historical),
+    )
+
 
 @router.get("/lessons", responses={401: {"model": ErrorEnvelope}})
 async def list_lessons(request: Request) -> LessonsResponse:
     owner = await require_owner(request)
     scenarios: dict[str, Scenario] = request.state.scenarios
+    events: dict[str, Event] = request.state.events
+    titles = {item.id: item.title for item in scenarios.values()}
+    titles.update({event.id: event.title for event in events.values()})
     db: Database = request.state.db
     async with db.read() as connection:
         rows = progress.lessons(connection, owner)
@@ -352,9 +383,7 @@ async def list_lessons(request: Request) -> LessonsResponse:
             LessonSummary(
                 id=row["id"],
                 scenario_id=row["scenario_id"],
-                title=scenarios[row["scenario_id"]].title
-                if row["scenario_id"] in scenarios
-                else "",
+                title=titles.get(row["scenario_id"], ""),
                 created_at=row["created_at"],
             )
             for row in rows
@@ -467,6 +496,7 @@ async def path(request: Request, response: Response) -> PathResponse:
     config: Config = request.state.config
     scenarios: dict[str, Scenario] = request.state.scenarios
     topics: dict[str, Topic] = request.state.topics
+    events: dict[str, Event] = request.state.events
     done: set[str] = set()
     history: list[progress.Answer] = []
     if owner is not None:
@@ -477,7 +507,7 @@ async def path(request: Request, response: Response) -> PathResponse:
     mastery = levels(topics, history, config.app.learning)
     suggestion = suggest(
         lessons=list(scenarios),
-        events=[],
+        events=[PathEvent(e.id, tuple(e.topics), e.level) for e in events.values()],
         done=done,
         mastery=mastery,
         last_answers=last_answer_at(history),
@@ -493,7 +523,7 @@ async def path(request: Request, response: Response) -> PathResponse:
             )
             for s in scenarios.values()
         ],
-        events=[],
+        events=[EventSummary.of(event, done) for event in events.values()],
         topics=[
             PathTopic(id=t.id, title=t.title, mastery=mastery[t.id])
             for t in topics.values()

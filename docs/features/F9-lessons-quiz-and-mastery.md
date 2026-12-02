@@ -8,7 +8,7 @@ Turn practice into a short learning path. After each scenario the user gets a le
 
 ## Topics
 
-Topics live in content files, one per topic (`content/topics/<id>.yaml`). A topic is an idea a beginner can learn from one scenario, for example “tin độc quyền không phải bằng chứng”, “sự kiện thật chưa quyết định giá”, “lợi nhuận cam kết”, “nguồn gốc so với báo chí”, “tỷ trọng tiền ảo”.
+Topics live in content files, one per topic (`content/topics/<id>.yaml`). A topic is an idea a beginner can learn from one scenario, for example “tin độc quyền không phải bằng chứng”, “sự kiện thật chưa quyết định giá”, “lợi nhuận cam kết”, “nguồn gốc so với báo chí”, “tỷ trọng tiền ảo”. Real events (F10) also teach how an order works, with topics such as “lô và bước giá”, “biên độ trần sàn”, “phí, thuế và ngày cổ phiếu về tài khoản”; their key points cite the event's `rules` source.
 
 ```yaml
 id: topic_exclusive_tip
