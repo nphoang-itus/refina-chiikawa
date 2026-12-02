@@ -53,7 +53,7 @@ If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do n
   Done when: `uv sync` works on a clean machine; `pytest` passes a minimal test that verifies network sockets are blocked.
 - [x] **P0.3 Frontend toolchain.** Vite + React + TypeScript + Tailwind; shadcn/ui initialised; ESLint (with a rule banning `dangerouslySetInnerHTML`), Prettier, Vitest. `pnpm-lock.yaml` committed. Scripts: `dev` (proxy `/api`, `/healthz`), `build`, `lint`, `typecheck`, `test`, `gen:api`.
   Done when: `pnpm build` outputs `dist/` with hashed assets and no inline scripts.
-- [ ] **P0.4 `scripts/check.sh`.** Runs backend `ruff format --check`, `ruff check`, `mypy`, `pytest`, and frontend `pnpm lint`, `pnpm typecheck`, `pnpm test`, then regenerates `api/schema.d.ts` and fails on any diff (ARCHITECTURE §9).
+- [x] **P0.4 `scripts/check.sh`.** Runs backend `ruff format --check`, `ruff check`, `mypy`, `pytest`, and frontend `pnpm lint`, `pnpm typecheck`, `pnpm test`, then regenerates `api/schema.d.ts` and fails on any diff (ARCHITECTURE §9).
   Done when: it exits non-zero on a deliberate lint error and on a schema drift.
 - [ ] **P0.5 AGENTS.md.** Instructions for coding agents: document hierarchy, the no-secrets and credit rules, branch and commit rules, `scripts/check.sh` before every push, links to SPEC, features, ARCHITECTURE and this file.
   Done when: README and AGENTS.md both point to SPEC-en as the scope (SPEC §10).
