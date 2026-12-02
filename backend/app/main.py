@@ -4,18 +4,23 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import TypedDict
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse
 from starlette.exceptions import HTTPException
+from starlette.staticfiles import StaticFiles
+from starlette.types import Scope
 
 from .api import session_api
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
 from .middleware import RequestMiddleware
+from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
 
 DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
+DEFAULT_FRONTEND_DIR = BACKEND_DIR.parent / "frontend" / "dist"
 
 
 class AppState(TypedDict):
@@ -25,10 +30,19 @@ class AppState(TypedDict):
     allowed_origins: frozenset[str]
 
 
+class BuiltAssets(StaticFiles):
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        if response.status_code in {200, 206, 304}:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
 def create_app(
     *,
     settings: Settings | None = None,
     config_dir: Path = DEFAULT_CONFIG_DIR,
+    frontend_dir: Path = DEFAULT_FRONTEND_DIR,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[AppState]:
@@ -75,4 +89,18 @@ def create_app(
     app.add_middleware(RequestMiddleware)
     app.include_router(session_api.router)
 
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+    @app.api_route("/index.html", methods=["GET", "HEAD"], include_in_schema=False)
+    async def index(request: Request) -> FileResponse:
+        path = frontend_dir / "index.html"
+        if not path.is_file():
+            raise ApiError(404, "not_found", "error.not_found")
+        response = FileResponse(path, headers={"Cache-Control": "private, no-cache"})
+        if request.method == "GET":
+            await ensure_session(request, response)
+        return response
+
+    assets = frontend_dir / "assets"
+    if assets.is_dir():
+        app.mount("/assets", BuiltAssets(directory=assets))
     return app
