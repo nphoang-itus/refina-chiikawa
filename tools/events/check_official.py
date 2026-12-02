@@ -136,14 +136,11 @@ async def exchange_checks(
     parsed = html.fromstring(decode_html(page, "utf-8"))
     if "don vi: dong" not in fold(parsed.text_content()):
         raise ValueError("HNX report must quote whole VND")
-    default_dates = parsed.xpath('//input[@id="txtSymbol_Date"]/@value')
-    if len(default_dates) != 1 or not re.fullmatch(
-        r"\d{2}/\d{2}/\d{4}", default_dates[0]
-    ):
-        raise ValueError("HNX report has no reference date")
     report = HNX_REPORT + ("UPCoM" if is_upcom else "Listed")
     for day in dates:
-        filter_value = f"{day:%d/%m/%Y}|0|0|'{company.ticker}'|0|{default_dates[0]}"
+        # The last field must repeat the requested date; the page's default
+        # (today) returns no rows for past dates (P1.11 probe).
+        filter_value = f"{day:%d/%m/%Y}|0|0|'{company.ticker}'|0|{day:%d/%m/%Y}"
         if is_upcom:
             filter_value += "|"
         req = client.build_request(

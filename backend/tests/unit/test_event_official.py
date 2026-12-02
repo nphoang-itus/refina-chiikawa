@@ -50,7 +50,7 @@ def test_official_exchange_checks_are_fetched_and_saved_atomically(
             )
             values = parse_qs(request.content.decode())["p_keysearch"][0].split("|")
             assert values[3] == "'ZZX'"
-            assert values[5] == "05/01/2024"
+            assert values[5] == values[0]  # the requested date, twice
             dates.append(values[0])
             close = "20.000" if len(dates) == 1 else "17.600" if mismatch else "17.500"
             body = body.replace("17.500", close)
