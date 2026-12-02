@@ -1,4 +1,6 @@
+import logging
 import sqlite3
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,7 +17,7 @@ from .api import health, session_api
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
-from .middleware import RequestMiddleware
+from .middleware import REQUEST_LOG, RequestMiddleware
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
 
@@ -65,6 +67,14 @@ def create_app(
             code = getattr(error, "sqlite_errorname", "SQLITE_ERROR")
             raise RuntimeError(f"Cannot initialize SQLite ({code})") from None
 
+        handler = logging.StreamHandler(sys.stdout)
+        access_log = logging.getLogger("uvicorn.access")
+        access_disabled = access_log.disabled
+        request_level, request_propagate = REQUEST_LOG.level, REQUEST_LOG.propagate
+        access_log.disabled = True
+        REQUEST_LOG.setLevel(logging.INFO)
+        REQUEST_LOG.propagate = False
+        REQUEST_LOG.addHandler(handler)
         try:
             yield {
                 "settings": app_settings,
@@ -73,6 +83,10 @@ def create_app(
                 "allowed_origins": frozenset(origins),
             }
         finally:
+            REQUEST_LOG.removeHandler(handler)
+            REQUEST_LOG.setLevel(request_level)
+            REQUEST_LOG.propagate = request_propagate
+            access_log.disabled = access_disabled
             db.close()
 
     app = FastAPI(

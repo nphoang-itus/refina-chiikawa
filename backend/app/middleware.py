@@ -1,12 +1,17 @@
+import json
+import logging
+from time import perf_counter
 from uuid import uuid4
 
 from starlette.datastructures import MutableHeaders
 from starlette.requests import Request
+from starlette.routing import Route
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .errors import ApiError, error_response
 from .session import require_session
 
+REQUEST_LOG = logging.getLogger("finmirror.requests")
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -30,6 +35,7 @@ class RequestMiddleware:
         request_id = uuid4().hex
         request.state.request_id = request_id
         path: str = scope["path"]
+        start = perf_counter()
         status: int | None = None
 
         async def send_with_headers(message: Message) -> None:
@@ -60,4 +66,19 @@ class RequestMiddleware:
             internal_error = ApiError(500, "internal_error", "error.internal_error")
             await error_response(request, internal_error)(
                 scope, receive, send_with_headers
+            )
+        finally:
+            route = scope.get("route")
+            REQUEST_LOG.info(
+                json.dumps(
+                    {
+                        "request_id": request_id,
+                        "endpoint": route.path if isinstance(route, Route) else None,
+                        "status": status,
+                        "timings_ms": {
+                            "request": round((perf_counter() - start) * 1000, 2)
+                        },
+                        "error_code": getattr(request.state, "error_code", None),
+                    }
+                )
             )
