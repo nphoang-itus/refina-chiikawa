@@ -3,6 +3,9 @@ title: Giao dịch bán cổ phiếu FLC không báo cáo bị hủy
 level: advanced
 topics:
 - topic_event_vs_price
+- topic_lot_and_tick
+- topic_price_band
+- topic_fees_tax_settlement
 company:
   name: Công ty Cổ phần Tập đoàn FLC
   ticker: FLC

@@ -1,0 +1,116 @@
+# Order topic (F9, F10). Authored content; must pass the recommendation filter.
+# Key points cite the trading rules they teach; check_sources verifies the excerpts.
+id: topic_lot_and_tick
+title: "Lô và bước giá"
+key_points:
+  - id: k1
+    text: "Trên HOSE, HNX và UPCoM, số cổ phiếu của một lệnh khớp thường là bội số của 100 cổ phiếu, gọi là một lô."
+    sources: [s1, s2, s3]
+  - id: k2
+    text: "Vì vậy, số tiền nhỏ nhất cho một lệnh là giá của 100 cổ phiếu cộng phí."
+  - id: k3
+    text: "Theo quy chế giao dịch năm 2021 của HOSE, bước giá là 10 đồng khi giá dưới 10.000 đồng, 50 đồng khi giá từ 10.000 đến 49.950 đồng, và 100 đồng khi giá từ 50.000 đồng."
+    sources: [s4]
+  - id: k4
+    text: "Trên HNX và UPCoM, bước giá của cổ phiếu là 100 đồng."
+    sources: [s5, s6]
+  - id: k5
+    text: "Giá đặt trong lệnh giới hạn phải đúng bước giá; lệnh sai lô hoặc sai bước giá không được nhận."
+lesson:
+  - heading: "Mua theo lô"
+    body: >-
+      Bạn không đặt mua 37 cổ phiếu trong lệnh khớp thường, mà đặt theo lô 100 cổ phiếu:
+      100, 200, 300. Với giá 25.000 đồng, một lô cần 2.500.000 đồng, chưa tính phí. Vì vậy
+      số tiền bạn có quyết định bạn đặt được bao nhiêu lô.
+  - heading: "Giá đi theo từng bước"
+    body: >-
+      Giá không đổi từng đồng một mà theo bước giá. Trên HOSE, cổ phiếu giá 25.000 đồng có
+      bước giá 50 đồng. Vì vậy bạn đặt được 25.000 hoặc 25.050, không đặt được 25.020. Trên HNX
+      và UPCoM, bước giá cổ phiếu là 100 đồng.
+questions:
+  - id: q1
+    text: "Trên HOSE, lệnh khớp thường nào có số cổ phiếu hợp lệ?"
+    options:
+      - { id: a, text: "150 cổ phiếu", correct: false, explanation: "150 không phải bội số của 100, nên không phải lô chẵn." }
+      - { id: b, text: "300 cổ phiếu", correct: true, explanation: "300 là ba lô, mỗi lô 100 cổ phiếu." }
+      - { id: c, text: "99 cổ phiếu", correct: false, explanation: "99 cổ phiếu chưa đủ một lô 100 cổ phiếu." }
+  - id: q2
+    text: "Cổ phiếu trên HOSE có giá khoảng 25.000 đồng. Mức giá đặt nào đúng bước giá?"
+    options:
+      - { id: a, text: "25.020 đồng", correct: false, explanation: "Từ 10.000 đến 49.950 đồng, bước giá là 50 đồng; 25.020 không chia hết cho 50." }
+      - { id: b, text: "25.050 đồng", correct: true, explanation: "25.050 là bội số của 50, đúng bước giá ở mức giá này." }
+      - { id: c, text: "25.075 đồng", correct: false, explanation: "25.075 không chia hết cho 50." }
+  - id: q3
+    text: "Giá một cổ phiếu là 40.000 đồng. Số tiền nhỏ nhất để mua một lô, chưa tính phí, là bao nhiêu?"
+    options:
+      - { id: a, text: "40.000 đồng", correct: false, explanation: "Đó là giá một cổ phiếu; một lô là 100 cổ phiếu." }
+      - { id: b, text: "4.000.000 đồng", correct: true, explanation: "100 cổ phiếu nhân 40.000 đồng là 4.000.000 đồng." }
+      - { id: c, text: "400.000 đồng", correct: false, explanation: "Đó là giá của 10 cổ phiếu, chưa đủ một lô." }
+  - id: q4
+    text: "Trên HNX, bước giá của cổ phiếu trong giao dịch khớp lệnh là bao nhiêu?"
+    options:
+      - { id: a, text: "10 đồng", correct: false, explanation: "10 đồng là bước giá của cổ phiếu dưới 10.000 đồng trên HOSE." }
+      - { id: b, text: "50 đồng", correct: false, explanation: "50 đồng là một bước giá của HOSE." }
+      - { id: c, text: "100 đồng", correct: true, explanation: "HNX quy định bước giá 100 đồng cho giao dịch khớp lệnh cổ phiếu." }
+  - id: q5
+    text: "Bạn có 3.000.000 đồng và cổ phiếu giá 35.000 đồng. Bạn đặt mua được bao nhiêu lô?"
+    options:
+      - { id: a, text: "Không lô nào, vì một lô cần 3.500.000 đồng", correct: true, explanation: "100 cổ phiếu nhân 35.000 đồng là 3.500.000 đồng, nhiều hơn số tiền bạn có." }
+      - { id: b, text: "Một lô", correct: false, explanation: "Một lô cần 3.500.000 đồng chưa tính phí." }
+      - { id: c, text: "85 cổ phiếu", correct: false, explanation: "Lệnh khớp thường phải theo lô 100 cổ phiếu." }
+check:
+  id: q0
+  text: "Một lô trong lệnh khớp thường có bao nhiêu cổ phiếu?"
+  options:
+    - { id: a, text: "10 cổ phiếu", correct: false, explanation: "Một lô là 100 cổ phiếu." }
+    - { id: b, text: "100 cổ phiếu", correct: true, explanation: "Đúng, số cổ phiếu trong lệnh là bội số của 100." }
+    - { id: c, text: "1.000 cổ phiếu", correct: false, explanation: "Một lô là 100 cổ phiếu; 1.000 cổ phiếu là 10 lô." }
+sources:
+  - id: s1
+    url: "https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf"
+    publisher: "Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM), bản đăng trên trang FPTS"
+    kind: press
+    published_at: null
+    published_at_note: "Quy chế ban hành ngày 30/6/2021"
+    excerpt: "Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s2
+    url: "https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_hnx_1690121531.pdf"
+    publisher: "Hướng dẫn giao dịch tại HNX của Chứng khoán VNCS"
+    kind: press
+    published_at: null
+    published_at_note: "Tài liệu hướng dẫn quy định giao dịch của HNX, đăng năm 2023"
+    excerpt: "Đối với lô chẵn: 100 cổ phiếu/chứng chỉ quỹ ETF/ trái phiếu"
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s3
+    url: "https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_upcom_1690121567.pdf"
+    publisher: "Hướng dẫn giao dịch tại UPCoM của Chứng khoán VNCS"
+    kind: press
+    published_at: null
+    published_at_note: "Tài liệu hướng dẫn quy định giao dịch UPCoM, đăng năm 2023"
+    excerpt: "Đối với lô chẵn: 100 cổ phiếu/trái phiếu"
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s4
+    url: "https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf"
+    publisher: "Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM), bản đăng trên trang FPTS"
+    kind: press
+    published_at: null
+    published_at_note: "Quy chế ban hành ngày 30/6/2021"
+    excerpt: "- Đối với cổ phiếu, chứng chỉ quỹ đóng: Mức giá Đơn vị yết giá <10.000 10 đồng 10.000 - 49.950 50 đồng ≥ 50.000 100 đồng"
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s5
+    url: "https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_hnx_1690121531.pdf"
+    publisher: "Hướng dẫn giao dịch tại HNX của Chứng khoán VNCS"
+    kind: press
+    published_at: null
+    published_at_note: "Tài liệu hướng dẫn quy định giao dịch của HNX, đăng năm 2023"
+    excerpt: "Giao dịch khớp lệnh cổ phiếu: 100 đồng"
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s6
+    url: "https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_upcom_1690121567.pdf"
+    publisher: "Hướng dẫn giao dịch tại UPCoM của Chứng khoán VNCS"
+    kind: press
+    published_at: null
+    published_at_note: "Tài liệu hướng dẫn quy định giao dịch UPCoM, đăng năm 2023"
+    excerpt: "Đơn vị yết giá đối với cổ phiếu: 100 đồng"
+    retrieved_at: "2026-12-03T00:00:00Z"

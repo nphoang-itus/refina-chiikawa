@@ -1,0 +1,103 @@
+# Order topic (F9, F10). Authored content; must pass the recommendation filter.
+# Key points cite the rules they teach; check_sources verifies the excerpts.
+id: topic_fees_tax_settlement
+title: "Phí, thuế và ngày cổ phiếu về tài khoản"
+key_points:
+  - id: k1
+    text: "Cổ phiếu mua ở phiên T chưa bán được ngay. Từ cuối tháng 8/2022, cổ phiếu mua ở phiên T bán được từ chiều phiên T+2; trước đó phải chờ đến phiên T+3."
+    sources: [s1, s2]
+  - id: k2
+    text: "Khi bán cổ phiếu, nhà đầu tư cá nhân nộp thuế 0,1% trên giá bán của từng lần bán."
+    sources: [s3, s4]
+  - id: k3
+    text: "Thuế này tính trên giá bán, nên vẫn phải nộp khi bán lỗ."
+    sources: [s5]
+  - id: k4
+    text: "Mỗi lần mua và mỗi lần bán đều có phí môi giới; mức phí do từng công ty chứng khoán đặt, refina dùng mức minh hoạ 0,15% giá trị lệnh."
+  - id: k5
+    text: "Phí và thuế làm phần lãi nhỏ đi và phần lỗ lớn thêm; mua rồi bán ở cùng một giá vẫn mất phần phí và thuế."
+lesson:
+  - heading: "Chờ cổ phiếu về tài khoản"
+    body: >-
+      Khi lệnh mua khớp ở phiên T, cổ phiếu chưa về tài khoản ngay. Hiện nay bạn bán được từ
+      chiều phiên T+2; với các sự kiện trước cuối tháng 8/2022, phải chờ đến phiên T+3. Trong
+      những phiên chờ đó, giá vẫn thay đổi mà bạn chưa bán được.
+  - heading: "Phí và thuế"
+    body: >-
+      Mua 1.000.000 đồng cổ phiếu với phí 0,15% tốn thêm 1.500 đồng. Bán lại đúng 1.000.000
+      đồng tốn thêm 1.500 đồng phí và 1.000 đồng thuế. Dù giá không đổi, bạn vẫn mất 4.000
+      đồng.
+questions:
+  - id: q1
+    text: "Từ cuối tháng 8/2022, cổ phiếu mua ở phiên T bán được sớm nhất khi nào?"
+    options:
+      - { id: a, text: "Ngay trong phiên T", correct: false, explanation: "Cổ phiếu cần thời gian thanh toán trước khi về tài khoản." }
+      - { id: b, text: "Từ chiều phiên T+2", correct: true, explanation: "Cổ phiếu về tài khoản trước 13 giờ phiên T+2." }
+      - { id: c, text: "Sau một tuần", correct: false, explanation: "Thời gian chờ tính theo phiên: đến chiều phiên T+2." }
+  - id: q2
+    text: "Bạn bán cổ phiếu được 10.000.000 đồng. Thuế bán 0,1% là bao nhiêu?"
+    options:
+      - { id: a, text: "10.000 đồng", correct: true, explanation: "0,1% của 10.000.000 đồng là 10.000 đồng." }
+      - { id: b, text: "100.000 đồng", correct: false, explanation: "Đó là 1%, không phải 0,1%." }
+      - { id: c, text: "Không có thuế nếu bán lỗ", correct: false, explanation: "Thuế tính trên giá bán, nên vẫn nộp khi bán lỗ." }
+  - id: q3
+    text: "Bạn mua rồi bán cùng số cổ phiếu ở đúng một mức giá. Kết quả tiền của bạn thế nào?"
+    options:
+      - { id: a, text: "Không đổi", correct: false, explanation: "Mỗi lần mua và bán đều có phí, và lần bán có thêm thuế." }
+      - { id: b, text: "Giảm một ít vì phí và thuế", correct: true, explanation: "Phí mua, phí bán và thuế bán làm tiền giảm đi dù giá không đổi." }
+      - { id: c, text: "Tăng một ít", correct: false, explanation: "Không có khoản nào cộng thêm khi giá không đổi." }
+  - id: q4
+    text: "Với một sự kiện năm 2021, cổ phiếu mua ở phiên T bán được sớm nhất ở phiên nào?"
+    options:
+      - { id: a, text: "Phiên T+1", correct: false, explanation: "Cổ phiếu chưa về tài khoản ở phiên T+1." }
+      - { id: b, text: "Phiên T+2", correct: false, explanation: "Trước cuối tháng 8/2022, cổ phiếu về tài khoản sau giờ giao dịch phiên T+2." }
+      - { id: c, text: "Phiên T+3", correct: true, explanation: "Trước cuối tháng 8/2022, nhà đầu tư phải chờ đến phiên T+3 mới bán được." }
+  - id: q5
+    text: "Mức phí môi giới do ai đặt?"
+    options:
+      - { id: a, text: "Từng công ty chứng khoán", correct: true, explanation: "Mỗi công ty chứng khoán có biểu phí riêng; refina chỉ dùng mức minh hoạ." }
+      - { id: b, text: "Công ty có cổ phiếu được mua", correct: false, explanation: "Công ty niêm yết không thu phí giao dịch." }
+      - { id: c, text: "Người mua tự chọn", correct: false, explanation: "Người mua chọn công ty chứng khoán, còn mức phí do công ty đó đặt." }
+check:
+  id: q0
+  text: "Vì sao mua rồi bán ở cùng giá vẫn mất tiền?"
+  options:
+    - { id: a, text: "Vì có phí khi mua, phí khi bán và thuế khi bán", correct: true, explanation: "Đúng, các khoản này trừ vào tiền dù giá không đổi." }
+    - { id: b, text: "Vì giá tham chiếu thay đổi", correct: false, explanation: "Giá tham chiếu không làm thay đổi số tiền khi mua và bán cùng giá." }
+    - { id: c, text: "Vì lô phải là 100 cổ phiếu", correct: false, explanation: "Lô chỉ quy định số cổ phiếu, không làm mất tiền." }
+sources:
+  - id: s1
+    url: "https://vnbusiness.vn/tu-hom-nay-nha-dau-tu-mua-co-phieu-se-duoc-ban-trong-chieu-ngay-t2.html"
+    publisher: "VnBusiness"
+    kind: press
+    published_at: "2022-08-25"
+    excerpt: "nhà đầu tư mua cổ phiếu bắt đầu hôm nay (ngày 25/8) sẽ được bán trong chiều ngày T+2 thay vì chờ đến ngày T+3 như trước đây."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s2
+    url: "https://lsvn.vn/chu-ky-thanh-toan-chung-khoan-chinh-thuc-rut-ngan-xuong-t21661824227-a123203.html"
+    publisher: "Luật sư Việt Nam"
+    kind: press
+    published_at: "2022-08-30"
+    excerpt: "nhà đầu tư có thể bán chứng khoán mua ngày T+0 ngay trong phiên giao dịch chiều ngày T+2 thay vì chờ đến ngày T+3 như trước đây."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s3
+    url: "https://vnbusiness.vn/thua-lo-chung-khoan-se-khong-phai-dong-thue-thu-nhap-ca-nhan.html"
+    publisher: "VnBusiness"
+    kind: press
+    published_at: "2024-11-26"
+    excerpt: "Theo quy định hiện hành, thu nhập chịu thuế từ chuyển nhượng chứng khoán được xác định theo tỷ lệ 0,1% trên giá bán từng lần."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s4
+    url: "https://vneconomy.vn/thue-chung-khoan-thu-the-nao.htm"
+    publisher: "VnEconomy"
+    kind: press
+    published_at: "2009-12-14"
+    excerpt: "Cá nhân chuyển nhượng chứng khoán, dù đã đăng ký nộp thuế theo biểu thuế toàn phần với thuế suất 20%, thì vẫn phải tạm bị khấu trừ 0,1% trên giá chuyển nhượng từng lần."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s5
+    url: "https://vnbusiness.vn/thua-lo-chung-khoan-se-khong-phai-dong-thue-thu-nhap-ca-nhan.html"
+    publisher: "VnBusiness"
+    kind: press
+    published_at: "2024-11-26"
+    excerpt: "với quy định hiện hành là nhà đầu tư chứng khoán lỗ hay có lợi nhuận vẫn phải nộp thuế 0,1% trên doanh thu"
+    retrieved_at: "2026-12-03T00:00:00Z"

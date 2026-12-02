@@ -1,13 +1,13 @@
-"""Validate an event draft and verify each cited excerpt on its source page.
+"""Validate an event draft or a topic file and verify each cited excerpt.
 
 From the repository root:
     PYTHONPATH=backend uv run --project backend --locked \
-        python -m tools.events.check_sources PATH_TO_EVENT.yaml
+        python -m tools.events.check_sources PATH_TO_EVENT_OR_TOPIC.yaml
 """
 
 import argparse
 import asyncio
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Protocol
@@ -19,9 +19,9 @@ from app.budget import Budget
 from app.config import AppConfig, Config, SourceConfig, SourcesConfig, load_config
 from app.db.store import Database
 from app.guardrails.recommendation_filter import RecommendationFilter
-from app.learning.topics import load_topics
+from app.learning.topics import Topic, load_topics
 from app.main import DEFAULT_CONFIG_DIR, DEFAULT_TOPIC_DIR
-from app.practice.events import Event, load_event
+from app.practice.events import Event, Source, load_event
 from app.providers.fetcher import FetchedDocument, FetchError, SafeFetcher
 from app.text.spans import locate
 from app.verification.documents import parse_document
@@ -33,12 +33,19 @@ class Fetcher(Protocol):
     ) -> FetchedDocument: ...
 
 
+class Cited(Protocol):
+    """An event or a topic: anything with cited sources."""
+
+    @property
+    def sources(self) -> Sequence[Source]: ...
+
+
 class EventSources(SourcesConfig):
     def match_host(self, host: str) -> SourceConfig | None:
         return next((source for source in self.sources if host == source.domain), None)
 
 
-def event_sources(event: Event, configured: SourcesConfig) -> SourcesConfig:
+def event_sources(event: Cited, configured: SourcesConfig) -> SourcesConfig:
     # Use only the exact hosts of authored URLs. This policy exists only in the
     # build tool and never expands the text check's source allowlist.
     hosts = {source.url.host for source in event.sources}
@@ -60,7 +67,7 @@ def event_sources(event: Event, configured: SourcesConfig) -> SourcesConfig:
 
 
 async def verify_excerpts(
-    event: Event, fetcher: Fetcher, config: AppConfig, hosts: SourcesConfig
+    event: Cited, fetcher: Fetcher, config: AppConfig, hosts: SourcesConfig
 ) -> None:
     urls = frozenset(str(source.url) for source in event.sources)
     pages: dict[str, str] = {}
@@ -85,7 +92,7 @@ async def verify_excerpts(
             raise ValueError(f"{source.id}: excerpt missing from source")
 
 
-async def _check(event: Event, config: Config) -> None:
+async def _check(event: Cited, config: Config) -> None:
     sources = event_sources(event, config.sources)
     with TemporaryDirectory(prefix="refina-event-check-") as directory:
         db = Database(
@@ -107,16 +114,22 @@ def main() -> None:
     args = parser.parse_args()
     config = load_config(DEFAULT_CONFIG_DIR)
     try:
-        topic_ids = set(load_topics(DEFAULT_TOPIC_DIR, config.app.learning))
-        event = load_event(
-            args.event,
-            topics=topic_ids,
-            rejects=RecommendationFilter(config.filter).rejects,
-        )
-        asyncio.run(_check(event, config))
-    except (ValueError, RuntimeError, OSError, yaml.YAMLError) as error:
-        parser.exit(1, f"Event check failed: {error}\n")
-    print(f"{event.id}: official session data is valid and all excerpts match")
+        topics = load_topics(DEFAULT_TOPIC_DIR, config.app.learning)
+        cited: Event | Topic
+        if args.event.stem.startswith("topic_"):
+            cited = topics[args.event.stem]
+            done = "all excerpts match"
+        else:
+            cited = load_event(
+                args.event,
+                topics=set(topics),
+                rejects=RecommendationFilter(config.filter).rejects,
+            )
+            done = "official session data is valid and all excerpts match"
+        asyncio.run(_check(cited, config))
+    except (ValueError, RuntimeError, OSError, KeyError, yaml.YAMLError) as error:
+        parser.exit(1, f"Source check failed: {error}\n")
+    print(f"{cited.id}: {done}")
 
 
 if __name__ == "__main__":

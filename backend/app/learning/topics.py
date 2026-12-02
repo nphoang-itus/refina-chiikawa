@@ -8,6 +8,7 @@ import yaml  # type: ignore[import-untyped]
 from pydantic import Field, ValidationError, model_validator
 
 from ..config import LearningConfig
+from ..practice.events import Source
 from ..practice.scenarios import ContentError, ContentModel, Question, Scenario, Text
 
 MIN_KEY_POINTS, MAX_KEY_POINTS = 3, 6
@@ -16,6 +17,8 @@ MIN_KEY_POINTS, MAX_KEY_POINTS = 3, 6
 class KeyPoint(ContentModel):
     id: Annotated[str, Field(pattern=r"^k[0-9]+$")]
     text: Text
+    # Order topics cite the trading rules they teach (F9 “Topics”).
+    sources: Annotated[list[str], Field(default_factory=list)]
 
 
 class Section(ContentModel):
@@ -59,6 +62,9 @@ class Topic(ContentModel):
     ]
     lesson: Annotated[list[Section], Field(min_length=1)]
     questions: list[QuizQuestion]
+    # Order topics only: the concept card question, outside the bank (F10).
+    check: QuizQuestion | None = None
+    sources: Annotated[list[Source], Field(default_factory=list)]
 
     @model_validator(mode="after")
     def unique_ids(self) -> Self:
@@ -68,6 +74,15 @@ class Topic(ContentModel):
         ):
             if len(set(ids)) != len(ids):
                 raise ValueError(f"{name} ids must be unique")
+        source_ids = [source.id for source in self.sources]
+        if len(set(source_ids)) != len(source_ids):
+            raise ValueError("source ids must be unique")
+        for point in self.key_points:
+            unknown = set(point.sources) - set(source_ids)
+            if unknown:
+                raise ValueError(f"{point.id} cites unknown sources {sorted(unknown)}")
+        if self.check is not None and self.question(self.check.id) is not None:
+            raise ValueError("the check question must not be in the bank")
         return self
 
     @property
@@ -83,7 +98,7 @@ class Topic(ContentModel):
         for section in self.lesson:
             yield section.heading
             yield section.body
-        for question in self.questions:
+        for question in (*self.questions, *([self.check] if self.check else [])):
             yield question.text
             for option in question.options:
                 yield option.text
