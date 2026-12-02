@@ -22,16 +22,18 @@ from .dates import document_date
 
 META_DATE_KEYS = ("article:published_time", "date", "dc.date")
 _BLOCKS = {"head", "p", "item", "quote", "code", "row"}
-_FALLBACK_DROP = (
-    "script", "style", "noscript", "template", "nav", "header", "footer", "aside",
-    "form", "iframe", "svg",
-)  # fmt: skip
+_NOT_TEXT = ("script", "style", "noscript", "template", "iframe", "svg")
+# Page chrome, dropped only when reading the whole body; a configured content region
+# keeps them (an article title often sits in its own <header>).
+_CHROME = ("nav", "header", "footer", "aside", "form")
 _FALLBACK_BLOCKS = {
     "p", "div", "section", "article", "main", "li", "tr", "h1", "h2", "h3", "h4",
     "h5", "h6", "blockquote", "pre", "table", "ul", "ol", "dl", "dt", "dd",
 }  # fmt: skip
 _CHARSET = re.compile(rb"""<meta[^>]+charset\s*=\s*["']?([\w-]+)""", re.IGNORECASE)
 _SPACES = re.compile(r"[^\S\n]+")
+_XML_DECLARATION = re.compile(r"^\s*<\?xml[^>]*\?>")
+_SAFE_XML = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=False)
 
 
 @dataclass(frozen=True)
@@ -75,7 +77,7 @@ def _flat(value: str | None) -> str:
 
 
 def _from_trafilatura(xml: str) -> str:
-    root = etree.fromstring(xml.encode("utf-8"))
+    root = etree.fromstring(xml.encode("utf-8"), _SAFE_XML)
     main = root.find("main")
     if main is None:
         return ""
@@ -88,12 +90,13 @@ def _from_trafilatura(xml: str) -> str:
     return _clean_lines(lines)
 
 
-def _body_lines(tree: lxml.html.HtmlElement) -> list[str]:
+def _body_lines(tree: lxml.html.HtmlElement, *, keep_chrome: bool = False) -> list[str]:
     tree = copy.deepcopy(tree)
     body = tree.find("body")
     if body is None:
         body = tree
-    for element in body.xpath("|".join(f".//{tag}" for tag in _FALLBACK_DROP)):
+    dropped = _NOT_TEXT if keep_chrome else _NOT_TEXT + _CHROME
+    for element in body.xpath("|".join(f".//{tag}" for tag in dropped)):
         element.drop_tree()
     for element in body.iter():
         if not isinstance(element.tag, str):
@@ -118,14 +121,23 @@ def _meta_dates(tree: lxml.html.HtmlElement) -> list[str | None]:
 
 
 def _region_text(tree: lxml.html.HtmlElement, content_xpath: str) -> str:
-    """Block lines of the selected elements in page order; nested matches once."""
-    selected = [e for e in tree.xpath(content_xpath) if isinstance(e, etree._Element)]
-    ids = {id(element) for element in selected}
+    """Block lines of the selected elements in page order; nested matches once.
+
+    An XPath that fails on this page or selects no elements gives "" (unreadable).
+    """
+    try:
+        result = tree.xpath(content_xpath)
+    except etree.XPathError:
+        return ""
+    if not isinstance(result, list):
+        return ""
+    selected = [e for e in result if isinstance(e, etree._Element)]
+    chosen = set(selected)
     lines: list[str] = []
     for element in selected:
-        if any(id(parent) in ids for parent in element.iterancestors()):
+        if any(parent in chosen for parent in element.iterancestors()):
             continue
-        lines.extend(_body_lines(element))
+        lines.extend(_body_lines(element, keep_chrome=True))
     return "\n".join(line for line in lines if line)
 
 
@@ -137,7 +149,7 @@ def extract_html(html: str, content_xpath: str | None = None) -> PageText | None
     """
     if not html.strip():
         return None if content_xpath else PageText("", None)
-    tree = lxml.html.document_fromstring(html)
+    tree = lxml.html.document_fromstring(_XML_DECLARATION.sub("", html, count=1))
     if content_xpath is not None:
         text = _region_text(tree, content_xpath)
         if not text:
