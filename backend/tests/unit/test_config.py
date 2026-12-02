@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app import settings as settings_module
 from app.config import ConfigError, SourcesConfig, load_config
 from app.main import DEFAULT_CONFIG_DIR, create_app
 from app.settings import Settings, load_settings
@@ -88,19 +89,39 @@ def test_source_end_marker_is_preserved(tmp_path: Path) -> None:
 def test_settings_read_environment_and_redact_values(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("FM_ENV", "production")
-    monkeypatch.setenv("FM_PUBLIC_ORIGIN", "https://example.vn:SECRET_SENTINEL")
+    monkeypatch.setenv("REFINA_ENV", "production")
+    monkeypatch.setenv("REFINA_PUBLIC_ORIGIN", "https://example.vn:SECRET_SENTINEL")
     monkeypatch.setenv("TAVILY_API_KEY", "KEY_SENTINEL")
-    with pytest.raises(RuntimeError, match="FM_PUBLIC_ORIGIN") as failure:
+    with pytest.raises(RuntimeError, match="REFINA_PUBLIC_ORIGIN") as failure:
         load_settings()
     assert "SECRET_SENTINEL" not in str(failure.value)
     assert "KEY_SENTINEL" not in str(failure.value)
 
-    monkeypatch.setenv("FM_PUBLIC_ORIGIN", "https://example.vn")
+    monkeypatch.setenv("REFINA_PUBLIC_ORIGIN", "https://example.vn")
     settings = load_settings()
     assert settings.public_origin == "https://example.vn"
     assert settings.tavily_api_key is not None
     assert "KEY_SENTINEL" not in repr(settings)
+
+
+def test_refina_settings_preserve_existing_db_and_prefer_new_env_names(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(settings_module, "BACKEND_DIR", tmp_path)
+    monkeypatch.delenv("REFINA_DB_PATH", raising=False)
+    monkeypatch.delenv("FM_DB_PATH", raising=False)
+    assert load_settings().db_path == tmp_path / "refina.db"
+
+    previous = tmp_path / "finmirror.db"
+    previous.touch()
+    assert load_settings().db_path == previous
+    assert not (tmp_path / "refina.db").exists()
+
+    updated = tmp_path / "refina-override.db"
+    monkeypatch.setenv("FM_DB_PATH", str(previous))
+    assert load_settings().db_path == previous
+    monkeypatch.setenv("REFINA_DB_PATH", str(updated))
+    assert load_settings().db_path == updated
 
 
 @pytest.mark.parametrize(

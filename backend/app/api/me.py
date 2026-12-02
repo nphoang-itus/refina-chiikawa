@@ -90,7 +90,7 @@ async def export(request: Request) -> Response:
     return Response(
         json.dumps(data, ensure_ascii=False, indent=2),
         media_type="application/json",
-        headers={"Content-Disposition": 'attachment; filename="finmirror-data.json"'},
+        headers={"Content-Disposition": 'attachment; filename="refina-data.json"'},
     )
 
 

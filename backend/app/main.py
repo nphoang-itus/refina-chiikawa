@@ -196,7 +196,7 @@ def create_app(
             db.close()
 
     app = FastAPI(
-        title="FinMirror",
+        title="refina",
         version="0.1.0",
         lifespan=lifespan,
         docs_url=None,

@@ -33,7 +33,7 @@ from app.verification.evidence import EvidenceOutput
 from app.verification.explain import ExplainOutput
 from app.verification.extract import ExtractOutput
 
-ORIGIN = "https://finmirror.example"
+ORIGIN = "https://refina.example"
 INPUT = "Tin nội bộ: FPT đã công bố cổ tức tiền mặt năm 2025."
 SOURCE_URL = "https://hnx.vn/news/dividend"
 SEARCH_TEXT_URL = "https://ssc.gov.vn/news/dividend"
@@ -375,13 +375,13 @@ def test_session_ownership_expiry_and_reset(
         "/api/reviews", headers=headers(), json={"text": INPUT, "ai_consent": True}
     ).json()["report_id"]
     wait_for_report(client, report_id)
-    token = client.cookies["fm_session"]
+    token = client.cookies["refina_session"]
     client.cookies.clear()
     assert client.get(f"/api/reviews/{report_id}").status_code == 404
     assert client.get("/api/scenarios").status_code == 200
     assert client.get(f"/api/reviews/{report_id}").status_code == 404
     client.cookies.clear()
-    old = {"Cookie": "fm_session=" + token, "Origin": ORIGIN}
+    old = {"Cookie": "refina_session=" + token, "Origin": ORIGIN}
     assert client.get(f"/api/reviews/{report_id}", headers=old).status_code == 200
     with closing(sqlite3.connect(db)) as connection, connection:
         connection.execute(
@@ -407,12 +407,12 @@ def test_reset_during_run_discards_the_result(
     )
     assert model.entered.wait(1)
     report_id = started.json()["report_id"]
-    token = client.cookies["fm_session"]
+    token = client.cookies["refina_session"]
     assert client.delete("/api/session", headers={"Origin": ORIGIN}).status_code == 204
     assert model.cancelled.wait(1)
     assert (
         client.get(
-            f"/api/reviews/{report_id}", headers={"Cookie": f"fm_session={token}"}
+            f"/api/reviews/{report_id}", headers={"Cookie": f"refina_session={token}"}
         ).status_code
         == 404
     )
@@ -429,7 +429,7 @@ def test_startup_recovers_a_persisted_running_review(tmp_path: Path) -> None:
     settings = Settings(environment="production", public_origin=ORIGIN, db_path=db)
     with TestClient(create_app(settings=settings), base_url=ORIGIN) as client:
         client.get("/api/scenarios")
-        token = client.cookies["fm_session"]
+        token = client.cookies["refina_session"]
         session_id = hashlib.sha256(token.encode()).hexdigest()
     timestamp = utc_timestamp(datetime.now(UTC))
     expiry = utc_timestamp(datetime.now(UTC) + timedelta(hours=1))
@@ -441,7 +441,7 @@ def test_startup_recovers_a_persisted_running_review(tmp_path: Path) -> None:
         )
     with TestClient(create_app(settings=settings), base_url=ORIGIN) as client:
         response = client.get(
-            "/api/reviews/old", headers={"Cookie": f"fm_session={token}"}
+            "/api/reviews/old", headers={"Cookie": f"refina_session={token}"}
         )
         assert response.json()["error"]["code"] == "interrupted"
     with closing(sqlite3.connect(db)) as connection:

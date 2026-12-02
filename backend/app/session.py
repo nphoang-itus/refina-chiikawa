@@ -13,7 +13,8 @@ from .db.store import Database, delete_owner_progress, utc_timestamp
 from .errors import ApiError
 from .settings import Settings
 
-COOKIE_NAME = "fm_session"
+COOKIE_NAME = "refina_session"
+LEGACY_COOKIE_NAME = "fm_session"
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_-]{43}")
 
 
@@ -22,7 +23,7 @@ def no_session() -> ApiError:
 
 
 def _session_hash(request: Request) -> str | None:
-    token = request.cookies.get(COOKIE_NAME)
+    token = request.cookies.get(COOKIE_NAME, request.cookies.get(LEGACY_COOKIE_NAME))
     if token is None or TOKEN_PATTERN.fullmatch(token) is None:
         return None
     return hashlib.sha256(token.encode("ascii")).hexdigest()
@@ -98,13 +99,18 @@ def _set_cookie(
     )
 
 
-def clear_cookie(response: Response, settings: Settings) -> None:
+def _clear_cookie(response: Response, settings: Settings, name: str) -> None:
     response.delete_cookie(
-        COOKIE_NAME,
+        name,
         httponly=True,
         secure=settings.environment == "production",
         samesite="lax",
     )
+
+
+def clear_cookie(response: Response, settings: Settings) -> None:
+    _clear_cookie(response, settings, COOKIE_NAME)
+    _clear_cookie(response, settings, LEGACY_COOKIE_NAME)
 
 
 def start_account_session(
@@ -131,12 +137,12 @@ def start_account_session(
 
 async def ensure_session(request: Request, response: Response) -> None:
     """Issue a cookie on the page or scenarios GET. Keep an existing expiry fixed."""
+    db: Database = request.state.db
+    settings: Settings = request.state.settings
     try:
-        await require_session(request)
+        session_id = await require_session(request)
     except ApiError:
-        db: Database = request.state.db
         config: Config = request.state.config
-        settings: Settings = request.state.settings
         token = secrets.token_urlsafe(32)
         session_id = hashlib.sha256(token.encode("ascii")).hexdigest()
         lifetime = timedelta(hours=config.app.retention.session_hours)
@@ -144,6 +150,21 @@ async def ensure_session(request: Request, response: Response) -> None:
             now = datetime.now(UTC)
             repos.insert_session(connection, session_id, now, now + lifetime)
         _set_cookie(response, settings, token, lifetime)
+        return
+
+    legacy_token = request.cookies.get(LEGACY_COOKIE_NAME)
+    if COOKIE_NAME in request.cookies or legacy_token is None:
+        return
+    async with db.read() as connection:
+        row = connection.execute(
+            "SELECT expires_at FROM sessions WHERE id = ?", (session_id,)
+        ).fetchone()
+    if row is None:
+        return
+    remaining = datetime.fromisoformat(row["expires_at"]) - datetime.now(UTC)
+    if remaining > timedelta(0):
+        _set_cookie(response, settings, legacy_token, remaining)
+        _clear_cookie(response, settings, LEGACY_COOKIE_NAME)
 
 
 async def reset_session(request: Request) -> Response:

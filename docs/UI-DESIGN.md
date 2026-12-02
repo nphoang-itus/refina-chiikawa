@@ -1,6 +1,6 @@
 # UI and UX redesign brief
 
-This brief is for redesigning the FinMirror frontend. The current UI works and is wired to the real API, but it is a plain single-column page. The goal is an interface that feels like a polished app on phones and also works well on desktop, because judges may open it on a laptop.
+This brief is for redesigning the refina frontend. The current UI works and is wired to the real API, but it is a plain single-column page. The goal is an interface that feels like a polished app on phones and also works well on desktop, because judges may open it on a laptop.
 
 You have wide freedom. Layout, navigation, visual style, component structure, motion and the flow between steps are yours to decide. Only the rules in "Must keep" are fixed. Everything else in this file is context.
 

@@ -11,7 +11,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from .errors import ApiError, error_response
 from .session import require_session
 
-REQUEST_LOG = logging.getLogger("finmirror.requests")
+REQUEST_LOG = logging.getLogger("refina.requests")
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "

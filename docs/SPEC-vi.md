@@ -1,10 +1,10 @@
-# FinMirror — SPEC MVP
+# refina — SPEC MVP
 
 **Trạng thái: Phạm vi đã chốt để triển khai; không có nghĩa tính năng đã hoàn thành.** Bản chuẩn tiếng Anh: SPEC-en.md. File này là bản tiếng Việt được cập nhật đồng bộ.
 
 ## 1. Sản phẩm và giá trị người dùng
 
-FinMirror giúp người trưởng thành nói tiếng Việt mới tìm hiểu đầu tư học cách ra quyết định bằng tiền ảo và xem bằng chứng công khai đằng sau thông tin đầu tư. Chủ đề chính: Trợ lý AI; năng lực hỗ trợ: Chống lừa đảo.
+refina giúp người trưởng thành nói tiếng Việt mới tìm hiểu đầu tư học cách ra quyết định bằng tiền ảo và xem bằng chứng công khai đằng sau thông tin đầu tư. Chủ đề chính: Trợ lý AI; năng lực hỗ trợ: Chống lừa đảo.
 
 Nhóm đầu tiên là người mới đã có câu hỏi cụ thể hoặc ý định tìm hiểu đầu tư. App độc lập không thể mặc định người đang tin một tin độc quyền sẽ chủ động kiểm chứng. Quá tự tin và sức hấp dẫn của độc quyền là giả thuyết sản phẩm, không phải chẩn đoán hoặc số liệu về nạn nhân. Không tuyên bố app đọc chat bên ngoài, ngăn mất tiền thật hoặc chứng minh người dùng sẵn sàng đầu tư.
 
@@ -169,13 +169,13 @@ Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. L
 - Chưa rõ: “Chưa đủ bằng chứng không có nghĩa là tin sai, và cũng không có nghĩa là tin đáng tin.”
 - Chưa hoàn tất: “Việc kiểm tra chưa hoàn tất. Một số nguồn chưa được truy cập; đây không phải kết luận rằng thông tin không tồn tại.”
 - Mô phỏng: “Đây là kịch bản giả định, không phải dự báo hoặc xác suất thị trường.”
-- Disclaimer: “FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
+- Disclaimer: “refina hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
 - Consent: nêu processor cấu hình thực tế và nơi xử lý ngoài nếu biết; giải thích text/lý do tới AI đủ điều kiện, từ khóa chọn lọc tới search. Không hứa điều khoản chưa xác minh.
 - Kết cục lịch sử: “Đây là diễn biến giá đã xảy ra của sự kiện này, không phải dự báo cho tương lai.”
 - Lệnh mô phỏng: “Khớp lệnh mô phỏng đơn giản theo giá thật của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.”
 - Sự kiện thật: “Sự kiện có thật, tóm tắt từ các nguồn được dẫn. Đây không phải đánh giá hay khuyến nghị về doanh nghiệp.”
 - Bài học AI: “Nội dung do AI viết từ ghi chú bài học có sẵn.”
-- Mức nắm bài: “Mức nắm bài chỉ phản ánh câu trả lời của bạn trong FinMirror, không cho biết bạn đã sẵn sàng đầu tư.”
+- Mức nắm bài: “Mức nắm bài chỉ phản ánh câu trả lời của bạn trong refina, không cho biết bạn đã sẵn sàng đầu tư.”
 - Thông báo đăng nhập: dữ liệu nào được lưu, để làm gì, trong bao lâu, lý do chỉ được lưu nếu bật, cách xuất và xoá, và dữ liệu tài khoản của demo bị xoá khi demo kết thúc.
 
 Không dùng nhãn phê duyệt/an toàn, khuyến nghị mua/bán hoặc giá mục tiêu. Nhãn cố định lấy từ copy, không từ LLM. Lọc khuyến nghị trên toàn bộ giải thích sinh; vi phạm thì thay bằng copy trung lập, không hiện nguyên bản. Màu xác nhận không làm toàn tin trông an toàn.

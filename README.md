@@ -1,6 +1,6 @@
-# FinMirror
+# refina
 
-FinMirror helps Vietnamese-speaking beginners practise an investment decision with
+refina helps Vietnamese-speaking beginners practise an investment decision with
 virtual money and examine the public evidence behind a Vietnamese investment message.
 The two flows are independent and require no account. Fictional practice scenarios
 show possible outcomes and offer an optional AI reflection. Text checks examine up
@@ -34,6 +34,10 @@ pnpm dev
 Open the local URL printed by Vite. Its development server proxies `/api` and
 `/healthz` to the FastAPI server on port 8000. The scaffold runs without external
 provider credentials.
+
+Existing installations can keep their SQLite file and credentials. Use
+`REFINA_DB_PATH` to select an existing database explicitly. Settings prefer the
+`REFINA_*` variables when present and still accept the previous variable names.
 
 ## Checks and build
 

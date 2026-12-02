@@ -15,7 +15,7 @@ from app.main import create_app
 from app.providers.llm_bedrock import TOOL_NAME
 from app.settings import Settings
 
-ORIGIN = "https://finmirror.example"
+ORIGIN = "https://refina.example"
 REASON_R1 = "Nhóm nói chỉ vài người biết tin này"
 BASE: dict[str, Any] = {
     "scenario_id": "scenario_a",
