@@ -1,44 +1,136 @@
 @import "tailwindcss";
 
+/* Be Vietnam Pro, bundled (CSP font-src falls back to 'self'). Vietnamese + Latin only. */
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-500.css";
+@import "@fontsource/be-vietnam-pro/latin-500.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-700.css";
+@import "@fontsource/be-vietnam-pro/latin-700.css";
+
 @theme inline {
+  --font-sans: var(--font-body);
+
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
   --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
+  --color-muted: var(--sunken);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
   --color-ring: var(--ring);
+  --color-tint-lavender: var(--tint-lavender);
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-butter: var(--tint-butter);
+  --color-tint-sky: var(--tint-sky);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-danger: var(--danger);
   --color-highlight: var(--highlight);
   --color-verdict-confirmed: var(--verdict-confirmed);
+  --color-verdict-confirmed-soft: var(--verdict-confirmed-soft);
   --color-verdict-refuted: var(--verdict-refuted);
+  --color-verdict-refuted-soft: var(--verdict-refuted-soft);
   --color-verdict-conflicting: var(--verdict-conflicting);
+  --color-verdict-conflicting-soft: var(--verdict-conflicting-soft);
   --color-verdict-unknown: var(--verdict-unknown);
+  --color-verdict-unknown-soft: var(--verdict-unknown-soft);
+
+  --radius-control: 1rem;
+  --radius-card: 1.5rem;
+  --shadow-card:
+    0 1px 2px oklch(0.35 0.05 285 / 0.04),
+    0 8px 24px oklch(0.35 0.05 285 / 0.06);
+  --shadow-float:
+    0 2px 6px oklch(0.35 0.05 285 / 0.06),
+    0 24px 48px oklch(0.35 0.05 285 / 0.12);
+  --shadow-bar: 0 -4px 16px oklch(0.35 0.05 285 / 0.08);
 }
 
-/* Neutral palette; no brand colours. No green “safe” state (F3 colour rules). */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --border: oklch(0.88 0 0);
-  --ring: oklch(0.45 0.12 260);
-  --warning: oklch(0.7 0.13 70);
-  --warning-soft: oklch(0.97 0.03 85);
-  --highlight: oklch(0.94 0.06 95);
-  --verdict-confirmed: oklch(0.45 0.1 250);
-  --verdict-refuted: oklch(0.5 0.15 30);
-  --verdict-conflicting: oklch(0.5 0.12 300);
-  --verdict-unknown: oklch(0.45 0 0);
+  --font-body:
+    "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+
+  /*
+   * Soft minimalism: white panels on a pale lavender ground, ink-black accents,
+   * pastel tints for decoration only. No brand colours; no green, pink or
+   * magenta; no green "safe" state (F3 colour rules, UI-DESIGN.md).
+   */
+  --background: oklch(0.965 0.014 285);
+  --surface: oklch(1 0 0);
+  --sunken: oklch(0.968 0.01 285);
+  --foreground: oklch(0.21 0.02 285);
+  --muted-foreground: oklch(0.49 0.025 285);
+  --border: oklch(0.92 0.012 285);
+  --border-strong: oklch(0.82 0.02 285);
+
+  --accent: oklch(0.21 0.02 285);
+  --accent-soft: oklch(0.94 0.035 285);
+  --accent-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.55 0.17 285);
+
+  --tint-lavender: oklch(0.935 0.04 288);
+  --tint-peach: oklch(0.95 0.035 60);
+  --tint-butter: oklch(0.96 0.06 95);
+  --tint-sky: oklch(0.95 0.03 235);
+
+  --warning: oklch(0.76 0.12 75);
+  --warning-soft: oklch(0.97 0.035 85);
+  --warning-ink: oklch(0.42 0.08 60);
+  --danger: oklch(0.5 0.15 30);
+  --highlight: oklch(0.92 0.09 95);
+
+  --verdict-confirmed: oklch(0.44 0.12 248);
+  --verdict-confirmed-soft: oklch(0.95 0.03 248);
+  --verdict-refuted: oklch(0.5 0.15 32);
+  --verdict-refuted-soft: oklch(0.955 0.03 40);
+  --verdict-conflicting: oklch(0.45 0.14 300);
+  --verdict-conflicting-soft: oklch(0.95 0.03 300);
+  --verdict-unknown: oklch(0.45 0.02 285);
+  --verdict-unknown-soft: oklch(0.95 0.008 285);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
   }
   body {
-    @apply bg-background text-base text-foreground;
+    @apply bg-background font-sans text-base/relaxed text-foreground antialiased;
     overflow-wrap: anywhere;
+    background-image:
+      radial-gradient(
+        60rem 40rem at 0% 0%,
+        var(--tint-lavender),
+        transparent 60%
+      ),
+      radial-gradient(50rem 36rem at 100% 0%, var(--tint-sky), transparent 60%),
+      radial-gradient(
+        50rem 30rem at 50% 100%,
+        var(--tint-peach),
+        transparent 70%
+      );
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }

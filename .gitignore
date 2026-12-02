@@ -70,3 +70,7 @@ benchmark/results/tmp-*/
 *.db-wal
 # Public intermediate certificates only (ARCHITECTURE §5.3)
 !backend/config/extra-ca.pem
+
+# Frontend screenshots (pnpm screens)
+frontend/screens/
+.note.md

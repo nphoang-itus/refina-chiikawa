@@ -104,7 +104,7 @@ These rules come from the SPEC, the feature files, or security. Do not drop them
 
 - Light theme only, one ink-blue accent; no green and no pink or magenta anywhere.
 - Motion: 150 ms transitions on hover and selection only, none under `prefers-reduced-motion`. No spinner or animation on the waiting screen; the active stage is a static ring and its label.
-- Practice stays on one screen; later sections open once earlier ones are valid, and a stepper marks progress and links to each section.
+- Practice runs as four steps (read, decide, outcomes and reason, reflection) with a stepper that reopens reached steps. On desktop the scenario stays in a fixed side column; on phones it collapses under “Xem lại tình huống” after the read step.
 - The report summary keeps the fixed sentence and adds a short outline of the checked facts with their badges, linking to each claim. No verdict counters or score-like tiles.
 - Consent buttons (“Đồng ý và tiếp tục”, “Không đồng ý”) have equal visual weight.
 - Desktop layouts start at 1024 px, with content up to about 1200 px wide.
