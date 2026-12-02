@@ -6,7 +6,8 @@
     "practice_desc": "Chọn cách xử lý một tình huống hư cấu và xem hai kịch bản giả định.",
     "check": "Kiểm tra thông tin",
     "check_desc": "Dán một tin nhắn về đầu tư để xem dữ kiện nào có nguồn công khai.",
-    "virtual": "Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật."
+    "virtual": "Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.",
+    "start": "Bắt đầu"
   },
   "common": {
     "disclaimer": "FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.",
@@ -73,7 +74,22 @@
     "curated_ai_down": "Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.",
     "change_hint": "Bạn có thể đổi lựa chọn hoặc lý do để xem lại.",
     "other_scenario": "Sang tình huống khác",
-    "not_found": "Không tìm thấy tình huống này."
+    "not_found": "Không tìm thấy tình huống này.",
+    "progress": "Tiến độ bài thực hành",
+    "step_read": "Đọc tình huống",
+    "step_decide": "Quyết định",
+    "step_outcomes": "Kịch bản và lý do",
+    "step_reflect": "Phản hồi",
+    "read_hint": "Đọc tin nhắn và tài liệu đi kèm trước khi quyết định. Bạn vẫn xem lại được tình huống trong lúc làm các bước sau.",
+    "start_decide": "Bắt đầu quyết định",
+    "show_outcomes": "Xem hai kịch bản",
+    "review_materials": "Xem lại tình huống",
+    "your_decision": "Quyết định của bạn",
+    "decision_budget": "Ngân sách ảo: {amount}",
+    "decision_allocated": "Đặt vào: {amount}",
+    "your_reason": "Lý do của bạn",
+    "edit_decision": "Đổi quyết định",
+    "edit_reason": "Đổi lý do"
   },
   "transfer": {
     "title": "Áp dụng vào tình huống mới",
@@ -106,7 +122,8 @@
     "try_practice": "Thử tình huống luyện tập",
     "done": "Xong",
     "expired": "Kết quả này đã hết hạn hoặc không thuộc phiên của bạn.",
-    "new_check": "Kiểm tra nội dung khác"
+    "new_check": "Kiểm tra nội dung khác",
+    "how_title": "Điều gì sẽ diễn ra"
   },
   "stage": {
     "analysing": "Phân tích nội dung",
@@ -260,5 +277,19 @@
     "too_short": "Nội dung cần ít nhất 20 ký tự.",
     "unknown_scenario": "Không tìm thấy tình huống này.",
     "url_only": "Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp."
+  },
+  "report": {
+    "title": "Kết quả kiểm tra",
+    "sections": "Các phần của kết quả",
+    "nav_facts": "Dữ kiện",
+    "nav_opinions": "Ý kiến",
+    "nav_signals": "Dấu hiệu",
+    "nav_coverage": "Phạm vi",
+    "nav_sources": "Nguồn",
+    "summary_title": "Tóm tắt"
+  },
+  "nav": {
+    "label": "Điều hướng chính",
+    "home": "Tổng quan"
   }
 }

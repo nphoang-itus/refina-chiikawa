@@ -92,7 +92,7 @@ Both outcomes always appear together, with `practice.simulation_note` (SPEC §7 
 2. **Read:** setup messages and authored evidence, each labelled fictional.
 3. **Budget:** presets plus custom input.
 4. **Choice:** wait, decline or allocate (presets or custom).
-5. **Consequences:** appear immediately after a valid choice, before any reason question. Changing budget, choice or reason updates the screen at once and clears any previous reflection.
+5. **Consequences:** appear as soon as the user confirms a valid choice, before any reason question. Changing budget, choice or reason clears any previous reflection; a changed choice must be confirmed again.
 6. **Reason (optional):** “Điều gì khiến bạn chọn vậy?” with the preset reasons as buttons and a custom text box (1,000 characters max, counter shown). Choosing a preset is enough. No confidence slider.
 7. **Reflection:** the user taps `practice.get_reflection`. If consent has not been given this page session, the consent sheet (F1) opens first. The request goes to `POST /api/practice`.
 8. **Next:** change the choice, return home, or open the other scenario. When the user opens the second scenario after finishing the first, its transfer question appears after step 5 (answer by choosing an option or skip; then the authored `unknowns` list is shown). No AI call, no score, not a qualification to invest.

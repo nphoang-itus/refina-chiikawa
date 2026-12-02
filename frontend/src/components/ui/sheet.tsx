@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
+import { t } from "@/copy/t";
 
-/** An in-page modal panel (native `<dialog>`), never a browser alert/confirm. */
+/** An in-page modal panel (native `<dialog>`), never a browser alert/confirm.
+ *  Bottom sheet on phones, centred dialog from `sm`. */
 export function Sheet({
   open,
   title,
@@ -24,11 +27,25 @@ export function Sheet({
       ref={ref}
       onClose={() => open && onClose()}
       aria-labelledby="sheet-title"
-      className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-xl bg-background p-5 text-foreground backdrop:bg-black/40 sm:my-auto sm:rounded-xl"
+      className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-lg rounded-t-[1.5rem] bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground shadow-card backdrop:bg-foreground/40 sm:my-auto sm:rounded-[1.5rem] sm:p-6"
     >
-      <h2 id="sheet-title" className="mb-3 text-lg font-semibold">
-        {title}
-      </h2>
+      <span
+        aria-hidden
+        className="mx-auto -mt-2 mb-3 block h-1 w-10 rounded-full bg-border-strong sm:hidden"
+      />
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <h2 id="sheet-title" className="pt-2 text-xl font-semibold">
+          {title}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("common.close")}
+          className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-sunken"
+        >
+          <X aria-hidden className="size-5" />
+        </button>
+      </div>
       {children}
     </dialog>
   );
