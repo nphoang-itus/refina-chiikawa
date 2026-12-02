@@ -31,7 +31,7 @@ flowchart LR
 | Review runs | Server-owned `asyncio` tasks; the page polls `GET /api/reviews/{id}` | Honest stage progress, survives locked screens and lost connections, no proxy timeout limit (SPEC §3.3, F3); no queue or worker process needed |
 | Settings and config | `pydantic-settings` for environment variables; `PyYAML` + Pydantic models for YAML config | Typed, validated at startup; numbers marked *(config)* in features live here |
 | Storage | SQLite through stdlib `sqlite3`, WAL, one connection, one `asyncio.Lock` | F6 atomic reservation and idempotency; queries take milliseconds; no ORM or migration tool needed |
-| LLM | Amazon Bedrock, **Nova 2 Lite** for all four tasks; low reasoning on `evidence` only | Bedrock does not train on prompts (SPEC §4.1); one model ID to verify; reasoning helps the hardest judgement (F4 step 5). Nova Pro is kept as a measured alternative on the held-out set (F7) |
+| LLM | Amazon Bedrock, **Nova 2 Lite** for all four tasks; reasoning off by default | Bedrock does not train on prompts (SPEC §4.1). Low reasoning on `evidence` was slower and less stable in P1 (§13), so it is only a measured option, like Nova Pro, on the held-out set (F7, P10.4) |
 | LLM client | `boto3` Bedrock Runtime **Converse** API with a forced tool call for JSON output, called through `asyncio.to_thread` | Structured output (F4 “Prompts”); boto3 is synchronous |
 | Search | Tavily, `search_depth: basic`, `include_domains`, called with `httpx` | Free plan (1,000 credits/month ≈ 500 reviews at 2 searches each); domain filtering (F4 step 3) |
 | HTTP and fetch | `httpx` with a custom safe fetcher | IP pinning with SNI, manual redirects, `trust_env=False` (F6) |
@@ -177,7 +177,7 @@ sequenceDiagram
     P->>L: extract
     P->>T: search (≤ 2)
     P->>W: fetch (≤ 3 documents, in parallel)
-    P->>L: evidence (batched, low reasoning)
+    P->>L: evidence (batched)
     P->>P: validate, verdict
     P->>L: explain (batched)
     P->>A: store snapshot (done), charge quota
@@ -199,7 +199,7 @@ sequenceDiagram
 - One adapter `generate(task, system, user, schema)` returning a validated Pydantic object plus usage.
 - The adapter refuses any task when the configured provider has `trains_on_input: true` (F6). There is no fallback provider.
 - Converse request: `toolConfig` with one tool whose `inputSchema` is the task schema and `toolChoice` forcing it. No `temperature` or other sampling parameters.
-- Reasoning for `evidence`: enabled through the model's request fields at low effort. Whether forced tool choice works together with reasoning is **to verify** (§13); if it does not, use automatic tool choice for `evidence` and rely on code validation plus one retry.
+- Reasoning: off for every task by default. The adapter supports `reasoning: low` per task (Converse `additionalModelRequestFields.reasoningConfig`), which works with forced tool choice but took 10–30 s on `evidence` in P1 and once returned no tool output (§13). It is enabled only if P10.4 shows fewer false confident conclusions within the time limits; a response without tool output counts as a schema failure (one retry).
 - Model ID: `global.amazon.nova-2-lite-v1:0` called from `ap-southeast-1` (the only Nova 2 Lite profile there; §13 row 1). A global profile may process requests in any AWS commercial region, so the consent text (`consent.body`) says that pasted text and reasons are processed by Amazon Bedrock and may be processed outside Vietnam (SPEC §7).
 - boto3 client: `read_timeout` per task, `retries={"max_attempts": 1}` (no hidden retries that spend unreserved credit); the single schema retry is done by the adapter and reserved separately.
 - Credentials: a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`, or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Lightsail has no instance role.
@@ -278,7 +278,7 @@ llm:
   daily_cap_usd: 1.5
   tasks:
     extract:  { max_output_tokens: 2000, reasoning: off }
-    evidence: { max_output_tokens: 3000, reasoning: low }   # reasoning tokens count as output
+    evidence: { max_output_tokens: 3000, reasoning: off }   # if set to low, reasoning tokens count as output
     explain:  { max_output_tokens: 800,  reasoning: off }
     reflect:  { max_output_tokens: 400,  reasoning: off }
 search:
@@ -412,6 +412,15 @@ SPEC §9 requires non-secret evidence here. Update each row with what was observ
 | 5 | `pypdfium2` vs `pypdf` on real Vietnamese disclosure PDFs; legacy-font detection | 5 real PDFs (SSC inspection conclusion, issuer governance report, issuer annual report, two bank AGM proposals). Text equal (word-level similarity 0.998), all Unicode Vietnamese; `pypdfium2` 5–10× faster and uses `\r` line ends. One scanned PDF gave 14 characters in both libraries (correctly rejectable). A 26 MB annual report exceeds the 10 MB limit. No legacy-font (TCVN3/VNI) PDF found yet | **`pypdfium2` chosen**; legacy-font check tested with a generated fixture (P5.6) |
 | 6 | Caddy obtains a certificate for the sslip.io hostname; a 95 s request passes through | Not tested (P9.5) | To verify |
 | 7 | Exact Nova 2 Lite prices for the reservation table | AWS Price List API, `ap-southeast-1`, `global` cross-region, standard tier: input 0.41 USD and output 3.39 USD per million tokens (batch and flex half price; priority 1.75×). For comparison: Nova 2 Pro 1.69 / 13.56, Nova Pro 1.08 / 4.32, Nova Lite 0.081 / 0.324 | Done |
+
+**End-to-end probe (developer machine, app IAM credential, P1 review):** search → read 3 documents → split → `evidence` → code-built excerpt.
+
+| Case | Read via | Sentences sent | `evidence` result | Excerpt check |
+| --- | --- | --- | --- | --- |
+| Issuer listing approval (hoaphat.com.vn, nongnghiep.hoaphat.com.vn) | fetch | 55 | Correct supporting sentences; 6 s with low reasoning, 3.7k input tokens, about 0.004 USD | Every selected sentence is verbatim in the source; one selection used non-adjacent sentences (0, 1, 8), whose joined text is not a verbatim passage |
+| Regulator sanction decision (ssc.gov.vn) | search_text | 199 | Correct decision sentences (number, date, fine). Without reasoning 1.2–2 s, 12.6k input tokens, about 0.005 USD. With low reasoning: 10 s and 29.6 s in two runs (up to 2.7k output tokens), and one run returned no tool output | Verbatim per sentence and when adjacent |
+
+Search raw content for ssc.gov.vn contains the article body, but also navigation text and a list of titles of other SSC articles, which could be mistaken for evidence of the current page. Every non-empty ssc.gov.vn raw content seen (8 pages) contains the end marker “Số hiệu văn bản” before that list; about 4 of 12 ssc.gov.vn results had empty raw content and are unreadable this way. Tavily documents 1 credit per basic search and lists no extra cost for `include_raw_content`; the `/usage` counter did not update during the probe, so this was not measured.
 
 **Per-domain readability (developer machine, own fetcher unless noted):**
 
