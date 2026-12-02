@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ApiFailure, api } from "@/api/client";
+import { useAppConfig } from "@/api/config";
 import { ConsentSheet } from "@/components/ConsentSheet";
 import { Page } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
@@ -28,8 +29,10 @@ export function Check({
   const [error, setError] = useState<string | null>(null);
   const [consentOpen, setConsentOpen] = useState(false);
   const consent = useConsent();
+  const config = useAppConfig();
+  const rules = config.data?.client;
 
-  const problem = textProblem(text);
+  const problem = rules ? textProblem(text, rules) : null;
   const count = charCount(text);
   // Over 3,000 and URL-only are shown at once; “too short” only after an attempt.
   const shownProblem = problem === "too_short" && !touched ? null : problem;
@@ -56,7 +59,7 @@ export function Check({
 
   const onSubmit = () => {
     setTouched(true);
-    if (problem) return;
+    if (!rules || problem) return;
     if (getConsent() === "unknown") setConsentOpen(true);
     else submit(getConsent() === "accepted");
   };
@@ -86,10 +89,25 @@ export function Check({
         id="check-counter"
         className="text-right text-sm text-muted-foreground"
       >
-        {t("check.counter", { n: count.toLocaleString("de-DE") })}
+        {t("check.counter", {
+          n: count.toLocaleString("de-DE"),
+          max: (rules?.text_max_chars ?? 0).toLocaleString("de-DE"),
+        })}
       </p>
       <div id="check-problem">
-        {shownProblem && <p className="mt-1">{t(`check.${shownProblem}`)}</p>}
+        {shownProblem && rules && (
+          <p className="mt-1">
+            {t(`check.${shownProblem}`, {
+              min: rules.text_min_chars,
+              max: rules.text_max_chars.toLocaleString("de-DE"),
+            })}
+          </p>
+        )}
+        {config.error && (
+          <div className="mt-3">
+            <Alert tone="warning">{config.error}</Alert>
+          </div>
+        )}
         {consent === "declined" && (
           <div className="mt-3">
             <Alert tone="warning">
@@ -108,7 +126,9 @@ export function Check({
       )}
       <Button
         className="mt-4 w-full sm:w-auto"
-        disabled={sending || problem === "too_long" || problem === "url_only"}
+        disabled={
+          !rules || sending || problem === "too_long" || problem === "url_only"
+        }
         onClick={onSubmit}
       >
         {t("check.submit")}

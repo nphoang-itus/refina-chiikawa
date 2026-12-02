@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { charCount, normalizeText, textProblem } from "@/lib/text";
+import { charCount, normalizeText, textProblem as check } from "@/lib/text";
+
+const BOUNDS = { text_min_chars: 20, text_max_chars: 3000 };
+const textProblem = (text: string) => check(text, BOUNDS);
 
 test("F3 input rules", () => {
   expect(textProblem("a".repeat(19))).toBe("too_short");

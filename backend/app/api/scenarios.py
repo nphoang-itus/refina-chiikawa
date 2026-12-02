@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 
 from ..config import Config
+from ..practice.reflect import MAX_REASON_CHARS
 from ..practice.scenarios import EvidenceItem, Reason, Scenario, SetupItem, Transfer
 from ..session import ensure_session
 
@@ -49,9 +50,20 @@ class BudgetRules(BaseModel):
     max_vnd: int
 
 
+class ClientRules(BaseModel):
+    """Config the page needs (F2, F3): input bounds and run polling."""
+
+    text_min_chars: int
+    text_max_chars: int
+    reason_max_chars: int
+    poll_interval_s: float
+    still_running_after_s: float
+
+
 class ScenariosResponse(BaseModel):
     scenarios: list[ScenarioOut]
     budget: BudgetRules
+    client: ClientRules
 
 
 @router.get("/scenarios")
@@ -59,7 +71,7 @@ async def list_scenarios(request: Request, response: Response) -> ScenariosRespo
     await ensure_session(request, response)
     config: Config = request.state.config
     scenarios: dict[str, Scenario] = request.state.scenarios
-    practice = config.app.practice
+    practice, review = config.app.practice, config.app.review
     return ScenariosResponse(
         scenarios=[ScenarioOut.of(scenarios[key]) for key in sorted(scenarios)],
         budget=BudgetRules(
@@ -67,5 +79,13 @@ async def list_scenarios(request: Request, response: Response) -> ScenariosRespo
             default_vnd=practice.budget_default,
             min_vnd=practice.budget_min,
             max_vnd=practice.budget_max,
+        ),
+        client=ClientRules(
+            text_min_chars=review.min_chars,
+            text_max_chars=review.max_chars,
+            reason_max_chars=MAX_REASON_CHARS,
+            poll_interval_s=review.poll_interval_s,
+            still_running_after_s=review.deadline_s
+            + review.poll_give_up_after_deadline_s,
         ),
     )

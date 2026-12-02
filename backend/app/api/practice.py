@@ -11,11 +11,15 @@ from ..config import Config
 from ..errors import ApiError, ErrorEnvelope, field_errors
 from ..idempotency import Body, Claim, Idempotency, Replay
 from ..practice.maths import Consequences, Outcome, consequences
-from ..practice.reflect import FallbackReason, ReflectionMode, reflect
+from ..practice.reflect import (
+    MAX_REASON_CHARS,
+    FallbackReason,
+    ReflectionMode,
+    reflect,
+)
 from ..practice.scenarios import Choice, Scenario
 
 router = APIRouter(prefix="/api")
-MAX_REASON_CHARS = 1000
 
 
 class Strict(BaseModel):

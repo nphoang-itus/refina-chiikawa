@@ -7,6 +7,7 @@ import {
   type Scenario,
   type ScenariosResponse,
 } from "@/api/client";
+import { useAppConfig } from "@/api/config";
 import { ConsentSheet } from "@/components/ConsentSheet";
 import { Page, Section } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
@@ -14,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
 import { formatPct, formatRate, formatVnd, parseVnd } from "@/lib/format";
-import { MAX_REASON_CHARS } from "@/lib/limits";
 import { consequences, presetAllocation, type Consequences } from "@/lib/maths";
 import { href } from "@/lib/router";
 import {
@@ -26,29 +26,8 @@ import {
 type Choice = PracticeRequest["choice"];
 type AllocationMode = "25" | "100" | "custom";
 
-/** Scenarios are fetched once per page session. */
-let cached: Promise<ScenariosResponse> | null = null;
-function loadScenarios(): Promise<ScenariosResponse> {
-  cached ??= api.scenarios().catch((error: unknown) => {
-    cached = null;
-    throw error;
-  });
-  return cached;
-}
-
-function useScenarios() {
-  const [data, setData] = useState<ScenariosResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    loadScenarios().then(setData, (e: unknown) =>
-      setError(e instanceof Error ? e.message : t("error.request_failed")),
-    );
-  }, []);
-  return { data, error };
-}
-
 export function Practice({ id }: { id: string | null }) {
-  const { data, error } = useScenarios();
+  const { data, error } = useAppConfig();
   if (error) {
     return (
       <Page title={t("home.practice")}>
@@ -225,7 +204,7 @@ function ScenarioView({
   }, [result, scenario.id]);
 
   const customReason = reasonText.trim();
-  const reasonTooLong = [...customReason].length > MAX_REASON_CHARS;
+  const reasonTooLong = [...customReason].length > data.client.reason_max_chars;
   const hasReason = presetId !== null || customReason.length > 0;
 
   // Any change to budget, choice or reason clears the previous reflection (F2 step 5).
@@ -484,10 +463,17 @@ function ScenarioView({
               id="reason-counter"
               className="text-right text-sm text-muted-foreground"
             >
-              {t("practice.reason_counter", { n: [...customReason].length })}
+              {t("practice.reason_counter", {
+                n: [...customReason].length,
+                max: data.client.reason_max_chars.toLocaleString("de-DE"),
+              })}
             </p>
             {reasonTooLong && (
-              <p className="text-sm">{t("practice.reason_too_long")}</p>
+              <p className="text-sm">
+                {t("practice.reason_too_long", {
+                  max: data.client.reason_max_chars.toLocaleString("de-DE"),
+                })}
+              </p>
             )}
             <Button
               className="mt-3 w-full sm:w-auto"

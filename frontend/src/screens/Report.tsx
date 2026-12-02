@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Report, ReportClaim, Stage } from "@/api/reviews";
 import { STAGES } from "@/api/reviews";
+import { useAppConfig } from "@/api/config";
 import { useReviewRun } from "@/api/useReviewRun";
 import { EvidenceList, VerdictBadge, safeUrl } from "@/components/Evidence";
 import { Page, Section } from "@/components/Page";
@@ -14,7 +15,8 @@ import { Check } from "@/screens/Check";
 import { getPastedText } from "@/state/session";
 
 export function ReportScreen({ id }: { id: string }) {
-  const run = useReviewRun(id);
+  const config = useAppConfig();
+  const run = useReviewRun(id, config.data?.client ?? null);
   const [recheck, setRecheck] = useState(false);
 
   if (recheck) {
@@ -23,6 +25,13 @@ export function ReportScreen({ id }: { id: string }) {
         recheckOf={id}
         notice={getPastedText() ? undefined : t("check.paste_again")}
       />
+    );
+  }
+  if (config.error) {
+    return (
+      <Page title={t("check.failed_title")}>
+        <Alert tone="warning">{config.error}</Alert>
+      </Page>
     );
   }
   if (run.failure) {

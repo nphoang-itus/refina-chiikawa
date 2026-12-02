@@ -82,6 +82,22 @@ export interface components {
             /** Max Vnd */
             max_vnd: number;
         };
+        /**
+         * ClientRules
+         * @description Config the page needs (F2, F3): input bounds and run polling.
+         */
+        ClientRules: {
+            /** Text Min Chars */
+            text_min_chars: number;
+            /** Text Max Chars */
+            text_max_chars: number;
+            /** Reason Max Chars */
+            reason_max_chars: number;
+            /** Poll Interval S */
+            poll_interval_s: number;
+            /** Still Running After S */
+            still_running_after_s: number;
+        };
         /** ConsequencesOut */
         ConsequencesOut: {
             /** Allocation Pct */
@@ -220,6 +236,7 @@ export interface components {
             /** Scenarios */
             scenarios: components["schemas"]["ScenarioOut"][];
             budget: components["schemas"]["BudgetRules"];
+            client: components["schemas"]["ClientRules"];
         };
         /** SetupItem */
         SetupItem: {

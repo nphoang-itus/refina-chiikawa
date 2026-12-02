@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiFailure, api } from "@/api/client";
 import type { ReviewState } from "@/api/reviews";
-import { POLL_INTERVAL_MS, STILL_RUNNING_AFTER_MS } from "@/lib/limits";
+import type { ClientRules } from "@/api/config";
 
 export interface RunView {
   state: ReviewState | null;
@@ -14,7 +14,7 @@ export interface RunView {
  * Follow `GET /api/reviews/{id}` every 2 s while the page is visible; stop on
  * `done` or `failed`. Stages come only from the server (F3 “Waiting state”).
  */
-export function useReviewRun(id: string): RunView {
+export function useReviewRun(id: string, rules: ClientRules | null): RunView {
   const [state, setState] = useState<ReviewState | null>(null);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [stillRunning, setStillRunning] = useState(false);
@@ -22,6 +22,9 @@ export function useReviewRun(id: string): RunView {
   const started = useRef(Date.now());
 
   useEffect(() => {
+    if (!rules) return;
+    const interval = rules.poll_interval_s * 1000;
+    const stillRunningAfter = rules.still_running_after_s * 1000;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
     started.current = Date.now();
@@ -37,7 +40,7 @@ export function useReviewRun(id: string): RunView {
         if (cancelled) return;
         setState(next);
         if (next.state !== "running") return;
-        if (Date.now() - started.current > STILL_RUNNING_AFTER_MS) {
+        if (Date.now() - started.current > stillRunningAfter) {
           setStillRunning(true);
           return;
         }
@@ -48,7 +51,7 @@ export function useReviewRun(id: string): RunView {
           return;
         }
       }
-      timer = setTimeout(poll, POLL_INTERVAL_MS);
+      timer = setTimeout(poll, interval);
     };
     const onVisible = () => {
       if (document.visibilityState === "visible" && timer === undefined)
@@ -62,7 +65,7 @@ export function useReviewRun(id: string): RunView {
       if (timer !== undefined) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [id, generation]);
+  }, [id, generation, rules]);
 
   const reload = useCallback(() => setGeneration((n) => n + 1), []);
   return { state, failure, stillRunning, reload };

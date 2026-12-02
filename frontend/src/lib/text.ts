@@ -1,8 +1,5 @@
 /** F3 input rules, mirrored from the server so the form can explain them early. */
 
-export const MIN_CHARS = 20;
-export const MAX_CHARS = 3000;
-
 /** NFC → LF → trim → collapse whitespace (F3 “Text normalisation”). */
 export function normalizeText(text: string): string {
   return text
@@ -26,10 +23,13 @@ export function isUrlOnly(text: string): boolean {
 
 export type TextProblem = "too_short" | "too_long" | "url_only" | null;
 
-export function textProblem(text: string): TextProblem {
+export function textProblem(
+  text: string,
+  bounds: { text_min_chars: number; text_max_chars: number },
+): TextProblem {
   const n = charCount(text);
-  if (n > MAX_CHARS) return "too_long";
+  if (n > bounds.text_max_chars) return "too_long";
   if (isUrlOnly(text)) return "url_only";
-  if (n < MIN_CHARS) return "too_short";
+  if (n < bounds.text_min_chars) return "too_short";
   return null;
 }
