@@ -1,0 +1,63 @@
+# Recommendation filter (F6). Applied to every generated text shown to users
+# (reflections, questions, explanations, claim restatements).
+# Matching: case-insensitive, on word boundaries, with diacritics. Multi-word phrases
+# are also matched on diacritic-stripped text; single words are not (avoids false hits).
+# A hit replaces the whole text with its fixed fallback; the original is never shown.
+
+groups:
+  buy_sell_advice:
+    - "nên mua"
+    - "nên bán"
+    - "nên đầu tư"
+    - "nên giữ"
+    - "nên vào"
+    - "nên chốt"
+    - "khuyến nghị"
+    - "khuyên bạn"
+    - "mua vào"
+    - "chốt lời"
+    - "cắt lỗ"
+    - "điểm vào"
+    - "điểm mua"
+    - "gom hàng"
+    - "xuống tiền"
+    - "vào lệnh"
+    - "all in"
+  price_targets:
+    - "giá mục tiêu"
+    - "sẽ lên"
+    - "sẽ tăng"
+    - "sẽ giảm"
+    - "chắc chắn tăng"
+    - "x2 tài khoản"
+    - "nhân đôi tài khoản"
+    - "lợi nhuận chắc chắn"
+    - "kỳ vọng tăng"
+  approval_or_safety:
+    - "an toàn"
+    - "đáng tin cậy"
+    - "đáng tin"
+    - "được duyệt"
+    - "chấp thuận"
+    - "uy tín"
+    - "không rủi ro"
+    - "yên tâm đầu tư"
+    - "đảm bảo lợi nhuận"
+  person_labels:
+    - "FOMO"
+    - "tham lam"
+    - "cả tin"
+    - "bạn là người"
+    - "nhẹ dạ"
+    - "thiếu hiểu biết"
+    - "liều lĩnh"
+
+# Neutral market terms that contain a listed phrase but are not advice.
+allowed:
+  - "mua lại cổ phiếu quỹ"
+  - "mua ròng"
+  - "bán ra"
+  - "bán ròng"
+  - "chấp thuận niêm yết"
+  - "chấp thuận đăng ký niêm yết"
+  - "được chấp thuận niêm yết"

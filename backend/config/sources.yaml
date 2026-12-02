@@ -1,0 +1,140 @@
+# Source allowlist (F4 step 4). Every entry passed eval/probe_sources.py and is listed
+# in the ARCHITECTURE §13 per-domain table. A domain also matches its subdomains;
+# when several entries match, the longest domain wins.
+# Not supported: hsx.vn (single-page app, unreadable even through search raw content),
+# pvgas.com.vn (most pages refuse automated reads).
+
+sources:
+  # --- Market authorities: authoritative for any securities-market entity ---
+  - domain: ssc.gov.vn
+    authority: regulator
+    scope: market
+    formats: [html, pdf]
+    read_via: search_text          # article pages need JavaScript; PDFs are fetched
+    body_start_after: null
+    body_end_before: "Số hiệu văn bản"   # precedes the list of other articles
+
+  - domain: hnx.vn
+    authority: exchange
+    scope: market
+    formats: [html, pdf]
+    read_via: fetch                # needs config/extra-ca.pem
+
+  - domain: vsdc.vn                # vsd.vn serves a certificate for *.vsdc.vn only
+    authority: depository
+    scope: market
+    formats: [html, pdf]
+    read_via: fetch
+
+  # --- Issuers: authoritative only for their own entity ---
+  - domain: hoaphat.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần Tập đoàn Hòa Phát", aliases: ["Tập đoàn Hòa Phát", "Hòa Phát"], ticker: "HPG" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: nongnghiep.hoaphat.com.vn   # longest matching domain wins over hoaphat.com.vn (F4)
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần Phát triển Nông nghiệp Hòa Phát", aliases: ["Nông nghiệp Hòa Phát", "Hòa Phát Nông nghiệp"], ticker: "HPA" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: fpt.com
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần FPT", aliases: ["FPT", "Tập đoàn FPT"], ticker: "FPT" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: vietcombank.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam", aliases: ["Vietcombank", "Ngân hàng Ngoại thương"], ticker: "VCB" }
+    formats: [html, pdf]
+    read_via: fetch                # some older PDFs are scanned (unreadable)
+
+  - domain: mbbank.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Ngân hàng Thương mại Cổ phần Quân Đội", aliases: ["MB", "MB Bank", "MBBank", "Ngân hàng Quân Đội"], ticker: "MBB" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: vinamilk.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần Sữa Việt Nam", aliases: ["Vinamilk"], ticker: "VNM" }
+    formats: [html, pdf]
+    read_via: fetch                # investor HTML pages are script-rendered; PDFs read well
+
+  - domain: vingroup.net
+    authority: issuer
+    scope: issuer
+    entity: { name: "Tập đoàn Vingroup - Công ty Cổ phần", aliases: ["Vingroup", "Tập đoàn Vingroup"], ticker: "VIC" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: vinhomes.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần Vinhomes", aliases: ["Vinhomes"], ticker: "VHM" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: mwg.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần Đầu tư Thế Giới Di Động", aliases: ["Thế Giới Di Động", "Thegioididong"], ticker: "MWG" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: techcombank.com
+    authority: issuer
+    scope: issuer
+    entity: { name: "Ngân hàng Thương mại Cổ phần Kỹ Thương Việt Nam", aliases: ["Techcombank", "Ngân hàng Kỹ Thương"], ticker: "TCB" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: vietinbank.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Ngân hàng Thương mại Cổ phần Công Thương Việt Nam", aliases: ["VietinBank", "Ngân hàng Công Thương"], ticker: "CTG" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: bidv.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Ngân hàng Thương mại Cổ phần Đầu tư và Phát triển Việt Nam", aliases: ["BIDV"], ticker: "BID" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: vpbank.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Ngân hàng Thương mại Cổ phần Việt Nam Thịnh Vượng", aliases: ["VPBank"], ticker: "VPB" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: acb.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Ngân hàng Thương mại Cổ phần Á Châu", aliases: ["ACB", "Ngân hàng Á Châu"], ticker: "ACB" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: ssi.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần Chứng khoán SSI", aliases: ["Chứng khoán SSI", "SSI"], ticker: "SSI" }
+    formats: [html, pdf]
+    read_via: fetch
+
+  - domain: masangroup.com
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần Tập đoàn Masan", aliases: ["Masan", "Tập đoàn Masan"], ticker: "MSN" }
+    formats: [html, pdf]
+    read_via: fetch

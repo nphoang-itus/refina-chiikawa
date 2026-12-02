@@ -435,4 +435,29 @@ Search raw content for ssc.gov.vn contains the article body, but also navigation
 | fpt.com | issuer | Yes | HTML | Yes | |
 | vietcombank.com.vn | issuer | Yes (`www.`, `web.`) | HTML + PDF | Yes | One older PDF is scanned (no text) |
 
+**Issuer probe for P8.3** (`eval/probe_sources.py`, 2 queries per domain, 10 results each; “readable” means at least 200 characters of mostly Vietnamese text, which does not prove the article body was found):
+
+| Domain | Ticker | Readable / found | Notes | In allowlist |
+| --- | --- | --- | --- | --- |
+| hoaphat.com.vn | HPG | 10 / 10 | | Yes |
+| nongnghiep.hoaphat.com.vn | HPA | 10 / 10 | | Yes (pending domain-match decision) |
+| fpt.com | FPT | 10 / 10 | | Yes |
+| vietcombank.com.vn | VCB | 6 / 10 | Several scanned PDFs | Yes |
+| mbbank.com.vn | MBB | 9 / 10 | One 403 | Yes |
+| vinamilk.com.vn | VNM | 10 / 10 | HTML pages may be navigation only; PDFs read well | Yes |
+| vingroup.net | VIC | 9 / 10 | One 403 | Yes |
+| vinhomes.vn | VHM | 8 / 10 | One 403, one scanned PDF | Yes |
+| mwg.vn | MWG | 10 / 10 | | Yes |
+| techcombank.com | TCB | 10 / 10 | | Yes |
+| vietinbank.vn | CTG | 10 / 10 | | Yes |
+| bidv.com.vn | BID | 10 / 10 | | Yes |
+| vpbank.com.vn | VPB | 9 / 10 | One near-empty page | Yes |
+| acb.com.vn | ACB | 10 / 10 | | Yes |
+| ssi.com.vn | SSI | 10 / 10 | | Yes |
+| masangroup.com | MSN | 10 / 10 | | Yes |
+| pvgas.com.vn | GAS | 3 / 10 | Mostly 403 | No |
+| vsdc.vn | – | 10 / 10 | | Yes (authority pending) |
+| hnx.vn | – | 7 / 10 | Three English or short pages | Yes |
+| ssc.gov.vn | – | 1 / 10 | Article pages mostly have empty search raw content (about 4 of 12 and 7 of 10 in two query sets); non-empty pages without the end marker are category listings, correctly rejected | Yes, with this limitation |
+
 If row 3 or 4 fails for every primary source, the live-check criterion (SPEC §8) is at risk: report it to the owner before building further on the review flow (SPEC §9).

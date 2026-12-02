@@ -69,7 +69,7 @@ Search chỉ nhận từ khóa thực thể/sự kiện cần thiết, không nh
 
 ### 4.2 Điều kiện bằng chứng
 
-MVP chỉ dùng hồ sơ gốc trực tiếp trên danh sách nguồn được hỗ trợ làm bằng chứng quyết định. Mỗi mục allowlist khai báo domain và phạm vi thẩm quyền (cơ quan quản lý, sở giao dịch hoặc một doanh nghiệp cụ thể); nguồn chỉ tính cho thực thể trong phạm vi đó, và website doanh nghiệp chỉ tính khi config có ánh xạ thực thể–domain. Báo chí là ngữ cảnh, không tự tạo Confirmed/Refuted. Hiển thị giới hạn ở đầu vào và kết quả.
+MVP chỉ dùng hồ sơ gốc trực tiếp trên danh sách nguồn được hỗ trợ làm bằng chứng quyết định. Mỗi mục allowlist khai báo domain và phạm vi thẩm quyền (cơ quan quản lý, sở giao dịch, tổ chức lưu ký chứng khoán hoặc một doanh nghiệp cụ thể); nguồn chỉ tính cho thực thể trong phạm vi đó, và website doanh nghiệp chỉ tính khi config có ánh xạ thực thể–domain. Báo chí là ngữ cảnh, không tự tạo Confirmed/Refuted. Hiển thị giới hạn ở đầu vào và kết quả.
 
 Nguồn phải có thẩm quyền với đúng thực thể, sự kiện, thời gian và phát biểu. Công bố doanh nghiệp không xác nhận lợi nhuận tương lai, người chuyển tin hoặc quyền biết trước. Sự kiện cũ tương tự, thiếu công bố hoặc search thất bại không phải bằng chứng bác bỏ. Không xác định được thời điểm cho claim nhạy theo thời gian thì không tính quyết định.
 
@@ -164,7 +164,7 @@ Không dùng nhãn phê duyệt/an toàn, khuyến nghị mua/bán hoặc giá m
 | Bảo mật/chi phí | Qua kiểm tra phiên/reset/hết hạn, gửi lặp, giữ budget đồng thời, công tắc tắt khẩn cấp, đích fetch nguy hiểm và lộ secrets |
 | Bàn giao | HTTPS public chạy từ phiên sạch ngoài máy dev; thử README và các tệp nộp |
 
-Test dùng provider mock và tài liệu cố định. Live smoke riêng, opt-in, dùng credit đã cho phép. Chuẩn bị tập giữ riêng trước tinh chỉnh: bảy ca nội dung (hai xác nhận, hai bác bỏ, hai chưa rõ gồm leak, một mâu thuẫn), một ca lỗi truy xuất báo riêng. Nhãn có thời điểm và nguồn căn cứ. Thêm test tách dự đoán và nguồn đăng lại. Báo số đếm, kết luận chắc sai, trích khớp và độ trễ; không ngoại suy accuracy thị trường.
+Test dùng provider mock và tài liệu cố định. Live smoke riêng, opt-in, dùng credit đã cho phép. Chuẩn bị tập giữ riêng trước tinh chỉnh: các ca nội dung (hai xác nhận, hai bác bỏ, hai chưa rõ gồm leak, và một mâu thuẫn nếu tìm được xung đột thật giữa các nguồn gốc; nếu không tìm được thì ghi rõ trong báo cáo đánh giá và kiểm quy tắc mâu thuẫn bằng test tài liệu cố định, không bịa ca), một ca lỗi truy xuất báo riêng. Nhãn có thời điểm và nguồn căn cứ. Thêm test tách dự đoán và nguồn đăng lại. Báo số đếm, kết luận chắc sai, trích khớp và độ trễ; không ngoại suy accuracy thị trường.
 
 Có người thử thì báo hoàn thành không trợ giúp, đáp án áp dụng, cỡ mẫu thật và vướng mắc. Chưa thử thì ghi rõ chưa xác thực người dùng. Không bịa tác động.
 

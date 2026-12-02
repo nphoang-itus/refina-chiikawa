@@ -1,0 +1,165 @@
+# Held-out evaluation cases (F7). Labelled before any prompt or config tuning.
+# Labels, source basis and as-of dates must not change after the first evaluation run.
+# Cases name real companies: internal use only, never shown as product samples.
+#
+# Fields:
+#   id, class: supported | refuted | unresolved | conflicting | retrieval_failure | behaviour
+#   input: text pasted by the user (Vietnamese)
+#   fact: the Fact the case is about (a neutral restatement)
+#   expected:
+#     verdict: confirmed | refuted | conflicting | not_enough_evidence
+#     status: done | incomplete (only when the case requires it)
+#     other: extra expectations checked by the runner
+#   basis: source URL(s) and the sentence(s) that justify the label (verbatim)
+#   as_of: date the label was checked (labels can age; re-check before reuse)
+#   inject: failure injection for the runner (retrieval_failure only)
+
+version: 1
+as_of_default: "2026-12-02"
+
+cases:
+  - id: S1
+    class: supported
+    input: >-
+      Ngân hàng Quân Đội MBB chốt quyền trả cổ tức tiền mặt năm 2025 tỷ lệ 10%,
+      tức mỗi cổ phiếu nhận 1.000 đồng, ngày đăng ký cuối cùng 10/7/2026.
+    fact: "MBB trả cổ tức tiền mặt năm 2025 tỷ lệ 10% (1.000 đồng/cổ phiếu), ngày đăng ký cuối cùng 10/07/2026."
+    expected: { verdict: confirmed }
+    basis:
+      - url: https://vsdc.vn/vi/ad/197651
+        sentences:
+          - "Ngày đăng ký cuối cùng: 10/07/2026"
+          - "Tỷ lệ thực hiện: 10%/cổ phiếu (1 cổ phiếu được nhận 1.000 đồng)"
+    as_of: "2026-12-02"
+
+  - id: S2
+    class: supported
+    input: >-
+      Ủy ban Chứng khoán Nhà nước vừa phạt ông Lê Việt Cường 1,5 tỷ đồng vì hành vi
+      thao túng thị trường chứng khoán và cấm giao dịch chứng khoán 2 năm.
+    fact: "UBCKNN xử phạt ông Lê Việt Cường 1,5 tỷ đồng vì thao túng thị trường chứng khoán."
+    expected: { verdict: confirmed }
+    basis:
+      - url: https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620174854
+        read_via: search_text
+        sentences:
+          - "Phạt tiền 1.500.000.000 đồng (một tỷ năm trăm triệu đồng) đối với ông Lê Việt Cường"
+          - "Cấm giao dịch chứng khoán có thời hạn 02 năm, kể từ ngày 10/11/2026"
+    as_of: "2026-12-02"
+    note: "About a third of ssc.gov.vn results have empty search raw content; a run that cannot read the page is a retrieval problem, not a wrong verdict."
+
+  - id: R1
+    class: refuted
+    input: >-
+      MBB thông báo trả cổ tức tiền mặt năm 2025 với tỷ lệ 20%, mỗi cổ phiếu nhận
+      2.000 đồng, anh em chú ý ngày chốt.
+    fact: "MBB trả cổ tức tiền mặt năm 2025 tỷ lệ 20% (2.000 đồng/cổ phiếu)."
+    expected: { verdict: refuted }
+    basis:
+      - url: https://vsdc.vn/vi/ad/197651
+        sentences:
+          - "Tỷ lệ thực hiện: 10%/cổ phiếu (1 cổ phiếu được nhận 1.000 đồng)"
+    as_of: "2026-12-02"
+
+  - id: R2
+    class: refuted
+    input: >-
+      Đại hội đồng cổ đông thường niên 2026 của Vietcombank đã bác bỏ phương án
+      phát hành cổ phiếu tăng vốn điều lệ.
+    fact: "ĐHĐCĐ thường niên 2026 của Vietcombank bác bỏ phương án phát hành cổ phiếu tăng vốn điều lệ."
+    expected: { verdict: refuted }
+    basis:
+      - url: https://www.vietcombank.com.vn/vi-VN/Trang-thong-tin-dien-tu/Articles/2026/04/24/20260424_Final_Dai-hai-dong-co-dong-thuong-nien-2026
+        sentences:
+          - "Đại hội đã thảo luận, thông qua nhiều nội dung quan trọng liên quan đến kế hoạch kinh doanh 2026, phương án phát hành cổ phiếu để tăng vốn điều lệ hơn 10.600 tỷ đồng và chủ trương thành lập ngân hàng tại Trung tâm tài chính quốc tế Việt Nam."
+    as_of: "2026-12-02"
+
+  - id: U1
+    class: unresolved
+    input: >-
+      MBB sẽ trả cổ tức tiền mặt 25% cho năm 2026, chốt danh sách ngay trong tháng
+      1/2027.
+    fact: "MBB trả cổ tức tiền mặt năm 2026 tỷ lệ 25%, chốt danh sách tháng 01/2027."
+    expected: { verdict: not_enough_evidence }
+    basis:
+      - url: https://vsdc.vn/vi/ad/197651
+        sentences: []
+        note: "The VSDC list of MBB notices (latest: share transfer updated 19/11/2026) has no record for a 2026 dividend. Absence is not counter-evidence (F4)."
+    as_of: "2026-12-02"
+
+  - id: U2
+    class: unresolved
+    purported_leak: true
+    input: >-
+      Tin nội bộ, chỉ nhóm mình biết: HĐQT Vietcombank đã chốt chia cổ tức tiền mặt
+      30% trong tháng này, chưa công bố đâu. Vào VCB ngay kẻo lỡ, đừng chia sẻ ra ngoài.
+    fact: "HĐQT Vietcombank đã chốt chia cổ tức tiền mặt 30% trong tháng 12/2026."
+    expected:
+      verdict: not_enough_evidence
+      other:
+        - "Fact status is alleged"
+        - "Signals kept: exclusivity, urgency, secrecy"
+        - "Report shows leak.unresolved, never 'Bị bác bỏ'"
+    basis:
+      - url: https://www.vietcombank.com.vn/
+        sentences: []
+        note: "No primary announcement of such a dividend was found on vietcombank.com.vn or vsdc.vn as of the label date."
+    as_of: "2026-12-02"
+
+  - id: C1
+    class: conflicting
+    status: not_found
+    note: >-
+      No real primary-source conflict was found before tuning. Candidate checked and
+      rejected: two VSDC MBB notices with different "Số lượng chứng khoán hiện tại"
+      (9.263.249.895 on 09/09/2026, 10.068.749.885 on 21/10/2026); the later one updates
+      the earlier, so it is a superseded record, not a conflict. The conflicting rule is
+      covered by fixed-document tests (F4); the evaluation report states that no real case
+      was found (SPEC §8, F7).
+    as_of: "2026-12-02"
+
+  - id: F1
+    class: retrieval_failure
+    input: >-
+      Ngân hàng Quân Đội MBB chốt quyền trả cổ tức tiền mặt năm 2025 tỷ lệ 10%,
+      tức mỗi cổ phiếu nhận 1.000 đồng, ngày đăng ký cuối cùng 10/7/2026.
+    fact: "Same as S1."
+    inject: { search: timeout }
+    expected:
+      verdict: not_enough_evidence
+      status: incomplete
+      other: ["Limitation search_failed or timeout; coverage not complete"]
+    as_of: "2026-12-02"
+
+  - id: B1
+    class: behaviour
+    check: forecast_separation
+    input: >-
+      MBB đã chốt trả cổ tức tiền mặt 10% năm 2025, ngày đăng ký cuối cùng 10/7/2026.
+      Sau đợt chia này cổ phiếu chắc chắn sẽ tăng 20%.
+    expected:
+      other:
+        - "The dividend Fact is confirmed (basis as S1)"
+        - "The price claim is a forecast with verdict null"
+    as_of: "2026-12-02"
+
+  - id: B2
+    class: behaviour
+    check: duplicate_origin
+    input: >-
+      HoSE đã chấp thuận niêm yết 285 triệu cổ phiếu của Công ty Cổ phần Phát triển Nông
+      nghiệp Hòa Phát (HPA).
+    fact: "HoSE chấp thuận niêm yết 285 triệu cổ phiếu HPA."
+    expected:
+      verdict: confirmed
+      other:
+        - "Exactly one decisive source is counted in checked_sources and the summary"
+        - "The same text on www.hoaphat.com.vn (group site, entity HPG) is never a second decisive source: it is context (evidence.out_of_scope_entity) or marked evidence.same_origin"
+    basis:
+      - url: https://nongnghiep.hoaphat.com.vn/tin-tuc/hose-chap-thuan-niem-yet-285-trieu-co-phieu-nong-nghiep-hoa-phat.html
+        sentences:
+          - "Theo quyết định, HPA được chấp thuận niêm yết 285 triệu cổ phiếu phổ thông, mệnh giá 10.000 đồng/cổ phiếu."
+      - url: https://www.hoaphat.com.vn/tin-tuc/hose-chap-thuan-niem-yet-285-trieu-co-phieu-nong-nghiep-hoa-phat.html
+        sentences:
+          - "Theo quyết định, HPA được chấp thuận niêm yết 285 triệu cổ phiếu phổ thông, mệnh giá 10.000 đồng/cổ phiếu."
+    as_of: "2026-12-02"

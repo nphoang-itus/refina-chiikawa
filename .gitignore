@@ -68,3 +68,5 @@ benchmark/results/tmp-*/
 *.db-journal
 *.db-shm
 *.db-wal
+# Public intermediate certificates only (ARCHITECTURE §5.3)
+!backend/config/extra-ca.pem

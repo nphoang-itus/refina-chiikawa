@@ -1,0 +1,102 @@
+# Practice scenario B (F2). Every company, forum and person here is invented.
+# Unlike A, the event is real inside the story (an authored notice); the price
+# forecast is not supported by anything.
+
+id: scenario_b
+title: "Dự án điện gió của Năng lượng Đồi Cát và lời dự đoán “x2”"
+label: "Tình huống hư cấu"
+setup:
+  - kind: note
+    author: "Bản tin hư cấu"
+    text: >-
+      Công ty CP Năng lượng Đồi Cát vừa đăng nghị quyết Hội đồng quản trị thông qua chủ
+      trương đầu tư một trang trại điện gió mới.
+  - kind: post
+    author: "Tài khoản “Cao Thủ Năng Lượng” trên diễn đàn (hư cấu)"
+    text: >-
+      Dự án này là bom tấn, giá cổ phiếu chắc chắn x2 trong 3 tháng. Ai chưa vào là phí,
+      cơ hội chỉ có một lần.
+  - kind: post
+    author: "Thành viên “Minh An” (hư cấu)"
+    text: "Dự án điện gió thường mất mấy năm mới chạy. Có ai đọc nghị quyết chưa?"
+
+evidence:
+  - label: "Tài liệu hư cấu"
+    title: "Nghị quyết HĐQT Công ty CP Năng lượng Đồi Cát (hư cấu)"
+    text: >-
+      Hội đồng quản trị thông qua chủ trương nghiên cứu và đầu tư dự án điện gió công suất
+      50 MW. Dự án cần hoàn tất khảo sát và xin giấy phép; thời gian vận hành dự kiến sau
+      ít nhất 3 năm. Nghị quyết không nêu dự báo doanh thu hay lợi nhuận.
+  - label: "Tài liệu hư cấu"
+    title: "Báo cáo tài chính năm gần nhất (hư cấu, tóm tắt)"
+    text: >-
+      Công ty có nợ vay lớn và lợi nhuận năm gần nhất giảm so với năm trước. Vốn cho dự án
+      mới chưa được xác định.
+
+returns:
+  favourable: 0.08
+  adverse: -0.15
+
+reasons:
+  - id: r1
+    text: "Công ty đã thật sự công bố dự án"
+  - id: r2
+    text: "Có người khẳng định giá gấp đôi trong 3 tháng"
+  - id: r3
+    text: "Năng lượng tái tạo là xu hướng"
+  - id: r4
+    text: "Tôi muốn biết dự án được cấp vốn thế nào"
+
+curated:
+  wait:
+    reflection: >-
+      Bạn chọn chờ thêm thông tin. Dự án có công bố thật, nhưng nghị quyết cho biết còn
+      cần khảo sát, giấy phép và ít nhất 3 năm mới vận hành.
+    question: "Bạn muốn biết thêm điều gì về dự án trước khi quyết định?"
+  decline:
+    reflection: >-
+      Bạn chọn không tham gia. Sự kiện có nguồn, còn lời dự đoán giá trên diễn đàn thì
+      không dựa trên tài liệu nào.
+    question: "Bạn phân biệt phần “đã công bố” và phần “dự đoán” trong tình huống này thế nào?"
+  allocate:
+    reflection: >-
+      Bạn đặt một phần tiền ảo vào tình huống này. Dự án có thật không có nghĩa giá cổ
+      phiếu đi theo một hướng nào; hai kịch bản bên trên đều có thể xảy ra.
+    question: "Nếu dự án chậm hơn dự kiến, kịch bản nào gần với điều bạn lo nhất?"
+  by_reason:
+    r1:
+      reflection: >-
+        Lý do của bạn là công ty đã công bố dự án. Đúng là có nghị quyết, nhưng nghị quyết
+        chỉ nói về chủ trương đầu tư, không nói về giá cổ phiếu.
+      question: "Thông tin nào trong nghị quyết liên quan trực tiếp đến lý do bạn chọn?"
+    r2:
+      reflection: >-
+        Lý do của bạn là lời khẳng định giá gấp đôi. Đó là dự đoán của một tài khoản trên
+        diễn đàn, không có tài liệu nào đi kèm.
+      question: "Người viết dự đoán đó dựa vào đâu, và họ được gì nếu bạn tin theo?"
+    r3:
+      reflection: >-
+        Lý do của bạn là xu hướng năng lượng tái tạo. Một xu hướng chung không cho biết
+        riêng công ty này sẽ làm dự án tốt đến đâu.
+      question: "Thông tin nào cho biết riêng công ty này có đủ vốn cho dự án?"
+    r4:
+      reflection: >-
+        Lý do của bạn là muốn biết nguồn vốn của dự án. Theo tài liệu, vốn cho dự án mới
+        chưa được xác định và công ty đang có nợ vay lớn.
+      question: "Nếu công ty phải vay thêm, điều đó ảnh hưởng thế nào đến cách bạn nhìn dự án?"
+
+transfer:
+  prompt: "Trong tình huống này, điều gì vẫn chưa được xác nhận?"
+  options:
+    - id: t1
+      text: "Công ty có công bố dự án điện gió hay không"
+    - id: t2
+      text: "Giá cổ phiếu có gấp đôi trong 3 tháng hay không"
+    - id: t3
+      text: "Dự án đã có đủ vốn và giấy phép hay chưa"
+    - id: t4
+      text: "Cả giá cổ phiếu lẫn vốn và giấy phép của dự án"
+  unknowns:
+    - "Giá cổ phiếu trong 3 tháng tới: không tài liệu nào xác nhận lời dự đoán “x2”."
+    - "Nguồn vốn cho dự án chưa được xác định."
+    - "Dự án còn cần khảo sát và giấy phép; thời gian vận hành có thể lâu hơn."

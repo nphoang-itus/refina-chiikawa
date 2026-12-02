@@ -83,7 +83,7 @@ Source allowlist entry *(config)*:
 
 ```yaml
 - domain: example-exchange.vn  # also matches its subdomains (www., web., …)
-  authority: exchange        # regulator | exchange | issuer | press
+  authority: exchange        # regulator | exchange | depository | issuer | press
   scope: market              # market | issuer | context_only
   formats: [html, pdf]
   read_via: fetch            # fetch (default) | search_text
@@ -99,7 +99,7 @@ Source allowlist entry *(config)*:
   formats: [html, pdf]
 ```
 
-Host matching: a URL matches an entry when its host equals `domain` or ends with `.` + `domain`. The same list feeds Tavily `include_domains`.
+Host matching: a URL matches an entry when its host equals `domain` or ends with `.` + `domain`. When several entries match (for example `nongnghiep.hoaphat.com.vn` and `hoaphat.com.vn`), the longest matching `domain` wins, so a subsidiary site keeps its own entity. The same list feeds Tavily `include_domains`.
 
 `read_via`:
 
@@ -110,7 +110,7 @@ Domains readable neither way (for example a single-page app with no raw content)
 
 Scope rules:
 
-- `market` (regulator, exchange): authoritative for any securities-market entity; no entity list is needed.
+- `market` (regulator, exchange, depository): authoritative for any securities-market entity; no entity list is needed.
 - `issuer`: authoritative only when the Fact's `entity` matches the entry's `name`, an `alias` or the `ticker`, compared after the span-matching normalisation (case, diacritics, whitespace) and with the prefixes “Công ty Cổ phần”, “CTCP”, “Công ty” removed. No match → the evidence is context only (`evidence.out_of_scope_entity`).
 - `context_only` (press): never decisive.
 
@@ -214,7 +214,7 @@ All with mocked LLM, search and fetcher, using fixed documents:
 - [ ] Explain timeout → fixed explanation, no limitation, status unchanged.
 - [ ] Search timeout → `status = incomplete`, coverage not `complete`.
 - [ ] A `search_text` domain result is never fetched (mock fetcher asserts no call); its raw content is split and excerpts match it; empty raw content → `source_unreadable`; the snippet alone is never used.
-- [ ] `web.example-issuer.com.vn` matches entry `example-issuer.com.vn`; `example-issuer.com.vn.evil.com` does not.
+- [ ] `web.example-issuer.com.vn` matches entry `example-issuer.com.vn`; `example-issuer.com.vn.evil.com` does not; with entries `example-issuer.com.vn` and `sub.example-issuer.com.vn`, host `www.sub.example-issuer.com.vn` uses the `sub.` entry.
 - [ ] Three documents that each take 10 s are fetched in about 10 s, not 30 s.
 - [ ] The run record's stage moves `analysing` → `searching` → `reading` → `preparing`.
 - [ ] Explain output with “nên mua” → fixed explanation used.
