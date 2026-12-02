@@ -52,7 +52,7 @@ approved:
 
   - id: event_acv_long_thanh_phase_2
     company: { ticker: ACV, exchange: UPCOM }
-    decision_date: "2026-01-09"
+    decision_date: "2026-01-14"   # Decision 26/QD-BXD is dated 2026-01-09 but was first reported on 2026-01-14
     kind: policy beneficiary
     level: basic
     summary: Ministry of Construction Decision 26/QD-BXD names ACV investor of Long Thanh airport phase 2.

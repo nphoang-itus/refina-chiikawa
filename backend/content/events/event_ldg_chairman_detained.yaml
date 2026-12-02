@@ -1,0 +1,458 @@
+id: event_ldg_chairman_detained
+title: Chủ tịch LDG bị khởi tố về tội lừa dối khách hàng
+level: advanced
+topics:
+- topic_event_vs_price
+company:
+  name: Công ty Cổ phần Đầu tư LDG
+  ticker: LDG
+  exchange: HOSE
+decision_date: '2023-11-30'
+context:
+- text: Ngày 29/11/2023, Công an tỉnh Đồng Nai khởi tố và ra lệnh bắt tạm giam Chủ
+    tịch HĐQT Công ty CP Đầu tư LDG về tội lừa dối khách hàng.
+  sources:
+  - s1
+- text: Vụ án liên quan đến Dự án khu dân cư Tân Thịnh ở huyện Trảng Bom, tỉnh Đồng
+    Nai, do LDG làm chủ đầu tư.
+  sources:
+  - s2
+outcome:
+- text: Ngay khi phiên 1/12/2023 bắt đầu, cổ phiếu LDG giảm về giá sàn 3.450 đồng;
+    lệnh bán sàn lớn trong khi gần như không có người mua.
+  sources:
+  - s5
+- text: LDG công bố rằng vụ việc chỉ liên quan đến Dự án khu dân cư Tân Thịnh, không
+    liên quan đến các dự án khác của công ty.
+  sources:
+  - s6
+- text: Ngày 19/2/2025, Viện kiểm sát tỉnh Đồng Nai cho biết đã truy tố nguyên Chủ
+    tịch HĐQT LDG về tội lừa dối khách hàng.
+  sources:
+  - s7
+sources:
+- id: s1
+  url: https://thoibaotaichinhvietnam.vn/khoi-to-bi-can-bat-tam-giam-chu-tich-hoi-dong-quan-tri-cong-ty-co-phan-dau-tu-ldg-140571.html
+  publisher: Thời báo Tài chính Việt Nam
+  kind: press
+  published_at: '2023-11-30'
+  excerpt: Ngày 29/11/2023, Cơ quan Cảnh sát điều tra Công an tỉnh Đồng Nai đã ra
+    quyết định khởi tố bị can, lệnh bắt bị can để tạm giam đối với Nguyễn Khánh Hưng
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s2
+  url: https://thoibaotaichinhvietnam.vn/khoi-to-bi-can-bat-tam-giam-chu-tich-hoi-dong-quan-tri-cong-ty-co-phan-dau-tu-ldg-140571.html
+  publisher: Thời báo Tài chính Việt Nam
+  kind: press
+  published_at: '2023-11-30'
+  excerpt: xảy ra tại xã Đồi 61, huyện Trảng Bom, tỉnh Đồng Nai liên quan Dự án khu
+    dân cư Tân Thịnh, do Công ty cổ phần Đầu tư LDG làm chủ đầu tư.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s3
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: '- Đối với cổ phiếu, chứng chỉ quỹ đóng: Mức giá Đơn vị yết giá <10.000
+    10 đồng 10.000 - 49.950 50 đồng ≥ 50.000 100 đồng'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s4
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng
+    chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s5
+  url: https://vtcnews.vn/chu-tich-bi-bat-co-phieu-ldg-nam-san-la-liet-ar837768.html
+  publisher: VTC News
+  kind: press
+  published_at: '2023-12-01'
+  excerpt: Ngay khi phiên giao dịch 1/12 bắt đầu, cổ phiếu LDG lao dốc về giá sàn
+    3.450 đồng/đơn vị. Lệnh bán sàn ngày càng lớn trong khi cổ phiếu trắng bên mua,
+    khớp lệnh nhỏ giọt.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s6
+  url: https://static2.vietstock.vn/vietstock/2023/12/1/20231201_20231201___ldg___cbtt_uq_cho_quyen_tgd_va_thong_cao_bao_chi_ve_viec_ct_hdqt_bi_khoi_to.pdf
+  publisher: Công ty Cổ phần Đầu tư LDG (thông cáo báo chí, bản lưu trên Vietstock)
+  kind: primary
+  published_at: '2023-12-01'
+  excerpt: Sự việc trên chỉ liên quan đến Dự án Khu dân cư Tân Thịnh tại Đồng Nai,
+    không liên quan đến các Dự án khác do Công Ty LDG đầu tư phát triển.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s7
+  url: https://vtcnews.vn/truy-to-nguyen-lanh-dao-cong-ty-ldg-lien-quan-vu-hon-500-biet-thu-trai-phep-ar926920.html
+  publisher: VTC News
+  kind: press
+  published_at: '2025-02-19'
+  excerpt: Chiều 19/2, VKSND tỉnh Đồng Nai thông tin, đã ra cáo trạng truy tố nguyên
+    Chủ tịch HĐQT Công ty cổ phần đầu tư LDG
+  retrieved_at: '2026-12-03T00:00:00Z'
+prices:
+  source: HOSE – Thống kê cuối ngày
+  source_url: https://www1.hsx.vn/vi/du-lieu-giao-dich/thong-ke/du-lieu-cuoi-ngay
+  retrieved_at: '2026-12-02T20:46:19.253642Z'
+  window:
+    before: 10
+    after: 20
+  sessions:
+  - date: '2023-11-16'
+    reference: 3790
+    ceiling: 4050
+    floor: 3530
+    open: 3790
+    high: 3910
+    low: 3750
+    close: 3890
+  - date: '2023-11-17'
+    reference: 3890
+    ceiling: 4160
+    floor: 3620
+    open: 3940
+    high: 4090
+    low: 3840
+    close: 3990
+  - date: '2023-11-20'
+    reference: 3990
+    ceiling: 4260
+    floor: 3720
+    open: 3840
+    high: 3990
+    low: 3830
+    close: 3940
+  - date: '2023-11-21'
+    reference: 3940
+    ceiling: 4210
+    floor: 3670
+    open: 3950
+    high: 3960
+    low: 3840
+    close: 3900
+  - date: '2023-11-22'
+    reference: 3900
+    ceiling: 4170
+    floor: 3630
+    open: 3930
+    high: 3960
+    low: 3860
+    close: 3940
+  - date: '2023-11-23'
+    reference: 3940
+    ceiling: 4210
+    floor: 3670
+    open: 3950
+    high: 4200
+    low: 3950
+    close: 3980
+  - date: '2023-11-24'
+    reference: 3980
+    ceiling: 4250
+    floor: 3710
+    open: 3990
+    high: 4000
+    low: 3800
+    close: 3890
+  - date: '2023-11-27'
+    reference: 3890
+    ceiling: 4160
+    floor: 3620
+    open: 3900
+    high: 3950
+    low: 3800
+    close: 3800
+  - date: '2023-11-28'
+    reference: 3800
+    ceiling: 4060
+    floor: 3540
+    open: 3800
+    high: 3810
+    low: 3570
+    close: 3780
+  - date: '2023-11-29'
+    reference: 3780
+    ceiling: 4040
+    floor: 3520
+    open: 3790
+    high: 3870
+    low: 3780
+    close: 3810
+  - date: '2023-11-30'
+    reference: 3810
+    ceiling: 4070
+    floor: 3550
+    open: 3810
+    high: 3920
+    low: 3700
+    close: 3700
+  - date: '2023-12-01'
+    reference: 3700
+    ceiling: 3950
+    floor: 3450
+    open: 3450
+    high: 3450
+    low: 3450
+    close: 3450
+  - date: '2023-12-04'
+    reference: 3450
+    ceiling: 3690
+    floor: 3210
+    open: 3210
+    high: 3210
+    low: 3210
+    close: 3210
+  - date: '2023-12-05'
+    reference: 3210
+    ceiling: 3430
+    floor: 2990
+    open: 2990
+    high: 3390
+    low: 2990
+    close: 3130
+  - date: '2023-12-06'
+    reference: 3130
+    ceiling: 3340
+    floor: 2920
+    open: 3130
+    high: 3300
+    low: 3130
+    close: 3250
+  - date: '2023-12-07'
+    reference: 3250
+    ceiling: 3470
+    floor: 3030
+    open: 3300
+    high: 3300
+    low: 3030
+    close: 3100
+  - date: '2023-12-08'
+    reference: 3100
+    ceiling: 3310
+    floor: 2890
+    open: 3150
+    high: 3160
+    low: 2980
+    close: 3030
+  - date: '2023-12-11'
+    reference: 3030
+    ceiling: 3240
+    floor: 2820
+    open: 3050
+    high: 3090
+    low: 3010
+    close: 3040
+  - date: '2023-12-12'
+    reference: 3040
+    ceiling: 3250
+    floor: 2830
+    open: 3040
+    high: 3070
+    low: 3020
+    close: 3030
+  - date: '2023-12-13'
+    reference: 3030
+    ceiling: 3240
+    floor: 2820
+    open: 3050
+    high: 3050
+    low: 2950
+    close: 2980
+  - date: '2023-12-14'
+    reference: 2980
+    ceiling: 3180
+    floor: 2780
+    open: 2990
+    high: 3020
+    low: 2900
+    close: 2910
+  - date: '2023-12-15'
+    reference: 2910
+    ceiling: 3110
+    floor: 2710
+    open: 2900
+    high: 2930
+    low: 2860
+    close: 2890
+  - date: '2023-12-18'
+    reference: 2890
+    ceiling: 3090
+    floor: 2690
+    open: 2890
+    high: 2950
+    low: 2870
+    close: 2900
+  - date: '2023-12-19'
+    reference: 2900
+    ceiling: 3100
+    floor: 2700
+    open: 2920
+    high: 2960
+    low: 2890
+    close: 2940
+  - date: '2023-12-20'
+    reference: 2940
+    ceiling: 3140
+    floor: 2740
+    open: 2970
+    high: 3090
+    low: 2970
+    close: 3050
+  - date: '2023-12-21'
+    reference: 3050
+    ceiling: 3260
+    floor: 2840
+    open: 3070
+    high: 3080
+    low: 2990
+    close: 3040
+  - date: '2023-12-22'
+    reference: 3040
+    ceiling: 3250
+    floor: 2830
+    open: 3050
+    high: 3050
+    low: 2960
+    close: 2980
+  - date: '2023-12-25'
+    reference: 2980
+    ceiling: 3180
+    floor: 2780
+    open: 2970
+    high: 3040
+    low: 2960
+    close: 2980
+  - date: '2023-12-26'
+    reference: 2980
+    ceiling: 3180
+    floor: 2780
+    open: 2980
+    high: 3000
+    low: 2960
+    close: 2980
+  - date: '2023-12-27'
+    reference: 2980
+    ceiling: 3180
+    floor: 2780
+    open: 2980
+    high: 3100
+    low: 2980
+    close: 3030
+  - date: '2023-12-28'
+    reference: 3030
+    ceiling: 3240
+    floor: 2820
+    open: 3060
+    high: 3060
+    low: 2990
+    close: 3000
+  corporate_actions: []
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 10
+  - from_vnd: 10000
+    tick_vnd: 50
+  - from_vnd: 50000
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s3
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: Vụ án chỉ liên quan một dự án, phần còn lại của công ty có thể không bị ảnh
+    hưởng.
+- id: r2
+  text: Lãnh đạo cao nhất bị bắt, tôi lo công ty khó điều hành.
+- id: r3
+  text: Giá đã rất thấp nên tôi nghĩ khó giảm thêm nhiều.
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm thông tin. Công ty chưa đưa ra công bố chính thức
+      về vụ việc.
+    question: Bạn muốn đọc thêm thông tin gì từ chính công ty?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Một vụ án hình sự với
+      lãnh đạo thường kéo theo nhiều điều chưa biết.
+    question: Điều gì sẽ khiến bạn xem lại tình huống này?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua sau tin khởi tố. Khi bên bán áp đảo, giá có
+      thể giảm nhiều phiên và lệnh bán sau đó có thể khó khớp.
+    question: Bạn đã nghĩ tới trường hợp muốn bán mà không có người mua chưa?
+  by_reason:
+    r3:
+      reflection: Bạn cho rằng giá thấp thì khó giảm thêm. Một mức giá thấp vẫn có
+        thể giảm tiếp theo tỷ lệ phần trăm.
+      question: Bạn dựa vào thông tin nào ngoài mức giá để đánh giá rủi ro?
+reviewed: true
+index:
+  name: VN-Index
+  source_url: https://api.hsx.vn/n/api/v1/1/news/1624452
+  closes:
+  - date: '2023-11-16'
+    close: 1125.53
+  - date: '2023-11-17'
+    close: 1101.19
+  - date: '2023-11-20'
+    close: 1103.66
+  - date: '2023-11-21'
+    close: 1110.46
+  - date: '2023-11-22'
+    close: 1113.82
+  - date: '2023-11-23'
+    close: 1088.49
+  - date: '2023-11-24'
+    close: 1095.61
+  - date: '2023-11-27'
+    close: 1088.06
+  - date: '2023-11-28'
+    close: 1095.43
+  - date: '2023-11-29'
+    close: 1102.8
+  - date: '2023-11-30'
+    close: 1094.13
+  - date: '2023-12-01'
+    close: 1102.16
+  - date: '2023-12-04'
+    close: 1120.49
+  - date: '2023-12-05'
+    close: 1115.97
+  - date: '2023-12-06'
+    close: 1126.43
+  - date: '2023-12-07'
+    close: 1121.49
+  - date: '2023-12-08'
+    close: 1124.44
+  - date: '2023-12-11'
+    close: 1125.5
+  - date: '2023-12-12'
+    close: 1127.63
+  - date: '2023-12-13'
+    close: 1114.2
+  - date: '2023-12-14'
+    close: 1110.13
+  - date: '2023-12-15'
+    close: 1102.3
+  - date: '2023-12-18'
+    close: 1091.88
+  - date: '2023-12-19'
+    close: 1096.3
+  - date: '2023-12-20'
+    close: 1100.76
+  - date: '2023-12-21'
+    close: 1102.43
+  - date: '2023-12-22'
+    close: 1103.06
+  - date: '2023-12-25'
+    close: 1117.66
+  - date: '2023-12-26'
+    close: 1122.25
+  - date: '2023-12-27'
+    close: 1121.99
+  - date: '2023-12-28'
+    close: 1128.93

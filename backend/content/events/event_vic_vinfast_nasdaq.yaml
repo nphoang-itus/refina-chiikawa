@@ -1,0 +1,476 @@
+id: event_vic_vinfast_nasdaq
+title: VinFast chuẩn bị giao dịch trên Nasdaq
+level: basic
+topics:
+- topic_event_vs_price
+company:
+  name: Tập đoàn Vingroup - Công ty CP
+  ticker: VIC
+  exchange: HOSE
+decision_date: '2023-08-15'
+context:
+- text: VinFast cho biết sẽ bắt đầu giao dịch trên Nasdaq sau khi việc sáp nhập với
+    một công ty mua lại đặc biệt (SPAC) được phê duyệt ngày 10/8/2023.
+  sources:
+  - s9
+- text: Thương vụ sáp nhập định giá VinFast ở mức 23 tỷ USD.
+  sources:
+  - s1
+- text: Sau sáp nhập, các cổ đông hiện hữu của VinFast, gồm công ty mẹ Vingroup và
+    ông Phạm Nhật Vượng, nắm giữ 99% cổ phần.
+  sources:
+  - s2
+- text: VinFast hoàn tất sáp nhập và bắt đầu giao dịch trên Nasdaq với mã VFS từ ngày
+    15/8/2023 (giờ Mỹ).
+  sources:
+  - s3
+outcome:
+- text: Phiên giao dịch đầu tiên, cổ phiếu VFS tăng 68,45% lên 37,06 USD, đưa vốn
+    hóa VinFast lên 85,2 tỷ USD.
+  sources:
+  - s4
+  - s7
+- text: Đến ngày 12/9/2023, cổ phiếu VFS ở quanh 17,51 USD, thấp hơn mức hơn 37 USD
+    sau phiên đầu tiên.
+  sources:
+  - s8
+sources:
+- id: s1
+  url: https://www.rfa.org/vietnamese/news/vietnamnews/vietnam-ev-maker-vinfast-to-listed-on-nasdaq-via-spac-by-august-15-08112023092456.html
+  publisher: RFA Tiếng Việt
+  kind: press
+  published_at: '2023-08-11'
+  excerpt: Việc sáp nhập đã định giá VinFast ở mức 23 tỷ USD
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s2
+  url: https://www.rfa.org/vietnamese/news/vietnamnews/vietnam-ev-maker-vinfast-to-listed-on-nasdaq-via-spac-by-august-15-08112023092456.html
+  publisher: RFA Tiếng Việt
+  kind: press
+  published_at: '2023-08-11'
+  excerpt: Việc sáp nhập sẽ giúp các cổ đông hiện hữu của VinFast, bao gồm công ty
+    mẹ Vingroup và ông Vượng, người giàu nhất Việt Nam, nắm giữ 99% cổ phần trong
+    công ty.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s3
+  url: https://electrek.co/2023/08/14/vinfast-completes-spac-merger-trading-nasdaq-stock-market-august-15/
+  publisher: Electrek
+  kind: press
+  published_at: '2023-08-14'
+  excerpt: Beginning August 15, VinFast will begin trading on the Nasdaq under the
+    ticker symbols mentioned above.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s4
+  url: https://tuoitre.vn/vinfast-dat-von-hoa-hon-85-ti-usd-vuot-ford-general-motors-va-nhieu-hang-xe-danh-tieng-20230816054426622.htm
+  publisher: Tuổi Trẻ
+  kind: press
+  published_at: '2023-08-16'
+  excerpt: cổ phiếu VFS chính thức chốt phiên giao dịch đầu tiên trên đất Mỹ vào rạng
+    sáng nay (giờ Việt Nam) với mức tăng tới 68,45%, vươn lên giá 37,06 USD.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s5
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: '- Đối với cổ phiếu, chứng chỉ quỹ đóng: Mức giá Đơn vị yết giá <10.000
+    10 đồng 10.000 - 49.950 50 đồng ≥ 50.000 100 đồng'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s6
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng
+    chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s7
+  url: https://tuoitre.vn/vinfast-dat-von-hoa-hon-85-ti-usd-vuot-ford-general-motors-va-nhieu-hang-xe-danh-tieng-20230816054426622.htm
+  publisher: Tuổi Trẻ
+  kind: press
+  published_at: '2023-08-16'
+  excerpt: giá trị vốn hóa của hãng xe điện VinFast đã vươn lên mốc 85,2 tỉ USD
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s8
+  url: https://vietnamnet.vn/vinfast-bat-tang-tro-lai-sau-9-phien-giam-2188895.html
+  publisher: VietNamNet
+  kind: press
+  published_at: '2023-09-12'
+  excerpt: cổ phiếu VFS tăng gần 5,7% so với phiên liền trước, lên 17,51 USD/cp. Dù
+    vậy, mức giá này còn thấp so với mức giá chào sàn hơn 37 USD/cp hôm 15/8.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s9
+  url: https://www.rfa.org/vietnamese/news/vietnamnews/vietnam-ev-maker-vinfast-to-listed-on-nasdaq-via-spac-by-august-15-08112023092456.html
+  publisher: RFA Tiếng Việt
+  kind: press
+  published_at: '2023-08-11'
+  excerpt: Nhà sản xuất xe điện VinFast cho biết họ dự kiến sẽ bắt đầu giao dịch trên
+    sàn Nasdaq của Hoa Kỳ ngay trong tuần tới sau khi việc sáp nhập vào một công ty
+    mua lại đặc biệt (SPAC) được phê duyệt vào ngày 10/8.
+  retrieved_at: '2026-12-03T00:00:00Z'
+prices:
+  source: HOSE – Thống kê cuối ngày
+  source_url: https://www1.hsx.vn/vi/du-lieu-giao-dich/thong-ke/du-lieu-cuoi-ngay
+  retrieved_at: '2026-12-02T20:44:09.179016Z'
+  window:
+    before: 10
+    after: 20
+  sessions:
+  - date: '2023-08-01'
+    reference: 55100
+    ceiling: 58900
+    floor: 51300
+    open: 58800
+    high: 58900
+    low: 58000
+    close: 58900
+  - date: '2023-08-02'
+    reference: 58900
+    ceiling: 63000
+    floor: 54800
+    open: 59000
+    high: 59900
+    low: 58100
+    close: 58300
+  - date: '2023-08-03'
+    reference: 58300
+    ceiling: 62300
+    floor: 54300
+    open: 58300
+    high: 59500
+    low: 58000
+    close: 58200
+  - date: '2023-08-04'
+    reference: 58200
+    ceiling: 62200
+    floor: 54200
+    open: 59000
+    high: 62200
+    low: 59000
+    close: 62200
+  - date: '2023-08-07'
+    reference: 62200
+    ceiling: 66500
+    floor: 57900
+    open: 63500
+    high: 64300
+    low: 62400
+    close: 63900
+  - date: '2023-08-08'
+    reference: 63900
+    ceiling: 68300
+    floor: 59500
+    open: 64000
+    high: 67500
+    low: 63600
+    close: 67000
+  - date: '2023-08-09'
+    reference: 67000
+    ceiling: 71600
+    floor: 62400
+    open: 67000
+    high: 67800
+    low: 65700
+    close: 65800
+  - date: '2023-08-10'
+    reference: 65800
+    ceiling: 70400
+    floor: 61200
+    open: 66300
+    high: 68400
+    low: 66100
+    close: 67900
+  - date: '2023-08-11'
+    reference: 67900
+    ceiling: 72600
+    floor: 63200
+    open: 72600
+    high: 72600
+    low: 72100
+    close: 72600
+  - date: '2023-08-14'
+    reference: 72600
+    ceiling: 77600
+    floor: 67600
+    open: 74900
+    high: 75400
+    low: 71500
+    close: 73300
+  - date: '2023-08-15'
+    reference: 73300
+    ceiling: 78400
+    floor: 68200
+    open: 73000
+    high: 73300
+    low: 70700
+    close: 70700
+  - date: '2023-08-16'
+    reference: 70700
+    ceiling: 75600
+    floor: 65800
+    open: 75600
+    high: 75600
+    low: 75400
+    close: 75600
+  - date: '2023-08-17'
+    reference: 75600
+    ceiling: 80800
+    floor: 70400
+    open: 75600
+    high: 76600
+    low: 71900
+    close: 71900
+  - date: '2023-08-18'
+    reference: 71900
+    ceiling: 76900
+    floor: 66900
+    open: 69100
+    high: 70000
+    low: 66900
+    close: 66900
+  - date: '2023-08-21'
+    reference: 66900
+    ceiling: 71500
+    floor: 62300
+    open: 66000
+    high: 66100
+    low: 63300
+    close: 65800
+  - date: '2023-08-22'
+    reference: 65800
+    ceiling: 70400
+    floor: 61200
+    open: 67000
+    high: 67100
+    low: 62800
+    close: 64500
+  - date: '2023-08-23'
+    reference: 64500
+    ceiling: 69000
+    floor: 60000
+    open: 69000
+    high: 69000
+    low: 65000
+    close: 65000
+  - date: '2023-08-24'
+    reference: 65000
+    ceiling: 69500
+    floor: 60500
+    open: 65700
+    high: 65800
+    low: 62600
+    close: 64200
+  - date: '2023-08-25'
+    reference: 64200
+    ceiling: 68600
+    floor: 59800
+    open: 65200
+    high: 66700
+    low: 63300
+    close: 63500
+  - date: '2023-08-28'
+    reference: 63500
+    ceiling: 67900
+    floor: 59100
+    open: 65000
+    high: 66700
+    low: 64500
+    close: 64700
+  - date: '2023-08-29'
+    reference: 64700
+    ceiling: 69200
+    floor: 60200
+    open: 65700
+    high: 65900
+    low: 63200
+    close: 63400
+  - date: '2023-08-30'
+    reference: 63400
+    ceiling: 67800
+    floor: 59000
+    open: 63000
+    high: 63000
+    low: 60600
+    close: 62000
+  - date: '2023-08-31'
+    reference: 62000
+    ceiling: 66300
+    floor: 57700
+    open: 62500
+    high: 64100
+    low: 62000
+    close: 62100
+  - date: '2023-09-05'
+    reference: 62100
+    ceiling: 66400
+    floor: 57800
+    open: 62500
+    high: 63900
+    low: 61700
+    close: 62300
+  - date: '2023-09-06'
+    reference: 62300
+    ceiling: 66600
+    floor: 58000
+    open: 62400
+    high: 62500
+    low: 60800
+    close: 61600
+  - date: '2023-09-07'
+    reference: 61600
+    ceiling: 65900
+    floor: 57300
+    open: 62000
+    high: 62500
+    low: 60800
+    close: 60800
+  - date: '2023-09-08'
+    reference: 60800
+    ceiling: 65000
+    floor: 56600
+    open: 60500
+    high: 60600
+    low: 59100
+    close: 59100
+  - date: '2023-09-11'
+    reference: 59100
+    ceiling: 63200
+    floor: 55000
+    open: 60100
+    high: 61400
+    low: 59100
+    close: 59100
+  - date: '2023-09-12'
+    reference: 59100
+    ceiling: 63200
+    floor: 55000
+    open: 59800
+    high: 60500
+    low: 59100
+    close: 60300
+  - date: '2023-09-13'
+    reference: 60300
+    ceiling: 64500
+    floor: 56100
+    open: 60800
+    high: 61400
+    low: 59100
+    close: 59200
+  - date: '2023-09-14'
+    reference: 59200
+    ceiling: 63300
+    floor: 55100
+    open: 59100
+    high: 59300
+    low: 55500
+    close: 55500
+  corporate_actions: []
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 10
+  - from_vnd: 10000
+    tick_vnd: 50
+  - from_vnd: 50000
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s5
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: VinFast lên sàn Mỹ có thể làm tăng giá trị khoản sở hữu của Vingroup.
+- id: r2
+  text: Giá VIC đã tăng trước tin này, có thể đã phản ánh.
+- id: r3
+  text: Tôi chưa biết thị trường Mỹ sẽ định giá VinFast thế nào.
+curated:
+  wait:
+    reflection: Bạn chọn chờ xem phiên giao dịch đầu tiên ở Mỹ. Giá trị sổ sách của
+      Vingroup tại VinFast phụ thuộc vào giá thị trường sau này.
+    question: Bạn muốn thấy điều gì từ những phiên đầu của VFS?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Một sự kiện lớn của
+      công ty con không tự động là lý do để đặt lệnh.
+    question: Bạn dựa vào thông tin nào để đưa ra lựa chọn này?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua trước phiên đầu tiên của VFS. Định giá trong
+      thương vụ và giá thị trường sau đó có thể rất khác nhau.
+    question: Nếu VFS giảm mạnh sau vài tuần, bạn sẽ nhìn lại quyết định này thế nào?
+  by_reason:
+    r3:
+      reflection: Bạn nhận ra định giá 23 tỷ USD là con số của thương vụ, không phải
+        giá thị trường. Đây là sự khác biệt quan trọng.
+      question: Bạn sẽ theo dõi điều gì để thấy thị trường định giá VinFast?
+reviewed: true
+index:
+  name: VN-Index
+  source_url: https://api.hsx.vn/n/api/v1/1/news/1624270
+  closes:
+  - date: '2023-08-01'
+    close: 1217.56
+  - date: '2023-08-02'
+    close: 1220.43
+  - date: '2023-08-03'
+    close: 1210.95
+  - date: '2023-08-04'
+    close: 1225.98
+  - date: '2023-08-07'
+    close: 1241.42
+  - date: '2023-08-08'
+    close: 1242.23
+  - date: '2023-08-09'
+    close: 1233.99
+  - date: '2023-08-10'
+    close: 1220.61
+  - date: '2023-08-11'
+    close: 1232.21
+  - date: '2023-08-14'
+    close: 1236.84
+  - date: '2023-08-15'
+    close: 1234.05
+  - date: '2023-08-16'
+    close: 1243.26
+  - date: '2023-08-17'
+    close: 1233.48
+  - date: '2023-08-18'
+    close: 1177.99
+  - date: '2023-08-21'
+    close: 1179.76
+  - date: '2023-08-22'
+    close: 1180.49
+  - date: '2023-08-23'
+    close: 1172.56
+  - date: '2023-08-24'
+    close: 1189.39
+  - date: '2023-08-25'
+    close: 1183.37
+  - date: '2023-08-28'
+    close: 1201.72
+  - date: '2023-08-29'
+    close: 1204.43
+  - date: '2023-08-30'
+    close: 1213.16
+  - date: '2023-08-31'
+    close: 1224.05
+  - date: '2023-09-05'
+    close: 1234.98
+  - date: '2023-09-06'
+    close: 1245.5
+  - date: '2023-09-07'
+    close: 1243.14
+  - date: '2023-09-08'
+    close: 1241.48
+  - date: '2023-09-11'
+    close: 1223.63
+  - date: '2023-09-12'
+    close: 1245.44
+  - date: '2023-09-13'
+    close: 1238.39
+  - date: '2023-09-14'
+    close: 1223.81

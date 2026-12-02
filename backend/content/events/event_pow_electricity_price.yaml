@@ -1,0 +1,382 @@
+id: event_pow_electricity_price
+title: Giá bán lẻ điện bình quân tăng 3%
+level: basic
+topics:
+- topic_event_vs_price
+company:
+  name: Tổng Công ty Điện lực Dầu khí Việt Nam - CTCP
+  ticker: POW
+  exchange: HOSE
+decision_date: '2023-05-04'
+context:
+- text: EVN điều chỉnh giá bán lẻ điện bình quân lên 1.920,3732 đồng/kWh (chưa gồm
+    VAT) từ ngày 4/5/2023, tương đương tăng 3%.
+  sources:
+  - s1
+- text: Theo EVN, kết quả kiểm tra cho thấy chi phí sản xuất kinh doanh điện năm 2022
+    là 2.032,26 đồng/kWh, tăng 9,27% so với năm 2021.
+  sources:
+  - s2
+outcome:
+- text: Trong phiên 5/5/2023, khi VN-Index giảm, cổ phiếu POW tăng 0,4%.
+  sources:
+  - s3
+- text: Mirae Asset cho rằng doanh nghiệp sản xuất điện đã ký hợp đồng bán điện dài
+    hạn với EVN, nên giá bán lẻ tăng chưa thể tác động ngay đến doanh thu của họ.
+  sources:
+  - s6
+sources:
+- id: s1
+  url: https://en.evn.com.vn/d6/news/Adjusting-average-retail-electricity-price-from-May-4-2023-66-142-3459.aspx
+  publisher: EVN
+  kind: primary
+  published_at: '2023-05-04'
+  excerpt: whereby the average retail electricity price is VND 1,920.3732/kWh (excluding
+    value added tax) from May 4, 2023. This adjustment is equivalent to an increase
+    of 3% compared to the current average retail electricity price.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s2
+  url: https://en.evn.com.vn/d6/news/Adjusting-average-retail-electricity-price-from-May-4-2023-66-142-3459.aspx
+  publisher: EVN
+  kind: primary
+  published_at: '2023-05-04'
+  excerpt: The inspection results of EVN's electricity production and business costs
+    in 2021 and 2022 show that the electricity production and business cost in 2022
+    is VND 2,032.26/kWh, an increase of 9.27% compared to that of 2021.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s3
+  url: https://vnbusiness.vn/co-phieu-dien-nuoc-len-thuyen-co-len-theo.html
+  publisher: VnBusiness
+  kind: press
+  published_at: '2023-05-08'
+  excerpt: Ngược dòng VN-Index (phiên 5/5), một số cổ phiếu thuộc nhóm ngành điện
+    vẫn tiếp tục kết phiên trong sắc xanh như AVC của Thủy điện A Vương ( 0,2%), CHP
+    của Thủy điện miền Trung ( 0,4%), PVG của Kinh doanh LPG Việt Nam ( 1,3%), POW
+    của Điện lực Dầu khí Việt Nam ( 0,4%)
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s4
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: '- Đối với cổ phiếu, chứng chỉ quỹ đóng: Mức giá Đơn vị yết giá <10.000
+    10 đồng 10.000 - 49.950 50 đồng ≥ 50.000 100 đồng'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s5
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng
+    chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s6
+  url: https://vnbusiness.vn/co-phieu-dien-nuoc-len-thuyen-co-len-theo.html
+  publisher: VnBusiness
+  kind: press
+  published_at: '2023-05-08'
+  excerpt: Bởi trên thực tế, các công ty ngành điện đã thỏa thuận dài hạn khi ký hợp
+    đồng mua bán điện với EVN, nên việc tăng giá bán điện bình quân trong ngắn hạn
+    chưa thể tác động đến doanh thu doanh nghiệp sản xuất.
+  retrieved_at: '2026-12-03T00:00:00Z'
+prices:
+  source: HOSE – Thống kê cuối ngày
+  source_url: https://www1.hsx.vn/vi/du-lieu-giao-dich/thong-ke/du-lieu-cuoi-ngay
+  retrieved_at: '2026-12-02T20:42:23.245228Z'
+  window:
+    before: 10
+    after: 20
+  sessions:
+  - date: '2023-04-17'
+    reference: 13100
+    ceiling: 14000
+    floor: 12200
+    open: 13200
+    high: 13350
+    low: 13150
+    close: 13350
+  - date: '2023-04-18'
+    reference: 13350
+    ceiling: 14250
+    floor: 12450
+    open: 13450
+    high: 13500
+    low: 13300
+    close: 13500
+  - date: '2023-04-19'
+    reference: 13500
+    ceiling: 14400
+    floor: 12600
+    open: 13500
+    high: 13550
+    low: 13100
+    close: 13200
+  - date: '2023-04-20'
+    reference: 13200
+    ceiling: 14100
+    floor: 12300
+    open: 13200
+    high: 13350
+    low: 13100
+    close: 13150
+  - date: '2023-04-21'
+    reference: 13150
+    ceiling: 14050
+    floor: 12250
+    open: 13150
+    high: 13150
+    low: 12650
+    close: 12800
+  - date: '2023-04-24'
+    reference: 12800
+    ceiling: 13650
+    floor: 11950
+    open: 12800
+    high: 13000
+    low: 12750
+    close: 13000
+  - date: '2023-04-25'
+    reference: 13000
+    ceiling: 13900
+    floor: 12100
+    open: 13100
+    high: 13250
+    low: 12800
+    close: 12800
+  - date: '2023-04-26'
+    reference: 12800
+    ceiling: 13650
+    floor: 11950
+    open: 12750
+    high: 12850
+    low: 12600
+    close: 12800
+  - date: '2023-04-27'
+    reference: 12800
+    ceiling: 13650
+    floor: 11950
+    open: 12800
+    high: 13000
+    low: 12800
+    close: 12850
+  - date: '2023-04-28'
+    reference: 12850
+    ceiling: 13700
+    floor: 12000
+    open: 13150
+    high: 13200
+    low: 13050
+    close: 13100
+  - date: '2023-05-04'
+    reference: 13100
+    ceiling: 14000
+    floor: 12200
+    open: 13050
+    high: 13350
+    low: 13000
+    close: 13000
+  - date: '2023-05-05'
+    reference: 13000
+    ceiling: 13900
+    floor: 12100
+    open: 13000
+    high: 13150
+    low: 12950
+    close: 13050
+  - date: '2023-05-08'
+    reference: 13050
+    ceiling: 13950
+    floor: 12150
+    open: 13150
+    high: 13300
+    low: 13100
+    close: 13300
+  - date: '2023-05-09'
+    reference: 13300
+    ceiling: 14200
+    floor: 12400
+    open: 13300
+    high: 13400
+    low: 13250
+    close: 13350
+  - date: '2023-05-10'
+    reference: 13350
+    ceiling: 14250
+    floor: 12450
+    open: 13350
+    high: 13400
+    low: 13250
+    close: 13400
+  - date: '2023-05-11'
+    reference: 13400
+    ceiling: 14300
+    floor: 12500
+    open: 13450
+    high: 13550
+    low: 13300
+    close: 13300
+  - date: '2023-05-12'
+    reference: 13300
+    ceiling: 14200
+    floor: 12400
+    open: 13250
+    high: 13400
+    low: 13200
+    close: 13400
+  - date: '2023-05-15'
+    reference: 13400
+    ceiling: 14300
+    floor: 12500
+    open: 13450
+    high: 13450
+    low: 13250
+    close: 13300
+  - date: '2023-05-16'
+    reference: 13300
+    ceiling: 14200
+    floor: 12400
+    open: 13450
+    high: 13600
+    low: 13400
+    close: 13500
+  - date: '2023-05-17'
+    reference: 13500
+    ceiling: 14400
+    floor: 12600
+    open: 13500
+    high: 13600
+    low: 13300
+    close: 13300
+  - date: '2023-05-18'
+    reference: 13300
+    ceiling: 14200
+    floor: 12400
+    open: 13350
+    high: 13550
+    low: 13300
+    close: 13400
+  - date: '2023-05-19'
+    reference: 13400
+    ceiling: 14300
+    floor: 12500
+    open: 13400
+    high: 13800
+    low: 13400
+    close: 13500
+  - date: '2023-05-22'
+    reference: 13500
+    ceiling: 14400
+    floor: 12600
+    open: 13600
+    high: 13750
+    low: 13500
+    close: 13600
+  - date: '2023-05-23'
+    reference: 13600
+    ceiling: 14550
+    floor: 12650
+    open: 13700
+    high: 13900
+    low: 13650
+    close: 13650
+  - date: '2023-05-24'
+    reference: 13650
+    ceiling: 14600
+    floor: 12700
+    open: 13750
+    high: 13750
+    low: 13500
+    close: 13500
+  - date: '2023-05-25'
+    reference: 13500
+    ceiling: 14400
+    floor: 12600
+    open: 13500
+    high: 13650
+    low: 13450
+    close: 13450
+  - date: '2023-05-26'
+    reference: 13450
+    ceiling: 14350
+    floor: 12550
+    open: 13550
+    high: 13700
+    low: 13500
+    close: 13600
+  - date: '2023-05-29'
+    reference: 13600
+    ceiling: 14550
+    floor: 12650
+    open: 13600
+    high: 13800
+    low: 13550
+    close: 13600
+  - date: '2023-05-30'
+    reference: 13600
+    ceiling: 14550
+    floor: 12650
+    open: 13650
+    high: 13750
+    low: 13550
+    close: 13650
+  - date: '2023-05-31'
+    reference: 13650
+    ceiling: 14600
+    floor: 12700
+    open: 13650
+    high: 13850
+    low: 13550
+    close: 13650
+  - date: '2023-06-01'
+    reference: 13650
+    ceiling: 14600
+    floor: 12700
+    open: 13700
+    high: 13750
+    low: 13550
+    close: 13650
+  corporate_actions: []
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 10
+  - from_vnd: 10000
+    tick_vnd: 50
+  - from_vnd: 50000
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s4
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: Giá điện tăng thì doanh nghiệp ngành điện có thể thu nhiều hơn.
+- id: r2
+  text: Tôi chưa rõ POW bán điện cho ai và theo giá nào.
+- id: r3
+  text: Tin này ai cũng biết rồi, tôi không thấy lợi thế gì.
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm thông tin. Giá bán lẻ là giá EVN bán cho người dùng,
+      còn doanh nghiệp phát điện có thể bán theo giá khác.
+    question: Bạn cần biết điều gì về cách POW bán điện?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Bạn chưa thấy mối liên
+      hệ rõ giữa tin và doanh nghiệp.
+    question: Thông tin nào sẽ giúp bạn thấy rõ mối liên hệ đó?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua sau tin tăng giá điện. Tin về một ngành không
+      luôn tác động giống nhau tới mọi doanh nghiệp trong ngành.
+    question: Bạn đã kiểm tra tin này ảnh hưởng tới POW theo cách nào chưa?
+  by_reason:
+    r2:
+      reflection: Bạn muốn biết doanh nghiệp bán điện cho ai và theo giá nào. Đây
+        là câu hỏi nối tin chính sách với doanh thu thật.
+      question: Bạn sẽ tìm câu trả lời ở đâu?
+reviewed: true

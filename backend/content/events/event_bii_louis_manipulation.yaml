@@ -1,0 +1,454 @@
+id: event_bii_louis_manipulation
+title: Chủ tịch Louis Holdings bị khởi tố về tội thao túng chứng khoán
+level: advanced
+topics:
+- topic_event_vs_price
+company:
+  name: Công ty Cổ phần Louis Land
+  ticker: BII
+  exchange: HNX
+decision_date: '2022-04-20'
+context:
+- text: Ngày 20/4/2022, Bộ Công an cho biết đã khởi tố vụ án thao túng thị trường
+    chứng khoán xảy ra tại Công ty CP Chứng khoán Trí Việt và Công ty CP Louis Holdings.
+  sources:
+  - s1
+- text: Kết quả điều tra ban đầu cho thấy nhóm bị can đã dùng nhiều tài khoản để thao
+    túng giá cổ phiếu mã TGG, mã BII của Louis Land và các mã khác.
+  sources:
+  - s2
+- text: Cơ quan điều tra khởi tố và bắt tạm giam Chủ tịch Louis Holdings Đỗ Thành
+    Nhân.
+  sources:
+  - s3
+outcome:
+- text: Tháng 12/2022, cơ quan điều tra xác định nhóm bị can thu lợi bất chính 154,7
+    tỷ đồng từ việc thổi giá BII và TGG.
+  sources:
+  - s6
+- text: Ngày 12/5/2023, tòa án tuyên ông Đỗ Thành Nhân 5 năm 6 tháng tù về tội thao
+    túng thị trường chứng khoán.
+  sources:
+  - s7
+sources:
+- id: s1
+  url: https://tuoitre.vn/bat-chu-tich-louis-holdings-do-thanh-nhan-vi-thao-tung-thi-truong-chung-khoan-20220420155155267.htm
+  publisher: Tuổi Trẻ
+  kind: press
+  published_at: '2022-04-20'
+  excerpt: Cơ quan cảnh sát điều tra đã ra quyết định khởi tố vụ án "thao túng thị
+    trường chứng khoán" xảy ra tại Công ty cổ phần chứng khoán Trí Việt, Công ty cổ
+    phần Louis Holdings.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s2
+  url: https://tuoitre.vn/bat-chu-tich-louis-holdings-do-thanh-nhan-vi-thao-tung-thi-truong-chung-khoan-20220420155155267.htm
+  publisher: Tuổi Trẻ
+  kind: press
+  published_at: '2022-04-20'
+  excerpt: để thao túng giá cổ phiếu của Công ty cổ phần Louis Capital (mã TGG), Công
+    ty cổ phần Louis Land (mã BII) và các mã chứng khoán khác trái quy định pháp luật
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s3
+  url: https://tuoitre.vn/bat-chu-tich-louis-holdings-do-thanh-nhan-vi-thao-tung-thi-truong-chung-khoan-20220420155155267.htm
+  publisher: Tuổi Trẻ
+  kind: press
+  published_at: '2022-04-20'
+  excerpt: Cơ quan điều tra ra quyết định khởi tố bị can, thực hiện lệnh bắt tạm giam
+    đối với ông Đỗ Thành Nhân, chủ tịch Louis Holdings.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s4
+  url: https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_hnx_1690121531.pdf
+  publisher: Hướng dẫn giao dịch tại HNX của Chứng khoán VNCS
+  kind: press
+  published_at: null
+  published_at_note: Tài liệu hướng dẫn quy định giao dịch của HNX, đăng năm 2023
+  excerpt: 'Giao dịch khớp lệnh cổ phiếu: 100 đồng'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s5
+  url: https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_hnx_1690121531.pdf
+  publisher: Hướng dẫn giao dịch tại HNX của Chứng khoán VNCS
+  kind: press
+  published_at: null
+  published_at_note: Tài liệu hướng dẫn quy định giao dịch của HNX, đăng năm 2023
+  excerpt: 'Đối với lô chẵn: 100 cổ phiếu/chứng chỉ quỹ ETF/ trái phiếu'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s6
+  url: https://voh.com.vn/xa-hoi/chu-tich-louis-holdings-thoi-gia-co-phieu-gap-hang-chuc-lan-thu-loi-bat-chinh-hon-154-ti-dong-460523.html
+  publisher: VOH
+  kind: press
+  published_at: '2022-12-16'
+  excerpt: Kết quả điều tra xác định tổng số tiền nhóm ông Đỗ Thành Nhân thu lợi bất
+    chính từ hành vi thao túng chứng khoán, “thổi giá” hai mã cổ phiếu trên là 154,7
+    tỉ đồng.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s7
+  url: https://www.rfa.org/vietnamese/news/vietnamnews/former-louis-holdings-company-do-thanh-nhan-gets-five-years-and-six-months-sentence-05122023082943.html
+  publisher: RFA Tiếng Việt
+  kind: press
+  published_at: '2023-05-12'
+  excerpt: bị Tòa Hà Nội vào ngày 12/5 tuyên năm năm sáu tháng tù về tội “Thao túng
+    chứng khoán”
+  retrieved_at: '2026-12-03T00:00:00Z'
+prices:
+  source: HNX – Daily trading statistics
+  source_url: https://www.hnx.vn/vi-vn/co-phieu-etfs/du-lieu-thi-truong-ny.html
+  retrieved_at: '2026-12-02T20:45:42.026299Z'
+  window:
+    before: 10
+    after: 20
+  sessions:
+  - date: '2022-04-05'
+    reference: 12900
+    ceiling: 14100
+    floor: 11700
+    open: 12900
+    high: 12900
+    low: 12500
+    close: 12500
+  - date: '2022-04-06'
+    reference: 12500
+    ceiling: 13700
+    floor: 11300
+    open: 12500
+    high: 12500
+    low: 11500
+    close: 11900
+  - date: '2022-04-07'
+    reference: 11900
+    ceiling: 13000
+    floor: 10800
+    open: 11900
+    high: 12000
+    low: 11300
+    close: 11500
+  - date: '2022-04-08'
+    reference: 11500
+    ceiling: 12600
+    floor: 10400
+    open: 11400
+    high: 11700
+    low: 11100
+    close: 11200
+  - date: '2022-04-12'
+    reference: 11200
+    ceiling: 12300
+    floor: 10100
+    open: 11100
+    high: 11500
+    low: 10100
+    close: 10100
+  - date: '2022-04-13'
+    reference: 10100
+    ceiling: 11100
+    floor: 9100
+    open: 10000
+    high: 10800
+    low: 9200
+    close: 10600
+  - date: '2022-04-14'
+    reference: 10600
+    ceiling: 11600
+    floor: 9600
+    open: 10600
+    high: 11200
+    low: 10600
+    close: 10800
+  - date: '2022-04-15'
+    reference: 10800
+    ceiling: 11800
+    floor: 9800
+    open: 10900
+    high: 10900
+    low: 10000
+    close: 10200
+  - date: '2022-04-18'
+    reference: 10200
+    ceiling: 11200
+    floor: 9200
+    open: 10200
+    high: 10300
+    low: 9200
+    close: 9200
+  - date: '2022-04-19'
+    reference: 9200
+    ceiling: 10100
+    floor: 8300
+    open: 9200
+    high: 9200
+    low: 8300
+    close: 8300
+  - date: '2022-04-20'
+    reference: 8300
+    ceiling: 9100
+    floor: 7500
+    open: 8200
+    high: 8200
+    low: 7500
+    close: 7500
+  - date: '2022-04-21'
+    reference: 7500
+    ceiling: 8200
+    floor: 6800
+    open: 6800
+    high: 6800
+    low: 6800
+    close: 6800
+  - date: '2022-04-22'
+    reference: 6800
+    ceiling: 7400
+    floor: 6200
+    open: 6200
+    high: 6200
+    low: 6200
+    close: 6200
+  - date: '2022-04-25'
+    reference: 6200
+    ceiling: 6800
+    floor: 5600
+    open: 5600
+    high: 6200
+    low: 5600
+    close: 5600
+  - date: '2022-04-26'
+    reference: 5600
+    ceiling: 6100
+    floor: 5100
+    open: 6100
+    high: 6100
+    low: 5100
+    close: 5900
+  - date: '2022-04-27'
+    reference: 5900
+    ceiling: 6400
+    floor: 5400
+    open: 6100
+    high: 6400
+    low: 5700
+    close: 6400
+  - date: '2022-04-28'
+    reference: 6400
+    ceiling: 7000
+    floor: 5800
+    open: 6500
+    high: 7000
+    low: 6400
+    close: 7000
+  - date: '2022-04-29'
+    reference: 7000
+    ceiling: 7700
+    floor: 6300
+    open: 7000
+    high: 7700
+    low: 7000
+    close: 7700
+  - date: '2022-05-04'
+    reference: 7700
+    ceiling: 8400
+    floor: 7000
+    open: 7900
+    high: 8300
+    low: 7000
+    close: 7000
+  - date: '2022-05-05'
+    reference: 7000
+    ceiling: 7700
+    floor: 6300
+    open: 7000
+    high: 7300
+    low: 6600
+    close: 7000
+  - date: '2022-05-06'
+    reference: 7000
+    ceiling: 7700
+    floor: 6300
+    open: 7000
+    high: 7000
+    low: 6300
+    close: 6500
+  - date: '2022-05-09'
+    reference: 6500
+    ceiling: 7100
+    floor: 5900
+    open: 6500
+    high: 6800
+    low: 5900
+    close: 5900
+  - date: '2022-05-10'
+    reference: 5900
+    ceiling: 6400
+    floor: 5400
+    open: 5900
+    high: 6400
+    low: 5500
+    close: 6400
+  - date: '2022-05-11'
+    reference: 6400
+    ceiling: 7000
+    floor: 5800
+    open: 6600
+    high: 7000
+    low: 6500
+    close: 6800
+  - date: '2022-05-12'
+    reference: 6800
+    ceiling: 7400
+    floor: 6200
+    open: 6800
+    high: 6900
+    low: 6200
+    close: 6200
+  - date: '2022-05-13'
+    reference: 6200
+    ceiling: 6800
+    floor: 5600
+    open: 6200
+    high: 6400
+    low: 5600
+    close: 5900
+  - date: '2022-05-16'
+    reference: 5900
+    ceiling: 6400
+    floor: 5400
+    open: 5900
+    high: 6400
+    low: 5700
+    close: 6200
+  - date: '2022-05-17'
+    reference: 6200
+    ceiling: 6800
+    floor: 5600
+    open: 6200
+    high: 6700
+    low: 6000
+    close: 6500
+  - date: '2022-05-18'
+    reference: 6500
+    ceiling: 7100
+    floor: 5900
+    open: 6600
+    high: 6700
+    low: 6200
+    close: 6200
+  - date: '2022-05-19'
+    reference: 6200
+    ceiling: 6800
+    floor: 5600
+    open: 6200
+    high: 6300
+    low: 5800
+    close: 6200
+  - date: '2022-05-20'
+    reference: 6200
+    ceiling: 6800
+    floor: 5600
+    open: 6200
+    high: 6700
+    low: 6000
+    close: 6300
+  corporate_actions: []
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s4
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: Giá đã giảm nhiều, có thể sẽ hồi lại.
+- id: r2
+  text: Nếu giá từng bị thổi lên, giá hiện tại có thể vẫn chưa phản ánh giá trị thật.
+- id: r3
+  text: Tôi không biết doanh nghiệp này kinh doanh gì.
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm thông tin. Vụ án mới được khởi tố và kết quả điều
+      tra còn ở phía trước.
+    question: Bạn muốn biết thêm điều gì trước khi quyết định?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Khi giá từng bị thao
+      túng, các mức giá trong quá khứ khó dùng làm mốc so sánh.
+    question: Bạn sẽ dựa vào thông tin nào để đánh giá một doanh nghiệp như vậy?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua sau tin khởi tố. Khi nhiều người cùng muốn bán,
+      lệnh có thể khó khớp và giá có thể tiếp tục biến động mạnh.
+    question: Bạn đã cân nhắc trường hợp không bán được khi cần chưa?
+  by_reason:
+    r2:
+      reflection: Bạn đặt câu hỏi về việc giá đã từng phản ánh điều gì. Đây là cách
+        nhìn quan trọng khi có cáo buộc thao túng.
+      question: Bạn sẽ tìm số liệu nào về hoạt động kinh doanh thật của doanh nghiệp?
+    r3:
+      reflection: Bạn nhận ra mình chưa biết doanh nghiệp làm gì. Đây là thông tin
+        nền trước mọi quyết định.
+      question: Bạn sẽ tìm hiểu hoạt động kinh doanh của doanh nghiệp ở đâu?
+reviewed: true
+index:
+  name: HNX-Index
+  source_url: https://owa.hnx.vn/ftp/THONGKEGIAODICH/20220520/INDEX/20220520_ID_Index_statistics.pdf
+  closes:
+  - date: '2022-04-05'
+    close: 456.1
+  - date: '2022-04-06'
+    close: 446.83
+  - date: '2022-04-07'
+    close: 441.61
+  - date: '2022-04-08'
+    close: 432.02
+  - date: '2022-04-12'
+    close: 421.01
+  - date: '2022-04-13'
+    close: 427.45
+  - date: '2022-04-14'
+    close: 423.69
+  - date: '2022-04-15'
+    close: 416.71
+  - date: '2022-04-18'
+    close: 403.12
+  - date: '2022-04-19'
+    close: 392.69
+  - date: '2022-04-20'
+    close: 380.04
+  - date: '2022-04-21'
+    close: 366.61
+  - date: '2022-04-22'
+    close: 359.12
+  - date: '2022-04-25'
+    close: 337.51
+  - date: '2022-04-26'
+    close: 345.17
+  - date: '2022-04-27'
+    close: 357.09
+  - date: '2022-04-28'
+    close: 360.2
+  - date: '2022-04-29'
+    close: 365.83
+  - date: '2022-05-04'
+    close: 360.97
+  - date: '2022-05-05'
+    close: 358.75
+  - date: '2022-05-06'
+    close: 343.46
+  - date: '2022-05-09'
+    close: 323.39
+  - date: '2022-05-10'
+    close: 330.02
+  - date: '2022-05-11'
+    close: 333.04
+  - date: '2022-05-12'
+    close: 315.52
+  - date: '2022-05-13'
+    close: 302.39
+  - date: '2022-05-16'
+    close: 307.05
+  - date: '2022-05-17'
+    close: 315.44
+  - date: '2022-05-18'
+    close: 309.84
+  - date: '2022-05-19'
+    close: 308.02
+  - date: '2022-05-20'
+    close: 307.02
