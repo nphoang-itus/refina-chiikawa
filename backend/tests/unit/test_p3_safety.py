@@ -3,7 +3,9 @@ import hashlib
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import cast
 
+import httpx
 import pytest
 from app.config import Config, load_config
 from app.db import repos
@@ -11,6 +13,11 @@ from app.db.store import Database
 from app.errors import ApiError
 from app.idempotency import Body, Claim, Idempotency, Replay
 from app.main import DEFAULT_CONFIG_DIR
+from app.quotas import Quotas, client_subject
+from starlette.requests import Request
+from starlette.types import ASGIApp, Receive, Scope, Send
+from uvicorn._types import ASGI3Application
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 KEY = "0123456789abcdef"
 IDS = [hashlib.sha256(str(index).encode()).hexdigest() for index in range(10)]
@@ -125,3 +132,95 @@ async def test_stale_and_failed_idempotency_never_repeat(
     )
     assert await service.finish(retry, failure, now=later)
     assert await service.begin(IDS[0], "practice", retry.key, {}, now=later) == failure
+
+
+@pytest.mark.anyio
+async def test_usage_only_charges_stored_reviews_and_reserves_ip_slots(
+    db: Database, config: Config
+) -> None:
+    await seed_sessions(db)
+    quotas = Quotas(
+        db,
+        config.app.model_copy(
+            update={
+                "quotas": config.app.quotas.model_copy(
+                    update={"reviews_per_ip": 1, "reviews_per_session": 1}
+                ),
+            }
+        ),
+    )
+    slot = await quotas.acquire_review(IDS[0], IP_A)
+    with pytest.raises(ApiError, match="review_running"):
+        await quotas.acquire_review(IDS[0], IP_B)
+    with pytest.raises(ApiError, match="ip_quota"):
+        await quotas.acquire_review(IDS[1], IP_A)
+    async with db.read() as connection:
+        assert (
+            connection.execute("SELECT COUNT(*) FROM quota_charges").fetchone()[0] == 0
+        )
+    quotas.release_review(slot)
+    still_available = await quotas.acquire_review(IDS[1], IP_A)
+    async with db.transaction() as connection:
+        quotas.charge_stored_review(connection, still_available)
+    quotas.release_review(still_available)
+    with pytest.raises(ApiError, match="session_quota"):
+        await quotas.acquire_review(IDS[1], IP_B)
+    with pytest.raises(ApiError, match="ip_quota"):
+        await quotas.acquire_review(IDS[0], IP_A)
+
+
+@pytest.mark.anyio
+async def test_review_capacity_waits_then_reuses_slot(
+    db: Database, config: Config
+) -> None:
+    await seed_sessions(db)
+    quotas = Quotas(
+        db,
+        config.app.model_copy(
+            update={
+                "review": config.app.review.model_copy(
+                    update={"capacity_wait_s": 0.05}
+                ),
+            }
+        ),
+    )
+    running = [await quotas.acquire_review(session_id, IP_A) for session_id in IDS[:4]]
+    waiting = asyncio.create_task(quotas.acquire_review(IDS[4], IP_A))
+    await asyncio.sleep(0)
+    assert not waiting.done()
+    quotas.release_review(running.pop())
+    running.append(await waiting)
+    with pytest.raises(ApiError, match="busy") as timeout:
+        await quotas.acquire_review(IDS[5], IP_A)
+    assert timeout.value.reason == "capacity"
+    for slot in running:
+        quotas.release_review(slot)
+    quotas.release_review(await quotas.acquire_review(IDS[5], IP_A))
+
+
+@pytest.mark.anyio
+async def test_peers_are_salted_and_only_server_trusted_headers_take_effect() -> None:
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+        request = Request(scope, receive)
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send(
+            {
+                "type": "http.response.body",
+                "body": client_subject(request, b"test-salt").encode(),
+            }
+        )
+
+    proxy = ProxyHeadersMiddleware(
+        cast(ASGI3Application, app), trusted_hosts=["192.0.2.1"]
+    )
+    for trusted, peer in ((True, "192.0.2.1"), (False, "192.0.2.2")):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(
+                app=cast(ASGIApp, proxy), client=(peer, 1234)
+            ),
+            base_url="http://test",
+        ) as client:
+            first = await client.get("/", headers={"X-Forwarded-For": "203.0.113.1"})
+            second = await client.get("/", headers={"X-Forwarded-For": "203.0.113.2"})
+        assert (first.text != second.text) == trusted
+        assert peer not in first.text and len(first.text) == 64

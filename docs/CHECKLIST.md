@@ -91,7 +91,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 - [x] **P3.1 Idempotency.** Key validation, per (session, endpoint, path id), request digest, `pending`/`done`/`failed`, conflict, interrupted after limit.
 - [ ] **P3.2 Usage reservation.** `budget.reserve()` / `settle()` in call units; uncertain outcomes kept as spent; daily cap per provider; search calls per day.
-- [ ] **P3.3 Quotas.** Session reviews, session reflections, IP reviews (salted hash, trusted proxy only), one running review per session; charges only on stored reports.
+- [x] **P3.3 Quotas.** Session reviews, session reflections, IP reviews (salted hash, trusted proxy only), one running review per session; charges only on stored reports.
 - [ ] **P3.4 Kill switch.** `meta` flag, read before every external call; `python -m app.ops kill-switch on|off|status` and `usage`.
 - [ ] **P3.5 Recommendation filter.** Phrase groups and allowed phrases from `filter.yaml`; word boundaries; diacritic-stripped matching for multi-word phrases only; positive and negative test lists.
 - [ ] **P3.6 Provider eligibility.** Adapter refuses tasks for any provider with `trains_on_input: true`; no fallback provider.

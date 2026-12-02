@@ -19,6 +19,7 @@ from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
 from .idempotency import Idempotency
 from .middleware import REQUEST_LOG, RequestMiddleware
+from .quotas import Quotas
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
 
@@ -32,6 +33,7 @@ class AppState(TypedDict):
     db: Database
     allowed_origins: frozenset[str]
     idempotency: Idempotency
+    quotas: Quotas
 
 
 class BuiltAssets(StaticFiles):
@@ -69,6 +71,7 @@ def create_app(
             code = getattr(error, "sqlite_errorname", "SQLITE_ERROR")
             raise RuntimeError(f"Cannot initialize SQLite ({code})") from None
 
+        quotas = Quotas(db, config.app, app_settings)
         handler = logging.StreamHandler(sys.stdout)
         access_log = logging.getLogger("uvicorn.access")
         access_disabled = access_log.disabled
@@ -84,6 +87,7 @@ def create_app(
                 "db": db,
                 "allowed_origins": frozenset(origins),
                 "idempotency": Idempotency(db, config.app),
+                "quotas": quotas,
             }
         finally:
             REQUEST_LOG.removeHandler(handler)
