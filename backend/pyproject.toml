@@ -9,6 +9,7 @@ dependencies = [
     "lxml",
     "pydantic",
     "pydantic-settings",
+    "pyjwt[crypto]",
     "pypdfium2",
     "pyyaml",
     "trafilatura",

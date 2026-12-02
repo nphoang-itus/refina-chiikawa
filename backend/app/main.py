@@ -13,7 +13,8 @@ from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from .api import health, practice, reviews, scenarios, session_api
+from .accounts import Google
+from .api import auth, health, me, practice, reviews, scenarios, session_api
 from .budget import Budget
 from .config import Config, load_config
 from .db.store import Database
@@ -54,6 +55,7 @@ class AppState(TypedDict):
     prompts: dict[str, Prompt]
     tavily: Tavily
     reviews: RunRegistry
+    google: Google
 
 
 class BuiltAssets(StaticFiles):
@@ -74,6 +76,7 @@ def create_app(
     review_model: LanguageModel | None = None,
     review_search: SearchClient | None = None,
     review_fetcher: FetchClient | None = None,
+    google: Google | None = None,
 ) -> FastAPI:
     """``bedrock_client`` replaces the SDK client (tests use a fake runtime)."""
 
@@ -100,6 +103,7 @@ def create_app(
                 app_settings.db_path,
                 config.app.retention,
                 config.app.quotas.window_hours,
+                inactive_account_days=config.app.accounts.inactive_account_days,
             )
         except sqlite3.Error as error:
             code = getattr(error, "sqlite_errorname", "SQLITE_ERROR")
@@ -169,6 +173,9 @@ def create_app(
                 "llm": model,
                 "tavily": tavily,
                 "reviews": registry,
+                "google": google
+                if google is not None
+                else Google(app_settings, config.app),
             }
         finally:
             if registry is not None:
@@ -198,6 +205,8 @@ def create_app(
     app.include_router(scenarios.router)
     app.include_router(session_api.router)
     app.include_router(reviews.router)
+    app.include_router(auth.router)
+    app.include_router(me.router)
 
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     @app.api_route("/index.html", methods=["GET", "HEAD"], include_in_schema=False)

@@ -6,7 +6,7 @@ import sys
 
 from .budget import Budget
 from .config import load_config
-from .db.store import Database
+from .db.store import Database, delete_account_rows
 from .settings import BACKEND_DIR, load_settings
 
 
@@ -18,7 +18,14 @@ async def _run(command: str, action: str | None) -> None:
     )
     try:
         budget = Budget(db, config.providers)
-        if command == "usage":
+        if command == "accounts":
+            # F8: delete every account and its data when the demo ends.
+            async with db.transaction() as connection:
+                ids = [r["id"] for r in connection.execute("SELECT id FROM accounts")]
+                for account_id in ids:
+                    delete_account_rows(connection, account_id)
+            print(json.dumps({"deleted_accounts": len(ids)}))
+        elif command == "usage":
             print(json.dumps(await budget.usage_today()))
         else:
             if action in {"on", "off"}:
@@ -34,6 +41,8 @@ def main() -> int:
     kill_switch = commands.add_parser("kill-switch")
     kill_switch.add_argument("action", choices=["on", "off", "status"])
     commands.add_parser("usage")
+    accounts = commands.add_parser("accounts")
+    accounts.add_argument("action", choices=["purge"])
     arguments = parser.parse_args()
     try:
         asyncio.run(_run(arguments.command, getattr(arguments, "action", None)))

@@ -50,7 +50,7 @@ class RequestMiddleware:
             await send(message)
 
         try:
-            if request.method in {"POST", "DELETE"}:
+            if request.method in {"POST", "PUT", "DELETE"}:
                 origins = request.headers.getlist("origin")
                 allowed: frozenset[str] = request.state.allowed_origins
                 if len(origins) != 1 or origins[0] not in allowed:

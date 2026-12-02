@@ -247,12 +247,12 @@ Each row is checked on the public deployment from a fresh mobile session outside
 
 ## P13 — Accounts and progress (F8)
 
-- [ ] **P13.1 Schema.** `accounts`, `signin_states`, `completions`, `lessons`, `quiz_answers`, `sessions.account_id` (ARCHITECTURE §7) behind a `schema_version` step.
-- [ ] **P13.2 Google sign-in.** Start and callback with `state`, `nonce`, PKCE, token exchange, ID token checks, account key; mocked Google in tests.
-- [ ] **P13.3 Merge and session rotation.** Guest progress moved into the account; new cookie; old session deleted; signed-in lifetime.
-- [ ] **P13.4 Account API.** `GET /api/me`, `PUT /api/me/settings` (turning storage off deletes reasons), `GET /api/me/export`, `DELETE /api/me`, `POST /api/auth/sign-out`.
-- [ ] **P13.5 Retention.** Bounded cleanup of inactive accounts and old sign-in states; `python -m app.ops accounts purge`.
-- [ ] **P13.6 Limits.** Sign-in attempts per IP; reflection and lesson quotas per account when signed in (F6).
+- [x] **P13.1 Schema.** `accounts`, `signin_states`, `completions`, `lessons`, `quiz_answers`, `sessions.account_id` (ARCHITECTURE §7) behind a `schema_version` step.
+- [x] **P13.2 Google sign-in.** Start and callback with `state`, `nonce`, PKCE, token exchange, ID token checks, account key; mocked Google in tests.
+- [x] **P13.3 Merge and session rotation.** Guest progress moved into the account; new cookie; old session deleted; signed-in lifetime.
+- [x] **P13.4 Account API.** `GET /api/me`, `PUT /api/me/settings` (turning storage off deletes reasons), `GET /api/me/export`, `DELETE /api/me`, `POST /api/auth/sign-out`.
+- [x] **P13.5 Retention.** Bounded cleanup of inactive accounts and old sign-in states; `python -m app.ops accounts purge`.
+- [x] **P13.6 Limits.** Sign-in attempts per IP; reflection and lesson quotas per account when signed in (F6).
   Done when: F8 acceptance tests pass.
 
 ## P14 — Learning path, lessons and quiz (F9)

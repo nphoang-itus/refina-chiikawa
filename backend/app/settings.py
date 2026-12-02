@@ -49,7 +49,20 @@ class Settings(BaseSettings):
     aws_secret_access_key: SecretStr | None = None
     aws_region: str = "ap-southeast-1"
     tavily_api_key: SecretStr | None = None
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    account_key_secret: SecretStr | None = Field(
+        default=None, validation_alias="FM_ACCOUNT_KEY_SECRET"
+    )
     site_address: str | None = None
+
+    @property
+    def google_configured(self) -> bool:
+        return bool(
+            self.google_client_id
+            and self.google_client_secret
+            and self.account_key_secret
+        )
 
     @field_validator("public_origin")
     @classmethod
