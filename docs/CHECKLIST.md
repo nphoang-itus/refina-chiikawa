@@ -47,7 +47,7 @@ If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do n
 
 ## P0 — Repository and process
 
-- [ ] **P0.1 Repo skeleton.** Create the layout from ARCHITECTURE §3 (`backend/`, `frontend/`, `shared/`, `eval/`, `infra/`, `scripts/`) with empty packages.
+- [x] **P0.1 Repo skeleton.** Create the layout from ARCHITECTURE §3 (`backend/`, `frontend/`, `shared/`, `eval/`, `infra/`, `scripts/`) with empty packages.
   Done when: the tree matches ARCHITECTURE §3; `.gitignore` covers `.env`, `*.db`, `node_modules/`, `dist/`, `.venv/`.
 - [ ] **P0.2 Backend toolchain.** `backend/pyproject.toml` with Python 3.12, FastAPI, uvicorn, pydantic, pydantic-settings, PyYAML, httpx, boto3, trafilatura, lxml, pypdfium2, tzdata; dev: ruff, mypy, pytest, respx, pytest-socket. `uv.lock` committed.
   Done when: `uv sync` works on a clean machine; `pytest` runs an empty suite with network blocked.
