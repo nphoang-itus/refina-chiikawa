@@ -1,14 +1,14 @@
 # F9 – Learning path, lessons, quiz and mastery
 
-**SPEC:** §1, §3.2, §5, §7, §8 · **Depends on:** F2 (scenarios, practice), F8 (progress), F6 (quotas, filter) · **Used by:** F10
+**SPEC:** §1, §3.2, §5, §7, §8 · **Depends on:** F2 (scenarios, practice), F8 (progress), F6 (quotas, filter) · **Used by:** F10, F11
 
 ## Purpose
 
-Turn practice into a short learning path. After each scenario the user gets a lesson written for their own choice and reason, then a short quiz. Code grades the quiz, keeps a mastery level per topic and picks what comes next. The AI personalises the explanation; it never decides what is correct.
+Turn practice into a short learning path. After each scenario the user gets a lesson written for their own choice and reason, then a short quiz. Code grades the quiz, keeps a mastery level per topic, notices recent decision habits and picks what comes next, including how much of a real order the user handles (F10 “Order levels”) and new fictional practice for what is still being learned (F11). The AI personalises the explanation; it never decides what is correct.
 
 ## Topics
 
-Topics live in content files, one per topic (`content/topics/<id>.yaml`). A topic is an idea a beginner can learn from one scenario, for example “tin độc quyền không phải bằng chứng”, “sự kiện thật chưa quyết định giá”, “lợi nhuận cam kết”, “nguồn gốc so với báo chí”, “tỷ trọng tiền ảo”. Real events (F10) also teach how an order works, with topics such as “lô và bước giá”, “biên độ trần sàn”, “phí, thuế và ngày cổ phiếu về tài khoản”; their key points cite the event's `rules` source.
+Topics live in content files, one per topic (`content/topics/<id>.yaml`). A topic is an idea a beginner can learn from one scenario, for example “tin độc quyền không phải bằng chứng”, “sự kiện thật chưa quyết định giá”, “lợi nhuận cam kết”, “nguồn gốc so với báo chí”, “tỷ trọng tiền ảo”. Real events (F10) also teach how an order works, with the topics `topic_lot_and_tick` (“lô và bước giá”), `topic_price_band` (“biên độ trần sàn”) and `topic_fees_tax_settlement` (“phí, thuế và ngày cổ phiếu về tài khoản”); their key points cite the event's `rules` source, and their mastery sets the order level (F10).
 
 ```yaml
 id: topic_exclusive_tip
@@ -28,6 +28,9 @@ questions:             # authored bank, at least 4 per topic
       - { id: a, text: "...", correct: false, explanation: "..." }
       - { id: b, text: "...", correct: true,  explanation: "..." }
       - { id: c, text: "...", correct: false, explanation: "..." }
+check:                 # order topics only: one question for the concept card (F10), same shape, not in the bank
+  text: "...?"
+  options: [...]
 ```
 
 Content checks (unit test): every scenario's `topic` exists; every topic has 3–6 key points and at least 4 questions *(config)*; each question has 3–4 options and exactly one correct option; every question ends with “?”; key points, lessons, questions and explanations pass the recommendation filter (F6).
@@ -37,29 +40,45 @@ Content checks (unit test): every scenario's `topic` exists; every topic has 3�
 | Part | Content |
 | --- | --- |
 | Beginner lessons | About ten authored fictional scenarios in a fixed order (F2), each with one main topic. Scenarios A and B are the first two |
-| Real events | The reviewed library from F10, each event tagged with one or more topics and a level (`basic`, `advanced`) |
+| Real events | The reviewed library from F10, each event tagged with one or more topics, a level (`basic`, `advanced`) and optionally the habits it speaks to |
+| Generated practice | Fictional scenarios written by the AI for a topic in `learning` (F11), offered once the beginner lessons are done |
 
-Nothing is locked. The path screen (`#/path`) lists the beginner lessons with their state (`path.state_new`, `path.state_done`), then the real events under `path.events_title` with the note `path.events_note` (“Dành cho bạn đã học xong các bài cơ bản”). One item is marked as the suggestion.
+Nothing is locked. The path screen (`#/path`) lists the beginner lessons with their state (`path.state_new`, `path.state_done`), then the real events under `path.events_title` with the note `path.events_note` (“Dành cho bạn đã học xong các bài cơ bản”), then the generated scenarios already practised and `path.generate` (F11). It also shows the current order level (`path.order_level_*`, F10) and the active habits (below). One item is marked as the suggestion.
 
 **Suggestion (code, in order):**
 
 1. The first beginner lesson not yet done.
-2. Otherwise a real event not yet done whose topics include the most topics in `learning`; ties by `basic` before `advanced`, then library order.
-3. Otherwise a review of the topic in `learning` with the oldest last answer.
+2. Otherwise a real event not yet done, among the `basic` events while the order level is below `full` and among all events after: first one tagged with an active habit, then the one whose topics include the most topics in `learning`; ties by `basic` before `advanced`, then library order.
+3. Otherwise a generated scenario (F11) for the topic in `learning` with the oldest last answer; without AI consent or when AI is unavailable, a review of that topic.
 4. Otherwise the first real event not yet done; when everything is done, no suggestion and `path.all_done`.
+
+## Habits
+
+A habit is a pattern in the user's own recent decisions, computed by code from completions (F8) when read; it is not stored and never comes from the LLM. Rules *(config)*, each over the user's last 5 completions:
+
+| Habit | Active when |
+| --- | --- |
+| `buy_after_rise` | At least 2 buys on real events whose decision-session close was at least 3 % above the previous close |
+| `buy_after_fall` | At least 2 buys on real events whose decision-session close was at least 3 % below the previous close |
+| `large_share` | At least 2 of the last 3 allocations (fictional allocation, or event buy value) were at least 50 % of the virtual budget |
+
+The path shows each active habit with fixed copy (`habit.<id>`) that describes the decisions only, for example “Trong 5 lần gần đây, bạn mua 2 lần ngay sau phiên giá tăng mạnh.”, and with `habit.note` (“Đây là mô tả các lựa chọn gần đây của bạn, không phải nhận xét về bạn.”). No habit is a label of the person, a score or a judgement that the choice was wrong.
+
+Each habit has an authored note in `content/habits/<id>.yaml` (2–4 short points, checked by the recommendation filter) used by the lesson below, by the suggestion and by generated scenarios (F11). Events list the habits they speak to in an optional `habits` field (F10).
 
 ## Lesson
 
 After the consequences of a scenario (and the optional reflection), the user taps `lesson.open` (“Xem bài học”). The browser sends `POST /api/lessons`. If AI consent has not been given in this page session, the consent sheet (F1) opens first; declining gives the authored lesson.
 
-**LLM task `lesson`** (eligible provider only; timeout 20 s *(config)*; one retry on schema failure). Input: the topic title and key points, the scenario title and summary, the choice and allocation percentage, the reason text if any, and the user's mastery level for the topic. For a real event (F10) the input also has the event's context and outcome sentences, never anything else about the company.
+**LLM task `lesson`** (eligible provider only; timeout 20 s *(config)*; one retry on schema failure). Input: the topic title and key points, the scenario title and summary, the choice and allocation percentage, the reason text if any, the user's mastery level for the topic and the authored notes of the user's active habits. For a real event (F10) the input also has the event's context and outcome sentences, never anything else about the company.
 
 ```json
 {
   "sections": [
     { "heading": "...", "body": "...", "key_point_ids": ["k1", "k2"] }
   ],
-  "personal": { "span": "exact words from the reason", "text": "..." }
+  "personal": { "span": "exact words from the reason", "text": "..." },
+  "habit": { "habit_id": "buy_after_rise", "text": "..." }
 }
 ```
 
@@ -67,7 +86,7 @@ Code checks, in order; any failure gives the authored lesson with `fallback_reas
 
 1. 2–4 sections *(config)*; heading ≤ 80 and body ≤ 600 characters *(config)*.
 2. Every `key_point_ids` entry exists in the topic, every section cites at least one, and together the sections cite at least two different key points.
-3. `personal` is optional; when present, `span` is found in the reason by the shared span rule (features README) and `text` ≤ 300 characters. Without a reason, `personal` must be absent.
+3. `personal` is optional; when present, `span` is found in the reason by the shared span rule (features README) and `text` ≤ 300 characters. Without a reason, `personal` must be absent. `habit` is optional; when present, `habit_id` is one of the user's active habits and `text` ≤ 300 characters *(config)*. Without an active habit, `habit` must be absent.
 4. No field contains recommendation, price-target, approval or safety wording, or a person label (F6).
 5. No field names a company, ticker or person that is not in the scenario input (checked against the scenario's entity list and the ticker pattern).
 
@@ -109,7 +128,7 @@ The path screen shows the label per topic with `mastery.note` (SPEC §7). Master
 
 | Method | Path | Request | Response |
 | --- | --- | --- | --- |
-| GET | `/api/path` | – | Beginner lessons and real events with state, topic mastery, suggestion id |
+| GET | `/api/path` | – | Beginner lessons, real events and generated scenarios with state, topic mastery, `order_level` (F10), active `habits`, suggestion (id and kind) |
 | POST | `/api/lessons` | `scenario_id`, `choice`, `allocation_vnd`, `virtual_budget_vnd`, `reason` (as F2), `ai_consent`; `Idempotency-Key` | `lesson_id`, `sections`, `personal`, `lesson_mode`, `fallback_reason`, `questions` (id, text, options with id and text) |
 | GET | `/api/lessons` | – | Saved lessons: id, scenario id and title, time |
 | GET | `/api/lessons/{id}` | – | The saved lesson with its questions and any answers; `404` for another session or account |
@@ -135,5 +154,7 @@ The path screen shows the label per topic with `mastery.note` (SPEC §7). Master
 - [ ] Questions in the lesson response carry no correct flags or explanations.
 - [ ] Grading follows the authored correct option; answering the same question twice returns `409 already_answered`.
 - [ ] Mastery levels follow the table for answer sequences such as (✗), (✓ ✗), (✓ ✓), (✓ ✗ ✓), (✓ ✓ ✗ ✗).
-- [ ] Suggestion order follows the four rules for fixed progress fixtures.
+- [ ] Suggestion order follows the four rules for fixed progress fixtures, including the habit tag, the `basic`-only events below the `full` order level and the review fallback without AI.
+- [ ] Habits follow the table for fixed completion fixtures; none is active with fewer completions than a rule needs.
+- [ ] Mocked `lesson` output with a `habit` that is not active, or with a `habit` when none is active → authored lesson with `invalid_output`.
 - [ ] A saved lesson reopened later shows the same text.

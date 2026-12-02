@@ -25,6 +25,7 @@ Nothing in either flow requires signing in. The sign-in entry sits in the app ba
 | Reasons | **No** | Only with storage consent | Preset id or custom text; deleted at once when consent is withdrawn |
 | Lessons | Yes | Yes | Generated or authored lesson shown to the user (F9) |
 | Quiz answers and mastery | Yes | Yes | Question id, chosen option, correct or not, time; mastery per topic (F9) |
+| Generated scenarios | Yes | Yes | The fictional scenario written for the user, its topic and habit, time (F11); habits themselves are computed, not stored (F9) |
 | Pasted check text | No | No | Unchanged: never stored (SPEC §5) |
 
 ## Google sign-in

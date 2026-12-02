@@ -79,6 +79,7 @@ backend/
       path.py            GET /api/path
       lessons.py         POST /api/lessons, GET /api/lessons, GET /api/lessons/{id}, POST /api/quiz-answers
       events.py          GET /api/events, GET /api/events/{id}
+      generated.py       POST /api/generated-scenarios, GET /api/generated-scenarios/{id}
     db/
       schema.sql         full schema, applied at startup if missing
       store.py           connection, lock, transactions, cleanup
@@ -93,7 +94,9 @@ backend/
       progress.py        completed scenarios, guest/account ownership, merge
       lesson.py          LLM task `lesson` + checks + authored fallback
       quiz.py            question choice and grading
-      mastery.py         mastery levels and the path suggestion
+      mastery.py         mastery levels, order level and the path suggestion
+      habits.py          decision habits computed from completions (F9)
+      generate.py        LLM task `scenario` + checks, names pool (F11)
     verification/
       pipeline.py        orchestration, deadline, limitations, coverage
       extract.py         LLM task `extract`
@@ -133,8 +136,10 @@ backend/
     scenarios/          about ten fictional lessons (scenario_a.yaml, scenario_b.yaml, …)
     topics/             topic key points, authored lessons, question banks (F9)
     events/             reviewed real events with sources and session prices (F10)
+    habits/             authored habit notes (F9)
+    fictional_names.yaml  invented company, group and person names for generated scenarios (F11)
   prompts/
-    extract.v1.md, evidence.v1.md, explain.v1.md, reflect.v1.md, lesson.v1.md
+    extract.v1.md, evidence.v1.md, explain.v1.md, reflect.v1.md, lesson.v1.md, scenario.v1.md
   tests/
     unit/, api/, fixtures/ (HTML pages, text PDFs, scanned and legacy-font PDFs, LLM outputs)
 frontend/
@@ -184,6 +189,8 @@ README.md, AGENTS.md
 ### 4.3 Lesson
 
 `POST /api/lessons` → validate as practice → record the scenario as done → if consent: kill switch, lesson quota (per account when signed in), reservation → `lesson` (timeout 20 s) → key-point, span, entity and filter checks → store the lesson and its chosen questions → response, or the authored lesson (F9 table). `POST /api/quiz-answers` grades against the authored bank and recomputes the topic's mastery in the same transaction.
+
+`POST /api/generated-scenarios` → consent → kill switch, scenario quota (per account when signed in), reservation → code picks topic, habit and names → `scenario` (timeout 30 s, one retry on schema failure) → shape, author, key-point, name, contact and filter checks → code sets returns and label → store in `generated_scenarios` → `201`, or `503 generation_unavailable` with the topic for the authored review (F11).
 
 ### 4.4 Sign-in
 
@@ -303,17 +310,34 @@ review:
   max_sentence_ids: 3
   excerpt_max_chars: 400
   search_press_context: false
-timeouts_s: { extract: 20, evidence: 30, explain: 15, reflect: 15, lesson: 20, search: 10, fetch_connect: 5, fetch_total: 15, google: 10 }
+timeouts_s: { extract: 20, evidence: 30, explain: 15, reflect: 15, lesson: 20, scenario: 30, search: 10, fetch_connect: 5, fetch_total: 15, google: 10 }
 html: { max_bytes: 5242880 }
 search_text: { min_body_chars: 200 }
 pdf: { max_pages: 20, max_bytes: 10485760, min_valid_char_ratio: 0.95 }
-quotas: { window_hours: 24, reviews_per_session: 10, reflections_per_session: 20, lessons_per_subject: 20, reviews_per_ip: 60, concurrent_reviews: 4, running_reviews_per_session: 1, signins_per_ip_per_hour: 20 }
+quotas: { window_hours: 24, reviews_per_session: 10, reflections_per_session: 20, lessons_per_subject: 20, scenarios_per_subject: 10, reviews_per_ip: 60, concurrent_reviews: 4, running_reviews_per_session: 1, signins_per_ip_per_hour: 20 }
 learning:
   quiz_questions: 3
   min_questions_per_topic: 4
   mastery_window: 3
   mastery_correct_needed: 2
-  lesson: { min_sections: 2, max_sections: 4, heading_max_chars: 80, body_max_chars: 600, personal_max_chars: 300 }
+  lesson: { min_sections: 2, max_sections: 4, heading_max_chars: 80, body_max_chars: 600, personal_max_chars: 300, habit_max_chars: 300 }
+  order_levels:                # F10: topics that must be understood for each level
+    limit: [topic_lot_and_tick, topic_price_band]
+    full: [topic_lot_and_tick, topic_price_band, topic_fees_tax_settlement]
+  habits:                      # F9: over the last completions
+    window: 5
+    price_move_pct: 3
+    min_buys: 2
+    large_share: { last: 3, min_count: 2, min_share: 0.5 }
+  scenario:                    # F11 output limits
+    title_max_chars: 80
+    setup_items: [2, 4]
+    evidence_items: [0, 2]
+    item_max_chars: 400
+    reason_max_chars: 120
+    reflection_max_chars: 300
+    question_max_chars: 160
+    returns: { favourable: 0.10, adverse: -0.20 }
 accounts:
   signed_in_session_days: 30
   inactive_account_days: 90
@@ -342,6 +366,7 @@ llm:
     explain:  { max_input_tokens: 32000, max_output_tokens: 800,  reasoning: off }
     reflect:  { max_input_tokens: 16000, max_output_tokens: 400,  reasoning: off }
     lesson:   { max_input_tokens: 16000, max_output_tokens: 1500, reasoning: off }
+    scenario: { max_input_tokens: 8000,  max_output_tokens: 2500, reasoning: off }
 search:
   provider: tavily
   depth: basic
@@ -380,6 +405,11 @@ CREATE TABLE lessons (
   lesson_json TEXT NOT NULL,           -- sections and personal note as shown
   question_ids TEXT NOT NULL,          -- JSON list
   created_at TEXT NOT NULL);
+CREATE TABLE generated_scenarios (    -- F11; owned like other progress
+  id TEXT PRIMARY KEY, session_id TEXT, account_id TEXT,
+  topic_id TEXT NOT NULL, habit_id TEXT,
+  scenario_json TEXT NOT NULL,         -- the checked scenario as shown, with code-set returns
+  created_at TEXT NOT NULL);
 CREATE TABLE quiz_answers (
   lesson_id TEXT NOT NULL, question_id TEXT NOT NULL, topic_id TEXT NOT NULL,
   option_id TEXT NOT NULL, correct INTEGER NOT NULL, created_at TEXT NOT NULL,
@@ -408,7 +438,7 @@ CREATE TABLE usage (
   created_at TEXT NOT NULL);
 CREATE INDEX usage_provider_day ON usage (provider, day);
 CREATE TABLE quota_charges (
-  id INTEGER PRIMARY KEY, kind TEXT NOT NULL,   -- review_session | review_ip | reflection | lesson | signin_ip
+  id INTEGER PRIMARY KEY, kind TEXT NOT NULL,   -- review_session | review_ip | reflection | lesson | scenario | signin_ip
   subject TEXT NOT NULL,               -- session id, account id or salted IP hash
   created_at TEXT NOT NULL);
 CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
@@ -418,8 +448,8 @@ CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 - The kill switch is `meta` key `kill_switch` (`on`/`off`), read before every external call and changed by `python -m app.ops kill-switch on|off` (a second process; WAL and `busy_timeout` make this safe).
 - Quotas count `quota_charges` rows inside the rolling window. Reset deletes session rows but keeps `quota_charges` (F1).
 - No pasted text or raw IP is stored. Reason text is stored only in `completions` of an account with `store_reasons` on, and is cleared when it is turned off (SPEC §5, F8). Reports may hold short input spans.
-- Mastery is computed from `quiz_answers` when read; it is not stored separately.
-- Deleting an account deletes its `sessions`, `completions`, `lessons` and `quiz_answers` rows in one transaction.
+- Mastery, the order level and habits are computed from `quiz_answers` and `completions` when read; they are not stored separately.
+- Deleting an account deletes its `sessions`, `completions`, `lessons`, `generated_scenarios` and `quiz_answers` rows in one transaction.
 - Schema changes are new `ALTER`/`CREATE` statements guarded by `schema_version`; there is no migration tool.
 
 ## 8. Frontend
@@ -495,7 +525,7 @@ Cost guard outside the app: an AWS Budgets alert on the account for Bedrock and 
 | Advice or safety wording | Recommendation filter on all generated text; fixed labels from copy |
 | Sign-in attacks | `state`, `nonce`, PKCE, ID token checks, session rotation on sign-in, IP rate limit |
 | Personal data | No profile data stored; reasons only with consent; export and deletion; retention limits (F8) |
-| Wrong facts about real companies | Event text reviewed by the owner, every sentence cited with an exact excerpt, no runtime generation of company facts; lessons may not name other companies (F9, F10) |
+| Wrong facts about real companies | Event text reviewed by the owner, every sentence cited with an exact excerpt, no runtime generation of company facts; lessons may not name other companies (F9, F10); generated scenarios use only code-chosen invented names and are rejected on any ticker-like code or real issuer name (F11) |
 
 ## 13. Feasibility record
 

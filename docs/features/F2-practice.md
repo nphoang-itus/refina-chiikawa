@@ -8,7 +8,7 @@ Let a beginner make a decision with virtual money in an authored fictional situa
 
 ## Scenario content
 
-About ten scenarios live in content files, one per scenario, in path order. Every company, group, person and ticker in them is invented and labelled.
+About ten scenarios live in content files, one per scenario, in path order. Every company, group, person and ticker in them is invented and labelled. Scenarios written by the AI for a topic still being learned follow the same shape and practice rules (F11).
 
 ```yaml
 id: scenario_a

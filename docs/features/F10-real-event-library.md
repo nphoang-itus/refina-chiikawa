@@ -15,6 +15,7 @@ id: event_xxx
 title: "..."                     # neutral, no judgement of the company
 level: basic                     # basic | advanced
 topics: [topic_event_vs_price]   # F9 topic ids
+habits: [buy_after_rise]         # optional: F9 habits this event speaks to
 company: { name: "...", ticker: "XXX", exchange: HOSE }   # HOSE | HNX | UPCOM
 decision_date: "YYYY-MM-DD"      # the user decides after the close of this session
 context:                         # what was public on or before decision_date
@@ -105,6 +106,18 @@ The decision is an order for the first session after `decision_date` (called D+1
 | LO price | Within D+1's `floor`–`ceiling` and on the tick for its price level |
 | Cash check | shares × (LO price, or D+1 `ceiling` for ATO) + buy fee ≤ budget; otherwise `422 insufficient_cash` |
 
+**Order levels.** A beginner should not meet lots, ticks, bands, settlement and fees all at once. The order form has three levels; code sets the user's level from mastery (F9) and the user can always raise it on the screen with `event.order_more` (“Thêm tuỳ chọn lệnh”). Nothing is locked, and every level sends the same `order` to the API, so the rules below apply unchanged.
+
+| Level | Default when *(config)* | What the user sets | What the app sets |
+| --- | --- | --- | --- |
+| `simple` | Otherwise | An amount of virtual money | The most whole lots the amount covers at D+1's `ceiling` plus the buy fee, an `ATO` buy, and an `ATC` sell in the last session |
+| `limit` | `topic_lot_and_tick` and `topic_price_band` are `understood` | Shares, `LO` or `ATO`, the price | An `ATC` sell in the last session |
+| `full` | Also `topic_fees_tax_settlement` is `understood` | Shares, buy order, sell session and sell order | – |
+
+At `simple` the screen shows the computed shares and the cash they need before the user confirms; an amount below one lot shows `event.amount_too_small`. The result screen is the same at every level, and explains in fixed copy what the app chose for the user (`event.auto_buy`, `event.auto_sell`).
+
+**Concept introductions.** The first time a level shows a concept the user has not met (lots and ticks, the price band, settlement, fees and tax, a locked session in the result), a short card explains it before the order: two or three sentences of fixed copy (`concept.<id>.body`) and one check question from the topic file's `check` entry, answered in the browser and not counted toward mastery. A concept counts as met once its topic is no longer `new` (F9), so no browser storage is needed; in one page session a card is shown once. Each term on the order and result screens (`lô`, `bước giá`, `giá tham chiếu`, `trần`, `sàn`, `ATO`, `ATC`, `LO`, `T+2`) has a short explanation on hover or tap (`glossary.<term>`).
+
 **Buy fill on D+1.** ATO fills at `open`. LO at price P: P ≥ `open` → fills at `open`; `low` ≤ P < `open` → fills at P; P < `low` → not filled, the order expires and the cash is unchanged (`event.not_filled`).
 
 **Sell.** After a filled buy the user picks a sell session S from the buy session + `rules.settlement_sessions` to the last session, and an order type: `ATC` (fills at S's `close`) or `LO` at price P within S's band and tick (P ≤ `open` → fills at `open`; `open` < P ≤ `high` → fills at P; P > `high` → not filled). An unfilled sell, or no sell, is valued at the last session's close as an estimate (`event.mark_note`) with the sell fee and tax that a sale at that close would cost.
@@ -129,9 +142,9 @@ The index change over the same sessions is shown beside the result when `index` 
 
 1. **Header:** company name, ticker, exchange, `event.real_label` (“Sự kiện có thật”) and `event.note` (SPEC §7). The company is named before the decision.
 2. **Before:** the `context` sentences, each with its source chips (publisher, kind, date). A chip opens the excerpt and the link (`https:` only, `rel="noopener noreferrer"`). A line chart of the closes up to `decision_date`, with no axis labels that suggest targets.
-3. **Order:** budget, then `buy`, `wait` or `decline`. For `buy`: D+1's reference, ceiling, floor and tick shown before input; shares, order type and price; the cash needed including the fee. Invalid input shows why (lot, band, tick, cash), with no default that pushes buying.
+3. **Order:** budget, then `buy`, `wait` or `decline`. For `buy`, the fields of the user's order level (“Order levels”), with any concept card first: at `simple` an amount and the computed shares; from `limit` D+1's reference, ceiling, floor and tick shown before input, shares, order type and price; the cash needed including the fee. Invalid input shows why (lot, band, tick, cash), with no default that pushes buying.
 4. **Fill:** whether the buy filled, at what price and why, using D+1's open, high and low.
-5. **Sell:** the sessions the user can sell in, marked from the settlement session; sell order type and price; the fill and why.
+5. **Sell:** at `full`, the sessions the user can sell in, marked from the settlement session; sell order type and price; the fill and why. Below `full`, the automatic `ATC` sell in the last session and why.
 6. **Result:** the full chart with the buy, settlement and sell sessions marked, the money table above, the index change when present, then the `outcome` sentences with their sources and `event.historical` (SPEC §7). Wait and decline show zero exposure as F2 and still show what happened.
 7. **Reason, reflection, lesson and quiz** as F2 and F9.
 
@@ -163,3 +176,5 @@ Neither the screen nor any generated text says whether the decision was right, o
 - [ ] The before view never shows a session after the decision date or an `outcome` sentence.
 - [ ] No generated lesson for an event names a company or ticker other than the event's own and those in its cited sentences (F9 check 5).
 - [ ] Every chip link is `https:` and opens with `rel="noopener noreferrer"`.
+- [ ] The order level follows mastery for fixed fixtures; `event.order_more` raises it; at `simple` the computed shares are the most whole lots within the amount at the ceiling plus fee, and the request equals an `ATO` buy with an `ATC` sell in the last session (rows in `shared/maths_cases.json`).
+- [ ] A concept card appears before an order that shows its concept while the concept's topic is `new`, at most once per page session, and not after the topic has an answer.

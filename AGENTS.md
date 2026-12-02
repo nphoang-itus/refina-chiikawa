@@ -16,7 +16,7 @@ It never gives buy/sell advice, price targets or safety approvals, and never han
 | Order | Document | Owns |
 | --- | --- | --- |
 | 1 | [docs/SPEC-en.md](docs/SPEC-en.md) | Scope, behaviour, acceptance. Canonical. [docs/SPEC-vi.md](docs/SPEC-vi.md) is its Vietnamese translation |
-| 2 | [docs/features/](docs/features/README.md) F1–F10 | Detailed behaviour, API contracts, copy keys, acceptance tests per feature |
+| 2 | [docs/features/](docs/features/README.md) F1–F11 | Detailed behaviour, API contracts, copy keys, acceptance tests per feature |
 | 3 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Structure, technology, configuration, data model, deployment, feasibility record |
 | 4 | [docs/CHECKLIST.md](docs/CHECKLIST.md) | Work order: phases P0–P12 and task IDs |
 | 5 | This file | How to work |

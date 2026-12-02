@@ -6,7 +6,7 @@
 
 - Tasks have stable IDs (`P3.4`). Reference them in branch names, commits and PRs.
 - Tick a task only when its **Done when** holds and `scripts/check.sh` passes. A screen that exists but is not wired to the real API is not done (SPEC §10).
-- Each feature's own acceptance list (F1–F10) is the detailed test list; a task that implements a feature is done only when the matching acceptance items pass.
+- Each feature's own acceptance list (F1–F11) is the detailed test list; a task that implements a feature is done only when the matching acceptance items pass.
 - Keep secrets out of every commit, log, issue and chat. Anything that spends credit is opt-in and stays within the caps.
 - When a task changes a decision in a higher document, fix that document in the same change (SPEC-en and SPEC-vi together).
 
@@ -35,6 +35,9 @@ flowchart LR
     P13 --> P7
     P14 --> P7
     P15 --> P7
+    P14 --> P16[P16 Progressive practice]
+    P15 --> P16
+    P16 --> P7
     P7 --> P9
     P9 --> P10[P10 Evaluation]
     P10 --> P11[P11 Release acceptance]
@@ -46,8 +49,8 @@ Parallel tracks that do not block each other:
 | Track | Phases |
 | --- | --- |
 | Infrastructure and access | P1, then P9 |
-| Backend | P2 → P3 → P4, P5 → P6; P3 → P13; P4 + P13 → P14 → P15 |
-| Frontend | P7.1–P7.4 can start on mocked API responses; P7.5–P7.8 need the real endpoints; P7.14–P7.18 need P13–P15 endpoints or mocks of them |
+| Backend | P2 → P3 → P4, P5 → P6; P3 → P13; P4 + P13 → P14 → P15 → P16 |
+| Frontend | P7.1–P7.4 can start on mocked API responses; P7.5–P7.8 need the real endpoints; P7.14–P7.18 need P13–P15 endpoints or mocks of them; P7.22–P7.23 need P16 endpoints or mocks of them |
 | Content | P8 (scenarios, topics, events, copy, allowlist, filter phrases, prompts, held-out cases) |
 
 If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do not call the online-AI release ready until P11 passes.
@@ -155,7 +158,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
   Done when: F3, F4 and F5 acceptance tests pass with mocked providers and fixture documents.
 
-## P7 — Frontend (F1, F2, F3, F5, F8–F10, ARCHITECTURE §8)
+## P7 — Frontend (F1, F2, F3, F5, F8–F11, ARCHITECTURE §8)
 
 - [x] **P7.1 App shell.** Hash router (`#/`, `#/practice/<id>`, `#/check`, `#/report/<id>`), layout from 360 px, 44 px touch targets, disclaimer component.
 - [x] **P7.2 Copy.** `copy/vi.json` with every key from F1–F5; `t(key, params)`; Vitest fails on missing keys.
@@ -182,6 +185,9 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P7.20 Home page sections (F1).** Hero with purpose and the two equal actions, introduction (problem, solution, goal), guide with code-drawn illustrations, how the check works.
 - [x] **P7.21 Help and navigation (F1).** Help questions and answers at the bottom of home; app bar links to the flows, the guide and help; `#/guide` and `#/help`.
   Done when (P7.19–P7.21): the F1 home acceptance items hold at 1280 px and 360 px, `scripts/check.sh` passes, and screenshots of home and every flow exist at 1280 px.
+- [ ] **P7.22 Order levels on the event screen (F10).** `simple`, `limit` and `full` order forms from `order_level`, `event.order_more`, computed shares at `simple` with the browser maths rows, what the app set for the user on the result, concept cards with the check question, term explanations on hover or tap.
+- [ ] **P7.23 Habits and generated practice (F9, F11).** Path shows the order level, active habits with the habit note and `path.generate`; consent before generation; generated scenario on the practice screen with the generated label and fictional evidence label; unavailable state offering the authored review; habit section in the lesson.
+  Done when (P7.22–P7.23): the frontend items of F9, F10 and F11 pass against the local backend and the UI-DESIGN.md rules hold.
 
 ## P8 — Content and configuration
 
@@ -193,9 +199,12 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P8.7 Topics.** One file per topic for the ten beginner lessons: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
 - [ ] **P8.8 Beginner lessons C onwards.** Fictional scenarios after A and B up to about ten in total, one new topic each, with reasons and curated reflections; passes P4.7.
 - [x] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building. Approved list: `tools/events/candidates.yaml`.
-- [ ] **P8.12 Order topics.** Topic files for lots and ticks, price bands, and fees, tax and settlement (F9 content checks), with key points citing a rules source; tagged on events.
+- [ ] **P8.12 Order topics.** Topic files `topic_lot_and_tick`, `topic_price_band` and `topic_fees_tax_settlement` (F9 content checks) with key points citing a rules source and a `check` question for the concept card (F10); tagged on events.
 - [ ] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
 - [x] **P8.11 Prompt `lesson` v1.** Topic key points and scenario as data; cite key point ids; personal note only from the reason; no other company, no advice, no person labels.
+- [ ] **P8.13 Habit notes.** `content/habits/<id>.yaml` for `buy_after_rise`, `buy_after_fall` and `large_share`, 2–4 points each, passing the recommendation filter; events tagged with the habits they speak to (F9, F10).
+- [ ] **P8.14 Concept and term copy.** `concept.<id>.body` cards and `glossary.<term>` explanations, `event.order_more`, `event.auto_buy`, `event.auto_sell`, `event.amount_too_small`, `habit.*`, `path.order_level_*`, `path.generate`, `generated.*` copy (F9, F10, F11, SPEC §7 verbatim).
+- [ ] **P8.15 Prompt `scenario` v1 and names pool.** Topic key points, habit note and names as data; only the given names; no ticker-like code, link, contact detail or real company; no advice or person labels; `content/fictional_names.yaml` with invented names checked against the issuer list and the event library (F11).
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
 
 ## P9 — Deployment (ARCHITECTURE §10)
@@ -281,3 +290,11 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [x] **P15.7 Market index.** Find whether the exchanges publish VN-Index and HNX-Index closes per date; if so the tool writes `index`, otherwise record the result and leave `index` out.
 - [x] **P15.8 Locked sessions.** No buy fill in a ceiling-locked session and no sell fill in a floor-locked session (F10 “Locked sessions”); rows in `shared/maths_cases.json`.
   Done when: F10 acceptance tests pass; P1.11 and P1.12 are recorded.
+
+## P16 — Progressive practice (F9, F10, F11)
+
+- [ ] **P16.1 Order level.** Level from mastery and `learning.order_levels`; `order_level` in `GET /api/path`; simple-order rows (amount → shares, `ATO`, `ATC` in the last session) in `shared/maths_cases.json`.
+- [ ] **P16.2 Habits.** Habit rules from completions and config; `habits` in `GET /api/path`; habit notes loader; the lesson's `habit` field and its checks; suggestion rules 2 and 3 with the habit tag, the order level and the generated scenario or review fallback.
+- [ ] **P16.3 Generated scenarios.** `generated_scenarios` table behind a `schema_version` step; `scenario` task with the F11 checks, code-set returns and labels; `POST /api/generated-scenarios`, `GET /api/generated-scenarios/{id}`; generated ids in `POST /api/practice` and `POST /api/lessons`; quota, kill switch and shielded call.
+- [ ] **P16.4 Progress.** Generated scenarios in export, sign-in merge, session reset and account deletion (F8).
+  Done when: the F9 habit, suggestion and lesson items, the F10 order-level items and the F11 acceptance tests pass with the fake adapter.

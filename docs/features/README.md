@@ -13,13 +13,14 @@ Each file details one part of the release defined in [SPEC-en.md](../SPEC-en.md)
 | F7 | [F7-evaluation.md](F7-evaluation.md) | Mocked tests, live smoke, held-out evaluation, user testing report | §8, §9 |
 | F8 | [F8-accounts-and-progress.md](F8-accounts-and-progress.md) | Guest and Google sign-in, stored progress, reason-storage consent, export, deletion, retention | §1, §2, §3.1, §5, §6, §7 |
 | F9 | [F9-lessons-quiz-and-mastery.md](F9-lessons-quiz-and-mastery.md) | Learning path, topics, AI lesson, authored quiz, mastery and suggestion | §1, §3.2, §5, §7, §8 |
-| F10 | [F10-real-event-library.md](F10-real-event-library.md) | Reviewed real events with cited sources and official session prices, order simulation, event tool, event screen | §1, §2, §3.2, §5, §7, §8, §9 |
+| F10 | [F10-real-event-library.md](F10-real-event-library.md) | Reviewed real events with cited sources and official session prices, order simulation and order levels, event tool, event screen | §1, §2, §3.2, §5, §7, §8, §9 |
+| F11 | [F11-generated-scenarios.md](F11-generated-scenarios.md) | AI-written fictional practice scenarios for topics still being learned, with code checks | §1, §2, §3.2, §5, §7, §8 |
 
 ## Shared conventions
 
 - **Copy:** every user-facing string lives in the single Vietnamese copy file. Feature files name copy keys in `snake.case`; the exact Vietnamese text in SPEC §7 and in these files is normative.
 - **Config:** every number marked *(config)* is a default read from configuration, never a constant in code.
-- **LLM tasks:** each task has a versioned prompt and a JSON output schema. Code validates every output before use. Tasks: `extract`, `evidence`, `explain` (F4), `reflect` (F2) and `lesson` (F9).
+- **LLM tasks:** each task has a versioned prompt and a JSON output schema. Code validates every output before use. Tasks: `extract`, `evidence`, `explain` (F4), `reflect` (F2), `lesson` (F9) and `scenario` (F11).
 - **Eligible provider:** any LLM call carrying user text, a practice reason or a derived claim uses only a provider configured with `trains_on_input: false` (SPEC §4.1).
 - **Errors:** API errors use `{ "error": { "code": "...", "message_key": "..." } }`; `message_key` points into the copy file. Every state-changing endpoint can also return `400 idempotency_key_required` (F6), `401 no_session` (F1) and `403 origin_rejected` (F1).
 - **Span matching:** whenever an LLM returns a quoted span (claims, signals, reflection, lesson), code locates it in the source text instead of trusting it. Both strings are compared after NFC, removing Vietnamese tone and vowel marks (`đ` → `d`), lowercasing and collapsing whitespace; the first match is mapped back to the original character offsets, and the **original substring** of the input is stored and displayed. No match means the item is invalid.
