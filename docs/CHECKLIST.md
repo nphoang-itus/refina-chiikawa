@@ -180,7 +180,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
   Done when (P7.14–P7.18): the frontend items of F8, F9 and F10 pass against the local backend and the UI-DESIGN.md rules hold on the new screens.
 - [x] **P7.19 Desktop-first visual refresh.** White background, bright blue interaction colour, bright illustration palette, Be Vietnam Pro 800 display headings; existing screens restyled ([UI-DESIGN.md](UI-DESIGN.md) Decisions).
 - [x] **P7.20 Home page sections (F1).** Hero with purpose and the two equal actions, introduction (problem, solution, goal), guide with code-drawn illustrations, how the check works.
-- [ ] **P7.21 Help and navigation (F1).** Help questions and answers at the bottom of home; app bar links to the flows, the guide and help; `#/guide` and `#/help`.
+- [x] **P7.21 Help and navigation (F1).** Help questions and answers at the bottom of home; app bar links to the flows, the guide and help; `#/guide` and `#/help`.
   Done when (P7.19–P7.21): the F1 home acceptance items hold at 1280 px and 360 px, `scripts/check.sh` passes, and screenshots of home and every flow exist at 1280 px.
 
 ## P8 — Content and configuration

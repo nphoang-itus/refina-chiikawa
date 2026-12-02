@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
 
+/** Home sections that have their own address (`#/guide`, `#/help`). */
+export type HomeSection = "guide" | "help";
+
 export type Route =
-  | { name: "home" }
+  | { name: "home"; section?: HomeSection }
   | { name: "practice"; id: string | null }
   | { name: "check" }
   | { name: "report"; id: string };
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, "");
+  if (path === "/guide" || path === "/help")
+    return { name: "home", section: path.slice(1) as HomeSection };
   const practice = /^\/practice(?:\/([A-Za-z0-9_-]+))?$/.exec(path);
   if (practice) return { name: "practice", id: practice[1] ?? null };
   if (path === "/check") return { name: "check" };
@@ -19,7 +24,7 @@ export function parseHash(hash: string): Route {
 export function href(route: Route): string {
   switch (route.name) {
     case "home":
-      return "#/";
+      return route.section ? `#/${route.section}` : "#/";
     case "practice":
       return route.id ? `#/practice/${route.id}` : "#/practice";
     case "check":

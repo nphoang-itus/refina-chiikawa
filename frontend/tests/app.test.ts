@@ -29,6 +29,17 @@ test("home shows both actions, the virtual money line, reset and disclaimer", ()
   expect(cards[0][2]).toBe(cards[1][2]);
 });
 
+test("home has the guide and help sections, linked from the app bar", () => {
+  const html = renderToStaticMarkup(
+    createElement(Screen, { route: { name: "home", section: "help" } }),
+  );
+  for (const id of ["about", "guide", "solution", "help"]) {
+    expect(html).toContain(`id="${id}"`);
+  }
+  expect(html).toContain('href="#/guide"');
+  expect(html).toMatch(/<a href="#\/help" aria-current="page"/);
+});
+
 test("hash routes", () => {
   expect(parseHash("#/practice/scenario_a")).toEqual({
     name: "practice",
@@ -40,6 +51,8 @@ test("hash routes", () => {
     name: "report",
     id: "rv_abc",
   });
+  expect(parseHash("#/guide")).toEqual({ name: "home", section: "guide" });
+  expect(parseHash("#/help")).toEqual({ name: "home", section: "help" });
   expect(parseHash("#/nope")).toEqual({ name: "home" });
 });
 
@@ -57,4 +70,15 @@ test("no browser storage is used", async () => {
     .map((f) => readFileSync(f, "utf8"))
     .join("\n");
   expect(code).not.toMatch(/localStorage|sessionStorage|indexedDB/);
+});
+
+test("fonts are imported with unicode-range (per-weight CSS)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(
+    new URL("../src/styles.css", import.meta.url),
+    "utf8",
+  );
+  // Per-subset files have no unicode-range: stacked Vietnamese marks break.
+  expect(css).not.toMatch(/@fontsource\/[^/]+\/(vietnamese|latin)-/);
+  expect(css).toContain("@fontsource/bricolage-grotesque/800.css");
 });
