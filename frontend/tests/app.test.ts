@@ -21,9 +21,11 @@ test("home shows both actions, the virtual money line, reset and disclaimer", ()
   }
   // Equal prominence: both actions share one element style.
   const cards = [
-    ...html.matchAll(/<a href="#\/(practice|check)" class="([^"]+)"/g),
+    ...html.matchAll(
+      /<a href="#\/(practice|check)" data-home-action="true" class="([^"]+)"/g,
+    ),
   ];
-  expect(cards).toHaveLength(2);
+  expect(cards.map((c) => c[1])).toEqual(["practice", "check"]);
   expect(cards[0][2]).toBe(cards[1][2]);
 });
 

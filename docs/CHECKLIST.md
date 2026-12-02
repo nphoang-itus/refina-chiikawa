@@ -150,7 +150,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P7.8 Hardening.** No external assets; CSP passes in the browser console; source titles with `<script>` render as text; no `localStorage`/`sessionStorage`; tested on iPhone Safari and Android Chrome at 360 px.
   Done when: frontend items of the F1, F2, F3 and F5 acceptance lists pass against the local backend. Run after P7.9–P7.13 so device testing covers the final UI.
 - [x] **P7.9 Design foundation.** Tokens in `styles.css` (colour, type scale, radius, shadow), Be Vietnam Pro, `lucide-react`, own primitives in `components/ui/` ([UI-DESIGN.md](UI-DESIGN.md)).
-- [ ] **P7.10 App shell and home.** App bar, footer disclaimer, sticky action bar on phones, desktop container; home with two equal actions.
+- [x] **P7.10 App shell and home.** App bar, footer disclaimer, sticky action bar on phones, desktop container; home with two equal actions.
 - [ ] **P7.11 Practice redesign.** Progressive sections with a stepper, chat-style setup, desktop reading and deciding side by side, equal consequence cards.
 - [ ] **P7.12 Check, waiting and failure redesign.** Input with sticky submit, static server-driven stepper, failure and busy as a state screen distinct from a report.
 - [ ] **P7.13 Report redesign.** Summary with a short claim outline, verdict badges with icon and label, desktop summary column, section links, sticky actions on phones.
