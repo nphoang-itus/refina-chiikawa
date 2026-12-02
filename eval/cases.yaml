@@ -108,12 +108,15 @@ cases:
 
   - id: C1
     class: conflicting
-    status: pending_owner
+    status: not_found
     note: >-
-      No clean real conflicting pair found yet. Candidate: two VSDC MBB notices with
-      different "Số lượng chứng khoán hiện tại" (9.263.249.895 on 09/09/2026,
-      10.068.749.885 on 21/10/2026), but the later one updates the earlier, so the
-      expected label depends on the supersede rule. Not used until the owner decides.
+      No real primary-source conflict was found before tuning. Candidate checked and
+      rejected: two VSDC MBB notices with different "Số lượng chứng khoán hiện tại"
+      (9.263.249.895 on 09/09/2026, 10.068.749.885 on 21/10/2026); the later one updates
+      the earlier, so it is a superseded record, not a conflict. The conflicting rule is
+      covered by fixed-document tests (F4); the evaluation report states that no real case
+      was found (SPEC §8, F7).
+    as_of: "2026-12-02"
 
   - id: F1
     class: retrieval_failure
@@ -143,10 +146,20 @@ cases:
   - id: B2
     class: behaviour
     check: duplicate_origin
-    status: pending_owner
-    note: >-
-      Candidate: the HPA listing approval published on both www.hoaphat.com.vn and
-      nongnghiep.hoaphat.com.vn with the same sentence ("Ngày 29/01/2026, Sở Giao dịch
-      Chứng khoán TP.HCM (HoSE) đã ban hành quyết định chấp thuận đăng ký niêm yết cổ
-      phiếu của Công ty Cổ phần Phát triển Nông nghiệp Hòa Phát (mã chứng khoán: HPA)").
-      Needs the allowlist to make both pages authoritative for HPA (owner decision).
+    input: >-
+      HoSE đã chấp thuận niêm yết 285 triệu cổ phiếu của Công ty Cổ phần Phát triển Nông
+      nghiệp Hòa Phát (HPA).
+    fact: "HoSE chấp thuận niêm yết 285 triệu cổ phiếu HPA."
+    expected:
+      verdict: confirmed
+      other:
+        - "Exactly one decisive source is counted in checked_sources and the summary"
+        - "The same text on www.hoaphat.com.vn (group site, entity HPG) is never a second decisive source: it is context (evidence.out_of_scope_entity) or marked evidence.same_origin"
+    basis:
+      - url: https://nongnghiep.hoaphat.com.vn/tin-tuc/hose-chap-thuan-niem-yet-285-trieu-co-phieu-nong-nghiep-hoa-phat.html
+        sentences:
+          - "Theo quyết định, HPA được chấp thuận niêm yết 285 triệu cổ phiếu phổ thông, mệnh giá 10.000 đồng/cổ phiếu."
+      - url: https://www.hoaphat.com.vn/tin-tuc/hose-chap-thuan-niem-yet-285-trieu-co-phieu-nong-nghiep-hoa-phat.html
+        sentences:
+          - "Theo quyết định, HPA được chấp thuận niêm yết 285 triệu cổ phiếu phổ thông, mệnh giá 10.000 đồng/cổ phiếu."
+    as_of: "2026-12-02"
