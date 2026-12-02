@@ -51,6 +51,13 @@ def test_scenarios_without_curated_and_with_budget_rules(client: TestClient) -> 
         "min_vnd": 100000,
         "max_vnd": 100000000,
     }
+    assert body["client"] == {
+        "text_min_chars": 20,
+        "text_max_chars": 3000,
+        "reason_max_chars": 1000,
+        "poll_interval_s": 2.0,
+        "still_running_after_s": 120.0,
+    }
 
 
 def test_scenarios_get_creates_one_session_and_keeps_it(

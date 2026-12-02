@@ -13,6 +13,7 @@ from ..providers.llm_bedrock import LanguageModel, LlmInvalidOutput, LlmUnavaila
 from ..text.spans import locate
 from .scenarios import Choice, Scenario
 
+MAX_REASON_CHARS = 1000
 MAX_REFLECTION_CHARS = 300
 MAX_QUESTION_CHARS = 200
 

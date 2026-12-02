@@ -65,7 +65,7 @@ A lower document never overrides a higher one. If they disagree, stop and report
 
 ### Code
 
-- Backend: Python 3.12, FastAPI, SQLite as in ARCHITECTURE. Frontend: React + Vite + TypeScript + Tailwind + shadcn/ui. Do not add libraries outside ARCHITECTURE §2 without asking (§5).
+- Backend: Python 3.12, FastAPI, SQLite as in ARCHITECTURE. Frontend: React + Vite + TypeScript + Tailwind, with small own components (no component library). Do not add libraries outside ARCHITECTURE §2 without asking (§5).
 - Tests never open a network connection (`pytest-socket`); providers are mocked.
 - Every visible string comes from `frontend/src/copy/vi.json`. Never render HTML from data (`dangerouslySetInnerHTML` is banned).
 - Numbers marked *(config)* in the features live in `backend/config/*.yaml`, not in code.

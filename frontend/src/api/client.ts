@@ -1,0 +1,128 @@
+import { t } from "@/copy/t";
+import type { components } from "@/api/schema";
+import type { ReviewState, StartResponse } from "@/api/reviews";
+
+type Schemas = components["schemas"];
+export type ScenariosResponse = Schemas["ScenariosResponse"];
+export type Scenario = Schemas["ScenarioOut"];
+export type PracticeRequest = Schemas["PracticeRequest"];
+export type PracticeResponse = Schemas["PracticeResponse"];
+
+/** An API failure mapped to a copy key (F1–F3 error envelopes). */
+export class ApiFailure extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    readonly messageKey: string,
+    readonly reason?: string,
+  ) {
+    super(t(messageKey)); // the user-facing text, from copy
+  }
+}
+
+type Fetch = typeof fetch;
+let fetchImpl: Fetch = (...args) => fetch(...args);
+
+/** Tests replace the network with a fake. */
+export function setFetch(impl: Fetch): void {
+  fetchImpl = impl;
+}
+
+let cookiesBlocked = false;
+
+export function areCookiesBlocked(): boolean {
+  return cookiesBlocked;
+}
+
+export function newKey(): string {
+  return crypto.randomUUID().replace(/-/g, "");
+}
+
+async function failure(response: Response): Promise<ApiFailure> {
+  try {
+    const body = (await response.json()) as {
+      error?: { code?: string; message_key?: string; reason?: string };
+    };
+    const error = body.error ?? {};
+    const code = error.code ?? "request_failed";
+    return new ApiFailure(
+      response.status,
+      code,
+      error.message_key ?? `error.${code}`,
+      error.reason,
+    );
+  } catch {
+    return new ApiFailure(
+      response.status,
+      "request_failed",
+      "error.request_failed",
+    );
+  }
+}
+
+async function send(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetchImpl(path, { credentials: "same-origin", ...init });
+  } catch {
+    throw new ApiFailure(0, "network", "error.network");
+  }
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await send(path, { method: "GET" });
+  if (!response.ok) throw await failure(response);
+  return (await response.json()) as T;
+}
+
+/**
+ * POST with an idempotency key. A lost response is retried once with the same key;
+ * `401 no_session` gets a fresh session from a GET and one retry. A second
+ * `401` right after that means the browser blocks cookies (F1).
+ */
+async function post<T>(
+  path: string,
+  body: unknown,
+  key: string = newKey(),
+): Promise<T> {
+  const request = () =>
+    send(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify(body),
+    });
+  let response: Response;
+  try {
+    response = await request();
+  } catch {
+    response = await request(); // automatic retry of the same request
+  }
+  if (response.status === 401) {
+    await getJson<ScenariosResponse>("/api/scenarios");
+    response = await request();
+    if (response.status === 401) {
+      cookiesBlocked = true;
+      throw new ApiFailure(401, "cookies_blocked", "session.cookies_blocked");
+    }
+  }
+  if (!response.ok) throw await failure(response);
+  return (await response.json()) as T;
+}
+
+export const api = {
+  scenarios: () => getJson<ScenariosResponse>("/api/scenarios"),
+  practice: (body: PracticeRequest) =>
+    post<PracticeResponse>("/api/practice", body),
+  startReview: (text: string, aiConsent: boolean) =>
+    post<StartResponse>("/api/reviews", { text, ai_consent: aiConsent }),
+  recheck: (id: string, text: string, aiConsent: boolean) =>
+    post<StartResponse>(`/api/reviews/${encodeURIComponent(id)}/recheck`, {
+      text,
+      ai_consent: aiConsent,
+    }),
+  review: (id: string) =>
+    getJson<ReviewState>(`/api/reviews/${encodeURIComponent(id)}`),
+  async resetSession(): Promise<void> {
+    const response = await send("/api/session", { method: "DELETE" });
+    if (!response.ok && response.status !== 401) throw await failure(response);
+  },
+};
