@@ -24,7 +24,7 @@ Thực hành thành công khi nhận ra một giả định/hệ quả, trả l�
 | Bắt buộc | Không làm trong bản này |
 | --- | --- |
 | Trang chủ ưu tiên desktop (hai hành động, giới thiệu, hướng dẫn sử dụng, cách kiểm tra hoạt động, trợ giúp) và hai luồng độc lập; dùng ở chế độ khách không cần đăng nhập; đăng nhập Google tùy chọn để giữ tiến độ | Tài khoản email/mật khẩu hoặc link qua email, phân quyền, hồ sơ, tính năng mạng xã hội, bắt đăng nhập trước bất kỳ hoạt động nào |
-| Khoảng mười bài hư cấu soạn sẵn; lý do viết tùy chọn và phản chiếu AI; tình huống hư cấu do AI viết cho các chủ đề còn đang học, có code kiểm tra | Sàn mô phỏng, lệnh, lô, vị thế, giá realtime hoặc trong phiên, theo dõi danh mục |
+| Khoảng mười bài hư cấu soạn sẵn; lý do viết tùy chọn và phản chiếu AI; tình huống hư cấu do AI viết cho các chủ đề còn đang học, có code kiểm tra | Sàn mô phỏng đầy đủ (ngoài lệnh đơn giản hoá của sự kiện thật, F10), vị thế qua nhiều sự kiện, giá realtime hoặc trong phiên, theo dõi danh mục |
 | Thư viện sự kiện có thật trong quá khứ đã duyệt, có nguồn dẫn, giá chính thức từng phiên của sàn và mô phỏng đặt lệnh đơn giản hoá | Tìm sự kiện mới lúc chạy, AI tự viết dữ kiện về doanh nghiệp thật, dự báo giá, lệnh thật |
 | Bài học AI cho từng tình huống từ ghi chú chủ đề soạn sẵn; quiz từ ngân hàng câu hỏi soạn sẵn do code chấm; mức nắm bài theo chủ đề, mức lệnh, thói quen ra quyết định và gợi ý tiếp theo do code chọn | LLM chấm đáp án, bài kiểm tra xếp trình độ, điểm số trình bày như mức sẵn sàng, gắn nhãn con người, giáo trình dài, tình huống do AI viết về doanh nghiệp thật |
 | Text; tìm web giới hạn; đọc nguồn trong allowlist dạng HTML hoặc PDF có text | Chỉ nhập URL, upload ảnh, fetch URL tùy ý, browser automation, OCR PDF scan và PDF ngoài allowlist |
