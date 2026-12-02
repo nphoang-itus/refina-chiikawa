@@ -5,9 +5,12 @@ from pathlib import Path
 from typing import TypedDict
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException
 
 from .config import Config, load_config
 from .db.store import Database
+from .errors import ApiError, ErrorEnvelope, handle_error
 from .settings import BACKEND_DIR, Settings, load_settings
 
 DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
@@ -62,6 +65,10 @@ def create_app(
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
+        responses={500: {"model": ErrorEnvelope}},
     )
+    app.add_exception_handler(ApiError, handle_error)
+    app.add_exception_handler(HTTPException, handle_error)
+    app.add_exception_handler(RequestValidationError, handle_error)
 
     return app

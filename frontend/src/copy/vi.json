@@ -1,5 +1,19 @@
 {
   "home": {
     "title": "FinMirror"
+  },
+  "error": {
+    "bad_request": "Yêu cầu chưa hợp lệ.",
+    "db_unavailable": "Hệ thống tạm thời không truy cập được dữ liệu. Hãy thử lại sau.",
+    "internal_error": "Hệ thống gặp sự cố. Hãy thử lại sau.",
+    "invalid_request": "Nội dung yêu cầu chưa hợp lệ.",
+    "method_not_allowed": "Thao tác này chưa được hỗ trợ.",
+    "not_found": "Không tìm thấy nội dung này.",
+    "origin_rejected": "Không thể thực hiện thao tác từ trang này.",
+    "range_not_satisfiable": "Không thể tải phần nội dung được yêu cầu.",
+    "request_failed": "Không thể thực hiện yêu cầu."
+  },
+  "session": {
+    "no_session": "Phiên này không còn khả dụng. Hãy tải lại trang."
   }
 }
