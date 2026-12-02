@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
+from .middleware import RequestMiddleware
 from .settings import BACKEND_DIR, Settings, load_settings
 
 DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
@@ -70,5 +71,6 @@ def create_app(
     app.add_exception_handler(ApiError, handle_error)
     app.add_exception_handler(HTTPException, handle_error)
     app.add_exception_handler(RequestValidationError, handle_error)
+    app.add_middleware(RequestMiddleware)
 
     return app
