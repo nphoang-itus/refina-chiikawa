@@ -59,6 +59,7 @@ backend/
     errors.py            error envelope and codes
     middleware.py        request ID, security headers, origin check, no-store
     session.py           cookie issue/lookup, expiry
+    prompts.py           versioned prompt loading (prompts/<task>.v<n>.md)
     api/
       health.py          GET /healthz
       scenarios.py       GET /api/scenarios

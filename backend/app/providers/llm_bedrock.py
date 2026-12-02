@@ -22,6 +22,10 @@ class LlmUnavailable(RuntimeError):
         super().__init__("ai_unavailable")
 
 
+class LlmInvalidOutput(LlmUnavailable):
+    """The provider answered, but no attempt matched the forced tool and schema."""
+
+
 def _require_eligible(config: LlmConfig) -> None:
     if config.trains_on_input:
         raise LlmUnavailable()
@@ -218,7 +222,7 @@ class Bedrock:
                     return Generation(schema.model_validate(calls[0].input), usage)
             except ValidationError:
                 continue
-        raise LlmUnavailable()
+        raise LlmInvalidOutput()
 
     async def _invoke(
         self,
@@ -279,4 +283,4 @@ class FakeBedrock:
         try:
             return Generation(schema.model_validate(output), None)
         except ValidationError:
-            raise LlmUnavailable() from None
+            raise LlmInvalidOutput() from None
