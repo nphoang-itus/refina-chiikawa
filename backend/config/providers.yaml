@@ -7,10 +7,10 @@ llm:
   price_per_million_tokens: { input: 0.41, output: 3.39 }
   daily_cap_usd: 1.5
   tasks:
-    extract:  { max_output_tokens: 2000, reasoning: off }
-    evidence: { max_output_tokens: 3000, reasoning: off }
-    explain:  { max_output_tokens: 800, reasoning: off }
-    reflect:  { max_output_tokens: 400, reasoning: off }
+    extract:  { max_input_tokens: 16000, max_output_tokens: 2000, reasoning: off }
+    evidence: { max_input_tokens: 96000, max_output_tokens: 3000, reasoning: off }
+    explain:  { max_input_tokens: 32000, max_output_tokens: 800, reasoning: off }
+    reflect:  { max_input_tokens: 16000, max_output_tokens: 400, reasoning: off }
 search:
   provider: tavily
   depth: basic
