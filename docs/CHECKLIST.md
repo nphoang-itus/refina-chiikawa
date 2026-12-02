@@ -82,7 +82,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
 - [ ] **P1.10 Google OAuth client.** The owner creates an OAuth client (web application) with the `openid` scope only and the redirect URIs for the local origin and the deployed origin; the agent checks the consent screen settings and records whether any Google account can sign in without a verification review. (§13 row 8; SPEC §9 item 4)
   Done when: a local sign-in with a test Google account completes against the real client, and the result is recorded.
-- [ ] **P1.11 Price data probe.** Read official daily session prices for 2–3 tickers on each of HOSE, HNX and UPCOM at several past dates from the exchanges' own statistics pages. (§13 row 9; SPEC §9 item 5)
+- [x] **P1.11 Price data probe.** Read official daily session prices for 2–3 tickers on each of HOSE, HNX and UPCOM at several past dates from the exchanges' own statistics pages. (§13 row 9; SPEC §9 item 5)
   Done when: matches and mismatches are recorded per ticker and date, with the page used.
 - [ ] **P1.12 Price data rights.** The agent drafts a short request to HOSE and HNX asking whether a non-commercial contest demo may show a few cited historical closes; the owner sends it. Record the answer (or no answer) in §13 row 9.
   Done when: the owner decides, with the recorded evidence, whether events show prices or only cited outcome text (F10).
@@ -230,7 +230,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [ ] **P11.9 Security and cost.** Session isolation, reset, expiry, duplicate submission, concurrent quota reservation, kill switch, unsafe fetch targets and secret exposure checks pass.
 - [ ] **P11.10 Delivery.** Public HTTPS from a fresh session; README setup verified on a clean machine.
 - [ ] **P11.11 Path.** The suggested item follows progress and mastery; nothing is locked; a guest finishes lessons without signing in.
-- [ ] **P11.12 Real event.** The before view shows only pre-decision information and closes; every sentence has a cited excerpt; the outcome matches the stored closes and the recorded official checks; the historical label is shown.
+- [ ] **P11.12 Real event.** The before view shows only pre-decision information and closes; every sentence has a cited excerpt; the simulated fills, fees and tax match the official session prices and F10 rules; the historical and simulation labels are shown.
 - [ ] **P11.13 Account.** Google sign-in merges guest progress; no email, name or token stored; reasons only with storage consent; export and deletion work.
 
 ## P12 — Submission (SPEC §10, F7 delivery checks)
@@ -268,11 +268,11 @@ Each row is checked on the public deployment from a fresh mobile session outside
 
 ## P15 — Real-event library (F10)
 
-- [ ] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, sessions, bands, corporate-action check, rules, fees, reviewed only in production).
-- [ ] **P15.2 Session fetch.** `tools/events/fetch_sessions.py` reads each session of the window (reference, ceiling, floor, open, high, low, close) from the exchange statistics pages; no third-party price library.
-- [ ] **P15.3 Session checks.** The tool stops on a missing ticker or date, a session outside its band, or (HOSE, HNX) a reference that differs from the previous close.
-- [ ] **P15.4 Source check.** `tools/events/check_sources.py` verifies every excerpt with the safe fetcher rules and the shared span rule.
-- [ ] **P15.5 API.** `GET /api/events`, `GET /api/events/{id}`; event ids with an `order` in `POST /api/practice` and `POST /api/lessons`, validation errors, the `historical` block.
-- [ ] **P15.6 Order simulation.** Buy and sell fill rules, fees, tax and rounding (F10 “Order simulation”); order rows in `shared/maths_cases.json`.
-- [ ] **P15.7 Market index.** Find whether the exchanges publish VN-Index and HNX-Index closes per date; if so the tool writes `index`, otherwise record the result and leave `index` out.
+- [x] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, sessions, bands, corporate-action check, rules, fees, reviewed only in production).
+- [x] **P15.2 Session fetch.** `tools/events/fetch_sessions.py` reads each session of the window (reference, ceiling, floor, open, high, low, close) from the exchange statistics pages; no third-party price library.
+- [x] **P15.3 Session checks.** The tool stops on a missing ticker or date, a session outside its band, or (HOSE, HNX) a reference that differs from the previous close.
+- [x] **P15.4 Source check.** `tools/events/check_sources.py` verifies every excerpt with the safe fetcher rules and the shared span rule.
+- [x] **P15.5 API.** `GET /api/events`, `GET /api/events/{id}`; event ids with an `order` in `POST /api/practice` and `POST /api/lessons`, validation errors, the `historical` block.
+- [x] **P15.6 Order simulation.** Buy and sell fill rules, fees, tax and rounding (F10 “Order simulation”); order rows in `shared/maths_cases.json`.
+- [x] **P15.7 Market index.** Find whether the exchanges publish VN-Index and HNX-Index closes per date; if so the tool writes `index`, otherwise record the result and leave `index` out.
   Done when: F10 acceptance tests pass; P1.11 and P1.12 are recorded.

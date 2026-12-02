@@ -50,6 +50,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["list_events_api_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Event */
+        get: operations["get_event_api_events__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/session": {
         parameters: {
             query?: never;
@@ -327,6 +361,16 @@ export interface components {
             /** Max Vnd */
             max_vnd: number;
         };
+        /** BuyOrder */
+        BuyOrder: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "LO" | "ATO";
+            /** Price Vnd */
+            price_vnd?: number | null;
+        };
         /** CheckedSourceOut */
         CheckedSourceOut: {
             /** Url */
@@ -385,6 +429,14 @@ export interface components {
             /** Still Running After S */
             still_running_after_s: number;
         };
+        /** Company */
+        Company: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            exchange: components["schemas"]["Exchange"];
+        };
         /** ConsequencesOut */
         ConsequencesOut: {
             /** Allocation Pct */
@@ -416,6 +468,90 @@ export interface components {
         /** ErrorEnvelope */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** @enum {string} */
+        EventChoice: "wait" | "decline" | "buy";
+        /** EventDetail */
+        EventDetail: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "basic" | "advanced";
+            /** Topics */
+            topics: string[];
+            company: components["schemas"]["Company"];
+            /**
+             * Decision Date
+             * Format: date
+             */
+            decision_date: string;
+            /** Context */
+            context: components["schemas"]["Sentence"][];
+            /** Outcome */
+            outcome: components["schemas"]["Sentence"][];
+            /** Sources */
+            sources: components["schemas"]["Source"][];
+            prices: components["schemas"]["Prices"];
+            index?: components["schemas"]["MarketIndex"] | null;
+            rules: components["schemas"]["TradingRules"];
+            fees: components["schemas"]["Fees"];
+            budget: components["schemas"]["BudgetRules"];
+            /** Reasons */
+            reasons: components["schemas"]["Reason"][];
+        };
+        /** EventLessonResponse */
+        EventLessonResponse: {
+            /** Lesson Id */
+            lesson_id: string;
+            /** Scenario Id */
+            scenario_id: string;
+            /** Topic Id */
+            topic_id: string;
+            /** Sections */
+            sections: components["schemas"]["SectionOut"][];
+            personal: components["schemas"]["PersonalOut"] | null;
+            lesson_mode: components["schemas"]["LessonMode"];
+            fallback_reason: components["schemas"]["FallbackReason"] | null;
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+            consequences: components["schemas"]["HistoricalOut"];
+        };
+        /** EventOrder */
+        EventOrder: {
+            /** Shares */
+            shares: number;
+            buy: components["schemas"]["BuyOrder"];
+            sell?: components["schemas"]["SellOrder"] | null;
+        };
+        /** EventSummary */
+        EventSummary: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "basic" | "advanced";
+            /** Topics */
+            topics: string[];
+            company: components["schemas"]["Company"];
+            /**
+             * Decision Date
+             * Format: date
+             */
+            decision_date: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "new" | "done";
         };
         /** EvidenceItem */
         EvidenceItem: {
@@ -463,6 +599,8 @@ export interface components {
             /** Note Key */
             note_key: string | null;
         };
+        /** @enum {string} */
+        Exchange: "HOSE" | "HNX" | "UPCOM";
         /** Failed */
         Failed: {
             /**
@@ -475,6 +613,25 @@ export interface components {
         };
         /** @enum {string} */
         FallbackReason: "no_consent" | "ai_unavailable" | "invalid_output";
+        /** Fees */
+        Fees: {
+            /** Broker Bp */
+            broker_bp: number;
+            /** Sell Tax Bp */
+            sell_tax_bp: number;
+        };
+        /** Fill */
+        Fill: {
+            /** Filled */
+            filled: boolean;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Price Vnd */
+            price_vnd: number | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -495,21 +652,67 @@ export interface components {
              */
             db: "ok";
         };
+        /** Historical */
+        Historical: {
+            buy?: components["schemas"]["Fill"] | null;
+            sell?: components["schemas"]["SellResult"] | null;
+            /**
+             * Buy Fee
+             * @default 0
+             */
+            buy_fee: number;
+            /**
+             * Sell Fee
+             * @default 0
+             */
+            sell_fee: number;
+            /**
+             * Sell Tax
+             * @default 0
+             */
+            sell_tax: number;
+            /** Cash End */
+            cash_end: number;
+            /**
+             * Profit
+             * @default 0
+             */
+            profit: number;
+            /**
+             * Profit Pct
+             * @default 0
+             */
+            profit_pct: number;
+            /** Index Change Pct */
+            index_change_pct?: number | null;
+        };
+        /** HistoricalOut */
+        HistoricalOut: {
+            historical: components["schemas"]["Historical"];
+        };
+        /** IndexClose */
+        IndexClose: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Close */
+            close: number;
+        };
         /** @enum {string} */
         LessonMode: "ai" | "authored";
         /** LessonRequest */
         LessonRequest: {
             /** Scenario Id */
             scenario_id: string;
-            /**
-             * Choice
-             * @enum {string}
-             */
-            choice: "wait" | "decline" | "allocate";
+            /** Choice */
+            choice: ("wait" | "decline" | "allocate") | components["schemas"]["EventChoice"];
             /** Virtual Budget Vnd */
             virtual_budget_vnd: number;
             /** Allocation Vnd */
-            allocation_vnd: number;
+            allocation_vnd?: number | null;
+            order?: components["schemas"]["EventOrder"] | null;
             reason?: components["schemas"]["ReasonIn"] | null;
             /**
              * Ai Consent
@@ -561,6 +764,31 @@ export interface components {
             /** Detail Key */
             detail_key: string;
         };
+        /** Mark */
+        Mark: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Price Vnd */
+            price_vnd: number;
+        };
+        /** MarketIndex */
+        MarketIndex: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "VN-Index" | "HNX-Index";
+            /**
+             * Source Url
+             * Format: uri
+             */
+            source_url: string;
+            /** Closes */
+            closes: components["schemas"]["IndexClose"][];
+        };
         /** MeResponse */
         MeResponse: {
             /** Signed In */
@@ -609,9 +837,7 @@ export interface components {
             /** Lessons */
             lessons: components["schemas"]["PathLesson"][];
             /** Events */
-            events: {
-                [key: string]: unknown;
-            }[];
+            events: components["schemas"]["EventSummary"][];
             /** Topics */
             topics: components["schemas"]["PathTopic"][];
             suggestion: components["schemas"]["SuggestionOut"] | null;
@@ -635,15 +861,13 @@ export interface components {
         PracticeRequest: {
             /** Scenario Id */
             scenario_id: string;
-            /**
-             * Choice
-             * @enum {string}
-             */
-            choice: "wait" | "decline" | "allocate";
+            /** Choice */
+            choice: ("wait" | "decline" | "allocate") | components["schemas"]["EventChoice"];
             /** Virtual Budget Vnd */
             virtual_budget_vnd: number;
             /** Allocation Vnd */
-            allocation_vnd: number;
+            allocation_vnd?: number | null;
+            order?: components["schemas"]["EventOrder"] | null;
             reason?: components["schemas"]["ReasonIn"] | null;
             /**
              * Ai Consent
@@ -653,10 +877,31 @@ export interface components {
         };
         /** PracticeResponse */
         PracticeResponse: {
-            consequences: components["schemas"]["ConsequencesOut"];
+            /** Consequences */
+            consequences: components["schemas"]["ConsequencesOut"] | components["schemas"]["HistoricalOut"];
             reflection: components["schemas"]["ReflectionOut"] | null;
             reflection_mode: components["schemas"]["ReflectionMode"];
             fallback_reason: components["schemas"]["FallbackReason"] | null;
+        };
+        /** Prices */
+        Prices: {
+            /** Source */
+            source: string;
+            /**
+             * Source Url
+             * Format: uri
+             */
+            source_url: string;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            window: components["schemas"]["Window"];
+            /** Sessions */
+            sessions: components["schemas"]["SessionPrices"][];
+            /** Corporate Actions */
+            corporate_actions: string[];
         };
         /** QuestionOut */
         QuestionOut: {
@@ -845,6 +1090,60 @@ export interface components {
             /** Key Point Ids */
             key_point_ids: string[];
         };
+        /** SellOrder */
+        SellOrder: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "LO" | "ATC";
+            /** Price Vnd */
+            price_vnd?: number | null;
+        };
+        /** SellResult */
+        SellResult: {
+            /** Filled */
+            filled: boolean;
+            /** Date */
+            date: string | null;
+            /** Price Vnd */
+            price_vnd: number | null;
+            estimate: components["schemas"]["Mark"] | null;
+        };
+        /** Sentence */
+        Sentence: {
+            /** Text */
+            text: string;
+            /** Sources */
+            sources: string[];
+        };
+        /** SessionPrices */
+        SessionPrices: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Reference */
+            reference: number;
+            /** Ceiling */
+            ceiling: number;
+            /** Floor */
+            floor: number;
+            /** Open */
+            open: number;
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+            /** Close */
+            close: number;
+        };
         /** SettingsRequest */
         SettingsRequest: {
             /** Store Reasons */
@@ -875,6 +1174,34 @@ export interface components {
             span: string;
             /** Explanation Key */
             explanation_key: string;
+        };
+        /** Source */
+        Source: {
+            /** Id */
+            id: string;
+            /**
+             * Url
+             * Format: uri
+             */
+            url: string;
+            /** Publisher */
+            publisher: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "primary" | "press";
+            /** Published At */
+            published_at: string | null;
+            /** Published At Note */
+            published_at_note?: string | null;
+            /** Excerpt */
+            excerpt: string;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
         };
         /** @enum {string} */
         Stage: "analysing" | "searching" | "reading" | "preparing";
@@ -923,6 +1250,24 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** Tick */
+        Tick: {
+            /** From Vnd */
+            from_vnd: number;
+            /** Tick Vnd */
+            tick_vnd: number;
+        };
+        /** TradingRules */
+        TradingRules: {
+            /** Lot */
+            lot: number;
+            /** Ticks */
+            ticks: components["schemas"]["Tick"][];
+            /** Settlement Sessions */
+            settlement_sessions: number;
+            /** Source */
+            source: string;
+        };
         /** Transfer */
         Transfer: {
             /** Prompt */
@@ -951,6 +1296,13 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Window */
+        Window: {
+            /** Before */
+            before: number;
+            /** After */
+            after: number;
         };
     };
     responses: never;
@@ -1095,6 +1447,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScenariosResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_events_api_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSummary"][];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_event_api_events__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Internal Server Error */
@@ -1796,7 +2226,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LessonResponse"];
+                    "application/json": components["schemas"]["EventLessonResponse"] | components["schemas"]["LessonResponse"];
                 };
             };
             /** @description Bad Request */

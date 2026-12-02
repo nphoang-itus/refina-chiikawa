@@ -31,10 +31,11 @@ target-version = "py312"
 
 [tool.mypy]
 python_version = "3.12"
+mypy_path = ".."
 strict = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"
 addopts = "--disable-socket --allow-unix-socket"
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", ".."]
