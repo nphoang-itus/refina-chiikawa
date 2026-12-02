@@ -13,22 +13,25 @@ from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from .api import health, session_api
+from .api import health, scenarios, session_api
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
 from .middleware import REQUEST_LOG, RequestMiddleware
+from .practice.scenarios import Scenario, load_scenarios
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
 
 DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
 DEFAULT_FRONTEND_DIR = BACKEND_DIR.parent / "frontend" / "dist"
+DEFAULT_SCENARIO_DIR = BACKEND_DIR / "content" / "scenarios"
 
 
 class AppState(TypedDict):
     settings: Settings
     config: Config
     db: Database
+    scenarios: dict[str, Scenario]
     allowed_origins: frozenset[str]
 
 
@@ -45,11 +48,13 @@ def create_app(
     settings: Settings | None = None,
     config_dir: Path = DEFAULT_CONFIG_DIR,
     frontend_dir: Path = DEFAULT_FRONTEND_DIR,
+    scenario_dir: Path = DEFAULT_SCENARIO_DIR,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[AppState]:
         app_settings = settings if settings is not None else load_settings()
         config = load_config(config_dir)
+        practice_scenarios = load_scenarios(scenario_dir)
         origins = (
             set(config.app.origins_dev)
             if app_settings.environment == "development"
@@ -80,6 +85,7 @@ def create_app(
                 "settings": app_settings,
                 "config": config,
                 "db": db,
+                "scenarios": practice_scenarios,
                 "allowed_origins": frozenset(origins),
             }
         finally:
@@ -102,6 +108,7 @@ def create_app(
     app.add_exception_handler(RequestValidationError, handle_error)
     app.add_middleware(RequestMiddleware)
     app.include_router(health.router)
+    app.include_router(scenarios.router)
     app.include_router(session_api.router)
 
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)

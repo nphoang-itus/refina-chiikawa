@@ -16,6 +16,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Scenarios */
+        get: operations["list_scenarios_api_scenarios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/session": {
         parameters: {
             query?: never;
@@ -37,6 +54,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BudgetRules */
+        BudgetRules: {
+            /** Presets Vnd */
+            presets_vnd: number[];
+            /** Default Vnd */
+            default_vnd: number;
+            /** Min Vnd */
+            min_vnd: number;
+            /** Max Vnd */
+            max_vnd: number;
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /** Code */
@@ -52,6 +80,15 @@ export interface components {
         ErrorEnvelope: {
             error: components["schemas"]["ErrorDetail"];
         };
+        /** EvidenceItem */
+        EvidenceItem: {
+            /** Label */
+            label: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+        };
         /** HealthStatus */
         HealthStatus: {
             /**
@@ -66,6 +103,71 @@ export interface components {
              * @constant
              */
             db: "ok";
+        };
+        /** Reason */
+        Reason: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** ReturnsOut */
+        ReturnsOut: {
+            /** Favourable Bp */
+            favourable_bp: number;
+            /** Adverse Bp */
+            adverse_bp: number;
+        };
+        /** ScenarioOut */
+        ScenarioOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Label */
+            label: string;
+            /** Setup */
+            setup: components["schemas"]["SetupItem"][];
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceItem"][];
+            returns: components["schemas"]["ReturnsOut"];
+            /** Reasons */
+            reasons: components["schemas"]["Reason"][];
+            transfer: components["schemas"]["Transfer"];
+        };
+        /** ScenariosResponse */
+        ScenariosResponse: {
+            /** Scenarios */
+            scenarios: components["schemas"]["ScenarioOut"][];
+            budget: components["schemas"]["BudgetRules"];
+        };
+        /** SetupItem */
+        SetupItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "post" | "note";
+            /** Author */
+            author: string;
+            /** Text */
+            text: string;
+        };
+        /** Transfer */
+        Transfer: {
+            /** Prompt */
+            prompt: string;
+            /** Options */
+            options: components["schemas"]["TransferOption"][];
+            /** Unknowns */
+            unknowns: string[];
+        };
+        /** TransferOption */
+        TransferOption: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
         };
     };
     responses: never;
@@ -105,6 +207,35 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_scenarios_api_scenarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenariosResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
