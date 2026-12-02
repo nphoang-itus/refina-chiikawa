@@ -56,6 +56,7 @@ Content checks (unit test): every scenario loads; `order` values are unique and 
 | Allocation presets | 25 % (rounded down to whole VND) and 100 % of the budget |
 | Custom allocation | Whole VND, 1 to budget |
 | Wait / decline | Allocation is 0; the screen says `practice.no_exposure`: “Bạn chưa đặt khoản tiền ảo nào vào tình huống này.” |
+| Real events | Use their own budget presets and an order (shares, order type, price) instead of an allocation; see F10 “Order simulation” |
 
 ## Maths
 

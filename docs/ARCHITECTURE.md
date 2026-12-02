@@ -15,7 +15,7 @@ flowchart LR
     A --> T["Tavily search"]
     A --> F["Allowlisted primary sources<br/>HTML / text PDF"]
     A --> G["Google OpenID Connect<br/>optional sign-in"]
-    D["Event tool (development only)<br/>vnstock, exchange pages"] -. "reviewed YAML in the repo" .-> A
+    D["Event tool (development only)<br/>exchange statistics pages"] -. "reviewed YAML in the repo" .-> A
 ```
 
 - One public HTTPS origin. Caddy terminates TLS and forwards to the app. The app serves both the API (`/api/*`, `/healthz`) and the built frontend files.
@@ -46,7 +46,7 @@ flowchart LR
 | API types | `openapi-typescript` generates TypeScript types from FastAPI's `/openapi.json` | One source of truth for the report and error schemas |
 | Google sign-in | OpenID Connect authorization code with PKCE, implemented in `accounts.py`: `httpx` for the token request, `PyJWT[crypto]` (`PyJWKClient`) to verify the ID token against Google's published keys | Small and explicit; no auth framework or session library; only `sub` is used (F8) |
 | Price charts | Own inline SVG line chart component | A few dozen points per event; no chart library needed under the CSP |
-| Event tool | `tools/events/` scripts; `vnstock` in a separate `tools` dependency group, never installed in the app image | Historical closes fetched once per event and cross-checked with exchange pages (F10, §13 row 9) |
+| Event tool | `tools/events/` scripts using the backend's own dependencies (httpx, lxml); no third-party price library; never imported by the app | Historical closes fetched once per event and cross-checked with exchange pages (F10, §13 row 9) |
 | Hosting | Amazon Lightsail, 2 GB plan, `ap-southeast-1`, static IP, Docker Compose (Caddy + app) | Persistent disk for SQLite, HTTPS via Caddy, covered by AWS credits (to verify, §13) |
 | Hostname and TLS | `<static-ip-with-dashes>.sslip.io`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled) | No domain purchase |
 | Tooling | Backend: `uv` + `pyproject.toml`, `ruff` (format and lint), `mypy`, `pytest`, `respx`, `pytest-socket`. Frontend: `pnpm`, ESLint, Prettier, `tsc`, Vitest; Playwright (dev only) for `pnpm screens`, a screenshot script with the review API mocked | No CI: these run locally before every push |
@@ -132,7 +132,7 @@ backend/
   content/
     scenarios/          about ten fictional lessons (scenario_a.yaml, scenario_b.yaml, …)
     topics/             topic key points, authored lessons, question banks (F9)
-    events/             reviewed real events with sources and closes (F10)
+    events/             reviewed real events with sources and session prices (F10)
   prompts/
     extract.v1.md, evidence.v1.md, explain.v1.md, reflect.v1.md, lesson.v1.md
   tests/
@@ -156,7 +156,7 @@ frontend/
 shared/
   maths_cases.json       one maths table used by pytest and Vitest (F2, F10)
 tools/
-  events/                event tool: fetch_prices.py, check_sources.py (development only, F10)
+  events/                event tool: fetch_sessions.py, check_sources.py (development only, F10)
 eval/
   cases.yaml             held-out cases (F7), labelled before tuning
   smoke.py               1–2 live reviews through the public URL
@@ -283,6 +283,11 @@ practice:
   budget_default: 2000000
   budget_min: 100000
   budget_max: 100000000
+events:                      # real-event order simulation (F10); fees and rules live in each event file
+  budget_presets: [20000000, 50000000, 100000000]
+  budget_default: 50000000
+  budget_min: 10000000
+  budget_max: 1000000000
 review:
   min_chars: 20
   max_chars: 3000
