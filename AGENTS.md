@@ -112,13 +112,13 @@ New CHECKLIST tasks get the next free ID in their phase (for example `P1.9`); ex
 
 ## 7. Commands
 
-Exact commands are added here once the skeleton exists and they have been run (CHECKLIST P0). Until then:
+Run the development commands from the repository root. See [README.md](README.md) for setup.
 
 | Purpose | Command |
 | --- | --- |
 | All checks before push | `scripts/check.sh` |
-| Backend dev server | *(to fill in P0.2)* |
-| Frontend dev server | *(to fill in P0.3)* |
+| Backend dev server | `cd backend && uv run --locked uvicorn app.main:create_app --factory --reload` |
+| Frontend dev server | `cd frontend && pnpm dev` |
 | Kill switch | `python -m app.ops kill-switch on|off|status` |
 | Usage today | `python -m app.ops usage` |
 | Evaluation (spends credit) | `python -m app.eval --cases ../eval/cases.yaml` |
