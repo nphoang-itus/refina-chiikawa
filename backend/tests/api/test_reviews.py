@@ -59,6 +59,7 @@ class Model:
         schema: type[Output],
         *,
         reflection_session: str | None = None,
+        quota: object = None,
     ) -> Generation[Output]:
         self.calls.append(task)
         if task == "extract" and self.pause:

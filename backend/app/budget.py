@@ -9,9 +9,9 @@ from typing import Literal
 from .config import ProvidersConfig
 from .db.store import Database, utc_timestamp
 from .errors import ApiError
-from .quotas import Quotas
+from .quotas import QuotaCharge, Quotas
 
-type TaskName = Literal["extract", "evidence", "explain", "reflect"]
+type TaskName = Literal["extract", "evidence", "explain", "reflect", "lesson"]
 type Provider = Literal["bedrock", "tavily", "fetch"]
 KILL_SWITCH = "kill_switch"
 TOKEN_UNIT = Decimal(1_000_000)
@@ -99,13 +99,21 @@ class Budget:
         *,
         task: TaskName | None = None,
         reflection_session: str | None = None,
+        quota: QuotaCharge | None = None,
     ) -> Reservation:
-        if reflection_session is not None and (
-            provider != "bedrock" or task != "reflect" or self.quotas is None
-        ):
-            raise ValueError(
-                "Reflection quota requires a reflection task and quota service"
+        if reflection_session is not None:
+            if quota is not None:
+                raise ValueError("Pass either reflection_session or quota")
+            quota = QuotaCharge(
+                "reflection_session", reflection_session, reflection_session
             )
+        expected_task = {"reflection_session": "reflect", "lesson": "lesson"}
+        if quota is not None and (
+            provider != "bedrock"
+            or task != expected_task[quota.kind]
+            or self.quotas is None
+        ):
+            raise ValueError("An LLM quota requires its task and the quota service")
         if provider == "bedrock":
             if task is None:
                 raise ValueError("A Bedrock task is required")
@@ -135,9 +143,9 @@ class Budget:
                 assert count is not None
                 if count[0] >= self.config.search.daily_cap_calls:
                     raise _busy("budget")
-            if reflection_session is not None:
+            if quota is not None:
                 assert self.quotas is not None
-                self.quotas.charge_reflection(connection, reflection_session, now)
+                self.quotas.charge_llm(connection, quota, now)
             cursor = connection.execute(
                 "INSERT INTO usage (provider, task, day, reserved_cost, state, created_at) "
                 "VALUES (?, ?, ?, ?, 'reserved', ?)",
