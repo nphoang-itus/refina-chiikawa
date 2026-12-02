@@ -15,8 +15,11 @@ from app.verification.extract import (
 )
 from app.verification.report import (
     Progress,
+    RunResult,
+    SourceAttempt,
+    build_report,
     coverage,
-    limitation_entries,
+    limitation_codes,
     status,
     summary,
 )
@@ -454,10 +457,10 @@ def test_coverage(progress: Progress, limits: list[Any], expected: str) -> None:
     )
 
 
-def test_limitation_entries_are_unique_with_copy_keys() -> None:
-    assert limitation_entries(["cap_reached", "timeout", "cap_reached"]) == [
-        {"code": "timeout", "detail_key": "limit.timeout"},
-        {"code": "cap_reached", "detail_key": "limit.cap_reached"},
+def test_limitation_codes_are_unique_in_a_fixed_order() -> None:
+    assert limitation_codes(["cap_reached", "timeout", "cap_reached"]) == [
+        "timeout",
+        "cap_reached",
     ]
 
 
@@ -494,3 +497,81 @@ def test_signals_never_change_verdicts() -> None:
     with_signals = run(docs, [judge("d1", [2])])
     assert verdict(i.stance for i in decisive(with_signals)) == "confirmed"
     assert check_signals(TEXT, SIGNALS, 6)  # signals are computed separately
+
+
+# --- report (F3 contract) --------------------------------------------------------
+
+
+def report_of(
+    signals: tuple[Any, ...] = (), explanations: dict[str, str] | None = None
+) -> Any:
+    extracted = extraction(
+        claim("sẽ chia cổ tức 20% bằng tiền", entity="XDX", status="alleged"),
+        claim("Chuyển khoản phí giữ chỗ"),
+        claim("Chỉ nhóm mình biết", central=False),
+        claim("Cổ phiếu chắc chắn x2", "forecast"),
+    )
+    selection = select_facts(extracted.claims, max_checked=2)
+    docs = [document("d1", source("hnx.vn")), document("d2", ISSUER)]
+    validation = run(docs, [judge("d1", [2]), judge("d2", [2])], selection.checked)
+    sources = tuple(
+        SourceAttempt(d.id, d.url, d.title, d.source.authority, True, "fetch")
+        for d in docs
+    )
+    result = RunResult(
+        claims=extracted.claims,
+        checked=selection.checked,
+        evidence=validation.evidence,
+        explanations=explanations or {},
+        signals=signals,
+        sources=sources,
+        duplicate_doc_ids=validation.duplicate_doc_ids,
+        limitations=selection.limitations,
+        progress=Progress(2, 2, 2, 2, evidence_needed=True, evidence_ran=True),
+    )
+    return build_report(result, report_id="rv_1", prior_id=None, checked_at=NOW)
+
+
+def test_report_claim_keys_and_sources() -> None:
+    report = report_of(explanations={"c1": "Trang sở giao dịch nêu tỷ lệ 12%."})
+    by_span = {c.original_span: c for c in report.claims}
+    fact = by_span["sẽ chia cổ tức 20% bằng tiền"]
+    assert (fact.checked, fact.verdict) == (True, "confirmed")
+    assert (fact.explanation, fact.explanation_key) == (
+        "Trang sở giao dịch nêu tỷ lệ 12%.",
+        None,
+    )
+    assert fact.leak_note_key == "leak.confirmed_note"
+    assert [e.note_key for e in fact.evidence] == ["evidence.same_origin"]
+    other = by_span["Chuyển khoản phí giữ chỗ"]
+    assert (other.verdict, other.explanation, other.explanation_key) == (
+        "not_enough_evidence",
+        None,
+        "explain.not_enough_evidence",
+    )
+    unchecked = by_span["Chỉ nhóm mình biết"]
+    assert (unchecked.checked, unchecked.explanation_key) == (False, "claim.unchecked")
+    forecast = by_span["Cổ phiếu chắc chắn x2"]
+    assert (forecast.verdict, forecast.explanation_key) == (None, "claim.no_verdict")
+    assert [s.url for s in report.checked_sources] == ["https://hnx.vn/d1"]
+    assert [lim.model_dump() for lim in report.limitations] == [
+        {"code": "cap_reached", "detail_key": "limit.cap_reached"}
+    ]
+    assert (report.status, report.coverage) == ("done", "complete")
+    assert report.summary.counts["unchecked"] == 1
+    assert report.consequence_question  # one Fact is not_enough_evidence
+
+
+def test_signals_change_only_signal_fields() -> None:
+    signals = check_signals(TEXT, SIGNALS, 6)
+    plain, with_signals = report_of(), report_of(signals)
+    assert [c.verdict for c in plain.claims] == [c.verdict for c in with_signals.claims]
+    assert (plain.status, plain.coverage) == (
+        with_signals.status,
+        with_signals.coverage,
+    )
+    assert with_signals.persuasion_signals[0].model_dump() == {
+        "type": "exclusivity",
+        "span": "Tin nội bộ",
+        "explanation_key": "signal.exclusivity",
+    }

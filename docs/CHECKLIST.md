@@ -133,7 +133,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P6.8 Explain.** `explain` prompt after the verdict, filter, fixed fallback that never adds a limitation.
 - [ ] **P6.9 Coverage and limitations.** Codes and mapping (F4 step 9); `budget_reached`, `timeout`, `cap_reached`.
 - [x] **P6.10 Signals and leaks (F5).** Six types, span check, `endorsed`, dedupe, max 6; leak rules and consequence question flag.
-- [ ] **P6.11 Report model.** Summary from counts and copy keys only; claim and evidence fields as in F3.
+- [x] **P6.11 Report model.** Summary from counts and copy keys only; claim and evidence fields as in F3.
 - [ ] **P6.12 Run registry (`runs.py`).** Start run as a server-owned task, stage updates, semaphore(4) with 10 s wait, one running per session, deadline 90 s, interrupted-run recovery on startup and on read.
 - [ ] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
   Done when: F3, F4 and F5 acceptance tests pass with mocked providers and fixture documents.
