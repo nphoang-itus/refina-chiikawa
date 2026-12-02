@@ -81,7 +81,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
   Done when: concurrent writers in a test never interleave a read-check-write.
 - [x] **P2.3 Errors.** Error envelope and codes from the features README; unhandled errors return a generic error with the request ID.
 - [x] **P2.4 Middleware.** Request ID, `Origin` check on `POST`/`DELETE` (`403 origin_rejected`), security headers and CSP (F6), `Cache-Control: private, no-store` on API responses.
-- [ ] **P2.5 Session (F1).** Cookie `fm_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
+- [x] **P2.5 Session (F1).** Cookie `fm_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
 - [ ] **P2.6 Static frontend serving.** Serve `frontend/dist/`: `/assets/*` immutable cache, `index.html` no-cache, API routes take priority.
 - [ ] **P2.7 `/healthz`.** No provider calls, no credit.
 - [ ] **P2.8 Logging.** JSON logs with the allowed fields only (F6 “Logging”).

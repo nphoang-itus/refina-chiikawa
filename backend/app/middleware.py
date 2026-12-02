@@ -5,6 +5,7 @@ from starlette.requests import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .errors import ApiError, error_response
+from .session import require_session
 
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
@@ -48,6 +49,7 @@ class RequestMiddleware:
                 allowed: frozenset[str] = request.state.allowed_origins
                 if len(origins) != 1 or origins[0] not in allowed:
                     raise ApiError(403, "origin_rejected", "error.origin_rejected")
+                request.state.session_id = await require_session(request)
             await self.app(scope, receive, send_with_headers)
         except ApiError as error:
             await error_response(request, error)(scope, receive, send_with_headers)
