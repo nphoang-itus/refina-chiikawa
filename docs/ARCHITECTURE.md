@@ -14,13 +14,17 @@ flowchart LR
     A --> L["Amazon Bedrock<br/>Nova 2 Lite"]
     A --> T["Tavily search"]
     A --> F["Allowlisted primary sources<br/>HTML / text PDF"]
+    A --> G["Google OpenID Connect<br/>optional sign-in"]
+    D["Event tool (development only)<br/>vnstock, exchange pages"] -. "reviewed YAML in the repo" .-> A
 ```
 
 - One public HTTPS origin. Caddy terminates TLS and forwards to the app. The app serves both the API (`/api/*`, `/healthz`) and the built frontend files.
 - Same origin is deliberate: the session cookie stays first-party (`SameSite=Lax`), which Safari on iPhone would block if the frontend were hosted on another site; no CORS; one CSP; frontend and API always deploy together (SPEC §6).
 - One Lightsail instance runs Caddy and the app with Docker Compose. SQLite lives on a Docker volume on the instance disk.
-- External calls go only from the backend: Bedrock (LLM), Tavily (search), and the safe fetcher (allowlisted sources). The browser never calls them and never sees a key.
-- No account system, queue, scheduler, background worker or separate frontend host.
+- External calls go only from the backend: Bedrock (LLM), Tavily (search), the safe fetcher (allowlisted sources) and Google's token endpoint and keys during sign-in. The browser never calls them and never sees a key; it only follows the redirect to Google's sign-in page.
+- Accounts are optional and minimal (F8): a keyed hash of the Google subject, no profile data.
+- Real-event content and historical prices are built before release by a development tool and committed as reviewed YAML; the running app calls no price provider (F10).
+- No queue, scheduler, background worker or separate frontend host.
 
 ## 2. Technology choices
 
@@ -40,6 +44,9 @@ flowchart LR
 | Vietnamese text | Own modules: NFC normalisation, regex sentence splitter, diacritic-insensitive span matching with an offset map (`unicodedata`), regex date parser; `tzdata` for `Asia/Ho_Chi_Minh` | No suitable small library; Unidecode is GPL and loses offsets |
 | Frontend | React + TypeScript, built with Vite into static files; Tailwind CSS; a few small own components in the shadcn/ui style (native `<dialog>`, `<details>`, radio inputs), no component library; Be Vietnam Pro font bundled with `@fontsource/be-vietnam-pro` (Vietnamese and Latin subsets); icons from `lucide-react` (inline SVG, tree-shaken) | Report and practice screens have nested data and many states; types generated from the API schema keep frontend and backend in step; Vite output has no inline scripts, so the strict CSP holds (F6); the font is designed for Vietnamese diacritics and, like the icons, is served from the app's own origin |
 | API types | `openapi-typescript` generates TypeScript types from FastAPI's `/openapi.json` | One source of truth for the report and error schemas |
+| Google sign-in | OpenID Connect authorization code with PKCE, implemented in `accounts.py`: `httpx` for the token request, `PyJWT[crypto]` (`PyJWKClient`) to verify the ID token against Google's published keys | Small and explicit; no auth framework or session library; only `sub` is used (F8) |
+| Price charts | Own inline SVG line chart component | A few dozen points per event; no chart library needed under the CSP |
+| Event tool | `tools/events/` scripts; `vnstock` in a separate `tools` dependency group, never installed in the app image | Historical closes fetched once per event and cross-checked with exchange pages (F10, §13 row 9) |
 | Hosting | Amazon Lightsail, 2 GB plan, `ap-southeast-1`, static IP, Docker Compose (Caddy + app) | Persistent disk for SQLite, HTTPS via Caddy, covered by AWS credits (to verify, §13) |
 | Hostname and TLS | `<static-ip-with-dashes>.sslip.io`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled) | No domain purchase |
 | Tooling | Backend: `uv` + `pyproject.toml`, `ruff` (format and lint), `mypy`, `pytest`, `respx`, `pytest-socket`. Frontend: `pnpm`, ESLint, Prettier, `tsc`, Vitest; Playwright (dev only) for `pnpm screens`, a screenshot script with the review API mocked | No CI: these run locally before every push |
@@ -60,12 +67,18 @@ backend/
     middleware.py        request ID, security headers, origin check, no-store
     session.py           cookie issue/lookup, expiry
     prompts.py           versioned prompt loading (prompts/<task>.v<n>.md)
+    accounts.py          Google OIDC (state, nonce, PKCE, ID token checks), account key, guest merge, export, deletion
     api/
       health.py          GET /healthz
       scenarios.py       GET /api/scenarios
       practice.py        POST /api/practice
       reviews.py         POST /api/reviews, GET /api/reviews/{id}, POST /api/reviews/{id}/recheck
       session_api.py     DELETE /api/session
+      auth.py            GET /api/auth/google/start, /callback, POST /api/auth/sign-out
+      me.py              GET /api/me, PUT /api/me/settings, GET /api/me/export, DELETE /api/me
+      path.py            GET /api/path
+      lessons.py         POST /api/lessons, GET /api/lessons, GET /api/lessons/{id}, POST /api/quiz-answers
+      events.py          GET /api/events, GET /api/events/{id}
     db/
       schema.sql         full schema, applied at startup if missing
       store.py           connection, lock, transactions, cleanup
@@ -74,6 +87,13 @@ backend/
       maths.py           consequences (Decimal)
       scenarios.py       content loading and checks
       reflect.py         LLM task `reflect` + curated fallback
+      events.py          event loading and checks (F10)
+    learning/
+      topics.py          topic loading and content checks
+      progress.py        completed scenarios, guest/account ownership, merge
+      lesson.py          LLM task `lesson` + checks + authored fallback
+      quiz.py            question choice and grading
+      mastery.py         mastery levels and the path suggestion
     verification/
       pipeline.py        orchestration, deadline, limitations, coverage
       extract.py         LLM task `extract`
@@ -110,16 +130,18 @@ backend/
     extra-ca.pem         missing intermediate certificates only (§5.3)
     filter.yaml          recommendation filter phrases and allowed phrases
   content/
-    scenarios/scenario_a.yaml, scenario_b.yaml
+    scenarios/          about ten fictional lessons (scenario_a.yaml, scenario_b.yaml, …)
+    topics/             topic key points, authored lessons, question banks (F9)
+    events/             reviewed real events with sources and closes (F10)
   prompts/
-    extract.v1.md, evidence.v1.md, explain.v1.md, reflect.v1.md
+    extract.v1.md, evidence.v1.md, explain.v1.md, reflect.v1.md, lesson.v1.md
   tests/
     unit/, api/, fixtures/ (HTML pages, text PDFs, scanned and legacy-font PDFs, LLM outputs)
 frontend/
   package.json, pnpm-lock.yaml, vite.config.ts, tsconfig.json, eslint.config.js
   index.html
   src/
-    main.tsx, App.tsx    hash router: #/, #/practice/<id>, #/check, #/report/<id>
+    main.tsx, App.tsx    hash router: #/, #/path, #/practice/<id>, #/event/<id>, #/lessons/<id>, #/check, #/report/<id>
     api/client.ts        fetch wrapper: idempotency keys, same-key replay, error mapping
     api/schema.d.ts      generated by openapi-typescript (committed)
     copy/vi.json         the single Vietnamese copy file
@@ -128,11 +150,13 @@ frontend/
     state/consent.ts     in-memory consent for the page session
     components/ui/       small own components: button, card, choice inputs, badge, stepper, sheet (dialog), alert, state screen
     components/          shared pieces: Disclaimer, VerdictBadge, EvidenceList, SignalList
-    screens/             Home, Practice, Check, Report
+    screens/             Home, Path, Practice, Event, Lesson, Check, Report; account sheet
     styles.css           Tailwind entry
   tests/                 Vitest: maths (shared table), copy keys, api client
 shared/
-  maths_cases.json       one maths table used by pytest and Vitest (F2)
+  maths_cases.json       one maths table used by pytest and Vitest (F2, F10)
+tools/
+  events/                event tool: fetch_prices.py, check_sources.py (development only, F10)
 eval/
   cases.yaml             held-out cases (F7), labelled before tuning
   smoke.py               1–2 live reviews through the public URL
@@ -151,13 +175,21 @@ README.md, AGENTS.md
 1. Caddy forwards with `X-Forwarded-For`. Uvicorn runs with `--proxy-headers --forwarded-allow-ips` set to the Compose network (the app port is not published to the host, so only Caddy can reach it).
 2. Middleware assigns a request ID, checks `Origin` on `POST`/`DELETE`, sets security headers (CSP from F6: `script-src 'self'` strict, `style-src 'self' 'unsafe-inline'` for runtime-injected component styles; `X-Content-Type-Options: nosniff`; `Referrer-Policy: no-referrer`) and `Cache-Control: private, no-store` on API responses.
 3. Session lookup (F1): only `GET` creates a session; `POST`/`DELETE` without one get `401 no_session`.
-4. Idempotency (F6) for the three POST endpoints, before any work.
+4. Idempotency (F6) for the POST endpoints that can call AI or change progress, before any work.
 
 ### 4.2 Practice
 
 `POST /api/practice` → validate → maths (`Decimal`, round half up) → if a reason exists: consent, kill switch, reflection quota, reservation → `reflect` (timeout 15 s) → validate span and filter → response, or curated fallback (F2 table).
 
-### 4.3 Review
+### 4.3 Lesson
+
+`POST /api/lessons` → validate as practice → record the scenario as done → if consent: kill switch, lesson quota (per account when signed in), reservation → `lesson` (timeout 20 s) → key-point, span, entity and filter checks → store the lesson and its chosen questions → response, or the authored lesson (F9 table). `POST /api/quiz-answers` grades against the authored bank and recomputes the topic's mastery in the same transaction.
+
+### 4.4 Sign-in
+
+`GET /api/auth/google/start` stores `state`, `nonce` and the PKCE verifier for the session and redirects. The callback checks `state`, exchanges the code with `httpx` (timeout 10 s), verifies the ID token with `PyJWKClient` (keys cached in memory), computes the account key as HMAC-SHA256 of `sub`, merges guest progress and rotates the session in one transaction, then redirects to `/#/path` (F8).
+
+### 4.5 Review
 
 ```mermaid
 sequenceDiagram
@@ -218,6 +250,12 @@ sequenceDiagram
 - Redirects followed manually (≤ 3), each re-checked. `trust_env=False`. Size and time limits from config. PDF detected by `%PDF-` magic bytes.
 - The transport is injectable so tests mock it with `respx`.
 
+### 5.4 Google (sign-in)
+
+- Endpoints from Google's discovery document, fixed in config (authorization, token, JWKS URI, issuer); no call is made when sign-in is not configured.
+- Scope `openid`, `prompt=select_account`, `code_challenge_method=S256`. Redirect URI `https://<host>/api/auth/google/callback`, registered in the OAuth client the owner creates (§13 row 8).
+- Tests mock the token endpoint with `respx` and sign ID tokens with a local test key.
+
 ## 6. Configuration
 
 Environment variables (names only; values never in the repo):
@@ -232,6 +270,8 @@ Environment variables (names only; values never in the repo):
 | `AWS_BEARER_TOKEN_BEDROCK` | Bedrock API key (or `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` of the restricted IAM user) |
 | `AWS_REGION` | `ap-southeast-1` |
 | `TAVILY_API_KEY` | Tavily production key |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client created by the owner; sign-in is hidden when unset |
+| `FM_ACCOUNT_KEY_SECRET` | Secret for the HMAC account key; changing it orphans every account |
 | `SITE_ADDRESS` | Caddy site address (the sslip.io hostname) |
 
 `config/app.yaml` (defaults from the feature files):
@@ -258,11 +298,23 @@ review:
   max_sentence_ids: 3
   excerpt_max_chars: 400
   search_press_context: false
-timeouts_s: { extract: 20, evidence: 30, explain: 15, reflect: 15, search: 10, fetch_connect: 5, fetch_total: 15 }
+timeouts_s: { extract: 20, evidence: 30, explain: 15, reflect: 15, lesson: 20, search: 10, fetch_connect: 5, fetch_total: 15, google: 10 }
 html: { max_bytes: 5242880 }
 search_text: { min_body_chars: 200 }
 pdf: { max_pages: 20, max_bytes: 10485760, min_valid_char_ratio: 0.95 }
-quotas: { window_hours: 24, reviews_per_session: 10, reflections_per_session: 20, reviews_per_ip: 60, concurrent_reviews: 4, running_reviews_per_session: 1 }
+quotas: { window_hours: 24, reviews_per_session: 10, reflections_per_session: 20, lessons_per_subject: 20, reviews_per_ip: 60, concurrent_reviews: 4, running_reviews_per_session: 1, signins_per_ip_per_hour: 20 }
+learning:
+  quiz_questions: 3
+  min_questions_per_topic: 4
+  mastery_window: 3
+  mastery_correct_needed: 2
+  lesson: { min_sections: 2, max_sections: 4, heading_max_chars: 80, body_max_chars: 600, personal_max_chars: 300 }
+accounts:
+  signed_in_session_days: 30
+  inactive_account_days: 90
+  signin_state_minutes: 10
+  notice_version: 1
+  store_reasons_version: 1
 signals: { max_shown: 6 }
 retention: { session_hours: 24, usage_days: 30, cleanup_batch: 100 }
 idempotency: { pending_grace_s: 30 }
@@ -284,6 +336,7 @@ llm:
     evidence: { max_input_tokens: 96000, max_output_tokens: 3000, reasoning: off }   # if set to low, reasoning tokens count as output
     explain:  { max_input_tokens: 32000, max_output_tokens: 800,  reasoning: off }
     reflect:  { max_input_tokens: 16000, max_output_tokens: 400,  reasoning: off }
+    lesson:   { max_input_tokens: 16000, max_output_tokens: 1500, reasoning: off }
 search:
   provider: tavily
   depth: basic
@@ -298,7 +351,34 @@ Before calling Bedrock, the adapter checks the serialized input size in UTF-8 by
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);           -- schema_version, flags
 CREATE TABLE sessions (
   id TEXT PRIMARY KEY,                 -- SHA-256 of the cookie token
+  account_id TEXT,                     -- null for a guest session
   created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE TABLE accounts (
+  id TEXT PRIMARY KEY,                 -- random id
+  key TEXT NOT NULL UNIQUE,            -- HMAC-SHA256 of the Google sub
+  notice_version INTEGER NOT NULL, notice_at TEXT NOT NULL,
+  store_reasons INTEGER NOT NULL DEFAULT 0, store_reasons_version INTEGER, store_reasons_at TEXT,
+  created_at TEXT NOT NULL, last_signin_at TEXT NOT NULL);
+CREATE TABLE signin_states (
+  state TEXT PRIMARY KEY, session_id TEXT NOT NULL, nonce TEXT NOT NULL,
+  code_verifier TEXT NOT NULL, expires_at TEXT NOT NULL);
+-- progress rows belong to exactly one owner: a guest session or an account
+CREATE TABLE completions (
+  id INTEGER PRIMARY KEY, session_id TEXT, account_id TEXT,
+  scenario_id TEXT NOT NULL, choice TEXT NOT NULL, allocation_pct REAL NOT NULL,
+  reason_preset TEXT, reason_text TEXT,  -- only for accounts with store_reasons on
+  created_at TEXT NOT NULL);
+CREATE TABLE lessons (
+  id TEXT PRIMARY KEY, session_id TEXT, account_id TEXT,
+  scenario_id TEXT NOT NULL, topic_id TEXT NOT NULL,
+  mode TEXT NOT NULL, fallback_reason TEXT,
+  lesson_json TEXT NOT NULL,           -- sections and personal note as shown
+  question_ids TEXT NOT NULL,          -- JSON list
+  created_at TEXT NOT NULL);
+CREATE TABLE quiz_answers (
+  lesson_id TEXT NOT NULL, question_id TEXT NOT NULL, topic_id TEXT NOT NULL,
+  option_id TEXT NOT NULL, correct INTEGER NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (lesson_id, question_id));
 CREATE TABLE snapshots (               -- one row per review run
   id TEXT PRIMARY KEY, session_id TEXT NOT NULL, prior_id TEXT,
   digest TEXT NOT NULL,
@@ -323,8 +403,8 @@ CREATE TABLE usage (
   created_at TEXT NOT NULL);
 CREATE INDEX usage_provider_day ON usage (provider, day);
 CREATE TABLE quota_charges (
-  id INTEGER PRIMARY KEY, kind TEXT NOT NULL,   -- review_session | review_ip | reflection_session
-  subject TEXT NOT NULL,               -- session id or salted IP hash
+  id INTEGER PRIMARY KEY, kind TEXT NOT NULL,   -- review_session | review_ip | reflection | lesson | signin_ip
+  subject TEXT NOT NULL,               -- session id, account id or salted IP hash
   created_at TEXT NOT NULL);
 CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 ```
@@ -332,7 +412,9 @@ CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 - Times are UTC ISO 8601 text.
 - The kill switch is `meta` key `kill_switch` (`on`/`off`), read before every external call and changed by `python -m app.ops kill-switch on|off` (a second process; WAL and `busy_timeout` make this safe).
 - Quotas count `quota_charges` rows inside the rolling window. Reset deletes session rows but keeps `quota_charges` (F1).
-- No pasted text, reason text or raw IP is stored (SPEC §5, F6). Reports may hold short input spans.
+- No pasted text or raw IP is stored. Reason text is stored only in `completions` of an account with `store_reasons` on, and is cleared when it is turned off (SPEC §5, F8). Reports may hold short input spans.
+- Mastery is computed from `quiz_answers` when read; it is not stored separately.
+- Deleting an account deletes its `sessions`, `completions`, `lessons` and `quiz_answers` rows in one transaction.
 - Schema changes are new `ALTER`/`CREATE` statements guarded by `schema_version`; there is no migration tool.
 
 ## 8. Frontend
@@ -343,7 +425,8 @@ CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 - Numbers marked *(config)* that the page needs (text bounds, polling interval, still-running threshold) come from `GET /api/scenarios` `client`, never from frontend constants.
 - `lib/maths.ts` is pure (BigInt VND, returns in basis points, round half up) and is tested against `shared/maths_cases.json`, the same table pytest uses.
 - `api/client.ts` wraps `fetch` with idempotency keys (`crypto.randomUUID()`), `credentials: "same-origin"` and error mapping to copy keys. A `useReviewRun(id)` hook polls every 2 s, pauses on `visibilitychange` when hidden, and stops on `done` or `failed`. Request and response types come from `api/schema.d.ts`, regenerated with `pnpm gen:api` whenever the backend schema changes.
-- State (consent, pasted text, practice state) lives in React state and module variables only; nothing in `localStorage` or `sessionStorage`.
+- State (consent, pasted text, the scenario in progress) lives in React state and module variables only; nothing in `localStorage` or `sessionStorage`. Saved progress comes from the server (F8).
+- The price chart is an own inline SVG component; it draws only the closes it is given, so the before view never receives post-decision closes (F10).
 - `components/ui/` holds a few small own components (button, card, choice inputs, badge, stepper, sheet on native `<dialog>`, alert, state screen); collapsible parts use `<details>` and choices use native radio inputs. No component library (Radix and similar) is added. Tailwind tokens define the colours, type scale and radius; no brand assets.
 - Font: Be Vietnam Pro from `@fontsource/be-vietnam-pro` (weights 400–700, Vietnamese and Latin subsets only), bundled by Vite and set through one `--font-sans` token so it can be swapped in one place. Icons: `lucide-react`, decorative only (`aria-hidden`) and always next to text.
 - Visual rules for the redesign are in [UI-DESIGN.md](UI-DESIGN.md).
@@ -354,7 +437,7 @@ CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
 
 | Layer | Tools | Network |
 | --- | --- | --- |
-| Unit and API | `pytest`, FastAPI `TestClient`, `respx` for httpx, a fake Bedrock adapter, fixture documents | Blocked by `pytest-socket` |
+| Unit and API | `pytest`, FastAPI `TestClient`, `respx` for httpx, a fake Bedrock adapter, fixture documents, a fake Google token endpoint with locally signed ID tokens | Blocked by `pytest-socket` |
 | Frontend | Vitest (maths with `shared/maths_cases.json`, copy keys, api client with mocked `fetch`), `tsc --noEmit`, ESLint | None |
 | Live smoke | `eval/smoke.py <url>`: 1–2 reviews through the public URL | Real, opt-in, spends credit |
 | Held-out evaluation | `python -m app.eval --cases ../eval/cases.yaml` on the server, in-process (user quotas do not apply; usage reservations and daily caps do) | Real, opt-in, spends credit |
@@ -404,6 +487,9 @@ Cost guard outside the app: an AWS Budgets alert on the account for Bedrock and 
 | CSRF | `Origin` check on state-changing requests; `SameSite=Lax` cookie |
 | Secret leaks | Keys only in server env; `.env` ignored by git; log scanning test |
 | Advice or safety wording | Recommendation filter on all generated text; fixed labels from copy |
+| Sign-in attacks | `state`, `nonce`, PKCE, ID token checks, session rotation on sign-in, IP rate limit |
+| Personal data | No profile data stored; reasons only with consent; export and deletion; retention limits (F8) |
+| Wrong facts about real companies | Event text reviewed by the owner, every sentence cited with an exact excerpt, no runtime generation of company facts; lessons may not name other companies (F9, F10) |
 
 ## 13. Feasibility record
 
@@ -418,6 +504,8 @@ SPEC §9 requires non-secret evidence here. Update each row with what was observ
 | 5 | `pypdfium2` vs `pypdf` on real Vietnamese disclosure PDFs; legacy-font detection | 5 real PDFs (SSC inspection conclusion, issuer governance report, issuer annual report, two bank AGM proposals). Text equal (word-level similarity 0.998), all Unicode Vietnamese; `pypdfium2` 5–10× faster and uses `\r` line ends. One scanned PDF gave 14 characters in both libraries (correctly rejectable). A 26 MB annual report exceeds the 10 MB limit. No legacy-font (TCVN3/VNI) PDF found yet | **`pypdfium2` chosen**; legacy-font check tested with a generated fixture (P5.6) |
 | 6 | Caddy obtains a certificate for the sslip.io hostname; a review run near the 90 s deadline finishes and polling shows it | Not tested (P9.5, P9.7) | To verify |
 | 7 | Exact Nova 2 Lite prices for the reservation table | AWS Price List API, `ap-southeast-1`, `global` cross-region, standard tier: input 0.41 USD and output 3.39 USD per million tokens (batch and flex half price; priority 1.75×). For comparison: Nova 2 Pro 1.69 / 13.56, Nova Pro 1.08 / 4.32, Nova Lite 0.081 / 0.324 | Done |
+| 8 | Google OAuth client accepts the deployed redirect URI with `openid` only, for any Google account without verification review | Project `finmirror` (owner's organisation), Google Auth Platform with user type External, OAuth client `finmirror-web` (web application) with redirect URIs for `localhost:8000` and `localhost:5173`; client JSON kept outside the repo. Publishing status is Testing (only listed test users, cap 100); publishing needs the Branding page completed with a home page and privacy policy on the deployed domain. Sign-in not yet exercised (P1.10) | Client created; local sign-in and publishing after deploy to verify |
+| 9 | Historical closes for chosen events: obtainable, equal to official exchange closes, data rights | Exchange pages checked by hand: HOSE “Thống kê cuối ngày” shows every ticker's end-of-day prices for a chosen past date; HNX publishes daily statistics as one PDF per date. Neither site states terms for reusing the data; HOSE sells historical data packages and HNX asks to be contacted before republishing website information. `vnstock` takes data from broker APIs and no licence terms for that data were found. Tool not run yet (P1.11, P1.12) | To verify |
 
 **End-to-end probe (developer machine, app IAM credential, P1 review):** search → read 3 documents → split → `evidence` → code-built excerpt.
 

@@ -6,7 +6,7 @@
 
 - Tasks have stable IDs (`P3.4`). Reference them in branch names, commits and PRs.
 - Tick a task only when its **Done when** holds and `scripts/check.sh` passes. A screen that exists but is not wired to the real API is not done (SPEC §10).
-- Each feature's own acceptance list (F1–F7) is the detailed test list; a task that implements a feature is done only when the matching acceptance items pass.
+- Each feature's own acceptance list (F1–F10) is the detailed test list; a task that implements a feature is done only when the matching acceptance items pass.
 - Keep secrets out of every commit, log, issue and chat. Anything that spends credit is opt-in and stays within the caps.
 - When a task changes a decision in a higher document, fix that document in the same change (SPEC-en and SPEC-vi together).
 
@@ -26,6 +26,15 @@ flowchart LR
     P6 --> P7
     P8[P8 Content] --> P4
     P8 --> P6
+    P3 --> P13[P13 Accounts]
+    P4 --> P14[P14 Lessons and quiz]
+    P13 --> P14
+    P8 --> P14
+    P14 --> P15[P15 Real events]
+    P1 --> P15
+    P13 --> P7
+    P14 --> P7
+    P15 --> P7
     P7 --> P9
     P9 --> P10[P10 Evaluation]
     P10 --> P11[P11 Release acceptance]
@@ -37,9 +46,9 @@ Parallel tracks that do not block each other:
 | Track | Phases |
 | --- | --- |
 | Infrastructure and access | P1, then P9 |
-| Backend | P2 → P3 → P4, P5 → P6 |
-| Frontend | P7.1–P7.4 can start on mocked API responses; P7.5–P7.8 need the real endpoints |
-| Content | P8 (scenarios, copy, allowlist, filter phrases, prompts, held-out cases) |
+| Backend | P2 → P3 → P4, P5 → P6; P3 → P13; P4 + P13 → P14 → P15 |
+| Frontend | P7.1–P7.4 can start on mocked API responses; P7.5–P7.8 need the real endpoints; P7.14–P7.18 need P13–P15 endpoints or mocks of them |
+| Content | P8 (scenarios, topics, events, copy, allowlist, filter phrases, prompts, held-out cases) |
 
 If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do not call the online-AI release ready until P11 passes.
 
@@ -71,6 +80,12 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
 - [x] **P1.7 PDF library.** Compare `pypdfium2` and `pypdf` on 3–5 real Vietnamese disclosure PDFs; pick one and record why. (§13 row 5) No real legacy-font PDF was found; the legacy-font check is tested with a generated fixture in P5.6.
 - [x] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
+- [ ] **P1.10 Google OAuth client.** The owner creates an OAuth client (web application) with the `openid` scope only and the redirect URIs for the local origin and the deployed origin; the agent checks the consent screen settings and records whether any Google account can sign in without a verification review. (§13 row 8; SPEC §9 item 4)
+  Done when: a local sign-in with a test Google account completes against the real client, and the result is recorded.
+- [ ] **P1.11 Price data probe.** With `vnstock` in the `tools` group, fetch daily closes for 2–3 tickers on HOSE and HNX around past dates; compare the closes at two dates per ticker with HOSE “Thống kê cuối ngày” and HNX daily statistics; note adjusted vs unadjusted behaviour around a dividend or split. (§13 row 9; SPEC §9 item 5)
+  Done when: matches and mismatches are recorded per ticker and date, with the page used.
+- [ ] **P1.12 Price data rights.** The agent drafts a short request to HOSE and HNX asking whether a non-commercial contest demo may show a few cited historical closes; the owner sends it. Record the answer (or no answer) in §13 row 9.
+  Done when: the owner decides, with the recorded evidence, whether events show prices or only cited outcome text (F10).
 - [x] **P1.9 Source probe script.** Commit `eval/probe_sources.py` (no keys in code or output): Tavily search with `include_domains`, read each result as `fetch` or `search_text`, report format, readability, sentence count and certificate problems per domain. Used by P8.3 and P9.7.
 
 ## P2 — Backend core (F1, F6, ARCHITECTURE §4–§7)
@@ -110,6 +125,8 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P4.5 `POST /api/practice`.** Validation table, idempotency, consequences.
 - [x] **P4.6 Reflection.** `reflect` prompt, span check, length and “?” checks, filter, person-label check; `reflection_mode` and `fallback_reason` table; reflection quota; curated selection by reason then choice.
   Done when: F2 backend acceptance tests pass with the fake adapter.
+- [ ] **P4.7 Path-ready scenarios.** Scenario schema with `order` and `topic`; the `transfer` block and its checks removed; `GET /api/scenarios` lists scenarios in path order (F2).
+  Done when: F2 content checks pass for every scenario file.
 
 ## P5 — Vietnamese text utilities (features README, F4 step 4)
 
@@ -138,7 +155,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
   Done when: F3, F4 and F5 acceptance tests pass with mocked providers and fixture documents.
 
-## P7 — Frontend (F1, F2, F3, F5, ARCHITECTURE §8)
+## P7 — Frontend (F1, F2, F3, F5, F8–F10, ARCHITECTURE §8)
 
 - [x] **P7.1 App shell.** Hash router (`#/`, `#/practice/<id>`, `#/check`, `#/report/<id>`), layout from 360 px, 44 px touch targets, disclaimer component.
 - [x] **P7.2 Copy.** `copy/vi.json` with every key from F1–F5; `t(key, params)`; Vitest fails on missing keys.
@@ -148,13 +165,19 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P7.6 Check screen (F3).** Input rules, counter, URL-only, submit, waiting state with server stages only, still-running and failure states, busy vs finished distinction.
 - [x] **P7.7 Report screen (F3, F5).** Header, coverage and limitations, summary, checked facts with badges and evidence, not checked, opinions/forecasts, signals, leak notes, consequence question, actions (recheck, paste again, try practice, done).
 - [ ] **P7.8 Hardening.** No external assets; CSP passes in the browser console; source titles with `<script>` render as text; no `localStorage`/`sessionStorage`; tested on iPhone Safari and Android Chrome at 360 px.
-  Done when: frontend items of the F1, F2, F3 and F5 acceptance lists pass against the local backend. Run after P7.9–P7.13 so device testing covers the final UI.
+  Done when: frontend items of the F1, F2, F3, F5 and F8–F10 acceptance lists pass against the local backend. Run after P7.9–P7.18 so device testing covers the final UI.
 - [x] **P7.9 Design foundation.** Tokens in `styles.css` (colour, type scale, radius, shadow), Be Vietnam Pro, `lucide-react`, own primitives in `components/ui/` ([UI-DESIGN.md](UI-DESIGN.md)).
 - [x] **P7.10 App shell and home.** App bar, footer disclaimer, sticky action bar on phones, desktop container; home with two equal actions.
 - [x] **P7.11 Practice redesign.** Four steps with a stepper (read, decide, outcomes and reason, reflection), chat-style setup, desktop reading and deciding side by side, equal consequence cards.
 - [x] **P7.12 Check, waiting and failure redesign.** Input with sticky submit, static server-driven stepper, failure and busy as a state screen distinct from a report.
 - [ ] **P7.13 Report redesign.** Summary with a short claim outline, verdict badges with icon and label, desktop summary column, section links, sticky actions on phones.
   Done when (P7.9–P7.13): every UI-DESIGN.md “Must keep” rule holds, `scripts/check.sh` passes, and screenshots of home, practice, check, waiting and report exist at about 375 px and 1280 px.
+- [ ] **P7.14 Path screen (F9).** Beginner lessons in order with their state, real events with the level note, topic mastery labels with the mastery note, the suggested item, `#/path`.
+- [ ] **P7.15 Lesson and quiz (F9).** Lesson sections with the AI label or the authored label, the personal note, “Tự kiểm tra một tin thật” to the check screen, three questions with per-answer explanations and no total score, saved lessons at `#/lessons/<id>`.
+- [ ] **P7.16 Event screen (F10).** Header with the real-event note, context with source chips and excerpts, the before chart without post-decision closes, the same budget and choice controls, the historical outcome with the full chart and the historical label, outcome sentences with sources.
+- [ ] **P7.17 Account UI (F8).** Sign-in entry, notice sheet, reason-storage sheet, account sheet (switch, export, sign out, delete with confirm), sign-in failure message; hidden when sign-in is not configured or cookies are blocked.
+- [ ] **P7.18 Remove the transfer question.** Practice UI and copy keys of the transfer question removed; the scenario screen offers the lesson after the consequences.
+  Done when (P7.14–P7.18): the frontend items of F8, F9 and F10 pass against the local backend and the UI-DESIGN.md rules hold on the new screens.
 
 ## P8 — Content and configuration
 
@@ -163,6 +186,11 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, `read_via` (with body markers for `search_text`), issuer entities (name, aliases, ticker). Every domain, including each new issuer, must pass `eval/probe_sources.py` and be added to the ARCHITECTURE §13 per-domain table before it enters the list (ARCHITECTURE §13 per-domain table: `vsdc.vn` not `vsd.vn`; ssc.gov.vn `read_via: search_text`; hsx.vn left out). `extra-ca.pem` with the hnx.vn intermediate.
 - [x] **P8.4 Filter phrases.** `filter.yaml` positive and negative lists (F6).
 - [x] **P8.5 Prompts v1.** `extract`, `evidence`, `explain`, `reflect` with the current date passed in; source text wrapped as data.
+- [ ] **P8.7 Topics.** One file per topic for the ten beginner lessons: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
+- [ ] **P8.8 Beginner lessons C onwards.** Fictional scenarios after A and B up to about ten in total, one new topic each, with reasons and curated reflections; passes P4.7.
+- [ ] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building.
+- [ ] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
+- [ ] **P8.11 Prompt `lesson` v1.** Topic key points and scenario as data; cite key point ids; personal note only from the reason; no other company, no advice, no person labels.
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
 
 ## P9 — Deployment (ARCHITECTURE §10)
@@ -183,7 +211,8 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P10.3 Tuning.** Change prompts or config only to fix listed mismatches; labels never change. Re-run and save each version.
 - [ ] **P10.4 Model comparison.** Run the same set with Nova 2 Lite + low reasoning on `evidence`, and with Nova Pro; keep Nova 2 Lite without reasoning unless an option clearly reduces false confident conclusions within the budget and the time limits. Record the decision in ARCHITECTURE.
 - [ ] **P10.5 Final run.** One run on the frozen configuration; report per-class counts, false confident conclusions, excerpt matches, latency and failures (F7 metrics), without percentages alone.
-- [ ] **P10.6 User testing (if testers are available).** Unassisted completion of both flows and transfer answers, with sample size and observed difficulties. Otherwise record “User testing not performed.”
+- [ ] **P10.6 User testing (if testers are available).** Unassisted completion of both flows and quiz answers after lessons, with sample size and observed difficulties. Otherwise record “User testing not performed.”
+- [ ] **P10.7 Lesson review.** The owner reads the F7 lesson sample on the deployed configuration and the findings are recorded as counts.
 
 ## P11 — Release acceptance (SPEC §8)
 
@@ -191,7 +220,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 
 - [ ] **P11.1 First use.** Both flows reachable without onboarding, login or a ticker.
 - [ ] **P11.2 Practice.** Consequences before the reason; presets suffice; invalid amounts fail; favourable, adverse and zero exposure correct; changed reason gives a grounded reflection or a labelled fallback.
-- [ ] **P11.3 Transfer.** Second scenario differs in context; unknowns can be identified without a compulsory quiz.
+- [ ] **P11.3 Lesson and quiz.** A lesson is a checked AI lesson or a labelled authored one; it cites only authored key points; quiz grading and mastery follow the authored answers; no score or readiness wording. (Replaces the earlier transfer check.)
 - [ ] **P11.4 Live check.** A new phrasing outside pinned samples completes with real AI, search and fetched evidence.
 - [ ] **P11.5 Evidence.** Excerpts match fetched sentences; bad IDs rejected; wrong event/date and copied-origin cases give no false support.
 - [ ] **P11.6 Unknown.** Missing disclosure and exclusive-access framing neither refute nor confirm; forecasts never inherit event confirmation.
@@ -199,14 +228,48 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [ ] **P11.8 Boundaries.** Two-Fact cap and source scope visible; press-only support stays insufficient; the user can finish without practising.
 - [ ] **P11.9 Security and cost.** Session isolation, reset, expiry, duplicate submission, concurrent quota reservation, kill switch, unsafe fetch targets and secret exposure checks pass.
 - [ ] **P11.10 Delivery.** Public HTTPS from a fresh session; README setup verified on a clean machine.
+- [ ] **P11.11 Path.** The suggested item follows progress and mastery; nothing is locked; a guest finishes lessons without signing in.
+- [ ] **P11.12 Real event.** The before view shows only pre-decision information and closes; every sentence has a cited excerpt; the outcome matches the stored closes and the recorded official checks; the historical label is shown.
+- [ ] **P11.13 Account.** Google sign-in merges guest progress; no email, name or token stored; reasons only with storage consent; export and deletion work.
 
 ## P12 — Submission (SPEC §10, F7 delivery checks)
 
 - [ ] **P12.1 Freeze.** Tag the submitted commit; config and allowlist frozen; follow the official freeze rules.
-- [ ] **P12.2 README (final).** Setup, run, test, deploy; AI tools used for development and at runtime; pre-existing assets and data-rights declarations; evaluation summary; the supported source list and the unsupported domains (F4: hsx.vn, pvgas.com.vn and any later exclusions); user-testing statement.
+- [ ] **P12.2 README (final).** Setup, run, test, deploy; AI tools used for development and at runtime; pre-existing assets and data-rights declarations, including the historical price source, its recorded rights status and the cited event sources; evaluation summary; the supported source list and the unsupported domains (F4: hsx.vn, pvgas.com.vn and any later exclusions); user-testing statement.
 - [ ] **P12.3 Source ZIP.** Built from the tagged commit; no secrets, `.env`, databases, `node_modules` or `dist`; extracted and run on a clean machine by following the README.
 - [ ] **P12.4 One-page PDF guide.** Public URL, how to use both flows, what is fictional, cached or live, known limits including the unsupported source domains (F4).
 - [ ] **P12.5 Slides.** At most 10 pages, PDF; evaluation numbers as counts; no MoMo branding; no invented impact.
 - [ ] **P12.6 Video.** MP4 under 3 minutes showing the real running product; fictional samples, cached results and fresh calls clearly distinguished.
 - [ ] **P12.7 Final check.** Everything from P12.2–P12.6 matches the running product; the deployment is up with the kill switch off and caps set for judging.
 - [ ] **P12.8 Submit** through the official channel.
+
+---
+
+## P13 — Accounts and progress (F8)
+
+- [ ] **P13.1 Schema.** `accounts`, `signin_states`, `completions`, `lessons`, `quiz_answers`, `sessions.account_id` (ARCHITECTURE §7) behind a `schema_version` step.
+- [ ] **P13.2 Google sign-in.** Start and callback with `state`, `nonce`, PKCE, token exchange, ID token checks, account key; mocked Google in tests.
+- [ ] **P13.3 Merge and session rotation.** Guest progress moved into the account; new cookie; old session deleted; signed-in lifetime.
+- [ ] **P13.4 Account API.** `GET /api/me`, `PUT /api/me/settings` (turning storage off deletes reasons), `GET /api/me/export`, `DELETE /api/me`, `POST /api/auth/sign-out`.
+- [ ] **P13.5 Retention.** Bounded cleanup of inactive accounts and old sign-in states; `python -m app.ops accounts purge`.
+- [ ] **P13.6 Limits.** Sign-in attempts per IP; reflection and lesson quotas per account when signed in (F6).
+  Done when: F8 acceptance tests pass.
+
+## P14 — Learning path, lessons and quiz (F9)
+
+- [ ] **P14.1 Topics loader.** Topic files and content checks; scenario `topic` references checked at startup.
+- [ ] **P14.2 Progress.** Completions recorded by `POST /api/lessons`; reasons stored only under F8 consent.
+- [ ] **P14.3 Lesson task.** `lesson` prompt use, key-point, span, entity and filter checks, authored fallback table, quota, shielded call.
+- [ ] **P14.4 Quiz.** Question choice, grading, `409 already_answered`.
+- [ ] **P14.5 Mastery and suggestion.** Levels from the last answers; the four suggestion rules.
+- [ ] **P14.6 API.** `GET /api/path`, `POST /api/lessons`, `GET /api/lessons`, `GET /api/lessons/{id}`, `POST /api/quiz-answers`.
+  Done when: F9 acceptance tests pass with the fake adapter.
+
+## P15 — Real-event library (F10)
+
+- [ ] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, closes, `return_bp`, reviewed only in production).
+- [ ] **P15.2 Price fetch.** `tools/events/fetch_prices.py` with `vnstock` in the `tools` group only.
+- [ ] **P15.3 Official check.** Closes at the decision date and the last session compared with exchange pages and recorded in `checks`; mismatch stops the build.
+- [ ] **P15.4 Source check.** `tools/events/check_sources.py` verifies every excerpt with the safe fetcher rules and the shared span rule.
+- [ ] **P15.5 API and maths.** `GET /api/events`, `GET /api/events/{id}`; event ids in `POST /api/practice` and `POST /api/lessons` with the `historical` block; event rows in `shared/maths_cases.json`.
+  Done when: F10 acceptance tests pass; P1.11 and P1.12 are recorded.

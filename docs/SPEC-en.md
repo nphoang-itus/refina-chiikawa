@@ -4,36 +4,46 @@
 
 ## 1. Product and user value
 
-FinMirror helps Vietnamese-speaking adult beginners practise an investment decision with virtual money and examine the public evidence behind investment information. Primary contest topic: AI Assistant; supporting capability: Anti-Fraud.
+FinMirror helps Vietnamese-speaking adult beginners learn to make investment decisions with virtual money and examine the public evidence behind investment information. Primary contest topic: AI Assistant; supporting capability: Anti-Fraud.
 
 The initial audience is a beginner who already has a concrete question or intention to explore investing. A standalone app cannot assume that people confident in an exclusive tip will seek verification. Overconfidence and attraction to exclusivity are product hypotheses, not diagnoses or measured facts about victims. Do not claim that the app intercepts external chats, prevents real losses, or proves readiness to invest.
 
 There are two equally visible, independently useful home actions:
 
-- **“Thử trước khi đầu tư”**: receive a supplied scenario, explore hypothetical consequences and get one AI reflection on the reason behind a choice.
+- **“Thử trước khi đầu tư”**: a short learning path. About ten authored fictional lessons for beginners, then a reviewed library of real past events of listed companies with cited sources and historical prices. In each scenario the user decides with virtual money, sees the consequences, can get an AI reflection on the reason, then reads a lesson the AI writes for that choice and reason from authored notes, and answers a short quiz that code grades. Per-topic mastery decides what is suggested next.
 - **“Kiểm tra thông tin”**: paste text and see supported claims, unknowns, forecasts and evidence. No lesson or practice prerequisite.
 
-Success for practice means recognising an assumption or consequence and applying it in another scenario. Success for checking means saving evidence-review effort and understanding what has and has not been established. Profit, confidence, trade count and daily engagement are not success metrics.
+The flows serve one progression without depending on each other. The first teaches a beginner how investment information and decisions work. The second is a research tool for someone who has learned the basics but lacks the confidence or experience to find evidence for a message; a lesson links to it with “Tự kiểm tra một tin thật”, and a report links back to practice.
+
+Use starts as a guest with no personal data. Signing in with Google is optional and only keeps learning progress across visits and devices. This is a contest demo: it collects no real personal data beyond the Google account identifier, tells the user what is stored, lets them export and delete it, and deletes the account store when the demo ends.
+
+Success for practice means recognising an assumption or consequence, answering the topic's quiz questions correctly after the lesson and applying the idea in a later scenario. Success for checking means saving evidence-review effort and understanding what has and has not been established. Profit, confidence, trade count and daily engagement are not success metrics.
 
 ## 2. Scope boundary
 
 | Required | Excluded from this release |
 | --- | --- |
-| One mobile-first home screen and two independent flows | Login, registration, email collection and roles |
-| Two authored fictional practice scenarios; optional free-text reason and AI reflection | Broker simulator, orders, lots, positions, stock prices or portfolio |
+| One mobile-first home screen and two independent flows; guest use without sign-in; optional Google sign-in for progress | Email/password or email-link accounts, roles, profiles, social features, any sign-in before an activity |
+| About ten authored fictional lessons; optional free-text reason and AI reflection | Broker simulator, orders, lots, positions, live or intraday prices, portfolio tracking |
+| Reviewed library of real past events with cited sources and stored historical daily closes | Runtime search for new events, AI-written facts about real companies, price predictions |
+| AI lesson per scenario from authored topic notes; quiz from an authored question bank graded by code; per-topic mastery and next suggestion chosen by code | LLM-graded answers, placement or level test, scores presented as readiness, long curriculum |
 | Text input; live bounded search; reading allowlisted sources as HTML or text PDF | URL-only input, image upload, arbitrary URL fetching, browser automation, OCR of scanned PDFs and PDFs from non-allowlisted sources |
 | Exact excerpts, relevant primary evidence and explicit unknown/incomplete states | Ticker profiles, broad company research and private-information access |
 | One LLM provider eligible for user text and one search provider | Multi-provider failover, agents with arbitrary tools |
-| Session-isolated results, reset, cost limits and error recovery | Cloud learning history, mastery dashboard, level quiz, long curriculum and alerts |
+| Session-isolated reviews; guest and account progress with export and deletion; cost limits and error recovery | Storing pasted check text, sharing or selling user data, alerts and monitoring |
 | Working public deployment, focused evaluation and complete submission assets | Return predictions, buy/sell advice, readiness scores or fraud verdicts about people |
 
 ## 3. Screens and interaction
 
 ### 3.1 Home
 
-Show the two actions above, a short purpose statement and “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” No mandatory onboarding or assessment. A user can reach a useful activity without entering personal information. The disclaimer (§7) appears on home and at the bottom of practice and report screens. Layouts work from 360 px wide on current mobile Chrome and Safari.
+Show the two actions above, a short purpose statement and “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” No mandatory onboarding, assessment or sign-in. A user can reach a useful activity without entering personal information. The app bar offers “Đăng nhập bằng Google” as an option to keep progress; it never blocks an action. The disclaimer (§7) appears on home and at the bottom of practice and report screens. Layouts work from 360 px wide on current mobile Chrome and Safari.
 
-### 3.2 Practice
+### 3.2 Learning path and practice
+
+**Path.** The practice action opens a learning path: about ten authored fictional lessons in a fixed order, each a scenario with one main topic, then a library of real past events. Nothing is locked. Code marks one suggested item: the first unfinished lesson, then real events covering the topics the user is still learning (F9). Progress shows done or not done and a mastery label per topic.
+
+**A fictional scenario:**
 
 1. Open a labelled, authored fictional scenario without requiring a ticker or pasted text.
 2. Select a virtual practice budget; default 2,000,000 VND, configurable. Presets: 500,000, 2,000,000, 5,000,000; custom whole VND within configured bounds (default 100,000 to 100,000,000).
@@ -41,13 +51,17 @@ Show the two actions above, a short purpose statement and “Trải nghiệm h�
 4. Show favourable and adverse hypothetical outcomes immediately. Each scenario defines its own hypothetical returns; defaults +10% and -20%, applied to the allocated amount only. Neither outcome has an implied probability or is a prediction. Unallocated virtual money is held unchanged for the exercise.
 5. Offer “Điều gì khiến bạn chọn vậy?” with authored reasons and an optional custom reason, maximum 1,000 characters. Selecting a preset is sufficient; do not require a typed answer or confidence score. The first useful consequence is visible before this step.
 6. Ask for AI-processing consent once per page session, immediately before the first AI request. With consent, return one short reflection and one question tied to a span of the selected or written reason; the LLM returns that span and code accepts it only if it is an exact substring of the reason. Otherwise, and without consent, show the authored reflection for that scenario and choice. No invented motives, labels such as “you are FOMO”, buy/sell advice or approval. No search about the fictional company.
-7. Allow changing allocation, waiting, declining, returning home or trying the second scenario. A transfer question asks what remains uncertain in the different scenario; the user answers by choosing authored options or skips it, no AI call is made, and the authored list of remaining unknowns is shown afterwards. It is not a qualification to invest.
+7. Open the lesson and quiz (below), change the allocation, return to the path or go home.
 
-Math is deterministic: allocated outcome = allocation × (1 + hypothetical return); total outcome = budget + allocation × hypothetical return. All amounts are whole VND; compute in exact decimal arithmetic and round half up to whole VND only for display and responses. The browser computes outcomes from the scenario parameters for immediate display; `POST /api/practice` recomputes them and the server result is authoritative. Budget must be positive; allocation must be nonnegative and no greater than budget. Wait/decline uses zero allocation and explicitly describes no simulated exposure.
+**A real event** follows the same steps with these differences (F10). The screen names the real company, ticker and exchange, and shows only what was public on or before the decision date, each sentence with its cited source and exact excerpt, and the daily closing prices up to that date. After a valid choice it shows the one historical outcome: the price change from the decision date to the end of the window, applied to the allocation, the full price chart and what happened next with sources, labelled as past and not a forecast. Event text and prices are prepared and reviewed before release; nothing about a real company is generated or searched at runtime.
 
-Scenario A: a fictional group claims an undisclosed corporate event, privileged access and a certain return. Scenario B: a different fictional situation has an attributed event but an unsupported price forecast; include new context rather than repeating the same answer. Authored evidence is labelled fictional and is never presented as retrieved news. A source being present does not establish a return.
+**Lesson and quiz.** After the consequences the user can open a lesson. With AI consent, the AI writes a short lesson from the topic's authored key points, the scenario, the user's choice and, if given, the reason; every section cites the key points it uses and code rejects anything else, labelled “Nội dung do AI viết từ ghi chú bài học có sẵn.” Without consent or on any failure the authored lesson is shown. Under it, three questions from the authored bank; code grades them, shows the authored explanation and updates the topic's mastery (new, learning, understood). No total score, grade or readiness. The lesson offers “Tự kiểm tra một tin thật”, which opens the text check.
 
-If AI is unavailable, calculations and curated reflection remain usable, marked “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Without consent the curated reflection is marked “Phản hồi từ tình huống có sẵn.” Do not call either a live AI request.
+Math is deterministic: allocated outcome = allocation × (1 + return); total outcome = budget + allocation × return. For a real event the return is the stored historical change in whole basis points. All amounts are whole VND; compute in exact decimal arithmetic and round half up to whole VND only for display and responses. The browser computes outcomes from the scenario parameters for immediate display; `POST /api/practice` recomputes them and the server result is authoritative. Budget must be positive; allocation must be nonnegative and no greater than budget. Wait/decline uses zero allocation and explicitly describes no simulated exposure.
+
+Scenario A: a fictional group claims an undisclosed corporate event, privileged access and a certain return. Scenario B: a different fictional situation has an attributed event but an unsupported price forecast; include new context rather than repeating the same answer. The later fictional lessons each add one new topic. Authored evidence is labelled fictional and is never presented as retrieved news. A source being present does not establish a return.
+
+If AI is unavailable, calculations, curated reflections and authored lessons remain usable, marked “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Without consent the curated reflection is marked “Phản hồi từ tình huống có sẵn.” Do not call either a live AI request.
 
 ### 3.3 Text check
 
@@ -109,16 +123,25 @@ Offer an optional question about consequences if the claim is wrong. Do not dema
 | Endpoint | Contract |
 | --- | --- |
 | GET /healthz | Local service/storage health only; no external calls or credit usage |
-| GET /api/scenarios | Two curated scenarios, choices, hypothetical assumptions and copy; no secrets |
-| POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; requires Idempotency-Key; server validates math and returns consequences, reflection and `reflection_mode: ai/curated/none` (`none` when no reason was given) |
+| GET /api/scenarios | The fictional lessons, choices, hypothetical assumptions, presets and client config; no secrets |
+| GET /api/events, GET /api/events/{id} | Reviewed real events: context, sources, closes, outcome |
+| GET /api/path | Path items with progress, topic mastery and the suggested item for this guest session or account |
+| POST /api/practice | scenario_id (fictional or event), choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; requires Idempotency-Key; server validates math and returns consequences, reflection and `reflection_mode: ai/curated/none` (`none` when no reason was given) |
+| POST /api/lessons | The practice fields plus ai_consent; requires Idempotency-Key; returns the lesson, `lesson_mode: ai/authored` and quiz questions without answers; records the scenario as done |
+| GET /api/lessons, GET /api/lessons/{id} | Saved lessons of this guest session or account only |
+| POST /api/quiz-answers | lesson_id and answers; requires Idempotency-Key; returns correctness, authored explanations and updated mastery |
+| GET /api/auth/google/start, GET /api/auth/google/callback, POST /api/auth/sign-out | Optional Google sign-in (OpenID Connect, PKCE, `openid` scope only) and sign-out |
+| GET /api/me, PUT /api/me/settings, GET /api/me/export, DELETE /api/me | Sign-in state, reason-storage consent, export of all stored account data, account deletion |
 | POST /api/reviews | text, ai_consent; requires Idempotency-Key; starts a bounded run and returns its report ID at once (202), or an explicit validation/quota/busy error |
 | GET /api/reviews/{id} | Session-owned only, inaccessible to other sessions: the current stage while running, then the saved snapshot or a structured failure |
 | POST /api/reviews/{id}/recheck | Original text, ai_consent and Idempotency-Key; starts a fresh bounded run with the same budget requirements; new ID linked to prior snapshot |
-| DELETE /api/session | Delete that session's private snapshots and reset local practice data |
+| DELETE /api/session | Delete that session's private snapshots and guest progress and reset local practice data |
 
-Use a random server-issued session in an HttpOnly, Secure, SameSite cookie; no identity account. State-changing endpoints validate origin. POST responses are private/no-store. Read endpoints must not expose another session's report even if its ID is known. Reset clears corresponding browser state as well.
+Use a random server-issued session in an HttpOnly, Secure, SameSite cookie. A guest session has no identity. Signing in links a new session to an account identified only by a keyed hash of the Google subject identifier; no email, name, picture or Google token is stored.
 
-All three POST endpoints that can call AI require a key scoped to session and endpoint. The same key/payload never repeats provider work; a different payload with that key returns 409. A pending duplicate returns a structured pending/409 response, not a second run. Failed-request replay does not silently spend again; an explicit user retry uses a new key within budget.
+Progress (completed scenarios, choices, lessons, quiz answers, mastery) is kept for a guest session for its lifetime and for an account until deletion or a configured period without sign-in; the whole account store is deleted when the demo ends. Reasons are stored only for a signed-in user who turned on a separate reason-storage consent, and are deleted when it is turned off. Before sign-in the user sees what is stored, why, for how long and how to delete it. Pasted check text is never stored. State-changing endpoints validate origin. POST responses are private/no-store. Read endpoints must not expose another session's report even if its ID is known. Reset clears corresponding browser state as well.
+
+All POST endpoints that can call AI or change progress require a key scoped to session and endpoint. The same key/payload never repeats provider work; a different payload with that key returns 409. A pending duplicate returns a structured pending/409 response, not a second run. Failed-request replay does not silently spend again; an explicit user retry uses a new key within budget.
 
 Keep pasted text only in browser memory while the page is open. Store its normalized SHA-256 digest in the private snapshot, not the original pasted message. Recheck resubmits the original text and fresh consent acknowledgement; the server matches its digest to the owned prior snapshot. If the text was lost on reload, ask the user to paste it again; changed text starts a new review instead of silently reconstructing it from extracted claims. Reset clears in-memory text. Reports may contain the short input spans needed to explain claims/signals under the same retention policy.
 
@@ -128,15 +151,17 @@ Any curated-corpus fallback must say the document count, capture date and scope 
 
 ## 6. Architecture and operations
 
-Python 3.12, FastAPI and one uvicorn worker serve the API plus the static frontend build on one HTTPS origin. SQLite on a verified persistent volume stores session-private snapshots, idempotency records and shared budget counters. No Postgres, scheduler, task queue or separate frontend hosting is required. The deployment host is selected only after access, cost eligibility, HTTPS, environment secrets and persistence are verified. Review runs are owned by the server, not by the HTTP request, so proxy timeouts and client disconnects cannot cut them short or bypass budget settlement or idempotency; a run interrupted by a restart ends as a structured failure. Test a run near the deadline, not just health.
+Python 3.12, FastAPI and one uvicorn worker serve the API plus the static frontend build on one HTTPS origin. SQLite on a verified persistent volume stores session-private snapshots, idempotency records, shared budget counters, guest and account progress. No Postgres, scheduler, task queue or separate frontend hosting is required. The deployment host is selected only after access, cost eligibility, HTTPS, environment secrets and persistence are verified. Review runs are owned by the server, not by the HTTP request, so proxy timeouts and client disconnects cannot cut them short or bypass budget settlement or idempotency; a run interrupted by a restart ends as a structured failure. Test a run near the deadline, not just health.
 
 Use one eligible LLM provider and one search provider behind small backend adapters; keep prompts versioned and structured outputs validated. Verify provider/model identifiers with a real call before relying on them. No sampling parameters are necessary. Keep UI copy centralized in one Vietnamese copy file. No MoMo branding.
 
-All provider keys remain on the server. Before an external call, reserve configured worst-case usage atomically in SQLite; settle actual usage afterwards and conservatively retain reservations where outcome is uncertain. Enforce global and per-session call caps, limited concurrency and IP limits for anonymous abuse. Defaults (config): per session 10 reviews and 20 AI reflections per 24 hours; per IP 60 reviews per 24 hours (people on one office or event network share an IP); at most 4 reviews running at once, a new review waiting up to 10 seconds for a slot; 150 search calls per day; a global daily spend cap per provider. A server-side kill switch disables AI and search without a redeploy: practice falls back to curated reflection and text check returns busy. No new paid service, payment method or non-credit spending without the owner's authorization. A public anonymous trial is not a reason to remove budget controls.
+All provider keys remain on the server. Before an external call, reserve configured worst-case usage atomically in SQLite; settle actual usage afterwards and conservatively retain reservations where outcome is uncertain. Enforce global and per-session call caps, limited concurrency and IP limits for anonymous abuse. Defaults (config): per session 10 reviews and 20 AI reflections per 24 hours; per IP 60 reviews per 24 hours (people on one office or event network share an IP); at most 4 reviews running at once, a new review waiting up to 10 seconds for a slot; 150 search calls per day; a global daily spend cap per provider. A server-side kill switch disables AI and search without a redeploy: practice falls back to curated reflection and text check returns busy. AI lessons have their own per-session or per-account quota (default 20 per 24 hours) and fall back to the authored lesson. No new paid service, payment method or non-credit spending without the owner's authorization. A public anonymous trial is not a reason to remove budget controls.
+
+Google sign-in runs entirely on the server: authorization code with PKCE, `state` and `nonce`, ID token signature, issuer, audience and expiry verified; the client secret stays in the server environment. Sign-in attempts are rate-limited per IP. Historical prices for real events are fetched once by a development tool and stored with the event content; the running app calls no price provider.
 
 Fetch only allowlisted HTTPS sources from search results. Validate public IP destinations and every redirect, disallow credentials/nonstandard ports, enforce DNS/address checks, response size and time limits; block private/link-local/loopback targets. Text PDFs from allowlisted sources are read within page and size limits (default 20 pages, 10 MB); a PDF without a text layer is recorded as unreadable, not as evidence. Do not fetch pasted arbitrary URLs. Treat source text as untrusted data, never tool instructions; escape all displayed content. Never display unvalidated LLM HTML.
 
-No background monitor. Keep local curated practice usable during AI/search outages. Logs contain timing, request IDs and usage, not raw user text or keys. Session-private data and the session cookie have configurable expiry, default 24 hours, and user reset; enforce expiry on reads/writes, without requiring a scheduler. Do not share user-derived claims or raw input through global caches. Public source metadata may be reused separately. Times are shown in Vietnam time (GMT+7).
+No background monitor. Keep local curated practice usable during AI/search outages. Logs contain timing, request IDs and usage, not raw user text or keys. Session-private data and the guest session cookie have configurable expiry, default 24 hours, and user reset; a signed-in session lasts 30 days by default and account data follows §5; enforce expiry on reads/writes, without requiring a scheduler. Do not share user-derived claims or raw input through global caches. Public source metadata may be reused separately. Times are shown in Vietnam time (GMT+7).
 
 ## 7. Mandatory Vietnamese copy
 
@@ -146,6 +171,11 @@ No background monitor. Keep local curated practice usable during AI/search outag
 - Simulation: “Đây là kịch bản giả định, không phải dự báo hoặc xác suất thị trường.”
 - Disclaimer: “FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
 - Consent: name the actual configured processors and external processing locations when known; explain that pasted text/reasons go to the eligible AI provider and selected keywords go to search. Never promise unverified provider terms.
+- Historical outcome: “Đây là diễn biến giá đã xảy ra của sự kiện này, không phải dự báo cho tương lai.”
+- Real event: “Sự kiện có thật, tóm tắt từ các nguồn được dẫn. Đây không phải đánh giá hay khuyến nghị về doanh nghiệp.”
+- AI lesson: “Nội dung do AI viết từ ghi chú bài học có sẵn.”
+- Mastery: “Mức nắm bài chỉ phản ánh câu trả lời của bạn trong FinMirror, không cho biết bạn đã sẵn sàng đầu tư.”
+- Sign-in notice: what is stored, why, for how long, that reasons are stored only if turned on, how to export and delete, and that the demo's account data is deleted when the demo ends.
 
 Never use approval/safety labels, buy/sell recommendations or price targets. Fixed labels come from copy, not LLM output. Apply a recommendation filter to all generated explanations; if invalid, use a neutral fixed fallback rather than showing the original text. Confirmation colour must not make an entire message look safe.
 
@@ -154,8 +184,11 @@ Never use approval/safety labels, buy/sell recommendations or price targets. Fix
 | Area | Required pass |
 | --- | --- |
 | First use | Anonymous visitor on a phone reaches both flows without onboarding, login or a ticker |
+| Path | Suggested item follows progress and mastery; nothing is locked; a guest can finish lessons without signing in |
 | Practice | Useful consequence appears before optional reasons; presets suffice; invalid amounts fail; favourable/adverse/zero exposure are correct; changing the reason produces a grounded reflection or a labelled fallback |
-| Transfer | Second scenario differs in context; user can identify what remains unknown without a compulsory quiz |
+| Lesson and quiz | A lesson is a validated AI lesson or a labelled authored one; it cites only authored key points and names no other company; quiz grading and mastery follow the authored answers; no score or readiness wording |
+| Real event | Before the choice only pre-decision information and prices are shown; every sentence has a source with an exact excerpt; the outcome matches the stored closes, which match the exchange's official closes at the checked dates; the historical label is shown |
+| Account | Google sign-in merges guest progress; no email, name or token is stored; reasons only with storage consent; export and deletion work |
 | Live check | At least one new phrasing outside pinned samples completes on the public deployment using actual AI, search and fetched evidence |
 | Evidence | Excerpts match fetched sentences; bad IDs are rejected; wrong event/date and copied-origin examples do not produce false support |
 | Unknown | Missing disclosure and exclusive-access framing alone do not refute/confirm; forecasts never inherit event confirmation |
@@ -166,7 +199,7 @@ Never use approval/safety labels, buy/sell recommendations or price targets. Fix
 
 Tests use mocked providers and fixed documents. A separate opt-in live smoke test uses approved credits. Prepare a held-out evaluation before tuning: content cases (two supported, two refuted, two unresolved including a purported leak, and one conflicting when a real primary-source conflict can be found; if none is found, say so in the evaluation report and cover the conflicting rule with fixed-document tests, never with an invented case), plus a separately reported injected retrieval failure. Record as-of labels and source basis. Also test forecast separation and duplicate-origin behaviour. Report counts, false confident conclusions, excerpt match counts and latency; do not extrapolate population accuracy.
 
-If real testers are available, report unassisted completion and transfer answers with actual sample size and observed difficulties. Otherwise state that user validation remains unperformed. Never fabricate impact metrics.
+If real testers are available, report unassisted completion and quiz answers after lessons with actual sample size and observed difficulties. Otherwise state that user validation remains unperformed. Never fabricate impact metrics.
 
 ## 9. Feasibility gate
 
@@ -176,11 +209,14 @@ The implementation agent must inspect the repository and available environment b
 2. Does the configured search provider work within an authorized quota, and can the deployed runtime find and read a real allowlisted primary source (HTML or text PDF) and build an exact excerpt? Search snippets alone do not pass. If the main primary sources publish only scanned PDFs or script-rendered pages, report it: that decides whether the live-check criterion is reachable within §2.
 3. Is there an already authorized host with HTTPS, secret storage, a persistent volume and confirmed no-unapproved-charge operation? Check existing project resources first. If none exists, surface this as a real deployment blocker; do not assume the product owner knows an infrastructure answer.
 
+4. Does a Google OAuth client, created by the owner, accept the deployed origin's redirect URI with the `openid` scope only, for any Google account without a verification review? If not, sign-in stays hidden and every flow works as a guest.
+5. Can the event tool obtain daily closes for the chosen events, and do they equal the exchanges' official end-of-day closes at the checked dates? What are the data rights of that price source for this demo? Record the answer; if the right to show prices is not confirmed, the owner decides whether events show prices or only cited outcome text.
+
 If these fail, continue local practice/UI and mocked integration independently while resolving access. A curated corpus is an explicitly labelled reduced-scope rescue option, not a substitute for passing the live-check acceptance criterion. Do not describe the online-AI submission as ready until that criterion passes or the owner explicitly accepts a narrower product claim. Timing and work assignment do not belong in this specification.
 
 ## 10. Submission and source hierarchy
 
-Deliver a working public product; a one-A4-page PDF guide with URL and access instructions; source ZIP with runnable README, dependencies, AI development/runtime tools, pre-existing assets and data-rights declarations; up to ten PDF slides; and an MP4 under three minutes showing actual running behaviour. Distinguish fictional samples, cached results and fresh calls. Follow official submission/freeze rules; do not invent permission to update a submitted app after the deadline.
+Deliver a working public product; a one-A4-page PDF guide with URL and access instructions; source ZIP with runnable README, dependencies, AI development/runtime tools, pre-existing assets and data-rights declarations (including the historical price source and cited event sources); up to ten PDF slides; and an MP4 under three minutes showing actual running behaviour. Distinguish fictional samples, cached results and fresh calls. Follow official submission/freeze rules; do not invent permission to update a submitted app after the deadline.
 
 Sources: [official brief](https://techday.momo.vn/topic.html), [official rules](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf). Official criteria are creativity, quality/completion and impact potential; no official weights are asserted here.
 

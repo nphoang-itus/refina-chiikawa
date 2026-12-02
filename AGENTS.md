@@ -4,9 +4,9 @@ Instructions for every coding agent (and human) working in this repository. Read
 
 ## 1. What this project is
 
-FinMirror is a mobile-first web app with two independent flows and no login:
+FinMirror is a mobile-first web app with two independent flows, usable as a guest; Google sign-in is optional and only keeps learning progress:
 
-- **“Thử trước khi đầu tư”**: practise a decision with virtual money in a fictional scenario, see favourable and adverse consequences, and get one optional AI reflection on the reason.
+- **“Thử trước khi đầu tư”**: a learning path. Practise a decision with virtual money in about ten fictional lessons, then in reviewed real past events with cited sources and historical prices; get an optional AI reflection, an AI lesson built from authored notes, and a quiz graded by code that drives per-topic mastery.
 - **“Kiểm tra thông tin”**: paste a Vietnamese investment message, check up to two Facts against allowlisted primary sources with exact excerpts, and see persuasion signals.
 
 It never gives buy/sell advice, price targets or safety approvals, and never handles real money.
@@ -16,7 +16,7 @@ It never gives buy/sell advice, price targets or safety approvals, and never han
 | Order | Document | Owns |
 | --- | --- | --- |
 | 1 | [docs/SPEC-en.md](docs/SPEC-en.md) | Scope, behaviour, acceptance. Canonical. [docs/SPEC-vi.md](docs/SPEC-vi.md) is its Vietnamese translation |
-| 2 | [docs/features/](docs/features/README.md) F1–F7 | Detailed behaviour, API contracts, copy keys, acceptance tests per feature |
+| 2 | [docs/features/](docs/features/README.md) F1–F10 | Detailed behaviour, API contracts, copy keys, acceptance tests per feature |
 | 3 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Structure, technology, configuration, data model, deployment, feasibility record |
 | 4 | [docs/CHECKLIST.md](docs/CHECKLIST.md) | Work order: phases P0–P12 and task IDs |
 | 5 | This file | How to work |
@@ -54,13 +54,15 @@ A lower document never overrides a higher one. If they disagree, stop and report
 - Use AWS credits and free plans only. Never enable a paid plan, pay-as-you-go, a payment method or a new paid service without the owner's explicit approval. Tavily pay-as-you-go stays off.
 - Anything that spends credit (live smoke, evaluation, feasibility calls) is opt-in, small and within the configured caps.
 - User text and claims go only to providers with `trains_on_input: false`. Never add a fallback to a provider that trains on input.
-- Never store pasted text, reasons or raw IPs. Never log them (F6).
+- Never store pasted text or raw IPs. Store reasons only for a signed-in user with reason-storage consent (F8). Never log any of them (F6).
+- Store no profile data from Google: only the keyed hash of the subject identifier (F8).
 
 ### Product guardrails
 
 - No buy/sell recommendation, price target, approval or safety wording in any generated or written text. Verdicts and labels come from fixed copy, not from the LLM.
 - No MoMo name, logo or branding anywhere in the product, slides or video.
-- All companies, people and tickers in practice scenarios are fictional and labelled.
+- All companies, people and tickers in fictional lessons are invented and labelled.
+- Real companies appear only in reviewed real-event content (F10), every sentence cited with an exact excerpt. Never generate facts about a real company at runtime.
 - Never invent metrics, test results, user-testing outcomes or impact numbers.
 
 ### Code

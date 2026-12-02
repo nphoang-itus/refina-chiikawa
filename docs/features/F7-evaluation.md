@@ -24,6 +24,8 @@ One synthetic, public input (no personal data) run against the public HTTPS depl
 - [ ] A review completes with real extraction, a real search, at least one fetched allowlisted primary source (HTML or text PDF) and an excerpt that is found in that source when opened by hand (equal after whitespace normalisation).
 - [ ] For each primary source domain on the allowlist, record whether the deployed runtime can find and read it, and whether its disclosures are HTML, text PDF, scanned PDF or script-rendered (SPEC §9 item 2). Unreadable domains are removed from the allowlist or reported as a blocker.
 - [ ] A practice reflection returns `reflection_mode = ai`.
+- [ ] A lesson returns `lesson_mode = ai`, and its sections read correctly against the topic's key points when checked by hand.
+- [ ] Google sign-in completes from the public origin and a guest's progress appears in the account (when sign-in is configured).
 - [ ] A run near the deadline ends as a report (`incomplete` if needed) or a structured failure, and polling shows it.
 
 Results (date, provider, model, outcome, latency) are recorded in the project docs, not in SPEC.
@@ -59,6 +61,10 @@ Reported as counts, never as a percentage alone and never extrapolated:
 
 Results are saved as a versioned file with the prompt versions and config used.
 
+## Lesson review
+
+Before release, the owner reads a sample of AI lessons generated on the deployed configuration: at least one per fictional lesson and one per real event, with a preset reason and with a custom reason. For each, record whether it stays within the topic's key points, whether the personal part quotes the reason correctly, and any wording problem. Report counts as observed; fix problems through prompts or key points, never by editing the record.
+
 ## Delivery checks
 
 - [ ] A person outside the team opens the public HTTPS URL in a fresh mobile session and completes both flows, including one uncached text check.
@@ -67,11 +73,12 @@ Results are saved as a versioned file with the prompt versions and config used.
 
 ## User testing
 
-If real testers are available: unassisted completion of each flow, answers to the transfer question, sample size and observed difficulties, reported as observed. If not performed, the README and slides say “User testing not performed.” No invented impact numbers.
+If real testers are available: unassisted completion of each flow, quiz answers after lessons, sample size and observed difficulties, reported as observed. If not performed, the README and slides say “User testing not performed.” No invented impact numbers.
 
 ## Acceptance tests
 
-- [ ] The mocked test suite covers every acceptance list in F1–F6 and runs without network access.
+- [ ] The mocked test suite covers every acceptance list in F1–F6 and F8–F10 and runs without network access.
+- [ ] The lesson review record exists for the release configuration.
 - [ ] Live smoke passes on the public deployment with an input that is not a pinned sample.
 - [ ] The held-out case file exists with labels, sources and as-of dates before the first evaluation run.
 - [ ] The evaluation report contains per-class counts, false confident conclusions, excerpt matches, latency and the failure list.

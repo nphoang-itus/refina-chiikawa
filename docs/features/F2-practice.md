@@ -1,17 +1,19 @@
 # F2 – Practice: “Thử trước khi đầu tư”
 
-**SPEC:** §3.2, §5 (`/api/scenarios`, `/api/practice`), §7 · **Depends on:** F1 (session, consent), F6 (quota, filter)
+**SPEC:** §3.2, §5 (`/api/scenarios`, `/api/practice`), §7 · **Depends on:** F1 (session, consent), F6 (quota, filter) · **Used by:** F9 (path, lessons), F10 (real events reuse the budget, choice, maths and reflection)
 
 ## Purpose
 
-Let a beginner make a decision with virtual money in an authored fictional situation, see favourable and adverse hypothetical consequences at once, and optionally get one reflection on the reason behind the choice. Then apply the idea in a second, different scenario.
+Let a beginner make a decision with virtual money in an authored fictional situation, see favourable and adverse hypothetical consequences at once, and optionally get one reflection on the reason behind the choice. Each scenario is one lesson of the learning path; the lesson and quiz that follow are in F9.
 
 ## Scenario content
 
-Two scenarios live in content files, one per scenario. Every company, group, person and ticker in them is invented and labelled.
+About ten scenarios live in content files, one per scenario, in path order. Every company, group, person and ticker in them is invented and labelled.
 
 ```yaml
 id: scenario_a
+order: 1              # position in the learning path
+topic: topic_exclusive_tip   # main topic (F9)
 title: "..."
 label: "Tình huống hư cấu"
 setup:                 # what the user reads first: messages, posts, context
@@ -34,18 +36,15 @@ curated:               # authored reflections, one per choice, optional per reas
   allocate: { reflection: "...", question: "...?" }
   by_reason:
     r1: { reflection: "...", question: "...?" }
-transfer:
-  prompt: "Trong tình huống này, điều gì vẫn chưa được xác nhận?"
-  options: [ { id: t1, text: "..." } ]
-  unknowns: [ "...", "..." ]   # shown after the user answers or skips
 ```
 
 | Scenario | Situation (SPEC §3.2) | What it should make visible |
 | --- | --- | --- |
 | A | A fictional group claims an undisclosed corporate event, privileged access and a certain return | Exclusive access is not evidence; a certain return is a promise, not a fact |
 | B | A different fictional company has an attributed event (an authored notice) but an unsupported price forecast | A real event does not establish a price outcome; new context, not a repeat of A |
+| Later lessons | One new topic each (F9 topics), in a different fictional context | Listed in the content files; the topic list and order are content, not code |
 
-Content checks (unit test): both scenarios load; returns are whole basis points (e.g. `0.10`, `-0.20`) with `favourable > 0 > adverse`; every choice has a curated reflection; every `by_reason` key is an existing reason id; every question ends with “?”; the `curated`, `reasons` and `transfer` text contains no forbidden phrase from the recommendation filter (F6). `setup` and `evidence` are exempt, because scenario A must show scam wording.
+Content checks (unit test): every scenario loads; `order` values are unique and consecutive from 1; `topic` exists (F9); returns are whole basis points (e.g. `0.10`, `-0.20`) with `favourable > 0 > adverse`; every choice has a curated reflection; every `by_reason` key is an existing reason id; every question ends with “?”; the `curated` and `reasons` text contains no forbidden phrase from the recommendation filter (F6). `setup` and `evidence` are exempt, because scenario A must show scam wording.
 
 ## Budget and allocation
 
@@ -88,20 +87,20 @@ Both outcomes always appear together, with `practice.simulation_note` (SPEC §7 
 
 ## Flow
 
-1. **Scenario list:** the two scenarios with their fictional label. No ticker, no pasted text.
+1. **Path:** the scenario is opened from the learning path (F9), with its fictional label. No ticker, no pasted text.
 2. **Read:** setup messages and authored evidence, each labelled fictional.
 3. **Budget:** presets plus custom input.
 4. **Choice:** wait, decline or allocate (presets or custom).
 5. **Consequences:** appear as soon as the user confirms a valid choice, before any reason question. Changing budget, choice or reason clears any previous reflection; a changed choice must be confirmed again.
 6. **Reason (optional):** “Điều gì khiến bạn chọn vậy?” with the preset reasons as buttons and a custom text box (1,000 characters max, counter shown). Choosing a preset is enough. No confidence slider.
 7. **Reflection:** the user taps `practice.get_reflection`. If consent has not been given this page session, the consent sheet (F1) opens first. The request goes to `POST /api/practice`.
-8. **Next:** change the choice, return home, or open the other scenario. When the user opens the second scenario after finishing the first, its transfer question appears after step 5 (answer by choosing an option or skip; then the authored `unknowns` list is shown). No AI call, no score, not a qualification to invest.
+8. **Next:** open the lesson and quiz (F9), change the choice, return to the path, or go home.
 
-Practice state lives only in browser memory; reload starts over.
+The screen state of a scenario in progress lives only in browser memory; reload starts it over. Completed scenarios, lessons and quiz answers are progress kept by the server (F8).
 
 ## API
 
-`GET /api/scenarios` → both scenarios without the `curated` block (reflections are served only by `/api/practice`), plus budget presets and bounds, and `client`: the config the page needs (text length bounds, reason length, polling interval, and the deadline + 30 s after which the page offers a reload; F3), so the frontend holds no *(config)* number of its own.
+`GET /api/scenarios` → the fictional scenarios in path order without the `curated` block (reflections are served only by `/api/practice`), plus budget presets and bounds, and `client`: the config the page needs (text length bounds, reason length, polling interval, and the deadline + 30 s after which the page offers a reload; F3), so the frontend holds no *(config)* number of its own.
 
 `POST /api/practice` (requires `Idempotency-Key`, F6)
 
@@ -139,6 +138,8 @@ Practice state lives only in browser memory; reload starts over.
 | Allocation not an integer; `allocate` with allocation < 1 or > budget | `422 invalid_allocation` |
 | `wait`/`decline` with allocation ≠ 0 | `422 invalid_allocation` |
 | Both or neither of `preset_id`/`text` in a non-null reason; unknown `preset_id`; text too long | `422 invalid_reason` |
+
+For a real event (F10) `scenario_id` is the event id and `consequences` holds one `historical` block instead of `favourable` and `adverse`.
 
 Shared errors (`400`, `401`, `403`) are listed in the features README.
 
@@ -190,5 +191,5 @@ Each AI reflection counts against the per-session quota (20 per 24 hours *(confi
 - [ ] Mocked LLM returning “nên mua” or “bạn đang FOMO” → curated with `invalid_output`.
 - [ ] Mocked provider timeout and kill switch → curated with `ai_unavailable` and its label.
 - [ ] `ai_consent = false` → no LLM call; curated with `no_consent`.
-- [ ] Opening scenario B after A shows the transfer question; skipping it still shows the unknowns list; no request is sent.
+- [ ] Every scenario screen offers the lesson (F9) after the consequences.
 - [ ] Scenario content check (see “Scenario content”) passes.
