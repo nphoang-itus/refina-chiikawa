@@ -264,6 +264,18 @@ class SourcesConfig(ConfigModel):
             raise ValueError("source domains must be unique")
         return self
 
+    def match_host(self, host: str) -> SourceConfig | None:
+        host = host.lower()
+        return max(
+            (
+                source
+                for source in self.sources
+                if host == source.domain or host.endswith("." + source.domain)
+            ),
+            key=lambda source: len(source.domain),
+            default=None,
+        )
+
 
 Phrases = Annotated[list[NonEmpty], Field(min_length=1)]
 

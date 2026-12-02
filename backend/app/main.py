@@ -21,6 +21,7 @@ from .errors import ApiError, ErrorEnvelope, handle_error
 from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
 from .middleware import REQUEST_LOG, RequestMiddleware
+from .providers.fetcher import SafeFetcher
 from .quotas import Quotas
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
@@ -38,6 +39,7 @@ class AppState(TypedDict):
     quotas: Quotas
     budget: Budget
     recommendation_filter: RecommendationFilter
+    fetcher: SafeFetcher
 
 
 class BuiltAssets(StaticFiles):
@@ -95,6 +97,12 @@ def create_app(
                 "quotas": quotas,
                 "budget": budget,
                 "recommendation_filter": RecommendationFilter(config.filter),
+                "fetcher": SafeFetcher(
+                    config.app,
+                    config.sources,
+                    budget,
+                    extra_ca_bundle=config_dir / "extra-ca.pem",
+                ),
             }
         finally:
             REQUEST_LOG.removeHandler(handler)
