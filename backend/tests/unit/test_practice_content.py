@@ -30,16 +30,17 @@ def raw(name: str = "scenario_a") -> dict[str, Any]:
     return data
 
 
-def test_both_scenarios_load_and_pass_content_checks() -> None:
+def test_scenarios_load_in_path_order_and_pass_content_checks() -> None:
     scenarios = load_scenarios(CONTENT_DIR)
-    assert sorted(scenarios) == ["scenario_a", "scenario_b"]
+    assert list(scenarios)[:2] == ["scenario_a", "scenario_b"]
+    assert [s.order for s in scenarios.values()] == list(range(1, len(scenarios) + 1))
+    assert len({s.topic for s in scenarios.values()}) == len(scenarios)
     for scenario in scenarios.values():
         assert scenario.returns.favourable > 0 > scenario.returns.adverse
         assert scenario.returns.favourable % BASIS_POINT == 0
         for choice in CHOICES:
             assert scenario.curated.for_choice(choice).question.endswith("?")
         assert set(scenario.curated.by_reason) <= {r.id for r in scenario.reasons}
-        assert scenario.transfer.prompt.endswith("?")
 
 
 FILTER = RecommendationFilter(load_config(BACKEND_DIR / "config").filter)
@@ -55,7 +56,6 @@ def test_content_passes_the_recommendation_filter() -> None:
         ["curated", "allocate", "reflection"],
         ["curated", "by_reason", "r1", "question"],
         ["reasons", 0, "text"],
-        ["transfer", "prompt"],
     ],
 )
 def test_filter_check_rejects_advice_in_filtered_text(
@@ -76,7 +76,8 @@ def test_setup_and_evidence_are_exempt_from_the_filter(tmp_path: Path) -> None:
 
 
 def test_scenarios_are_different_situations() -> None:
-    a, b = load_scenarios(CONTENT_DIR).values()
+    scenarios = load_scenarios(CONTENT_DIR)
+    a, b = scenarios["scenario_a"], scenarios["scenario_b"]
     assert a.title != b.title
     assert a.returns != b.returns
     assert {r.text for r in a.reasons}.isdisjoint({r.text for r in b.reasons})
@@ -106,7 +107,8 @@ DELETE = object()
         (["curated", "decline"], DELETE, "decline"),
         (["curated", "by_reason", "r9"], {"reflection": "x", "question": "y?"}, "r9"),
         (["curated", "wait", "question"], "Không có dấu hỏi", "pattern"),
-        (["transfer", "prompt"], "Không có dấu hỏi", "pattern"),
+        (["order"], 0, "order"),
+        (["topic"], "exclusive", "pattern"),
         (["label"], "Tình huống", "pattern"),
         (["evidence", 0, "label"], "Tài liệu", "pattern"),
         (["reasons", 1, "id"], "r1", "unique"),
@@ -127,10 +129,17 @@ def write(directory: Path, name: str, data: dict[str, Any]) -> None:
 
 def test_loader_requires_two_scenarios_with_matching_file_names(tmp_path: Path) -> None:
     write(tmp_path, "scenario_a", raw("scenario_a"))
-    with pytest.raises(ContentError, match="expected two scenarios"):
+    with pytest.raises(ContentError, match="at least two scenarios"):
         load_scenarios(tmp_path)
     write(tmp_path, "scenario_c", raw("scenario_b"))
     with pytest.raises(ContentError, match="must match the file name"):
+        load_scenarios(tmp_path)
+
+
+def test_loader_requires_consecutive_order(tmp_path: Path) -> None:
+    write(tmp_path, "scenario_a", raw("scenario_a"))
+    write(tmp_path, "scenario_b", {**raw("scenario_b"), "order": 3})
+    with pytest.raises(ContentError, match="order"):
         load_scenarios(tmp_path)
 
 

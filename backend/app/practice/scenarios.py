@@ -1,7 +1,9 @@
 """Practice scenario content: loading and content checks (F2 “Scenario content”).
 
 Startup fails on any content error, like configuration, including curated, reason
-or transfer text that the recommendation filter rejects.
+or transfer text that the recommendation filter rejects. Scenarios are the fictional
+lessons of the learning path (F9): ``order`` is the path position, ``topic`` the main
+topic. ``transfer`` is optional and only kept until the frontend drops it (P7.18).
 """
 
 from collections.abc import Callable
@@ -112,6 +114,8 @@ class Transfer(ContentModel):
 
 class Scenario(ContentModel):
     id: Annotated[str, Field(pattern=r"^scenario_[a-z]$")]
+    order: Annotated[int, Field(ge=1)]
+    topic: Annotated[str, Field(pattern=r"^topic_[a-z0-9_]+$")]
     title: Text
     label: Labelled
     setup: Annotated[list[SetupItem], Field(min_length=1)]
@@ -119,7 +123,7 @@ class Scenario(ContentModel):
     returns: Returns
     reasons: Annotated[list[Reason], Field(min_length=1)]
     curated: Curated
-    transfer: Transfer
+    transfer: Transfer | None = None
 
     @model_validator(mode="after")
     def consistent_ids(self) -> Self:
@@ -131,9 +135,10 @@ class Scenario(ContentModel):
             raise ValueError(
                 f"curated.by_reason has unknown reason ids {sorted(unknown)}"
             )
-        option_ids = [option.id for option in self.transfer.options]
-        if len(set(option_ids)) != len(option_ids):
-            raise ValueError("transfer option ids must be unique")
+        if self.transfer is not None:
+            option_ids = [option.id for option in self.transfer.options]
+            if len(set(option_ids)) != len(option_ids):
+                raise ValueError("transfer option ids must be unique")
         return self
 
     def reason(self, preset_id: str) -> Reason | None:
@@ -150,13 +155,17 @@ class Scenario(ContentModel):
         exempt: scenario A must show scam wording)."""
         curated = [self.curated.wait, self.curated.decline, self.curated.allocate]
         curated += list(self.curated.by_reason.values())
-        return [
+        texts = [
             *(text for item in curated for text in (item.reflection, item.question)),
             *(reason.text for reason in self.reasons),
-            self.transfer.prompt,
-            *(option.text for option in self.transfer.options),
-            *self.transfer.unknowns,
         ]
+        if self.transfer is not None:
+            texts += [
+                self.transfer.prompt,
+                *(option.text for option in self.transfer.options),
+                *self.transfer.unknowns,
+            ]
+        return texts
 
 
 class ContentError(RuntimeError):
@@ -173,7 +182,10 @@ def check_filtered_texts(
 
 
 def load_scenarios(directory: Path) -> dict[str, Scenario]:
-    """Load every ``*.yaml`` scenario; ids must match file names and be unique."""
+    """Load every ``*.yaml`` scenario in path order.
+
+    Ids must match file names; ``order`` values run 1, 2, … without gaps.
+    """
     scenarios: dict[str, Scenario] = {}
     for path in sorted(directory.glob("*.yaml")):
         try:
@@ -194,6 +206,9 @@ def load_scenarios(directory: Path) -> dict[str, Scenario]:
                 f"{path.name}: id {scenario.id!r} must match the file name"
             )
         scenarios[scenario.id] = scenario
-    if len(scenarios) != 2:
-        raise ContentError(f"expected two scenarios, found {len(scenarios)}")
-    return scenarios
+    if len(scenarios) < 2:
+        raise ContentError(f"expected at least two scenarios, found {len(scenarios)}")
+    orders = sorted(scenario.order for scenario in scenarios.values())
+    if orders != list(range(1, len(scenarios) + 1)):
+        raise ContentError("scenario order values must run 1, 2, … without gaps")
+    return dict(sorted(scenarios.items(), key=lambda item: item[1].order))

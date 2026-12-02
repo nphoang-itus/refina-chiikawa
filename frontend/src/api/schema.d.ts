@@ -454,6 +454,10 @@ export interface components {
         ScenarioOut: {
             /** Id */
             id: string;
+            /** Order */
+            order: number;
+            /** Topic */
+            topic: string;
             /** Title */
             title: string;
             /** Label */
@@ -465,7 +469,7 @@ export interface components {
             returns: components["schemas"]["ReturnsOut"];
             /** Reasons */
             reasons: components["schemas"]["Reason"][];
-            transfer: components["schemas"]["Transfer"];
+            transfer: components["schemas"]["Transfer"] | null;
         };
         /** ScenariosResponse */
         ScenariosResponse: {

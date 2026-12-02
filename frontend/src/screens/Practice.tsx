@@ -553,6 +553,7 @@ function TransferQuestion({ scenario }: { scenario: Scenario }) {
   const [answered, setAnswered] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const transfer = scenario.transfer;
+  if (transfer === null) return null; // later lessons have no transfer question (P7.18)
   return (
     <Section title={t("transfer.title")}>
       <p className="mb-2">{transfer.prompt}</p>

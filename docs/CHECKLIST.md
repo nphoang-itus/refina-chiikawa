@@ -125,7 +125,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P4.5 `POST /api/practice`.** Validation table, idempotency, consequences.
 - [x] **P4.6 Reflection.** `reflect` prompt, span check, length and “?” checks, filter, person-label check; `reflection_mode` and `fallback_reason` table; reflection quota; curated selection by reason then choice.
   Done when: F2 backend acceptance tests pass with the fake adapter.
-- [ ] **P4.7 Path-ready scenarios.** Scenario schema with `order` and `topic`; the `transfer` block and its checks removed; `GET /api/scenarios` lists scenarios in path order (F2).
+- [x] **P4.7 Path-ready scenarios.** Scenario schema with `order` and `topic`; the `transfer` block and its checks removed; `GET /api/scenarios` lists scenarios in path order (F2).
   Done when: F2 content checks pass for every scenario file.
 
 ## P5 — Vietnamese text utilities (features README, F4 step 4)
