@@ -83,6 +83,13 @@ def create_app(
 
         quotas = Quotas(db, config.app, app_settings)
         budget = Budget(db, config.providers, quotas=quotas)
+        libraries = [
+            logging.getLogger(name)
+            for name in ("httpx", "httpcore", "boto3", "botocore")
+        ]
+        library_levels = [logger.level for logger in libraries]
+        for logger in libraries:
+            logger.setLevel(logging.CRITICAL + 1)
         handler = logging.StreamHandler(sys.stdout)
         access_log = logging.getLogger("uvicorn.access")
         access_disabled = access_log.disabled
@@ -123,6 +130,8 @@ def create_app(
             REQUEST_LOG.setLevel(request_level)
             REQUEST_LOG.propagate = request_propagate
             access_log.disabled = access_disabled
+            for logger, level in zip(libraries, library_levels, strict=True):
+                logger.setLevel(level)
             db.close()
 
     app = FastAPI(

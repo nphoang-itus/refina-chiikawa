@@ -8,6 +8,11 @@ from typing import cast
 import httpx
 import pytest
 import yaml  # type: ignore[import-untyped]
+from starlette.requests import Request
+from starlette.types import ASGIApp, Receive, Scope, Send
+from uvicorn._types import ASGI3Application
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
 from app.budget import Budget, TokenUsage
 from app.config import Config, ProvidersConfig, load_config
 from app.db import repos
@@ -18,10 +23,6 @@ from app.idempotency import Body, Claim, Idempotency, Replay
 from app.main import DEFAULT_CONFIG_DIR
 from app.ops import main as ops_main
 from app.quotas import Quotas, client_subject
-from starlette.requests import Request
-from starlette.types import ASGIApp, Receive, Scope, Send
-from uvicorn._types import ASGI3Application
-from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 KEY = "0123456789abcdef"
 IDS = [hashlib.sha256(str(index).encode()).hexdigest() for index in range(10)]

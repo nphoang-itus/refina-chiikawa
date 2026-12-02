@@ -9,6 +9,8 @@ from pathlib import Path
 import httpx
 import pytest
 import respx
+from pydantic import BaseModel, SecretStr
+
 from app.budget import Budget, TaskName, TokenUsage
 from app.config import Config, load_config
 from app.db import repos
@@ -25,7 +27,6 @@ from app.providers.search_tavily import (
 )
 from app.quotas import Quotas
 from app.settings import Settings
-from pydantic import BaseModel, SecretStr
 
 ORIGIN = "https://hnx.vn"
 URL = ORIGIN + "/disclosures/sample"
