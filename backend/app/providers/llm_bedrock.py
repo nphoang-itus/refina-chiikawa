@@ -134,6 +134,38 @@ def _sdk_factory(settings: Settings, config: LlmConfig) -> ClientFactory | None:
     return create
 
 
+def converse_payload(
+    config: LlmConfig, task: TaskName, system: str, user: str, schema: type[BaseModel]
+) -> dict[str, object]:
+    task_config = cast(TaskConfig, getattr(config.tasks, task))
+    tool = {
+        "toolSpec": {
+            "name": TOOL_NAME,
+            "description": "Return the structured output.",
+            "inputSchema": {"json": schema.model_json_schema()},
+        },
+    }
+    payload: dict[str, object] = {
+        "modelId": config.model_id,
+        "system": [{"text": system}],
+        "messages": [{"role": "user", "content": [{"text": user}]}],
+        "toolConfig": {
+            "tools": [tool],
+            "toolChoice": {"tool": {"name": TOOL_NAME}},
+        },
+        "inferenceConfig": {"maxTokens": task_config.max_output_tokens},
+    }
+    if task_config.reasoning == "low":
+        payload["additionalModelRequestFields"] = {
+            "reasoningConfig": {"type": "enabled", "maxReasoningEffort": "low"},
+        }
+    return payload
+
+
+def converse_size(payload: dict[str, object]) -> int:
+    return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode())
+
+
 class Bedrock:
     def __init__(
         self,
@@ -170,31 +202,9 @@ class Bedrock:
         if self.client_factory is None:
             raise LlmUnavailable()
         task_config = cast(TaskConfig, getattr(self.config.tasks, task))
-        tool = {
-            "toolSpec": {
-                "name": TOOL_NAME,
-                "description": "Return the structured output.",
-                "inputSchema": {"json": schema.model_json_schema()},
-            },
-        }
-        payload: dict[str, object] = {
-            "modelId": self.config.model_id,
-            "system": [{"text": system}],
-            "messages": [{"role": "user", "content": [{"text": user}]}],
-            "toolConfig": {
-                "tools": [tool],
-                "toolChoice": {"tool": {"name": TOOL_NAME}},
-            },
-            "inferenceConfig": {"maxTokens": task_config.max_output_tokens},
-        }
-        if task_config.reasoning == "low":
-            payload["additionalModelRequestFields"] = {
-                "reasoningConfig": {"type": "enabled", "maxReasoningEffort": "low"},
-            }
+        payload = converse_payload(self.config, task, system, user, schema)
         # Bound the serialized input before dispatch using a conservative byte count.
-        size = len(
-            json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
-        )
+        size = converse_size(payload)
         if size > task_config.max_input_tokens:
             raise LlmUnavailable()
 

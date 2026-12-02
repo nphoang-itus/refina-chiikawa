@@ -575,3 +575,27 @@ def test_signals_change_only_signal_fields() -> None:
         "span": "Tin nội bộ",
         "explanation_key": "signal.exclusivity",
     }
+
+
+def test_same_origin_keeps_reference_when_a_redirect_alias_is_itself_a_copy() -> None:
+    alias = "https://hsx.example.vn/disclosure"
+    docs = [
+        document("d1", source("hnx.vn")),
+        document("d2", source("hsx.example.vn"), url=alias),
+        document("d3", source("hsx.example.vn"), url=alias),
+    ]
+    result = run(docs, [judge("d1", [1]), judge("d2", [1]), judge("d3", [2])])
+    (item,) = decisive(result)
+    assert item.doc_id == "d1" and item.note_key == "evidence.same_origin"
+    assert result.duplicate_doc_ids == {"d2", "d3"}
+
+
+def test_excerpt_cap_does_not_invent_a_truncated_quotation() -> None:
+    result = validate(
+        FACT,
+        (document("d1", source("hnx.vn")),),
+        [judge("d1", [1])],
+        max_sentence_ids=3,
+        excerpt_max_chars=10,
+    )
+    assert not decisive(result)

@@ -91,21 +91,19 @@ def _runs(ids: list[int]) -> list[list[int]]:
 
 def _excerpt(
     document: Document, run: list[int], max_chars: int
-) -> tuple[tuple[int, ...], str]:
-    """Whole sentences of the run up to ``max_chars``; a first sentence that is
-    longer is cut at a word boundary and ends with “…”."""
+) -> tuple[tuple[int, ...], str] | None:
+    """Use only a continuous whole-sentence passage within the configured limit."""
     sentences = [document.sentences[i] for i in run]
-    used = [sentences[0]]
-    for sentence in sentences[1:]:
-        candidate = normalize(document.text[used[0].start : sentence.end])
+    start = sentences[0].start
+    used: list[int] = []
+    excerpt = ""
+    for sentence in sentences:
+        candidate = normalize(document.text[start : sentence.end])
         if len(candidate) > max_chars:
             break
-        used.append(sentence)
-    excerpt = normalize(document.text[used[0].start : used[-1].end])
-    if len(excerpt) > max_chars:
-        cut = excerpt[: max_chars - 1]
-        excerpt = (cut.rsplit(" ", 1)[0] if " " in cut else cut) + "…"
-    return tuple(s.id for s in used), excerpt
+        used.append(sentence.id)
+        excerpt = candidate
+    return (tuple(used), excerpt) if used else None
 
 
 def _role(
@@ -162,7 +160,10 @@ def validate(
         if judgement.supersedes_doc_id is not None:
             supersedes[(fact.id, document.id)] = judgement.supersedes_doc_id
         for run in _runs(ids):
-            used, excerpt = _excerpt(document, run, excerpt_max_chars)
+            passage = _excerpt(document, run, excerpt_max_chars)
+            if passage is None:
+                continue
+            used, excerpt = passage
             items[fact.id].append(
                 EvidenceItem(
                     fact_id=fact.id,
@@ -188,7 +189,8 @@ def validate(
         duplicates |= copies
         fact_items.sort(key=lambda item: item.role != "decisive")
         result[fact_id] = tuple(fact_items)
-    return Validation(result, bad, frozenset(duplicates))
+    kept_docs = {item.doc_id for fact_items in result.values() for item in fact_items}
+    return Validation(result, bad, frozenset(duplicates - kept_docs))
 
 
 def _apply_supersede(
@@ -225,21 +227,24 @@ def _same_origin(items: list[EvidenceItem]) -> tuple[list[EvidenceItem], set[str
     another document, are shown once with ``evidence.same_origin``."""
     kept: list[EvidenceItem] = []
     first_doc_for_url: dict[str, str] = {}
+    first_for_url: dict[str, int] = {}
     first_for_excerpt: dict[str, int] = {}
     dropped: set[str] = set()
     for item in items:
         if item.role != "decisive":
             kept.append(item)
             continue
-        url_owner = first_doc_for_url.setdefault(item.url, item.doc_id)
+        owner = first_doc_for_url.setdefault(item.url, item.doc_id)
         key = fold(item.excerpt)
-        if url_owner != item.doc_id or key in first_for_excerpt:
-            index = first_for_excerpt.get(key)
-            if index is None:
-                index = next(i for i, k in enumerate(kept) if k.doc_id == url_owner)
-            kept[index] = replace(kept[index], note_key="evidence.same_origin")
+        duplicate = first_for_excerpt.get(key)
+        if owner != item.doc_id:
+            duplicate = first_for_url[item.url]
+        if duplicate is not None:
+            first_for_url.setdefault(item.url, duplicate)
+            kept[duplicate] = replace(kept[duplicate], note_key="evidence.same_origin")
             dropped.add(item.doc_id)
             continue
+        first_for_url.setdefault(item.url, len(kept))
         first_for_excerpt[key] = len(kept)
         kept.append(item)
     # A document is a copy only when none of its decisive items was kept.
