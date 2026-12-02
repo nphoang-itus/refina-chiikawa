@@ -87,7 +87,7 @@ async def verify_excerpts(
 
 async def _check(event: Event, config: Config) -> None:
     sources = event_sources(event, config.sources)
-    with TemporaryDirectory(prefix="finmirror-event-check-") as directory:
+    with TemporaryDirectory(prefix="refina-event-check-") as directory:
         db = Database(
             Path(directory) / "event.db",
             config.app.retention,
@@ -116,7 +116,7 @@ def main() -> None:
         asyncio.run(_check(event, config))
     except (ValueError, RuntimeError, OSError, yaml.YAMLError) as error:
         parser.exit(1, f"Event check failed: {error}\n")
-    print(f"{event.id}: official closes and all excerpts match")
+    print(f"{event.id}: official session data is valid and all excerpts match")
 
 
 if __name__ == "__main__":

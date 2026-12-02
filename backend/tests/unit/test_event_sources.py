@@ -64,7 +64,7 @@ def test_event_excerpt_checker_uses_safe_fetcher(
 
     if failure is None:
         asyncio.run(check())
-        assert seen == ["issuer.example", "press.example"]
+        assert seen == ["issuer.example", "press.example", "issuer.example"]
     else:
         with pytest.raises(
             ValueError,
