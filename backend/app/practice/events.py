@@ -6,14 +6,16 @@ generated at runtime. The loader re-checks every rule that needs no network.
 
 from collections.abc import Callable
 from datetime import date
-from decimal import Decimal
+from itertools import pairwise
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
 import yaml  # type: ignore[import-untyped]
 from pydantic import (
+    AfterValidator,
     AwareDatetime,
     Field,
+    FiniteFloat,
     HttpUrl,
     StrictBool,
     StrictInt,
@@ -22,7 +24,6 @@ from pydantic import (
 )
 
 from .scenarios import (
-    BASIS_POINT,
     Choice,
     ContentError,
     ContentModel,
@@ -35,10 +36,14 @@ from .scenarios import (
 EXCERPT_MAX_CHARS = 400
 
 
+type Exchange = Literal["HOSE", "HNX", "UPCOM"]
+type EventChoice = Literal["wait", "decline", "buy"]
+
+
 class Company(ContentModel):
     name: Text
     ticker: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9]{2}$")]
-    exchange: Literal["HOSE", "HNX", "UPCOM"]
+    exchange: Exchange
 
 
 class Sentence(ContentModel):
@@ -65,58 +70,113 @@ class Source(ContentModel):
         return self
 
 
-class Close(ContentModel):
+def _https_url(url: HttpUrl) -> HttpUrl:
+    if url.scheme != "https" or url.username is not None or url.password is not None:
+        raise ValueError("source URL must be HTTPS without credentials")
+    return url
+
+
+HttpsUrl = Annotated[HttpUrl, AfterValidator(_https_url)]
+PositiveVnd = Annotated[StrictInt, Field(gt=0)]
+
+
+class SessionPrices(ContentModel):
     date: date
-    close_vnd: Annotated[StrictInt, Field(gt=0)]
+    reference: PositiveVnd
+    ceiling: PositiveVnd
+    floor: PositiveVnd
+    open: PositiveVnd
+    high: PositiveVnd
+    low: PositiveVnd
+    close: PositiveVnd
+
+    @model_validator(mode="after")
+    def within_band(self) -> Self:
+        if not (
+            self.floor <= self.low <= min(self.open, self.close)
+            and max(self.open, self.close) <= self.high <= self.ceiling
+            and self.floor <= self.reference <= self.ceiling
+        ):
+            raise ValueError("session prices are outside their band or OHLC range")
+        return self
 
 
 class Window(ContentModel):
-    before: Annotated[int, Field(ge=1)]
-    after: Annotated[int, Field(ge=1)]
-
-
-class OfficialCheck(ContentModel):
-    date: date
-    official_close_vnd: Annotated[StrictInt, Field(gt=0)]
-    url: HttpUrl
-
-    @model_validator(mode="after")
-    def https(self) -> Self:
-        if self.url.scheme != "https" or self.url.username or self.url.password:
-            raise ValueError("official check URL must be https without credentials")
-        return self
+    before: Annotated[StrictInt, Field(ge=1)]
+    after: Annotated[StrictInt, Field(ge=1)]
 
 
 class Prices(ContentModel):
     source: Text
-    adjusted: Literal[True]
-    corporate_actions: list[Text]
-    closes: list[Close]
+    source_url: HttpsUrl
+    retrieved_at: AwareDatetime
     window: Window
-    checks: list[OfficialCheck]
+    sessions: list[SessionPrices]
+    corporate_actions: Annotated[list[Text], Field(max_length=0)]
 
 
-def return_bp(start: int, end: int) -> int:
-    """(end ÷ start − 1) in whole basis points, rounded half up."""
-    points = (end - start) * 10_000
-    rounded, fraction = divmod(abs(points), start)
-    return (-1 if points < 0 else 1) * (rounded + int(2 * fraction >= start))
+class IndexClose(ContentModel):
+    date: date
+    close: Annotated[FiniteFloat, Field(gt=0)]
 
 
-def check_official_closes(
-    closes: dict[date, int],
+class MarketIndex(ContentModel):
+    name: Literal["VN-Index", "HNX-Index"]
+    source_url: HttpsUrl
+    closes: list[IndexClose]
+
+
+class Tick(ContentModel):
+    from_vnd: Annotated[StrictInt, Field(ge=0)]
+    tick_vnd: PositiveVnd
+
+
+class TradingRules(ContentModel):
+    lot: PositiveVnd
+    ticks: Annotated[list[Tick], Field(min_length=1)]
+    settlement_sessions: Annotated[StrictInt, Field(ge=0)]
+    source: str
+
+    @model_validator(mode="after")
+    def valid_ticks(self) -> Self:
+        steps = [tick.from_vnd for tick in self.ticks]
+        if steps[0] != 0 or steps != sorted(set(steps)):
+            raise ValueError("tick thresholds must start at zero and increase")
+        return self
+
+    def tick_at(self, price: int) -> int:
+        return next(
+            tick.tick_vnd for tick in reversed(self.ticks) if tick.from_vnd <= price
+        )
+
+
+class Fees(ContentModel):
+    broker_bp: Annotated[StrictInt, Field(ge=0, le=10_000)]
+    sell_tax_bp: Annotated[StrictInt, Field(ge=0, le=10_000)]
+
+
+def validate_sessions(
+    sessions: list[SessionPrices],
     decision_date: date,
-    last_date: date,
-    checks: list[OfficialCheck],
+    window: Window,
+    exchange: Exchange,
 ) -> None:
-    checked = {check.date for check in checks}
-    if len(checked) != len(checks):
-        raise ValueError("official check dates must be unique")
-    if not {decision_date, last_date} <= checked:
-        raise ValueError("checks must cover decision_date and the last session")
-    for check in checks:
-        if closes.get(check.date) != check.official_close_vnd:
-            raise ValueError(f"official close mismatch on {check.date}")
+    dates = [session.date for session in sessions]
+    if dates != sorted(set(dates)):
+        raise ValueError("sessions must have unique dates in ascending order")
+    if decision_date not in dates:
+        raise ValueError("sessions must include decision_date")
+    if (
+        len(dates) != window.before + window.after + 1
+        or dates[window.before] != decision_date
+    ):
+        raise ValueError("sessions must cover the window exactly")
+    if exchange != "UPCOM":
+        for previous, current in pairwise(sessions):
+            if current.reference != previous.close:
+                raise ValueError(
+                    f"reference differs from previous close on {current.date}"
+                )
 
 
 class Event(ContentModel):
@@ -132,7 +192,9 @@ class Event(ContentModel):
     outcome: Annotated[list[Sentence], Field(min_length=1)]
     sources: Annotated[list[Source], Field(min_length=1)]
     prices: Prices
-    return_bp: StrictInt
+    index: MarketIndex | None = None
+    rules: TradingRules
+    fees: Fees
     reasons: Annotated[list[Reason], Field(min_length=1)]
     curated: Curated
     reviewed: StrictBool
@@ -155,7 +217,20 @@ class Event(ContentModel):
                         f"context source {source_id} is not dated on or before "
                         "decision_date (hindsight)"
                     )
-        self._check_closes()
+        validate_sessions(
+            self.prices.sessions,
+            self.decision_date,
+            self.prices.window,
+            self.company.exchange,
+        )
+        if self.rules.source not in sources:
+            raise ValueError("rules.source must cite a known source")
+        if self.prices.window.after <= self.rules.settlement_sessions:
+            raise ValueError("window.after must extend past settlement")
+        if self.index is not None and [entry.date for entry in self.index.closes] != [
+            session.date for session in self.prices.sessions
+        ]:
+            raise ValueError("index closes must match the event session dates")
         reason_ids = [reason.id for reason in self.reasons]
         if len(set(reason_ids)) != len(reason_ids):
             raise ValueError("reason ids must be unique")
@@ -163,44 +238,24 @@ class Event(ContentModel):
             raise ValueError("curated.by_reason has unknown reason ids")
         return self
 
-    def _check_closes(self) -> None:
-        closes, window = self.prices.closes, self.prices.window
-        dates = [close.date for close in closes]
-        if dates != sorted(set(dates)):
-            raise ValueError("closes must have unique dates in ascending order")
-        if self.decision_date not in dates:
-            raise ValueError("closes must include decision_date")
-        index = dates.index(self.decision_date)
-        if index != window.before or len(closes) - index - 1 != window.after:
-            raise ValueError("closes must cover the window exactly")
-        expected = return_bp(closes[index].close_vnd, closes[-1].close_vnd)
-        if self.return_bp != expected:
-            raise ValueError(f"return_bp must be {expected} from the closes")
-        by_date = {close.date: close.close_vnd for close in closes}
-        check_official_closes(
-            by_date, self.decision_date, dates[-1], self.prices.checks
-        )
-
     @property
     def topic(self) -> str:
         """The main topic, used for the lesson (F9)."""
         return self.topics[0]
 
     @property
-    def rate(self) -> Decimal:
-        return self.return_bp * BASIS_POINT
-
-    @property
-    def before_closes(self) -> list[Close]:
-        return [c for c in self.prices.closes if c.date <= self.decision_date]
+    def before_sessions(self) -> list[SessionPrices]:
+        return self.prices.sessions[: self.prices.window.before + 1]
 
     def reason(self, preset_id: str) -> Reason | None:
         return next((r for r in self.reasons if r.id == preset_id), None)
 
-    def curated_reflection(self, choice: Choice, preset_id: str | None) -> Reflection:
+    def curated_reflection(
+        self, choice: Choice | EventChoice, preset_id: str | None
+    ) -> Reflection:
         if preset_id is not None and preset_id in self.curated.by_reason:
             return self.curated.by_reason[preset_id]
-        return self.curated.for_choice(choice)
+        return self.curated.for_choice("allocate" if choice == "buy" else choice)
 
     def filtered_texts(self) -> list[str]:
         curated = [self.curated.wait, self.curated.decline, self.curated.allocate]

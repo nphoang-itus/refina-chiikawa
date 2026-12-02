@@ -268,7 +268,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 
 ## P15 — Real-event library (F10)
 
-- [ ] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, sessions, bands, corporate-action check, rules, fees, reviewed only in production).
+- [x] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, sessions, bands, corporate-action check, rules, fees, reviewed only in production).
 - [ ] **P15.2 Session fetch.** `tools/events/fetch_sessions.py` reads each session of the window (reference, ceiling, floor, open, high, low, close) from the exchange statistics pages; no third-party price library.
 - [ ] **P15.3 Session checks.** The tool stops on a missing ticker or date, a session outside its band, or (HOSE, HNX) a reference that differs from the previous close.
 - [x] **P15.4 Source check.** `tools/events/check_sources.py` verifies every excerpt with the safe fetcher rules and the shared span rule.
