@@ -23,7 +23,8 @@ def test_event_orders_match_shared_maths(case: dict[str, object]) -> None:
     data = event.model_dump(mode="json")
     shared = MATHS["order_event"]
     data["decision_date"] = shared["decision_date"]
-    data["prices"].update(sessions=shared["sessions"], window=shared["window"])
+    sessions = case.get("sessions", shared["sessions"])
+    data["prices"].update(sessions=sessions, window=shared["window"])
     data.update(rules=shared["rules"], fees=shared["fees"], index=shared["index"])
     if "tick_vnd" in case:
         data["rules"] = {

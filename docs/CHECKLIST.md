@@ -192,7 +192,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P8.5 Prompts v1.** `extract`, `evidence`, `explain`, `reflect` with the current date passed in; source text wrapped as data.
 - [ ] **P8.7 Topics.** One file per topic for the ten beginner lessons: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
 - [ ] **P8.8 Beginner lessons C onwards.** Fictional scenarios after A and B up to about ten in total, one new topic each, with reasons and curated reflections; passes P4.7.
-- [ ] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building.
+- [x] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building. Approved list: `tools/events/candidates.yaml`.
 - [ ] **P8.12 Order topics.** Topic files for lots and ticks, price bands, and fees, tax and settlement (F9 content checks), with key points citing a rules source; tagged on events.
 - [ ] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
 - [x] **P8.11 Prompt `lesson` v1.** Topic key points and scenario as data; cite key point ids; personal note only from the reason; no other company, no advice, no person labels.
@@ -279,4 +279,5 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [x] **P15.5 API.** `GET /api/events`, `GET /api/events/{id}`; event ids with an `order` in `POST /api/practice` and `POST /api/lessons`, validation errors, the `historical` block.
 - [x] **P15.6 Order simulation.** Buy and sell fill rules, fees, tax and rounding (F10 “Order simulation”); order rows in `shared/maths_cases.json`.
 - [x] **P15.7 Market index.** Find whether the exchanges publish VN-Index and HNX-Index closes per date; if so the tool writes `index`, otherwise record the result and leave `index` out.
+- [x] **P15.8 Locked sessions.** No buy fill in a ceiling-locked session and no sell fill in a floor-locked session (F10 “Locked sessions”); rows in `shared/maths_cases.json`.
   Done when: F10 acceptance tests pass; P1.11 and P1.12 are recorded.
