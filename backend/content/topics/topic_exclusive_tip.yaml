@@ -1,0 +1,61 @@
+# Topic for scenario A (F9). Authored content; must pass the recommendation filter.
+id: topic_exclusive_tip
+title: "Tin “độc quyền” không phải là bằng chứng"
+key_points:
+  - id: k1
+    text: "Tin chỉ lưu hành trong một nhóm kín chưa phải là thông tin đã được công bố."
+  - id: k2
+    text: "Công ty niêm yết phải công bố sự kiện quan trọng trên trang công bố thông tin của mình và của sở giao dịch."
+  - id: k3
+    text: "Lời hứa lãi cố định cao mỗi tháng không phải là đặc điểm của cổ phiếu; giá cổ phiếu có thể lên hoặc xuống."
+  - id: k4
+    text: "Lời kể “đã nhận lãi” của một thành viên không kiểm chứng được và có thể do chính người mời viết."
+  - id: k5
+    text: "Áp lực thời gian và yêu cầu chuyển tiền vào tài khoản cá nhân là dấu hiệu cần dừng lại kiểm tra."
+lesson:
+  - heading: "Tin trong nhóm kín khác với tin đã công bố"
+    body: >-
+      Một tin chỉ được nói trong nhóm chat, kèm lời dặn “đừng chia sẻ”, chưa phải là thông
+      tin đã được công bố. Với công ty niêm yết, các sự kiện quan trọng như sáp nhập phải
+      xuất hiện trên trang công bố thông tin của công ty và của sở giao dịch. Khi tin chưa có
+      ở đó, bạn chưa có bằng chứng nào cho nó.
+  - heading: "Lãi cố định và lời kể không kiểm chứng được"
+    body: >-
+      Giá cổ phiếu có thể lên hoặc xuống, nên lời hứa lãi 30% mỗi tháng không mô tả một
+      khoản đầu tư cổ phiếu. Lời kể “đã nhận lãi” của một thành viên cũng không chứng minh
+      được điều gì, vì bạn không biết người đó là ai.
+  - heading: "Dấu hiệu cần dừng lại"
+    body: >-
+      Giới hạn “chỉ còn 10 suất hôm nay” và yêu cầu chuyển phí vào tài khoản cá nhân tạo áp
+      lực để bạn quyết định trước khi kịp kiểm tra. Đó là lúc nên dừng lại và tìm nguồn gốc.
+questions:
+  - id: q1
+    text: "Một nhóm chat nói công ty X sắp được mua lại, “tuần sau mới công bố”. Nơi nào giúp bạn kiểm tra điều này?"
+    options:
+      - { id: a, text: "Hỏi thêm các thành viên khác trong nhóm", correct: false, explanation: "Thành viên trong nhóm nhận tin từ cùng một nguồn, nên không thêm bằng chứng mới." }
+      - { id: b, text: "Trang công bố thông tin của công ty và của sở giao dịch", correct: true, explanation: "Sự kiện quan trọng của công ty niêm yết phải được công bố ở đây; nếu chưa có, tin vẫn chưa được xác nhận." }
+      - { id: c, text: "Số lượt thích của bài đăng", correct: false, explanation: "Nhiều lượt thích chỉ cho thấy tin lan rộng, không cho thấy tin đúng." }
+  - id: q2
+    text: "Lời mời “cam kết lãi 30%/tháng khi mua cổ phiếu” cho bạn biết điều gì?"
+    options:
+      - { id: a, text: "Cổ phiếu đó có lợi nhuận ổn định", correct: false, explanation: "Không ai có thể cam kết lãi cố định từ cổ phiếu, vì giá có thể lên hoặc xuống." }
+      - { id: b, text: "Người mời biết trước giá cổ phiếu", correct: false, explanation: "Không ai biết trước giá; lời hứa này không dựa trên thông tin nào được công bố." }
+      - { id: c, text: "Lời mời đang mô tả một thứ khác với đầu tư cổ phiếu", correct: true, explanation: "Lãi cố định cao mỗi tháng không phải đặc điểm của cổ phiếu, nên đây là dấu hiệu cần kiểm tra kỹ." }
+  - id: q3
+    text: "Một thành viên viết “mình đã nhận lãi rồi”. Câu này có chứng minh lời mời là thật không?"
+    options:
+      - { id: a, text: "Có, vì đã có người nhận được tiền", correct: false, explanation: "Bạn không kiểm chứng được người viết là ai hay họ có thật sự nhận tiền." }
+      - { id: b, text: "Không, vì lời kể này không kiểm chứng được", correct: true, explanation: "Lời kể có thể do chính người mời viết; nó không thay cho nguồn công bố chính thức." }
+      - { id: c, text: "Có, nếu nhiều người cùng nói như vậy", correct: false, explanation: "Nhiều lời kể giống nhau vẫn có thể cùng một nguồn và vẫn không kiểm chứng được." }
+  - id: q4
+    text: "Dấu hiệu nào trong lời mời là lý do để dừng lại kiểm tra?"
+    options:
+      - { id: a, text: "Chuyển phí giữ chỗ vào tài khoản cá nhân trong hôm nay", correct: true, explanation: "Áp lực thời gian và tài khoản cá nhân khiến bạn khó kiểm tra và khó lấy lại tiền." }
+      - { id: b, text: "Lời mời được viết bằng tiếng Việt", correct: false, explanation: "Ngôn ngữ của lời mời không nói gì về việc nó đúng hay sai." }
+      - { id: c, text: "Nhóm có nhiều thành viên", correct: false, explanation: "Số thành viên không cho biết thông tin trong nhóm có được kiểm chứng hay không." }
+  - id: q5
+    text: "Trang công bố thông tin của công ty không nhắc gì đến thương vụ. Điều này có nghĩa là gì?"
+    options:
+      - { id: a, text: "Thương vụ chắc chắn không có thật", correct: false, explanation: "Chưa có công bố không chứng minh điều ngược lại; nó chỉ cho biết tin chưa được xác nhận." }
+      - { id: b, text: "Tin về thương vụ chưa được xác nhận", correct: true, explanation: "Không có nguồn chính thức nào nói về thương vụ, nên tin vẫn chỉ là lời đồn." }
+      - { id: c, text: "Công ty đang giấu tin để giá tăng", correct: false, explanation: "Đây là một giả định thêm vào, không có nguồn nào cho biết điều đó." }

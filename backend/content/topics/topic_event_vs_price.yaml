@@ -1,0 +1,56 @@
+# Topic for scenario B (F9). Authored content; must pass the recommendation filter.
+id: topic_event_vs_price
+title: "Sự kiện thật chưa quyết định giá"
+key_points:
+  - id: k1
+    text: "Một sự kiện có thật, như nghị quyết đầu tư, không cho biết giá cổ phiếu sẽ đi về đâu."
+  - id: k2
+    text: "Dự án lớn thường cần nhiều năm, giấy phép và vốn trước khi tạo ra doanh thu."
+  - id: k3
+    text: "Một dự đoán giá như “x2 trong 3 tháng” là ý kiến, không phải thông tin đã được công bố."
+  - id: k4
+    text: "Đọc chính văn bản gốc giúp tách điều công ty đã nói khỏi điều người khác suy diễn."
+  - id: k5
+    text: "Tình hình tài chính hiện tại, như nợ vay và lợi nhuận, cũng ảnh hưởng đến một dự án mới."
+lesson:
+  - heading: "Sự kiện có thật, dự đoán thì chưa"
+    body: >-
+      Nghị quyết đầu tư điện gió là sự kiện có thật trong tình huống. Nhưng nghị quyết không
+      nói gì về giá cổ phiếu. Câu “x2 trong 3 tháng” là dự đoán của một tài khoản trên diễn
+      đàn, không phải điều công ty công bố.
+  - heading: "Đọc văn bản gốc"
+    body: >-
+      Nghị quyết nói dự án cần khảo sát, xin giấy phép và có thể vận hành sau ít nhất 3 năm.
+      Báo cáo tài chính cho thấy nợ vay lớn và lợi nhuận giảm. Những chi tiết này chỉ thấy
+      khi bạn đọc chính văn bản, không thấy trong bài đăng.
+questions:
+  - id: q1
+    text: "Công ty công bố nghị quyết đầu tư một dự án mới. Nghị quyết này cho bạn biết điều gì về giá cổ phiếu?"
+    options:
+      - { id: a, text: "Giá cổ phiếu sẽ đi lên", correct: false, explanation: "Nghị quyết chỉ nói về dự án; nó không nói gì về giá cổ phiếu." }
+      - { id: b, text: "Không cho biết giá cổ phiếu sẽ đi về đâu", correct: true, explanation: "Một sự kiện có thật vẫn không quyết định giá; giá còn phụ thuộc nhiều yếu tố khác." }
+      - { id: c, text: "Công ty chắc chắn có lãi lớn", correct: false, explanation: "Nghị quyết không nêu dự báo doanh thu hay lợi nhuận." }
+  - id: q2
+    text: "Bài đăng “giá chắc chắn x2 trong 3 tháng” thuộc loại thông tin nào?"
+    options:
+      - { id: a, text: "Một dự đoán của người viết", correct: true, explanation: "Đây là ý kiến về tương lai, không phải điều công ty đã công bố." }
+      - { id: b, text: "Thông tin chính thức từ công ty", correct: false, explanation: "Công ty không nói gì về giá; câu này đến từ một tài khoản trên diễn đàn." }
+      - { id: c, text: "Một sự thật đã được kiểm chứng", correct: false, explanation: "Không ai kiểm chứng được giá trong tương lai." }
+  - id: q3
+    text: "Vì sao một dự án điện gió mới chưa tạo ra doanh thu ngay?"
+    options:
+      - { id: a, text: "Vì dự án cần khảo sát, giấy phép và thời gian xây dựng", correct: true, explanation: "Nghị quyết nói thời gian vận hành dự kiến sau ít nhất 3 năm." }
+      - { id: b, text: "Vì công ty không muốn có doanh thu", correct: false, explanation: "Không có nguồn nào nói vậy; lý do nằm ở các bước cần làm trước khi vận hành." }
+      - { id: c, text: "Vì giá điện luôn giảm", correct: false, explanation: "Tình huống không nói gì về giá điện." }
+  - id: q4
+    text: "Muốn biết công ty thật sự đã nói gì về dự án, bạn đọc ở đâu?"
+    options:
+      - { id: a, text: "Bình luận dưới bài đăng trên diễn đàn", correct: false, explanation: "Bình luận là ý kiến của người đọc, không phải lời của công ty." }
+      - { id: b, text: "Chính văn bản nghị quyết mà công ty công bố", correct: true, explanation: "Văn bản gốc cho biết công ty đã nói gì và chưa nói gì." }
+      - { id: c, text: "Tiêu đề của bài đăng được chia sẻ nhiều nhất", correct: false, explanation: "Tiêu đề thường rút gọn hoặc suy diễn thêm so với văn bản gốc." }
+  - id: q5
+    text: "Báo cáo tài chính cho thấy nợ vay lớn và lợi nhuận giảm. Điều này liên quan gì đến dự án mới?"
+    options:
+      - { id: a, text: "Không liên quan gì", correct: false, explanation: "Dự án cần vốn; tình hình tài chính hiện tại ảnh hưởng đến cách công ty có vốn." }
+      - { id: b, text: "Công ty có thể cần thêm vốn để làm dự án", correct: true, explanation: "Với nợ vay lớn, việc tìm vốn cho dự án là một điều còn chưa rõ." }
+      - { id: c, text: "Dự án chắc chắn sẽ thất bại", correct: false, explanation: "Không thể kết luận như vậy; đây chỉ là một điều cần tìm hiểu thêm." }
