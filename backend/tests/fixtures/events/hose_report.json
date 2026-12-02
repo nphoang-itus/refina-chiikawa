@@ -1,0 +1,7 @@
+{
+  "success": true,
+  "data": [
+    { "securitySymbol": "ZZY", "closePrice": "18.0" },
+    { "securitySymbol": "ZZX", "closePrice": "17.50", "priorClosePrice": "20.00" }
+  ]
+}
