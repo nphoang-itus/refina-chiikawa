@@ -14,11 +14,18 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from .api import health, scenarios, session_api
+from .budget import Budget
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
+from .guardrails.recommendation_filter import RecommendationFilter
+from .idempotency import Idempotency
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .practice.scenarios import Scenario, load_scenarios
+from .providers.fetcher import SafeFetcher
+from .providers.llm_bedrock import Bedrock, LanguageModel
+from .providers.search_tavily import Tavily
+from .quotas import Quotas
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
 
@@ -33,6 +40,13 @@ class AppState(TypedDict):
     db: Database
     scenarios: dict[str, Scenario]
     allowed_origins: frozenset[str]
+    idempotency: Idempotency
+    quotas: Quotas
+    budget: Budget
+    recommendation_filter: RecommendationFilter
+    fetcher: SafeFetcher
+    llm: LanguageModel
+    tavily: Tavily
 
 
 class BuiltAssets(StaticFiles):
@@ -72,6 +86,15 @@ def create_app(
             code = getattr(error, "sqlite_errorname", "SQLITE_ERROR")
             raise RuntimeError(f"Cannot initialize SQLite ({code})") from None
 
+        quotas = Quotas(db, config.app, app_settings)
+        budget = Budget(db, config.providers, quotas=quotas)
+        libraries = [
+            logging.getLogger(name)
+            for name in ("httpx", "httpcore", "boto3", "botocore")
+        ]
+        library_levels = [logger.level for logger in libraries]
+        for logger in libraries:
+            logger.setLevel(logging.CRITICAL + 1)
         handler = logging.StreamHandler(sys.stdout)
         access_log = logging.getLogger("uvicorn.access")
         access_disabled = access_log.disabled
@@ -87,12 +110,34 @@ def create_app(
                 "db": db,
                 "scenarios": practice_scenarios,
                 "allowed_origins": frozenset(origins),
+                "idempotency": Idempotency(db, config.app),
+                "quotas": quotas,
+                "budget": budget,
+                "recommendation_filter": RecommendationFilter(config.filter),
+                "fetcher": SafeFetcher(
+                    config.app,
+                    config.sources,
+                    budget,
+                    extra_ca_bundle=config_dir / "extra-ca.pem",
+                ),
+                "llm": Bedrock.from_settings(
+                    config.app, config.providers.llm, budget, app_settings
+                ),
+                "tavily": Tavily(
+                    config.app,
+                    config.providers.search,
+                    config.sources,
+                    budget,
+                    app_settings.tavily_api_key,
+                ),
             }
         finally:
             REQUEST_LOG.removeHandler(handler)
             REQUEST_LOG.setLevel(request_level)
             REQUEST_LOG.propagate = request_propagate
             access_log.disabled = access_disabled
+            for logger, level in zip(libraries, library_levels, strict=True):
+                logger.setLevel(level)
             db.close()
 
     app = FastAPI(
