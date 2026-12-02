@@ -268,7 +268,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 ## P15 — Real-event library (F10)
 
 - [x] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, closes, `return_bp`, reviewed only in production).
-- [ ] **P15.2 Price fetch.** `tools/events/fetch_prices.py` with `vnstock` in the `tools` group only.
+- [x] **P15.2 Price fetch.** `tools/events/fetch_prices.py` with `vnstock` in the `tools` group only.
 - [ ] **P15.3 Official check.** Closes at the decision date and the last session compared with exchange pages and recorded in `checks`; mismatch stops the build.
 - [ ] **P15.4 Source check.** `tools/events/check_sources.py` verifies every excerpt with the safe fetcher rules and the shared span rule.
 - [ ] **P15.5 API and maths.** `GET /api/events`, `GET /api/events/{id}`; event ids in `POST /api/practice` and `POST /api/lessons` with the `historical` block; event rows in `shared/maths_cases.json`.
