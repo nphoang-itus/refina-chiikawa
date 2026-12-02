@@ -57,7 +57,7 @@ If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do n
   Done when: it exits non-zero on a deliberate lint error and on a schema drift.
 - [ ] **P0.5 AGENTS.md.** Instructions for coding agents: document hierarchy, the no-secrets and credit rules, branch and commit rules, `scripts/check.sh` before every push, links to SPEC, features, ARCHITECTURE and this file.
   Done when: README and AGENTS.md both point to SPEC-en as the scope (SPEC §10).
-- [ ] **P0.6 README (first version).** What the product is, local setup for backend and frontend, how to run checks. Expanded in P12.
+- [x] **P0.6 README (first version).** What the product is, local setup for backend and frontend, how to run checks. Expanded in P12.
 
 ## P1 — Feasibility gate (SPEC §9, ARCHITECTURE §13)
 
