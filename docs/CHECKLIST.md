@@ -49,8 +49,8 @@ If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do n
 
 - [x] **P0.1 Repo skeleton.** Create the layout from ARCHITECTURE §3 (`backend/`, `frontend/`, `shared/`, `eval/`, `infra/`, `scripts/`) with empty packages.
   Done when: the tree matches ARCHITECTURE §3; `.gitignore` covers `.env`, `*.db`, `node_modules/`, `dist/`, `.venv/`.
-- [ ] **P0.2 Backend toolchain.** `backend/pyproject.toml` with Python 3.12, FastAPI, uvicorn, pydantic, pydantic-settings, PyYAML, httpx, boto3, trafilatura, lxml, pypdfium2, tzdata; dev: ruff, mypy, pytest, respx, pytest-socket. `uv.lock` committed.
-  Done when: `uv sync` works on a clean machine; `pytest` runs an empty suite with network blocked.
+- [x] **P0.2 Backend toolchain.** `backend/pyproject.toml` with Python 3.12, FastAPI, uvicorn, pydantic, pydantic-settings, PyYAML, httpx, boto3, trafilatura, lxml, pypdfium2, tzdata; dev: ruff, mypy, pytest, respx, pytest-socket. `uv.lock` committed.
+  Done when: `uv sync` works on a clean machine; `pytest` passes a minimal test that verifies network sockets are blocked.
 - [ ] **P0.3 Frontend toolchain.** Vite + React + TypeScript + Tailwind; shadcn/ui initialised; ESLint (with a rule banning `dangerouslySetInnerHTML`), Prettier, Vitest. `pnpm-lock.yaml` committed. Scripts: `dev` (proxy `/api`, `/healthz`), `build`, `lint`, `typecheck`, `test`, `gen:api`.
   Done when: `pnpm build` outputs `dist/` with hashed assets and no inline scripts.
 - [ ] **P0.4 `scripts/check.sh`.** Runs backend `ruff format --check`, `ruff check`, `mypy`, `pytest`, and frontend `pnpm lint`, `pnpm typecheck`, `pnpm test`, then regenerates `api/schema.d.ts` and fails on any diff (ARCHITECTURE §9).
