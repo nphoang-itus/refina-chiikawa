@@ -126,7 +126,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P6.1 Extract.** `extract` prompt and schema (claims, types, qualifiers, status, language, signals); `language ≠ vi` → failed `out_of_scope_language`; extraction failure → failed `busy (ai_unavailable)`.
 - [x] **P6.2 Select Facts.** Max 8 claims, central Facts first, at most 2 checked.
 - [x] **P6.3 Search.** One query per Fact, primary-only, results deduped.
-- [ ] **P6.4 Documents.** Pick ≤ 3 candidates, fetch **in parallel** with per-document timeouts, parse, split, pre-filter to 150 sentences.
+- [x] **P6.4 Documents.** Pick ≤ 3 candidates, fetch **in parallel** with per-document timeouts, parse, split, pre-filter to 150 sentences.
 - [ ] **P6.5 Evidence.** `evidence` prompt, forced tool choice, reasoning off by default (configurable), batched; `evidence_failed` handling; runs of consecutive sentence ids become separate evidence items.
 - [ ] **P6.6 Validate.** Sentence IDs exist, excerpts built by code, decisive vs context rules (authority scope, entity, time match, same origin counted once).
 - [x] **P6.7 Verdict.** Conflicting > Refuted > Confirmed > Not enough evidence; forecasts and opinions never get a verdict.
