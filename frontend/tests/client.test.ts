@@ -84,3 +84,14 @@ test("errors map to their copy key", async () => {
   expect((error as ApiFailure).reason).toBe("budget");
   expect((error as ApiFailure).message).toContain("Hệ thống đang bận");
 });
+
+test("copy needing parameters falls back to the plain error text", async () => {
+  fake([
+    json(422, { error: { code: "too_short", message_key: "check.too_short" } }),
+  ]);
+  const error = (await api
+    .startReview("x", true)
+    .catch((e: unknown) => e)) as ApiFailure;
+  expect(error.message).not.toMatch(/\{\w+\}/);
+  expect(error.message).toContain("20");
+});

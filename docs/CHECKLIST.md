@@ -142,11 +142,11 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 - [x] **P7.1 App shell.** Hash router (`#/`, `#/practice/<id>`, `#/check`, `#/report/<id>`), layout from 360 px, 44 px touch targets, disclaimer component.
 - [x] **P7.2 Copy.** `copy/vi.json` with every key from F1–F5; `t(key, params)`; Vitest fails on missing keys.
-- [ ] **P7.3 API client.** Generated types, idempotency keys, `credentials: "same-origin"`, error-code → copy mapping, `useReviewRun` polling with pause on hidden page.
+- [x] **P7.3 API client.** Generated types, idempotency keys, `credentials: "same-origin"`, error-code → copy mapping, `useReviewRun` polling with pause on hidden page.
 - [x] **P7.4 Home, consent and reset (F1).** Home elements, cookies-blocked message, consent sheet once per page session, reset.
 - [x] **P7.5 Practice screens (F2).** Scenario list, read, budget, choice, instant consequences from `lib/maths.ts` (Vitest on the shared table), reason, reflection with labels, transfer question on the second scenario.
-- [ ] **P7.6 Check screen (F3).** Input rules, counter, URL-only, submit, waiting state with server stages only, still-running and failure states, busy vs finished distinction.
-- [ ] **P7.7 Report screen (F3, F5).** Header, coverage and limitations, summary, checked facts with badges and evidence, not checked, opinions/forecasts, signals, leak notes, consequence question, actions (recheck, paste again, try practice, done).
+- [x] **P7.6 Check screen (F3).** Input rules, counter, URL-only, submit, waiting state with server stages only, still-running and failure states, busy vs finished distinction.
+- [x] **P7.7 Report screen (F3, F5).** Header, coverage and limitations, summary, checked facts with badges and evidence, not checked, opinions/forecasts, signals, leak notes, consequence question, actions (recheck, paste again, try practice, done).
 - [ ] **P7.8 Hardening.** No external assets; CSP passes in the browser console; source titles with `<script>` render as text; no `localStorage`/`sessionStorage`; tested on iPhone Safari and Android Chrome at 360 px.
   Done when: frontend items of the F1, F2, F3 and F5 acceptance lists pass against the local backend.
 
