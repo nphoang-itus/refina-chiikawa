@@ -230,7 +230,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [ ] **P11.9 Security and cost.** Session isolation, reset, expiry, duplicate submission, concurrent quota reservation, kill switch, unsafe fetch targets and secret exposure checks pass.
 - [ ] **P11.10 Delivery.** Public HTTPS from a fresh session; README setup verified on a clean machine.
 - [ ] **P11.11 Path.** The suggested item follows progress and mastery; nothing is locked; a guest finishes lessons without signing in.
-- [ ] **P11.12 Real event.** The before view shows only pre-decision information and closes; every sentence has a cited excerpt; the outcome matches the stored closes and the recorded official checks; the historical label is shown.
+- [ ] **P11.12 Real event.** The before view shows only pre-decision information and closes; every sentence has a cited excerpt; the simulated fills, fees and tax match the official session prices and F10 rules; the historical and simulation labels are shown.
 - [ ] **P11.13 Account.** Google sign-in merges guest progress; no email, name or token stored; reasons only with storage consent; export and deletion work.
 
 ## P12 — Submission (SPEC §10, F7 delivery checks)
