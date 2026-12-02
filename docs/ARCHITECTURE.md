@@ -258,6 +258,7 @@ review:
   search_press_context: false
 timeouts_s: { extract: 20, evidence: 30, explain: 15, reflect: 15, search: 10, fetch_connect: 5, fetch_total: 15 }
 html: { max_bytes: 5242880 }
+search_text: { min_body_chars: 200 }
 pdf: { max_pages: 20, max_bytes: 10485760, min_valid_char_ratio: 0.95 }
 quotas: { window_hours: 24, reviews_per_session: 10, reflections_per_session: 20, reviews_per_ip: 60, concurrent_reviews: 4, running_reviews_per_session: 1 }
 signals: { max_shown: 6 }
@@ -410,7 +411,7 @@ SPEC §9 requires non-secret evidence here. Update each row with what was observ
 | 3 | Tavily finds allowlisted primary sources | 8 sample Vietnamese queries with `include_domains` (P1.5, dev key): results from ssc.gov.vn, hnx.vn, vsd.vn/vsdc.vn and issuer sites (vinamilk.com.vn, hoaphat.com.vn, fpt.com, vietcombank.com.vn including `web.` subdomains). hsx.vn rarely appears. Ranking is loose (an issuer page answered an exchange query) | Works from developer machine; deployed host P9.7 |
 | 4 | The host can fetch and read those sources | Developer machine, own fetcher (P1.6); see the per-domain table below. Readable: issuer HTML pages, hnx.vn with a project CA bundle, vsdc.vn, text PDFs from ssc.gov.vn and issuers. Not readable without JavaScript: hsx.vn (single-page app) and ssc.gov.vn article pages (Oracle ADF loopback); Tavily `include_raw_content` returns full text for ssc.gov.vn pages but not for hsx.vn | Decided: ssc.gov.vn HTML read through search raw content (`read_via: search_text`); hsx.vn not supported; vsdc.vn instead of vsd.vn; subdomains match; extra CA file for hnx.vn |
 | 5 | `pypdfium2` vs `pypdf` on real Vietnamese disclosure PDFs; legacy-font detection | 5 real PDFs (SSC inspection conclusion, issuer governance report, issuer annual report, two bank AGM proposals). Text equal (word-level similarity 0.998), all Unicode Vietnamese; `pypdfium2` 5–10× faster and uses `\r` line ends. One scanned PDF gave 14 characters in both libraries (correctly rejectable). A 26 MB annual report exceeds the 10 MB limit. No legacy-font (TCVN3/VNI) PDF found yet | **`pypdfium2` chosen**; legacy-font check tested with a generated fixture (P5.6) |
-| 6 | Caddy obtains a certificate for the sslip.io hostname; a 95 s request passes through | Not tested (P9.5) | To verify |
+| 6 | Caddy obtains a certificate for the sslip.io hostname; a review run near the 90 s deadline finishes and polling shows it | Not tested (P9.5, P9.7) | To verify |
 | 7 | Exact Nova 2 Lite prices for the reservation table | AWS Price List API, `ap-southeast-1`, `global` cross-region, standard tier: input 0.41 USD and output 3.39 USD per million tokens (batch and flex half price; priority 1.75×). For comparison: Nova 2 Pro 1.69 / 13.56, Nova Pro 1.08 / 4.32, Nova Lite 0.081 / 0.324 | Done |
 
 **End-to-end probe (developer machine, app IAM credential, P1 review):** search → read 3 documents → split → `evidence` → code-built excerpt.
@@ -420,7 +421,7 @@ SPEC §9 requires non-secret evidence here. Update each row with what was observ
 | Issuer listing approval (hoaphat.com.vn, nongnghiep.hoaphat.com.vn) | fetch | 55 | Correct supporting sentences; 6 s with low reasoning, 3.7k input tokens, about 0.004 USD | Every selected sentence is verbatim in the source; one selection used non-adjacent sentences (0, 1, 8), whose joined text is not a verbatim passage |
 | Regulator sanction decision (ssc.gov.vn) | search_text | 199 | Correct decision sentences (number, date, fine). Without reasoning 1.2–2 s, 12.6k input tokens, about 0.005 USD. With low reasoning: 10 s and 29.6 s in two runs (up to 2.7k output tokens), and one run returned no tool output | Verbatim per sentence and when adjacent |
 
-Search raw content for ssc.gov.vn contains the article body, but also navigation text and a list of titles of other SSC articles, which could be mistaken for evidence of the current page. Every non-empty ssc.gov.vn raw content seen (8 pages) contains the end marker “Số hiệu văn bản” before that list; about 4 of 12 ssc.gov.vn results had empty raw content and are unreadable this way. Tavily documents 1 credit per basic search and lists no extra cost for `include_raw_content`; the `/usage` counter did not update during the probe, so this was not measured.
+Search raw content for ssc.gov.vn contains the article body, but also navigation text and a list of titles of other SSC articles, which could be mistaken for evidence of the current page. Every non-empty ssc.gov.vn article page seen contains the end marker “Số hiệu văn bản” before that list (category pages do not, and are rejected); about 4 of 12 ssc.gov.vn results had empty raw content and are unreadable this way. Tavily documents 1 credit per basic search and lists no extra cost for `include_raw_content`; the `/usage` counter did not update during the probe, so this was not measured.
 
 **Per-domain readability (developer machine, own fetcher unless noted):**
 
