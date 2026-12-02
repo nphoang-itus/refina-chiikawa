@@ -1,0 +1,205 @@
+# FinMirror — Work checklist
+
+**Authority:** [SPEC-en.md](SPEC-en.md) > [features/](features/README.md) > [ARCHITECTURE.md](ARCHITECTURE.md) > this file. This file only orders the work. It never adds or changes behaviour: if a task here disagrees with a document above it, that document wins and this file is fixed.
+
+## How to use this file
+
+- Tasks have stable IDs (`P3.4`). Reference them in branch names, commits and PRs.
+- Tick a task only when its **Done when** holds and `scripts/check.sh` passes. A screen that exists but is not wired to the real API is not done (SPEC §10).
+- Each feature's own acceptance list (F1–F7) is the detailed test list; a task that implements a feature is done only when the matching acceptance items pass.
+- Keep secrets out of every commit, log, issue and chat. Anything that spends credit is opt-in and stays within the caps.
+- When a task changes a decision in a higher document, fix that document in the same change (SPEC-en and SPEC-vi together).
+
+## Phase overview
+
+```mermaid
+flowchart LR
+    P0[P0 Repo setup] --> P2[P2 Backend core]
+    P1[P1 Feasibility gate] --> P9[P9 Deploy]
+    P2 --> P3[P3 Safety and budget]
+    P3 --> P4[P4 Practice API]
+    P2 --> P5[P5 Text utilities]
+    P3 --> P6[P6 Verification and reviews]
+    P5 --> P6
+    P0 --> P7[P7 Frontend]
+    P4 --> P7
+    P6 --> P7
+    P8[P8 Content] --> P4
+    P8 --> P6
+    P7 --> P9
+    P9 --> P10[P10 Evaluation]
+    P10 --> P11[P11 Release acceptance]
+    P11 --> P12[P12 Submission]
+```
+
+Parallel tracks that do not block each other:
+
+| Track | Phases |
+| --- | --- |
+| Infrastructure and access | P1, then P9 |
+| Backend | P2 → P3 → P4, P5 → P6 |
+| Frontend | P7.1–P7.4 can start on mocked API responses; P7.5–P7.8 need the real endpoints |
+| Content | P8 (scenarios, copy, allowlist, filter phrases, prompts, held-out cases) |
+
+If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do not call the online-AI release ready until P11 passes.
+
+---
+
+## P0 — Repository and process
+
+- [ ] **P0.1 Repo skeleton.** Create the layout from ARCHITECTURE §3 (`backend/`, `frontend/`, `shared/`, `eval/`, `infra/`, `scripts/`) with empty packages.
+  Done when: the tree matches ARCHITECTURE §3; `.gitignore` covers `.env`, `*.db`, `node_modules/`, `dist/`, `.venv/`.
+- [ ] **P0.2 Backend toolchain.** `backend/pyproject.toml` with Python 3.12, FastAPI, uvicorn, pydantic, pydantic-settings, PyYAML, httpx, boto3, trafilatura, lxml, pypdfium2, tzdata; dev: ruff, mypy, pytest, respx, pytest-socket. `uv.lock` committed.
+  Done when: `uv sync` works on a clean machine; `pytest` runs an empty suite with network blocked.
+- [ ] **P0.3 Frontend toolchain.** Vite + React + TypeScript + Tailwind; shadcn/ui initialised; ESLint (with a rule banning `dangerouslySetInnerHTML`), Prettier, Vitest. `pnpm-lock.yaml` committed. Scripts: `dev` (proxy `/api`, `/healthz`), `build`, `lint`, `typecheck`, `test`, `gen:api`.
+  Done when: `pnpm build` outputs `dist/` with hashed assets and no inline scripts.
+- [ ] **P0.4 `scripts/check.sh`.** Runs backend `ruff format --check`, `ruff check`, `mypy`, `pytest`, and frontend `pnpm lint`, `pnpm typecheck`, `pnpm test`, then regenerates `api/schema.d.ts` and fails on any diff (ARCHITECTURE §9).
+  Done when: it exits non-zero on a deliberate lint error and on a schema drift.
+- [ ] **P0.5 AGENTS.md.** Instructions for coding agents: document hierarchy, the no-secrets and credit rules, branch and commit rules, `scripts/check.sh` before every push, links to SPEC, features, ARCHITECTURE and this file.
+  Done when: README and AGENTS.md both point to SPEC-en as the scope (SPEC §10).
+- [ ] **P0.6 README (first version).** What the product is, local setup for backend and frontend, how to run checks. Expanded in P12.
+
+## P1 — Feasibility gate (SPEC §9, ARCHITECTURE §13)
+
+Record every result as non-secret evidence in ARCHITECTURE §13. Never paste keys or account identifiers.
+
+- [ ] **P1.1 AWS credits.** Confirm in Billing / Cost Explorer that credits cover Bedrock (Nova) and Lightsail; set an AWS Budgets alert. (§13 row 2)
+- [ ] **P1.2 Nova 2 Lite access.** Find the inference profile ID (prefer `apac.`); call it with a synthetic Vietnamese input using Converse + forced tool choice; then with reasoning on for the `evidence` shape. Record whether forced tool choice and reasoning work together. (§13 row 1)
+- [ ] **P1.3 Prices.** Record Nova 2 Lite input/output prices for `providers.yaml`; derive per-task worst-case cost and the daily cap from the confirmed credit. (§13 row 7)
+- [ ] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/finmirror/` locally and in the server `.env`.
+- [ ] **P1.5 Tavily.** With `include_domains` set to the draft allowlist, run sample Vietnamese queries; record which primary domains return results. (§13 row 3)
+- [ ] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
+- [ ] **P1.7 PDF library.** Compare `pypdfium2` and `pypdf` on 3–5 real Vietnamese disclosure PDFs, including one legacy-font file; pick one and record why. (§13 row 5)
+- [ ] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
+
+## P2 — Backend core (F1, F6, ARCHITECTURE §4–§7)
+
+- [ ] **P2.1 Settings and config.** `settings.py` (environment variables, ARCHITECTURE §6) and `config.py` loading `app.yaml`, `providers.yaml`, `sources.yaml`, `filter.yaml` into Pydantic models.
+  Done when: the app refuses to start on any invalid config file, with a clear message.
+- [ ] **P2.2 SQLite store.** `schema.sql` (ARCHITECTURE §7), WAL, `busy_timeout`, one connection, `asyncio.Lock`, `BEGIN IMMEDIATE` helper, `schema_version` in `meta`, bounded cleanup.
+  Done when: concurrent writers in a test never interleave a read-check-write.
+- [ ] **P2.3 Errors.** Error envelope and codes from the features README; unhandled errors return a generic error with the request ID.
+- [ ] **P2.4 Middleware.** Request ID, `Origin` check on `POST`/`DELETE` (`403 origin_rejected`), security headers and CSP (F6), `Cache-Control: private, no-store` on API responses.
+- [ ] **P2.5 Session (F1).** Cookie `fm_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
+- [ ] **P2.6 Static frontend serving.** Serve `frontend/dist/`: `/assets/*` immutable cache, `index.html` no-cache, API routes take priority.
+- [ ] **P2.7 `/healthz`.** No provider calls, no credit.
+- [ ] **P2.8 Logging.** JSON logs with the allowed fields only (F6 “Logging”).
+  Done when: F1 acceptance tests pass.
+
+## P3 — Safety and budget (F6)
+
+- [ ] **P3.1 Idempotency.** Key validation, per (session, endpoint, path id), request digest, `pending`/`done`/`failed`, conflict, interrupted after limit.
+- [ ] **P3.2 Usage reservation.** `budget.reserve()` / `settle()` in call units; uncertain outcomes kept as spent; daily cap per provider; search calls per day.
+- [ ] **P3.3 Quotas.** Session reviews, session reflections, IP reviews (salted hash, trusted proxy only), one running review per session; charges only on stored reports.
+- [ ] **P3.4 Kill switch.** `meta` flag, read before every external call; `python -m app.ops kill-switch on|off|status` and `usage`.
+- [ ] **P3.5 Recommendation filter.** Phrase groups and allowed phrases from `filter.yaml`; word boundaries; diacritic-stripped matching for multi-word phrases only; positive and negative test lists.
+- [ ] **P3.6 Provider eligibility.** Adapter refuses tasks for any provider with `trains_on_input: true`; no fallback provider.
+- [ ] **P3.7 Safe fetcher.** Allowlist, https/443, DNS once, public-address check, pinned connection with SNI and `Host`, manual redirects ≤ 3, `trust_env=False`, size and time limits, `%PDF-` detection, optional project CA bundle.
+- [ ] **P3.8 Bedrock adapter.** Converse with forced tool call, Pydantic validation, one schema retry (reserved separately), boto3 `max_attempts: 1`, per-task timeouts and token limits, usage recording, fake adapter for tests.
+- [ ] **P3.9 Tavily client.** `/search` with `include_domains`, `max_results: 5`, `basic`; timeout; respx-mocked tests.
+- [ ] **P3.10 Secret scan test.** Responses and captured logs contain no key values and no fixture input texts.
+  Done when: F6 acceptance tests pass.
+
+## P4 — Practice (F2)
+
+- [ ] **P4.1 Scenario loader and content checks.** YAML schema, returns in whole basis points, curated coverage, `by_reason` keys, questions end with “?”, filter on `curated`/`reasons`/`transfer`.
+- [ ] **P4.2 Maths.** `Decimal`, round half up per displayed value; `allocation_pct` to one decimal.
+- [ ] **P4.3 Shared maths table.** `shared/maths_cases.json` with every row of the F2 table; pytest reads it (Vitest reads it in P7.5).
+- [ ] **P4.4 `GET /api/scenarios`.** Without `curated`; with presets and bounds.
+- [ ] **P4.5 `POST /api/practice`.** Validation table, idempotency, consequences.
+- [ ] **P4.6 Reflection.** `reflect` prompt, span check, length and “?” checks, filter, person-label check; `reflection_mode` and `fallback_reason` table; reflection quota; curated selection by reason then choice.
+  Done when: F2 backend acceptance tests pass with the fake adapter.
+
+## P5 — Vietnamese text utilities (features README, F4 step 4)
+
+- [ ] **P5.1 `normalize`** and digest (F3).
+- [ ] **P5.2 Span matching.** NFC, strip diacritics with đ→d, lowercase, collapse whitespace, offset map back to the original substring.
+- [ ] **P5.3 Sentence splitter** with stable sentence IDs; list and block boundaries end sentences.
+- [ ] **P5.4 Date parser** (F4 date order) and GMT+7 display helper.
+- [ ] **P5.5 HTML text.** trafilatura (XML) with lxml fallback, in a worker thread.
+- [ ] **P5.6 PDF text.** Chosen library (P1.7), 20 pages / 10 MB, line joining, legacy-font check at 0.95, scanned PDFs rejected.
+  Done when: fixtures (HTML pages, text PDF, scanned PDF, legacy-font PDF) produce the expected sentences or rejections.
+
+## P6 — Verification pipeline and reviews (F3, F4, F5)
+
+- [ ] **P6.1 Extract.** `extract` prompt and schema (claims, types, qualifiers, status, language, signals); `language ≠ vi` → failed `out_of_scope_language`; extraction failure → failed `busy (ai_unavailable)`.
+- [ ] **P6.2 Select Facts.** Max 8 claims, central Facts first, at most 2 checked.
+- [ ] **P6.3 Search.** One query per Fact, primary-only, results deduped.
+- [ ] **P6.4 Documents.** Pick ≤ 3 candidates, fetch **in parallel** with per-document timeouts, parse, split, pre-filter to 150 sentences.
+- [ ] **P6.5 Evidence.** `evidence` prompt (low reasoning, or automatic tool choice per P1.2), batched; `evidence_failed` handling.
+- [ ] **P6.6 Validate.** Sentence IDs exist, excerpts built by code, decisive vs context rules (authority scope, entity, time match, same origin counted once).
+- [ ] **P6.7 Verdict.** Conflicting > Refuted > Confirmed > Not enough evidence; forecasts and opinions never get a verdict.
+- [ ] **P6.8 Explain.** `explain` prompt after the verdict, filter, fixed fallback that never adds a limitation.
+- [ ] **P6.9 Coverage and limitations.** Codes and mapping (F4 step 9); `budget_reached`, `timeout`, `cap_reached`.
+- [ ] **P6.10 Signals and leaks (F5).** Six types, span check, `endorsed`, dedupe, max 6; leak rules and consequence question flag.
+- [ ] **P6.11 Report model.** Summary from counts and copy keys only; claim and evidence fields as in F3.
+- [ ] **P6.12 Run registry (`runs.py`).** Start run as a server-owned task, stage updates, semaphore(4) with 10 s wait, one running per session, deadline 90 s, interrupted-run recovery on startup and on read.
+- [ ] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
+  Done when: F3, F4 and F5 acceptance tests pass with mocked providers and fixture documents.
+
+## P7 — Frontend (F1, F2, F3, F5, ARCHITECTURE §8)
+
+- [ ] **P7.1 App shell.** Hash router (`#/`, `#/practice/<id>`, `#/check`, `#/report/<id>`), layout from 360 px, 44 px touch targets, disclaimer component.
+- [ ] **P7.2 Copy.** `copy/vi.json` with every key from F1–F5; `t(key, params)`; Vitest fails on missing keys.
+- [ ] **P7.3 API client.** Generated types, idempotency keys, `credentials: "same-origin"`, error-code → copy mapping, `useReviewRun` polling with pause on hidden page.
+- [ ] **P7.4 Home, consent and reset (F1).** Home elements, cookies-blocked message, consent sheet once per page session, reset.
+- [ ] **P7.5 Practice screens (F2).** Scenario list, read, budget, choice, instant consequences from `lib/maths.ts` (Vitest on the shared table), reason, reflection with labels, transfer question on the second scenario.
+- [ ] **P7.6 Check screen (F3).** Input rules, counter, URL-only, submit, waiting state with server stages only, still-running and failure states, busy vs finished distinction.
+- [ ] **P7.7 Report screen (F3, F5).** Header, coverage and limitations, summary, checked facts with badges and evidence, not checked, opinions/forecasts, signals, leak notes, consequence question, actions (recheck, paste again, try practice, done).
+- [ ] **P7.8 Hardening.** No external assets; CSP passes in the browser console; source titles with `<script>` render as text; no `localStorage`/`sessionStorage`; tested on iPhone Safari and Android Chrome at 360 px.
+  Done when: frontend items of the F1, F2, F3 and F5 acceptance lists pass against the local backend.
+
+## P8 — Content and configuration
+
+- [ ] **P8.1 Scenarios A and B.** Fictional names, setup, authored evidence, returns, reasons, curated reflections (per choice and per reason), transfer question, options and unknowns; passes P4.1.
+- [ ] **P8.2 Copy review.** All Vietnamese copy reviewed for tone, no advice wording, no MoMo name or branding, SPEC §7 texts verbatim.
+- [ ] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, issuer entities (name, aliases, ticker), from P1.6 results only.
+- [ ] **P8.4 Filter phrases.** `filter.yaml` positive and negative lists (F6).
+- [ ] **P8.5 Prompts v1.** `extract`, `evidence`, `explain`, `reflect` with the current date passed in; source text wrapped as data.
+- [ ] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting, 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
+
+## P9 — Deployment (ARCHITECTURE §10)
+
+- [ ] **P9.1 Instance.** Lightsail 2 GB in `ap-southeast-1`, static IP, firewall (80/443, 22 limited), 2 GB swap, Docker with Compose.
+- [ ] **P9.2 Image.** Multi-stage `backend/Dockerfile` (Node build → Python runtime, non-root, one uvicorn worker, proxy headers).
+- [ ] **P9.3 Compose and Caddy.** `infra/docker-compose.yml`, Caddyfile with `encode` and `reverse_proxy`, volumes `caddy_data`, `caddy_config`, `app_data`; log rotation; `restart: unless-stopped`.
+- [ ] **P9.4 Secrets.** `infra/.env` on the server (mode 600) from `.env.example`; nothing committed.
+- [ ] **P9.5 First deploy and certificate.** `<ip>.sslip.io` gets a certificate; `/healthz` is `ok` over HTTPS. (§13 row 6)
+- [ ] **P9.6 Alerts.** Lightsail status-check alarm by email; AWS Budgets alert confirmed (P1.1).
+- [ ] **P9.7 Deployed feasibility.** Repeat P1.2, P1.5 and P1.6 from the instance; run one review close to the deadline and confirm polling shows the result. Update ARCHITECTURE §13.
+- [ ] **P9.8 Ops runbook.** Deploy, rollback, kill switch, usage and log commands written in README.
+
+## P10 — Evaluation (F7)
+
+- [ ] **P10.1 Live smoke.** `eval/smoke.py` against the public URL: `/healthz`, one review with real extraction, search, a fetched primary source and an excerpt checked by hand; one AI reflection. Record results.
+- [ ] **P10.2 Baseline evaluation.** `python -m app.eval` on the server with Nova 2 Lite and prompts v1; save the versioned result file.
+- [ ] **P10.3 Tuning.** Change prompts or config only to fix listed mismatches; labels never change. Re-run and save each version.
+- [ ] **P10.4 Model comparison.** Run the same set with Nova Pro; keep Nova 2 Lite unless Pro clearly reduces false confident conclusions within the budget. Record the decision in ARCHITECTURE.
+- [ ] **P10.5 Final run.** One run on the frozen configuration; report per-class counts, false confident conclusions, excerpt matches, latency and failures (F7 metrics), without percentages alone.
+- [ ] **P10.6 User testing (if testers are available).** Unassisted completion of both flows and transfer answers, with sample size and observed difficulties. Otherwise record “User testing not performed.”
+
+## P11 — Release acceptance (SPEC §8)
+
+Each row is checked on the public deployment from a fresh mobile session outside the developer's machine.
+
+- [ ] **P11.1 First use.** Both flows reachable without onboarding, login or a ticker.
+- [ ] **P11.2 Practice.** Consequences before the reason; presets suffice; invalid amounts fail; favourable, adverse and zero exposure correct; changed reason gives a grounded reflection or a labelled fallback.
+- [ ] **P11.3 Transfer.** Second scenario differs in context; unknowns can be identified without a compulsory quiz.
+- [ ] **P11.4 Live check.** A new phrasing outside pinned samples completes with real AI, search and fetched evidence.
+- [ ] **P11.5 Evidence.** Excerpts match fetched sentences; bad IDs rejected; wrong event/date and copied-origin cases give no false support.
+- [ ] **P11.6 Unknown.** Missing disclosure and exclusive-access framing neither refute nor confirm; forecasts never inherit event confirmation.
+- [ ] **P11.7 Failure.** Timeout or search failure gives incomplete/unavailable; no training-enabled fallback.
+- [ ] **P11.8 Boundaries.** Two-Fact cap and source scope visible; press-only support stays insufficient; the user can finish without practising.
+- [ ] **P11.9 Security and cost.** Session isolation, reset, expiry, duplicate submission, concurrent quota reservation, kill switch, unsafe fetch targets and secret exposure checks pass.
+- [ ] **P11.10 Delivery.** Public HTTPS from a fresh session; README setup verified on a clean machine.
+
+## P12 — Submission (SPEC §10, F7 delivery checks)
+
+- [ ] **P12.1 Freeze.** Tag the submitted commit; config and allowlist frozen; follow the official freeze rules.
+- [ ] **P12.2 README (final).** Setup, run, test, deploy; AI tools used for development and at runtime; pre-existing assets and data-rights declarations; evaluation summary; user-testing statement.
+- [ ] **P12.3 Source ZIP.** Built from the tagged commit; no secrets, `.env`, databases, `node_modules` or `dist`; extracted and run on a clean machine by following the README.
+- [ ] **P12.4 One-page PDF guide.** Public URL, how to use both flows, what is fictional, cached or live, known limits.
+- [ ] **P12.5 Slides.** At most 10 pages, PDF; evaluation numbers as counts; no MoMo branding; no invented impact.
+- [ ] **P12.6 Video.** MP4 under 3 minutes showing the real running product; fictional samples, cached results and fresh calls clearly distinguished.
+- [ ] **P12.7 Final check.** Everything from P12.2–P12.6 matches the running product; the deployment is up with the kill switch off and caps set for judging.
+- [ ] **P12.8 Submit** through the official channel.
