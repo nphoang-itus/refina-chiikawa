@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
-from app.config import ConfigError, load_config
+from app.config import ConfigError, SourcesConfig, load_config
 from app.main import DEFAULT_CONFIG_DIR, create_app
 from app.settings import Settings, load_settings
 
@@ -100,3 +101,32 @@ def test_settings_read_environment_and_redact_values(
     assert settings.public_origin == "https://example.vn"
     assert settings.tavily_api_key is not None
     assert "KEY_SENTINEL" not in repr(settings)
+
+
+@pytest.mark.parametrize(
+    ("extra", "problem"),
+    [
+        ({"content_xpath": "//div["}, "not a valid XPath"),
+        (
+            {
+                "content_xpath": "//main",
+                "read_via": "search_text",
+                "body_end_before": "Hết",
+            },
+            "fetched HTML",
+        ),
+        ({"content_xpath": "//main", "formats": ["pdf"]}, "fetched HTML"),
+    ],
+)
+def test_invalid_content_xpath_is_rejected(
+    extra: dict[str, object], problem: str
+) -> None:
+    source = {
+        "domain": "example-exchange.vn",
+        "authority": "exchange",
+        "scope": "market",
+        "formats": ["html"],
+        **extra,
+    }
+    with pytest.raises(ValidationError, match=problem):
+        SourcesConfig.model_validate({"sources": [source]})

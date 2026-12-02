@@ -35,7 +35,7 @@ flowchart LR
 | LLM client | `boto3` Bedrock Runtime **Converse** API with a forced tool call for JSON output, called through `asyncio.to_thread` | Structured output (F4 “Prompts”); boto3 is synchronous |
 | Search | Tavily, `search_depth: basic`, `include_domains`, called with `httpx` | Free plan (1,000 credits/month ≈ 500 reviews at 2 searches each); domain filtering (F4 step 3) |
 | HTTP and fetch | `httpx` with a custom safe fetcher | IP pinning with SNI, manual redirects, `trust_env=False` (F6) |
-| HTML text | `trafilatura` (XML output) with an `lxml` body-text fallback | Main-text extraction; XML keeps list and block boundaries for sentence ends (F4 step 4) |
+| HTML text | `trafilatura` (XML output) with an `lxml` body-text fallback; `lxml` XPath region for allowlist entries with `content_xpath` | Main-text extraction; XML keeps list and block boundaries for sentence ends (F4 step 4) |
 | PDF text | `pypdfium2`; `pypdf` kept as the alternative if it tests better on real disclosures | Better Vietnamese text extraction; permissive licences (PyMuPDF is AGPL and not used) |
 | Vietnamese text | Own modules: NFC normalisation, regex sentence splitter, diacritic-insensitive span matching with an offset map (`unicodedata`), regex date parser; `tzdata` for `Asia/Ho_Chi_Minh` | No suitable small library; Unidecode is GPL and loses offsets |
 | Frontend | React + TypeScript, built with Vite into static files; Tailwind CSS; shadcn/ui components (only those used) | Report and practice screens have nested data and many states; types generated from the API schema keep frontend and backend in step; Vite output has no inline scripts, so the strict CSP holds (F6) |
@@ -457,8 +457,19 @@ Search raw content for ssc.gov.vn contains the article body, but also navigation
 | ssi.com.vn | SSI | 10 / 10 | | Yes |
 | masangroup.com | MSN | 10 / 10 | | Yes |
 | pvgas.com.vn | GAS | 3 / 10 | Mostly 403 | No |
-| vsdc.vn | – | 10 / 10 | | Yes (authority pending) |
+| vsdc.vn | – | 10 / 10 | | Yes (`depository`) |
 | hnx.vn | – | 7 / 10 | Three English or short pages | Yes |
 | ssc.gov.vn | – | 1 / 10 | Article pages mostly have empty search raw content (about 4 of 12 and 7 of 10 in two query sets); non-empty pages without the end marker are category listings, correctly rejected | Yes, with this limitation |
+
+**Text extraction check for P5** (`app/text/`, real pages and PDFs saved during P1 and P8):
+
+| Input | Result |
+| --- | --- |
+| Basis sentences of the `fetch` evaluation cases (S1, R1, R2, B2) in trafilatura main text | 5 of 6 present. Missing: the VSDC record-date line “Ngày đăng ký cuối cùng: 10/07/2026”, which sits in a `div` label/value grid that trafilatura drops |
+| VSDC notice (vsdc.vn/vi/ad/…) | trafilatura also keeps about 20 titles of other notices (“Tin cùng tổ chức”, “Tin khác”) after the body. An lxml region of the page's title, update-time and content blocks gives the full body, the grid and the update date (02/07/2026), and no other titles |
+| Issuer article pages (hoaphat.com.vn, nongnghiep.hoaphat.com.vn, vietcombank.com.vn) | Body and basis sentences present, no related-article titles |
+| Valid-character share of real Vietnamese PDFs (SSC decision, two issuer reports, two AGM documents) | 0.997–0.9999; the generated TCVN3 fixture is 0.933, so the 0.95 threshold separates them |
+| Scanned PDF from P1 (14 characters, no letters) | Rejected as `no_text_layer` |
+| pdfium hyphen marker U+FFFE | Appears for real hyphens (“01/2024/NQ-ĐHĐCĐ”) and words broken across lines (“kinh ng-hiệm”); mapped to “-”, or removed before a lower-case letter |
 
 If row 3 or 4 fails for every primary source, the live-check criterion (SPEC §8) is at risk: report it to the owner before building further on the review flow (SPEC §9).
