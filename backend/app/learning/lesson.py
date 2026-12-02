@@ -94,6 +94,7 @@ class LessonInput:
     reason: str | None
     mastery: Level
     context: list[str] = field(default_factory=list)
+    event_company: tuple[str, str] | None = None
 
     def text(self, topic: Topic) -> str:
         return "\n".join(
@@ -107,9 +108,12 @@ class LessonInput:
         )
 
 
-def _names_outside(text: str, allowed: str) -> bool:
+def _names_outside(text: str, allowed: str, ticker: str | None = None) -> bool:
     folded = allowed.casefold()
-    if any(token not in allowed for token in TICKER.findall(text)):
+    tickers = TICKER.findall(text)
+    if ticker is None and any(token not in allowed for token in tickers):
+        return True
+    if ticker is not None and any(token != ticker for token in tickers):
         return True
     for words in _capitalised_runs(text):
         # The first word may only be capitalised because it starts a sentence.
@@ -161,7 +165,11 @@ def check_lesson(
     if any(recommendation_filter.rejects(text) for text in texts):
         return None
     allowed = data.text(topic) + "\n" + (data.reason or "")
-    if any(_names_outside(text, allowed) for text in texts):
+    if data.event_company is not None:
+        allowed, ticker = data.event_company
+    else:
+        ticker = None
+    if any(_names_outside(text, allowed, ticker) for text in texts):
         return None
     return (
         tuple(

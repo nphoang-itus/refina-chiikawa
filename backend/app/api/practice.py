@@ -10,7 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from ..config import Config
 from ..errors import ApiError, ErrorEnvelope, field_errors
 from ..idempotency import Body, Claim, Idempotency, Replay
-from ..practice.maths import Consequences, Outcome, consequences
+from ..practice.events import Event
+from ..practice.maths import Consequences, Historical, Outcome, consequences, historical
 from ..practice.reflect import (
     MAX_REASON_CHARS,
     FallbackReason,
@@ -70,6 +71,18 @@ class ConsequencesOut(BaseModel):
         )
 
 
+class HistoricalOut(BaseModel):
+    allocation_pct: float
+    historical: OutcomeOut
+
+    @classmethod
+    def of(cls, value: Historical) -> "HistoricalOut":
+        return cls(
+            allocation_pct=float(value.allocation_pct),
+            historical=OutcomeOut.of(value.historical),
+        )
+
+
 class ReflectionOut(BaseModel):
     text: str
     question: str
@@ -77,7 +90,7 @@ class ReflectionOut(BaseModel):
 
 
 class PracticeResponse(BaseModel):
-    consequences: ConsequencesOut
+    consequences: ConsequencesOut | HistoricalOut
     reflection: ReflectionOut | None
     reflection_mode: ReflectionMode
     fallback_reason: FallbackReason | None
@@ -88,10 +101,13 @@ def _invalid(code: str) -> ApiError:
 
 
 def _checked(
-    body: PracticeRequest, scenarios: dict[str, Scenario], config: Config
-) -> tuple[Scenario, str | None, str | None]:
+    body: PracticeRequest, request: Request
+) -> tuple[Scenario | Event, str | None, str | None]:
     """F2 validation table. Returns the scenario, preset id and reason text."""
-    scenario = scenarios.get(body.scenario_id)
+    scenarios: dict[str, Scenario] = request.state.scenarios
+    events: dict[str, Event] = request.state.events
+    scenario = scenarios.get(body.scenario_id) or events.get(body.scenario_id)
+    config: Config = request.state.config
     if scenario is None:
         raise _invalid("unknown_scenario")
     rules = config.app.practice
@@ -122,10 +138,12 @@ def _checked(
 async def _run(
     request: Request, body: PracticeRequest, claim: Claim
 ) -> PracticeResponse:
-    config: Config = request.state.config
-    scenario, preset_id, reason = _checked(body, request.state.scenarios, config)
-    result = consequences(
-        body.virtual_budget_vnd, body.allocation_vnd, scenario.returns
+    scenario, preset_id, reason = _checked(body, request)
+    amounts = body.virtual_budget_vnd, body.allocation_vnd
+    result = (
+        historical(*amounts, scenario.rate)
+        if isinstance(scenario, Event)
+        else consequences(*amounts, scenario.returns)
     )
     reflection = await reflect(
         scenario=scenario,
@@ -141,7 +159,11 @@ async def _run(
     )
     text = reflection.reflection
     return PracticeResponse(
-        consequences=ConsequencesOut.of(result),
+        consequences=(
+            HistoricalOut.of(result)
+            if isinstance(result, Historical)
+            else ConsequencesOut.of(result)
+        ),
         reflection=None
         if text is None
         else ReflectionOut(text=text.text, question=text.question, span=text.span),
@@ -207,8 +229,7 @@ async def practice(
     body: PracticeRequest,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
-    config: Config = request.state.config
-    _checked(body, request.state.scenarios, config)  # 422 before any record
+    _checked(body, request)  # 422 before any record
     idempotency: Idempotency = request.state.idempotency
     claim = await idempotency.begin(
         request.state.session_id,

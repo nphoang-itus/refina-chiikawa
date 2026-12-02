@@ -585,7 +585,10 @@ function ScenarioView({
                     <div className="grid gap-2.5 sm:grid-cols-2">
                       {(["favourable", "adverse"] as const).map((side) => {
                         const local = result[side];
-                        const server = shown?.[side];
+                        const server =
+                          shown && "favourable" in shown
+                            ? shown[side]
+                            : undefined;
                         return (
                           <div
                             key={side}

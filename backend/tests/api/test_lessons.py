@@ -101,6 +101,10 @@ def client(tmp_path: Path, runtime: FakeRuntime) -> Iterator[TestClient]:
         ),
         frontend_dir=tmp_path / "dist",
         bedrock_client=runtime,
+        event_dir=Path(__file__).resolve().parents[1]
+        / "fixtures"
+        / "events"
+        / "library",
     )
     with TestClient(app, base_url=ORIGIN) as test_client:
         assert test_client.get("/api/scenarios").status_code == 200
@@ -426,3 +430,138 @@ def test_path_follows_progress(client: TestClient, runtime: FakeRuntime) -> None
     path = client.get("/api/path").json()
     assert path["lessons"][0]["state"] == "done"
     assert path["suggestion"] == {"kind": "lesson", "id": "scenario_b"}
+
+
+def test_event_api_and_progress(client: TestClient) -> None:
+    event_id = "event_fixture"
+    headers = client.get("/api/events").json()
+    assert headers == [
+        {
+            "id": event_id,
+            "title": "Fixture report exercise",
+            "level": "basic",
+            "topics": ["topic_event_vs_price", "topic_exclusive_tip"],
+            "company": {"name": "Fixture Harbor", "ticker": "ZZX", "exchange": "HNX"},
+            "decision_date": "2024-01-03",
+            "state": "new",
+        }
+    ]
+    assert client.get("/api/path").json()["events"] == headers
+    detail = client.get(f"/api/events/{event_id}").json()
+    assert {"curated", "checks", "reviewed"}.isdisjoint(detail)
+    assert "checks" not in detail["prices"]
+    assert all(source["url"].startswith("https:") for source in detail["sources"])
+    assert client.get("/api/events/event_unknown").status_code == 404
+
+    body = {**BASE, "scenario_id": event_id, "ai_consent": False}
+    expected = {
+        "allocation_pct": 25,
+        "historical": {
+            "return": -0.125,
+            "allocated_vnd": 437500,
+            "total_vnd": 1937500,
+        },
+    }
+    practice = post(client, "/api/practice", body)
+    assert practice.status_code == 200, practice.text
+    assert practice.json()["consequences"] == expected
+    assert practice.json()["reflection_mode"] == "curated"
+    assert client.get("/api/events").json()[0]["state"] == "new"
+    for choice in ("wait", "decline"):
+        skipped = post(
+            client, "/api/practice", {**body, "choice": choice, "allocation_vnd": 0}
+        )
+        assert skipped.json()["consequences"]["historical"] == {
+            "return": -0.125,
+            "allocated_vnd": 0,
+            "total_vnd": 2000000,
+        }
+
+    for scenario in client.get("/api/path").json()["lessons"]:
+        result = post(
+            client,
+            "/api/lessons",
+            {**body, "scenario_id": scenario["id"], "reason": None},
+        )
+        assert result.status_code == 200, result.text
+    assert client.get("/api/path").json()["suggestion"] == {
+        "kind": "event",
+        "id": event_id,
+    }
+
+    lesson = post(client, "/api/lessons", body)
+    assert lesson.status_code == 200, lesson.text
+    assert lesson.json()["consequences"] == expected
+    assert lesson.json()["topic_id"] == "topic_event_vs_price"
+    assert client.get("/api/events").json()[0]["state"] == "done"
+    assert client.get("/api/path").json()["events"][0]["state"] == "done"
+    assert any(
+        item["title"] == headers[0]["title"]
+        for item in client.get("/api/lessons").json()["lessons"]
+    )
+    client.cookies.clear()
+    assert client.get("/api/events").json()[0]["state"] == "new"
+
+
+@pytest.mark.parametrize(
+    ("body", "mode"),
+    [
+        ("ZZX công bố kế hoạch.", "ai"),
+        ("ZZY công bố kế hoạch.", "authored"),
+        ("Another Company công bố kế hoạch.", "authored"),
+        ("Công ty Vịnh Xanh công bố kế hoạch.", "authored"),
+    ],
+)
+def test_event_lesson_restricts_entities(
+    client: TestClient, runtime: FakeRuntime, body: str, mode: str
+) -> None:
+    runtime.outputs.append(
+        {
+            "sections": [
+                {"heading": "Dữ kiện", "body": body, "key_point_ids": ["k1"]},
+                {
+                    "heading": "Bối cảnh",
+                    "body": "Đọc thông tin đã công bố.",
+                    "key_point_ids": ["k2"],
+                },
+            ]
+        }
+    )
+    response = post(
+        client,
+        "/api/lessons",
+        {
+            **BASE,
+            "scenario_id": "event_fixture",
+            "reason": {"text": "Another Company (ZZY) cũng từng công bố."},
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["lesson_mode"] == mode
+    assert response.json()["fallback_reason"] == (
+        "invalid_output" if mode == "authored" else None
+    )
+    prompt = str(runtime.calls[-1]["messages"])
+    assert "Fixture Harbor (ZZX)" in prompt
+    assert "Doanh nghiệp công bố kế hoạch mới." in prompt
+    assert "Doanh nghiệp công bố tiến độ sau đó." in prompt
+    assert "17500" not in prompt
+
+
+def test_event_reflection_sees_predecision_context_only(
+    client: TestClient, runtime: FakeRuntime
+) -> None:
+    runtime.outputs.append(
+        {
+            "span": "kế hoạch",
+            "reflection": "Bạn dựa vào bản công bố.",
+            "question": "Bạn còn thiếu thông tin gì?",
+        }
+    )
+    response = post(client, "/api/practice", {**BASE, "scenario_id": "event_fixture"})
+    assert response.status_code == 200, response.text
+    assert response.json()["reflection_mode"] == "ai"
+    prompt = str(runtime.calls[-1]["messages"])
+    assert "Doanh nghiệp công bố kế hoạch mới." in prompt
+    assert "Doanh nghiệp công bố tiến độ sau đó." not in prompt
+    assert "17500" not in prompt

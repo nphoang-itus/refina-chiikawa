@@ -50,6 +50,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["list_events_api_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Event */
+        get: operations["get_event_api_events__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/session": {
         parameters: {
             query?: never;
@@ -385,6 +419,28 @@ export interface components {
             /** Still Running After S */
             still_running_after_s: number;
         };
+        /** Close */
+        Close: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Close Vnd */
+            close_vnd: number;
+        };
+        /** Company */
+        Company: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            /**
+             * Exchange
+             * @enum {string}
+             */
+            exchange: "HOSE" | "HNX" | "UPCOM";
+        };
         /** ConsequencesOut */
         ConsequencesOut: {
             /** Allocation Pct */
@@ -416,6 +472,91 @@ export interface components {
         /** ErrorEnvelope */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** EventDetail */
+        EventDetail: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "basic" | "advanced";
+            /** Topics */
+            topics: string[];
+            company: components["schemas"]["Company"];
+            /**
+             * Decision Date
+             * Format: date
+             */
+            decision_date: string;
+            /** Context */
+            context: components["schemas"]["Sentence"][];
+            /** Outcome */
+            outcome: components["schemas"]["Sentence"][];
+            /** Sources */
+            sources: components["schemas"]["Source"][];
+            prices: components["schemas"]["EventPrices"];
+            /** Return Bp */
+            return_bp: number;
+            /** Reasons */
+            reasons: components["schemas"]["Reason"][];
+        };
+        /** EventLessonResponse */
+        EventLessonResponse: {
+            /** Lesson Id */
+            lesson_id: string;
+            /** Scenario Id */
+            scenario_id: string;
+            /** Topic Id */
+            topic_id: string;
+            /** Sections */
+            sections: components["schemas"]["SectionOut"][];
+            personal: components["schemas"]["PersonalOut"] | null;
+            lesson_mode: components["schemas"]["LessonMode"];
+            fallback_reason: components["schemas"]["FallbackReason"] | null;
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+            consequences: components["schemas"]["HistoricalOut"];
+        };
+        /** EventPrices */
+        EventPrices: {
+            /** Source */
+            source: string;
+            /** Adjusted */
+            adjusted: boolean;
+            /** Corporate Actions */
+            corporate_actions: string[];
+            /** Closes */
+            closes: components["schemas"]["Close"][];
+            window: components["schemas"]["Window"];
+        };
+        /** EventSummary */
+        EventSummary: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "basic" | "advanced";
+            /** Topics */
+            topics: string[];
+            company: components["schemas"]["Company"];
+            /**
+             * Decision Date
+             * Format: date
+             */
+            decision_date: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "new" | "done";
         };
         /** EvidenceItem */
         EvidenceItem: {
@@ -494,6 +635,12 @@ export interface components {
              * @constant
              */
             db: "ok";
+        };
+        /** HistoricalOut */
+        HistoricalOut: {
+            /** Allocation Pct */
+            allocation_pct: number;
+            historical: components["schemas"]["OutcomeOut"];
         };
         /** @enum {string} */
         LessonMode: "ai" | "authored";
@@ -609,9 +756,7 @@ export interface components {
             /** Lessons */
             lessons: components["schemas"]["PathLesson"][];
             /** Events */
-            events: {
-                [key: string]: unknown;
-            }[];
+            events: components["schemas"]["EventSummary"][];
             /** Topics */
             topics: components["schemas"]["PathTopic"][];
             suggestion: components["schemas"]["SuggestionOut"] | null;
@@ -653,7 +798,8 @@ export interface components {
         };
         /** PracticeResponse */
         PracticeResponse: {
-            consequences: components["schemas"]["ConsequencesOut"];
+            /** Consequences */
+            consequences: components["schemas"]["ConsequencesOut"] | components["schemas"]["HistoricalOut"];
             reflection: components["schemas"]["ReflectionOut"] | null;
             reflection_mode: components["schemas"]["ReflectionMode"];
             fallback_reason: components["schemas"]["FallbackReason"] | null;
@@ -845,6 +991,13 @@ export interface components {
             /** Key Point Ids */
             key_point_ids: string[];
         };
+        /** Sentence */
+        Sentence: {
+            /** Text */
+            text: string;
+            /** Sources */
+            sources: string[];
+        };
         /** SettingsRequest */
         SettingsRequest: {
             /** Store Reasons */
@@ -875,6 +1028,34 @@ export interface components {
             span: string;
             /** Explanation Key */
             explanation_key: string;
+        };
+        /** Source */
+        Source: {
+            /** Id */
+            id: string;
+            /**
+             * Url
+             * Format: uri
+             */
+            url: string;
+            /** Publisher */
+            publisher: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "primary" | "press";
+            /** Published At */
+            published_at: string | null;
+            /** Published At Note */
+            published_at_note?: string | null;
+            /** Excerpt */
+            excerpt: string;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
         };
         /** @enum {string} */
         Stage: "analysing" | "searching" | "reading" | "preparing";
@@ -951,6 +1132,13 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Window */
+        Window: {
+            /** Before */
+            before: number;
+            /** After */
+            after: number;
         };
     };
     responses: never;
@@ -1095,6 +1283,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScenariosResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_events_api_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSummary"][];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_event_api_events__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Internal Server Error */
@@ -1796,7 +2062,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LessonResponse"];
+                    "application/json": components["schemas"]["EventLessonResponse"] | components["schemas"]["LessonResponse"];
                 };
             };
             /** @description Bad Request */

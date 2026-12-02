@@ -14,7 +14,17 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from .accounts import Google
-from .api import auth, health, lessons, me, practice, reviews, scenarios, session_api
+from .api import (
+    auth,
+    events,
+    health,
+    lessons,
+    me,
+    practice,
+    reviews,
+    scenarios,
+    session_api,
+)
 from .budget import Budget
 from .config import Config, load_config
 from .db.store import Database
@@ -221,6 +231,7 @@ def create_app(
     app.include_router(health.router)
     app.include_router(practice.router)
     app.include_router(scenarios.router)
+    app.include_router(events.router)
     app.include_router(session_api.router)
     app.include_router(reviews.router)
     app.include_router(auth.router)
