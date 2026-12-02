@@ -63,9 +63,9 @@ If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do n
 
 Record every result as non-secret evidence in ARCHITECTURE §13. Never paste keys or account identifiers.
 
-- [ ] **P1.1 AWS credits.** Confirm in Billing / Cost Explorer that credits cover Bedrock (Nova) and Lightsail; set an AWS Budgets alert. (§13 row 2)
+- [x] **P1.1 AWS credits.** Confirm in Billing / Cost Explorer that credits cover Bedrock (Nova) and Lightsail; set an AWS Budgets alert. (§13 row 2) Owner decision: the billing account cannot charge real money, so Bedrock usage can only be paid by credits; confirming the Cost Explorer credit line is not required. If calls fail because credits run out, the owner decides then.
 - [x] **P1.2 Nova 2 Lite access.** Find the inference profile ID (prefer `apac.`); call it with a synthetic Vietnamese input using Converse + forced tool choice; then with reasoning on for the `evidence` shape. Record whether forced tool choice and reasoning work together. (§13 row 1)
-- [ ] **P1.3 Prices.** Record Nova 2 Lite input/output prices for `providers.yaml`; derive per-task worst-case cost and the daily cap from the confirmed credit. (§13 row 7)
+- [x] **P1.3 Prices.** Record Nova 2 Lite input/output prices for `providers.yaml`; derive per-task worst-case cost and the daily cap from the confirmed credit. (§13 row 7) Daily cap set to 1.5 USD (owner approved).
 - [x] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/finmirror/` locally and in the server `.env`.
 - [x] **P1.5 Tavily.** With `include_domains` set to the draft allowlist, run sample Vietnamese queries; record which primary domains return results. (§13 row 3)
 - [x] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
