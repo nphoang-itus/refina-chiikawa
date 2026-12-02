@@ -1,3 +1,5 @@
+from collections.abc import Callable, Mapping
+
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -27,6 +29,32 @@ class ApiError(Exception):
         self.reason = reason
 
 
+FIELD_ERRORS = "__field_errors__"
+
+
+def field_errors[F: Callable[..., object]](
+    codes: Mapping[str, str],
+) -> Callable[[F], F]:
+    """Map a body field to the endpoint's own 422 code (first failing field wins)."""
+
+    def mark(endpoint: F) -> F:
+        setattr(endpoint, FIELD_ERRORS, dict(codes))
+        return endpoint
+
+    return mark
+
+
+def _validation_error(request: Request, error: RequestValidationError) -> ApiError:
+    route = request.scope.get("route")
+    codes: dict[str, str] = getattr(getattr(route, "endpoint", None), FIELD_ERRORS, {})
+    for item in error.errors():
+        location = item.get("loc", ())
+        if len(location) > 1 and location[0] == "body" and location[1] in codes:
+            code = codes[str(location[1])]
+            return ApiError(422, code, f"error.{code}")
+    return ApiError(422, "invalid_request", "error.invalid_request")
+
+
 def error_response(request: Request, error: ApiError) -> JSONResponse:
     request.state.error_code = error.code
     detail = ErrorDetail(
@@ -45,9 +73,7 @@ async def handle_error(request: Request, error: Exception) -> JSONResponse:
     if isinstance(error, ApiError):
         return error_response(request, error)
     if isinstance(error, RequestValidationError):
-        return error_response(
-            request, ApiError(422, "invalid_request", "error.invalid_request")
-        )
+        return error_response(request, _validation_error(request, error))
     if not isinstance(error, HTTPException):
         return error_response(
             request, ApiError(500, "internal_error", "error.internal_error")

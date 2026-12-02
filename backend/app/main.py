@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from .api import health, session_api
+from .api import health, practice, scenarios, session_api
 from .budget import Budget
 from .config import Config, load_config
 from .db.store import Database
@@ -21,8 +21,10 @@ from .errors import ApiError, ErrorEnvelope, handle_error
 from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
 from .middleware import REQUEST_LOG, RequestMiddleware
+from .practice.scenarios import Scenario, check_filtered_texts, load_scenarios
+from .prompts import Prompt, load_prompt
 from .providers.fetcher import SafeFetcher
-from .providers.llm_bedrock import Bedrock, LanguageModel
+from .providers.llm_bedrock import Bedrock, ClientFactory, LanguageModel
 from .providers.search_tavily import Tavily
 from .quotas import Quotas
 from .session import ensure_session
@@ -30,12 +32,14 @@ from .settings import BACKEND_DIR, Settings, load_settings
 
 DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
 DEFAULT_FRONTEND_DIR = BACKEND_DIR.parent / "frontend" / "dist"
+DEFAULT_SCENARIO_DIR = BACKEND_DIR / "content" / "scenarios"
 
 
 class AppState(TypedDict):
     settings: Settings
     config: Config
     db: Database
+    scenarios: dict[str, Scenario]
     allowed_origins: frozenset[str]
     idempotency: Idempotency
     quotas: Quotas
@@ -43,6 +47,7 @@ class AppState(TypedDict):
     recommendation_filter: RecommendationFilter
     fetcher: SafeFetcher
     llm: LanguageModel
+    prompts: dict[str, Prompt]
     tavily: Tavily
 
 
@@ -59,11 +64,22 @@ def create_app(
     settings: Settings | None = None,
     config_dir: Path = DEFAULT_CONFIG_DIR,
     frontend_dir: Path = DEFAULT_FRONTEND_DIR,
+    scenario_dir: Path = DEFAULT_SCENARIO_DIR,
+    bedrock_client: ClientFactory | None = None,
 ) -> FastAPI:
+    """``bedrock_client`` replaces the SDK client (tests use a fake runtime)."""
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[AppState]:
         app_settings = settings if settings is not None else load_settings()
         config = load_config(config_dir)
+        practice_scenarios = load_scenarios(scenario_dir)
+        recommendation_filter = RecommendationFilter(config.filter)
+        check_filtered_texts(practice_scenarios, recommendation_filter.rejects)
+        prompts = {
+            task: load_prompt(task)
+            for task in ("extract", "evidence", "explain", "reflect")
+        }
         origins = (
             set(config.app.origins_dev)
             if app_settings.environment == "development"
@@ -103,11 +119,13 @@ def create_app(
                 "settings": app_settings,
                 "config": config,
                 "db": db,
+                "scenarios": practice_scenarios,
                 "allowed_origins": frozenset(origins),
                 "idempotency": Idempotency(db, config.app),
                 "quotas": quotas,
                 "budget": budget,
-                "recommendation_filter": RecommendationFilter(config.filter),
+                "recommendation_filter": recommendation_filter,
+                "prompts": prompts,
                 "fetcher": SafeFetcher(
                     config.app,
                     config.sources,
@@ -116,7 +134,9 @@ def create_app(
                 ),
                 "llm": Bedrock.from_settings(
                     config.app, config.providers.llm, budget, app_settings
-                ),
+                )
+                if bedrock_client is None
+                else Bedrock(config.app, config.providers.llm, budget, bedrock_client),
                 "tavily": Tavily(
                     config.app,
                     config.providers.search,
@@ -147,6 +167,8 @@ def create_app(
     app.add_exception_handler(RequestValidationError, handle_error)
     app.add_middleware(RequestMiddleware)
     app.include_router(health.router)
+    app.include_router(practice.router)
+    app.include_router(scenarios.router)
     app.include_router(session_api.router)
 
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
