@@ -2,7 +2,8 @@
 
 HTML: trafilatura main-text extraction in XML, so paragraphs, headings, list items,
 table rows and ``<lb/>`` line breaks become separate lines (each ends a sentence);
-lxml body text is the fallback when trafilatura finds nothing. Search raw content
+lxml body text is the fallback when trafilatura finds nothing. An allowlist entry
+with ``content_xpath`` uses only the selected elements instead (F4). Search raw content
 (``read_via: search_text``) is cut to the article body with the entry's markers.
 CPU-bound: call the ``*_async`` helpers from the event loop.
 """
@@ -116,21 +117,42 @@ def _meta_dates(tree: lxml.html.HtmlElement) -> list[str | None]:
     return [found.get(key) for key in META_DATE_KEYS]
 
 
-def extract_html(html: str) -> PageText:
-    """Main text (one block per line) and the document date (meta, then text)."""
+def _region_text(tree: lxml.html.HtmlElement, content_xpath: str) -> str:
+    """Block lines of the selected elements in page order; nested matches once."""
+    selected = [e for e in tree.xpath(content_xpath) if isinstance(e, etree._Element)]
+    ids = {id(element) for element in selected}
+    lines: list[str] = []
+    for element in selected:
+        if any(id(parent) in ids for parent in element.iterancestors()):
+            continue
+        lines.extend(_body_lines(element))
+    return "\n".join(line for line in lines if line)
+
+
+def extract_html(html: str, content_xpath: str | None = None) -> PageText | None:
+    """Main text (one block per line) and the document date (meta, then text).
+
+    With ``content_xpath`` (allowlist entry, F4), the text comes only from the
+    selected elements; nothing selected or no text there → None (unreadable).
+    """
     if not html.strip():
-        return PageText("", None)
+        return None if content_xpath else PageText("", None)
     tree = lxml.html.document_fromstring(html)
-    xml = trafilatura.extract(
-        html,
-        output_format="xml",
-        include_comments=False,
-        include_tables=True,
-        favor_recall=True,
-    )
-    text = _from_trafilatura(xml) if xml else ""
-    if not text:
-        text = "\n".join(_body_lines(tree))
+    if content_xpath is not None:
+        text = _region_text(tree, content_xpath)
+        if not text:
+            return None
+    else:
+        xml = trafilatura.extract(
+            html,
+            output_format="xml",
+            include_comments=False,
+            include_tables=True,
+            favor_recall=True,
+        )
+        text = _from_trafilatura(xml) if xml else ""
+        if not text:
+            text = "\n".join(_body_lines(tree))
     return PageText(text, document_date(meta=_meta_dates(tree), text=text))
 
 
@@ -164,5 +186,7 @@ def search_text_body(
     return PageText(text, document_date(text=text))
 
 
-async def extract_html_async(html: str) -> PageText:
-    return await asyncio.to_thread(extract_html, html)
+async def extract_html_async(
+    html: str, content_xpath: str | None = None
+) -> PageText | None:
+    return await asyncio.to_thread(extract_html, html, content_xpath)

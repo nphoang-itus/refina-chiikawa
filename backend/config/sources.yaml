@@ -25,6 +25,12 @@ sources:
     scope: market
     formats: [html, pdf]
     read_via: fetch
+    # Notice title, update time and body (with its label/value grid); excludes the
+    # “Tin cùng tổ chức” / “Tin khác” lists of other notices (ARCHITECTURE §13).
+    content_xpath: >-
+      //h3[contains(@class, 'title-category')]
+      | //div[contains(@class, 'time-newstcph')]
+      | //div[contains(@class, 'content-category')]
 
   # --- Issuers: authoritative only for their own entity ---
   - domain: hoaphat.com.vn

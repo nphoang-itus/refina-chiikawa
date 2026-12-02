@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pytest
 
+from app.config import load_config
+from app.main import DEFAULT_CONFIG_DIR
 from app.text.html import (
+    PageText,
     decode_html,
     extract_html,
     extract_html_async,
@@ -19,8 +22,21 @@ def read(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
 
 
+def page_of(html: str, content_xpath: str | None = None) -> PageText:
+    page = extract_html(html, content_xpath)
+    assert page is not None
+    return page
+
+
+VSDC_XPATH = next(
+    source.content_xpath
+    for source in load_config(DEFAULT_CONFIG_DIR).sources.sources
+    if source.domain == "vsdc.vn"
+)
+
+
 def test_article_main_text_blocks_and_date() -> None:
-    page = extract_html(read("article.html"))
+    page = page_of(read("article.html"))
     sentences = [s.text for s in split_sentences(page.text)]
     assert page.date == date(2026, 7, 2)
     assert sentences == [
@@ -48,7 +64,7 @@ def test_lxml_fallback_when_trafilatura_finds_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr("trafilatura.extract", lambda *a, **k: None)
-    page = extract_html(read("article.html"))
+    page = page_of(read("article.html"))
     lines = page.text.split("\n")
     assert "- Ngày đăng ký cuối cùng: 10/07/2026" in lines
     assert "Trang chủ" not in page.text
@@ -57,9 +73,9 @@ def test_lxml_fallback_when_trafilatura_finds_nothing(
 
 
 def test_meta_date_order_and_text_date() -> None:
-    page = extract_html(read("minimal.html"))
+    page = page_of(read("minimal.html"))
     assert page.date == date(2026, 6, 5)
-    assert extract_html("").text == ""
+    assert page_of("").text == ""
 
 
 def test_decode_html_charset_sources() -> None:
@@ -107,4 +123,29 @@ def test_search_text_body_unreadable(
 
 def test_async_wrapper_runs_off_loop() -> None:
     page = asyncio.run(extract_html_async(read("minimal.html")))
+    assert page is not None
     assert page.text == "Thông báo ngắn\nNgày 05/06/2026"
+
+
+def test_content_xpath_keeps_grid_and_drops_other_notices() -> None:
+    html = read("notice_grid.html")
+    page = page_of(html, VSDC_XPATH)
+    sentences = [s.text for s in split_sentences(page.text)]
+    assert sentences[:2] == [
+        "XDX: Trả cổ tức bằng tiền năm 2025",
+        "Cập nhật ngày 02/07/2026 - 11:19:05",
+    ]
+    assert sentences[5:7] == ["Ngày đăng ký cuối cùng:", "10/07/2026"]
+    assert sentences[-1] == "- Ngày thanh toán: 24/07/2026"
+    assert "Điều chỉnh thông tin" not in page.text
+    assert "Tin khác" not in page.text
+    assert page.date == date(2026, 7, 2)
+    assert "Điều chỉnh thông tin" in page_of(html).text
+
+
+@pytest.mark.parametrize(
+    "html", ["<html><body><p>Trang đã đổi bố cục.</p></body></html>", ""]
+)
+def test_content_xpath_without_match_is_unreadable(html: str) -> None:
+    assert extract_html(html, VSDC_XPATH) is None
+    assert asyncio.run(extract_html_async(html, VSDC_XPATH)) is None

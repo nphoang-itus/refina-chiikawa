@@ -4,6 +4,7 @@ from string import ascii_lowercase, digits
 from typing import Annotated, ClassVar, Literal, Self
 
 import yaml  # type: ignore[import-untyped]
+from lxml import etree  # type: ignore[import-untyped]
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -13,6 +14,7 @@ from pydantic import (
     PositiveInt,
     StringConstraints,
     ValidationError,
+    field_validator,
     model_validator,
 )
 
@@ -213,6 +215,17 @@ class SourceConfig(ConfigModel):
     read_via: Literal["fetch", "search_text"] = "fetch"
     body_start_after: NonEmpty | None = None
     body_end_before: NonEmpty | None = None
+    content_xpath: NonEmpty | None = None
+
+    @field_validator("content_xpath")
+    @classmethod
+    def compiles(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                etree.XPath(value)
+            except etree.XPathSyntaxError:
+                raise ValueError("content_xpath is not a valid XPath") from None
+        return value
 
     @model_validator(mode="after")
     def valid_source(self) -> Self:
@@ -232,6 +245,10 @@ class SourceConfig(ConfigModel):
                 raise ValueError("search_text requires HTML and an end marker")
         elif self.body_start_after is not None or self.body_end_before is not None:
             raise ValueError("body markers apply only to search_text sources")
+        if self.content_xpath is not None and (
+            self.read_via != "fetch" or "html" not in self.formats
+        ):
+            raise ValueError("content_xpath applies only to fetched HTML sources")
         return self
 
 
