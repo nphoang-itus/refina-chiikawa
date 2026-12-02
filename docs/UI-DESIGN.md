@@ -4,7 +4,7 @@ This brief is for redesigning the FinMirror frontend. The current UI works and i
 
 You have wide freedom. Layout, navigation, visual style, component structure, motion and the flow between steps are yours to decide. Only the rules in "Must keep" are fixed. Everything else in this file is context.
 
-Behaviour and scope come from [SPEC-en.md](SPEC-en.md) and the feature files [F1](features/F1-home-and-session.md), [F2](features/F2-practice.md), [F3](features/F3-text-check.md) and [F5](features/F5-persuasion-and-leaks.md). Read their screen and display sections before you start. If a design idea needs a behaviour change, propose it to the owner first (AGENTS.md §5).
+Behaviour and scope come from [SPEC-en.md](SPEC-en.md) and the feature files [F1](features/F1-home-and-session.md), [F2](features/F2-practice.md), [F3](features/F3-text-check.md), [F5](features/F5-persuasion-and-leaks.md), [F8](features/F8-accounts-and-progress.md), [F9](features/F9-lessons-quiz-and-mastery.md) and [F10](features/F10-real-event-library.md). Read their screen and display sections before you start. If a design idea needs a behaviour change, propose it to the owner first (AGENTS.md §5).
 
 ## Goals
 
@@ -21,7 +21,7 @@ These rules come from the SPEC, the feature files, or security. Do not drop them
 
 - **Home:**
   - The two actions (“Thử trước khi đầu tư”, “Kiểm tra thông tin”) have equal size, weight and colour. Neither is primary.
-  - No login, onboarding or quiz before either action.
+  - No onboarding, quiz or required login before either action. Google sign-in is an optional app-bar entry.
 - **Practice:**
   - The favourable and adverse outcomes always appear together, with the simulation note. Nothing (no colour, arrow or ordering emphasis) may suggest which one is more likely.
   - Consequences appear before the optional reason question.
@@ -30,6 +30,9 @@ These rules come from the SPEC, the feature files, or security. Do not drop them
   - There is no green “safe” state.
   - A “confirmed” badge never colours the whole card or page.
   - “Chưa đủ bằng chứng” must not look like a failure. A busy or failed run must look different from a finished report.
+- **Real event:** before the choice, nothing from after the decision date (no later closes, no outcome text). The single historical outcome carries its label; no colour or wording says the choice was right or wrong.
+- **Lesson and quiz:** the AI or authored label is visible; quiz answers show correct or incorrect with the explanation, never a total score, grade or progress-to-readiness meter. Mastery uses its three text labels with the mastery note.
+- **Account:** the sign-in notice and reason-storage sheets are in-page panels with equal-weight buttons; deleting the account needs a confirm panel.
 - **Waiting screen:** a stage is shown as active or done only from the `stage` the server returns. No timer-driven progress or fake animation of progress.
 - **Fixed copy on screen:**
   - The disclaimer (`common.disclaimer`) is visible on the home, practice and report screens.
@@ -79,7 +82,7 @@ These rules come from the SPEC, the feature files, or security. Do not drop them
 
 | Path | What |
 | --- | --- |
-| `frontend/src/App.tsx`, `lib/router.ts` | Hash routes: `#/`, `#/practice`, `#/practice/<id>`, `#/check`, `#/report/<id>` |
+| `frontend/src/App.tsx`, `lib/router.ts` | Hash routes: `#/`, `#/path`, `#/practice/<id>`, `#/event/<id>`, `#/lessons/<id>`, `#/check`, `#/report/<id>` |
 | `frontend/src/screens/` | Home, Practice (list, scenario, transfer), Check, Report (waiting, failed, report) |
 | `frontend/src/components/` | Page layout, disclaimer, consent sheet, evidence list and verdict badge; `ui/` holds button, sheet, alert |
 | `frontend/src/styles.css` | Tailwind entry and colour tokens |

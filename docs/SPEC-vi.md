@@ -4,36 +4,46 @@
 
 ## 1. Sản phẩm và giá trị người dùng
 
-FinMirror giúp người trưởng thành nói tiếng Việt mới tìm hiểu đầu tư thử một quyết định bằng tiền ảo và xem bằng chứng công khai đằng sau thông tin đầu tư. Chủ đề chính: Trợ lý AI; năng lực hỗ trợ: Chống lừa đảo.
+FinMirror giúp người trưởng thành nói tiếng Việt mới tìm hiểu đầu tư học cách ra quyết định bằng tiền ảo và xem bằng chứng công khai đằng sau thông tin đầu tư. Chủ đề chính: Trợ lý AI; năng lực hỗ trợ: Chống lừa đảo.
 
 Nhóm đầu tiên là người mới đã có câu hỏi cụ thể hoặc ý định tìm hiểu đầu tư. App độc lập không thể mặc định người đang tin một tin độc quyền sẽ chủ động kiểm chứng. Quá tự tin và sức hấp dẫn của độc quyền là giả thuyết sản phẩm, không phải chẩn đoán hoặc số liệu về nạn nhân. Không tuyên bố app đọc chat bên ngoài, ngăn mất tiền thật hoặc chứng minh người dùng sẵn sàng đầu tư.
 
 Trang chủ có hai hành động nổi bật ngang nhau và độc lập:
 
-- **“Thử trước khi đầu tư”**: nhận tình huống có sẵn, khám phá hệ quả giả định và một phản hồi AI về lý do lựa chọn.
+- **“Thử trước khi đầu tư”**: một lộ trình học ngắn. Khoảng mười bài hư cấu soạn sẵn cho người mới, sau đó là thư viện sự kiện có thật trong quá khứ của doanh nghiệp niêm yết, có nguồn dẫn và giá lịch sử, đã được duyệt. Ở mỗi tình huống, người dùng quyết định bằng tiền ảo, xem hệ quả, có thể nhận phản chiếu AI về lý do, rồi đọc bài học do AI viết cho đúng lựa chọn và lý do đó từ ghi chú soạn sẵn, và trả lời một quiz ngắn do code chấm. Mức nắm bài theo từng chủ đề quyết định gợi ý tiếp theo.
 - **“Kiểm tra thông tin”**: dán text, xem dữ kiện có bằng chứng, điều chưa biết, dự đoán và nguồn. Không cần học hoặc mô phỏng trước.
 
-Thực hành thành công khi nhận ra một giả định/hệ quả và áp dụng sang tình huống khác. Kiểm chứng thành công khi giảm công xem nguồn và hiểu điều đã/chưa được xác lập. Lãi, tự tin, số giao dịch và mở app mỗi ngày không phải thước đo thành công.
+Hai luồng phục vụ một hành trình nhưng không phụ thuộc nhau. Luồng thứ nhất dạy người mới cách thông tin và quyết định đầu tư vận hành. Luồng thứ hai là công cụ tra cứu cho người đã học cơ bản nhưng chưa đủ tự tin hoặc kinh nghiệm tìm bằng chứng cho một tin; bài học dẫn sang luồng này bằng nút “Tự kiểm tra một tin thật”, và report dẫn ngược về thực hành.
+
+Người dùng bắt đầu ở chế độ khách, không cần thông tin cá nhân. Đăng nhập Google là tùy chọn và chỉ để giữ tiến độ học giữa các lần dùng và thiết bị. Đây là bản demo dự thi: không thu thập dữ liệu cá nhân thật ngoài định danh tài khoản Google, nói rõ dữ liệu nào được lưu, cho xuất và xoá dữ liệu, và xoá toàn bộ kho tài khoản khi demo kết thúc.
+
+Thực hành thành công khi nhận ra một giả định/hệ quả, trả lời đúng câu hỏi quiz của chủ đề sau bài học và áp dụng ý đó ở tình huống sau. Kiểm chứng thành công khi giảm công xem nguồn và hiểu điều đã/chưa được xác lập. Lãi, tự tin, số giao dịch và mở app mỗi ngày không phải thước đo thành công.
 
 ## 2. Ranh giới phạm vi
 
 | Bắt buộc | Không làm trong bản này |
 | --- | --- |
-| Trang chủ mobile và hai luồng độc lập | Đăng nhập, đăng ký, email và phân quyền |
-| Hai tình huống hư cấu; lý do viết tùy chọn và phản chiếu AI | Sàn mô phỏng, lệnh, lô, vị thế, giá cổ phiếu và danh mục |
+| Trang chủ mobile và hai luồng độc lập; dùng ở chế độ khách không cần đăng nhập; đăng nhập Google tùy chọn để giữ tiến độ | Tài khoản email/mật khẩu hoặc link qua email, phân quyền, hồ sơ, tính năng mạng xã hội, bắt đăng nhập trước bất kỳ hoạt động nào |
+| Khoảng mười bài hư cấu soạn sẵn; lý do viết tùy chọn và phản chiếu AI | Sàn mô phỏng, lệnh, lô, vị thế, giá realtime hoặc trong phiên, theo dõi danh mục |
+| Thư viện sự kiện có thật trong quá khứ đã duyệt, có nguồn dẫn và giá đóng cửa lịch sử lưu sẵn | Tìm sự kiện mới lúc chạy, AI tự viết dữ kiện về doanh nghiệp thật, dự báo giá |
+| Bài học AI cho từng tình huống từ ghi chú chủ đề soạn sẵn; quiz từ ngân hàng câu hỏi soạn sẵn do code chấm; mức nắm bài theo chủ đề và gợi ý tiếp theo do code chọn | LLM chấm đáp án, bài kiểm tra xếp trình độ, điểm số trình bày như mức sẵn sàng, giáo trình dài |
 | Text; tìm web giới hạn; đọc nguồn trong allowlist dạng HTML hoặc PDF có text | Chỉ nhập URL, upload ảnh, fetch URL tùy ý, browser automation, OCR PDF scan và PDF ngoài allowlist |
 | Trích nguyên văn, nguồn gốc trực tiếp và trạng thái chưa rõ/chưa hoàn tất | Hồ sơ ticker, nghiên cứu doanh nghiệp rộng và truy cập tin mật |
 | Một LLM đủ điều kiện nhận text người dùng và một search provider | Đa provider/failover hoặc agent tự chọn tool tùy ý |
-| Kết quả riêng theo phiên, reset, giới hạn chi phí, phục hồi lỗi | Lịch sử học trên cloud, dashboard năng lực, level quiz, giáo trình dài và alerts |
+| Kết quả kiểm tra riêng theo phiên; tiến độ khách và tài khoản có xuất và xoá; giới hạn chi phí, phục hồi lỗi | Lưu text dán để kiểm tra, chia sẻ hoặc bán dữ liệu người dùng, alerts và theo dõi |
 | Public deployment hoạt động, đánh giá tập trung và đủ bộ nộp | Dự báo lợi nhuận, khuyến nghị mua/bán, điểm sẵn sàng đầu tư hoặc kết luận một người lừa đảo |
 
 ## 3. Màn hình và tương tác
 
 ### 3.1 Trang chủ
 
-Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” Không bắt onboarding hoặc kiểm tra kiến thức. Đến hoạt động hữu ích mà không nhập thông tin cá nhân. Câu miễn trừ (§7) hiện ở trang chủ và cuối màn thực hành, màn kết quả. Giao diện dùng được từ chiều rộng 360 px trên Chrome và Safari di động hiện hành.
+Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” Không bắt onboarding, kiểm tra kiến thức hoặc đăng nhập. Đến hoạt động hữu ích mà không nhập thông tin cá nhân. Thanh trên cùng có “Đăng nhập bằng Google” như một lựa chọn để giữ tiến độ; không bao giờ chặn hành động nào. Câu miễn trừ (§7) hiện ở trang chủ và cuối màn thực hành, màn kết quả. Giao diện dùng được từ chiều rộng 360 px trên Chrome và Safari di động hiện hành.
 
-### 3.2 Thực hành
+### 3.2 Lộ trình học và thực hành
+
+**Lộ trình.** Hành động thực hành mở lộ trình học: khoảng mười bài hư cấu soạn sẵn theo thứ tự cố định, mỗi bài là một tình huống với một chủ đề chính, sau đó là thư viện sự kiện có thật trong quá khứ. Không khoá mục nào. Code đánh dấu một mục gợi ý: bài đầu tiên chưa làm, sau đó là sự kiện thật thuộc các chủ đề người dùng còn đang học (F9). Tiến độ hiện đã làm hay chưa và nhãn mức nắm bài theo từng chủ đề.
+
+**Một tình huống hư cấu:**
 
 1. Mở tình huống hư cấu có nhãn, không cần ticker hoặc tự dán tin.
 2. Chọn ngân sách ảo; mặc định 2.000.000 VND, cấu hình được. Preset 500.000, 2.000.000, 5.000.000; tự nhập VND nguyên trong giới hạn cấu hình (mặc định 100.000 đến 100.000.000).
@@ -41,13 +51,17 @@ Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tậ
 4. Hiện ngay cả hệ quả thuận lợi và bất lợi. Mỗi tình huống tự định nghĩa biến động giả định; mặc định +10%/-20%, chỉ áp trên phần phân bổ. Không gắn xác suất hoặc coi là dự báo. Tiền chưa phân bổ giữ nguyên trong bài tập.
 5. Hỏi tùy chọn “Điều gì khiến bạn chọn vậy?” bằng lý do có sẵn hoặc tự viết tối đa 1.000 ký tự. Chọn preset là đủ; không bắt gõ hoặc chấm tự tin. Hệ quả hữu ích xuất hiện trước bước này.
 6. Xin đồng ý xử lý AI một lần mỗi phiên trang, ngay trước yêu cầu AI đầu tiên. Có đồng ý thì trả một phản chiếu ngắn và một câu hỏi gắn với một đoạn trong lý do đã chọn hoặc tự viết; LLM trả đoạn đó và code chỉ nhận khi nó là chuỗi con nguyên văn của lý do. Nếu không, hoặc không đồng ý, hiện phản chiếu soạn sẵn cho tình huống và lựa chọn đó. Không bịa động cơ, gắn nhãn “bạn FOMO”, khuyên mua/bán hoặc tán thành. Không tìm web về doanh nghiệp hư cấu.
-7. Cho đổi phân bổ, chờ, không tham gia, về trang chủ hoặc thử tình huống thứ hai. Câu hỏi áp dụng hỏi điều còn chưa biết trong tình huống khác; người dùng chọn đáp án soạn sẵn hoặc bỏ qua, không gọi AI, sau đó hiện danh sách điều chưa biết soạn sẵn. Không phải chứng chỉ đủ điều kiện đầu tư.
+7. Mở bài học và quiz (bên dưới), đổi phân bổ, quay lại lộ trình hoặc về trang chủ.
 
-Code tính: giá trị phần phân bổ = phân bổ × (1 + biến động giả định); tổng sau biến động = ngân sách + phân bổ × biến động. Mọi số tiền là VND nguyên; tính bằng số thập phân chính xác và chỉ làm tròn nửa lên về VND nguyên khi hiển thị và trả response. Trình duyệt tính từ tham số tình huống để hiện ngay; `POST /api/practice` tính lại và kết quả server là chuẩn. Ngân sách dương; phân bổ từ 0 đến ngân sách. Chờ/không tham gia dùng phân bổ 0 và nói rõ không có khoản tiếp xúc mô phỏng.
+**Một sự kiện thật** đi theo cùng các bước, khác ở chỗ (F10): màn hình nêu tên doanh nghiệp thật, mã và sàn, chỉ hiện những gì đã công khai vào hoặc trước ngày quyết định, mỗi câu kèm nguồn dẫn và trích nguyên văn, cùng giá đóng cửa hằng ngày tới ngày đó. Sau khi chọn hợp lệ, màn hình hiện một kết cục lịch sử duy nhất: biến động giá từ ngày quyết định tới cuối khung thời gian, áp lên phần phân bổ, biểu đồ giá đầy đủ và diễn biến sau đó có nguồn, ghi rõ là quá khứ, không phải dự báo. Nội dung và giá của sự kiện được chuẩn bị và duyệt trước khi phát hành; lúc chạy không sinh hoặc tìm thêm gì về doanh nghiệp thật.
 
-Tình huống A: nhóm hư cấu nói về sự kiện doanh nghiệp chưa công bố, quyền biết trước và lợi nhuận chắc chắn. Tình huống B: bối cảnh hư cấu khác có sự kiện được dẫn nguồn nhưng dự đoán giá thiếu căn cứ; không lặp nguyên đáp án. Evidence biên soạn có nhãn hư cấu, không trình bày là tin tìm được trên web. Có nguồn không chứng minh lợi nhuận.
+**Bài học và quiz.** Sau phần hệ quả, người dùng có thể mở bài học. Có đồng ý xử lý AI thì AI viết một bài học ngắn từ các ý chính soạn sẵn của chủ đề, tình huống, lựa chọn và lý do (nếu có) của người dùng; mỗi phần phải dẫn các ý chính đã dùng và code loại mọi nội dung khác, ghi “Nội dung do AI viết từ ghi chú bài học có sẵn.” Không đồng ý hoặc có lỗi thì hiện bài học soạn sẵn. Bên dưới là ba câu hỏi từ ngân hàng câu hỏi soạn sẵn; code chấm, hiện giải thích soạn sẵn và cập nhật mức nắm bài của chủ đề (chưa học, đang học, đã nắm). Không có tổng điểm, xếp loại hay mức sẵn sàng. Bài học có nút “Tự kiểm tra một tin thật” mở luồng kiểm tra text.
 
-Mất AI vẫn tính được và có phản hồi soạn sẵn, ghi “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Không đồng ý xử lý AI thì phản hồi soạn sẵn ghi “Phản hồi từ tình huống có sẵn.” Không gọi trường hợp nào là yêu cầu AI live.
+Code tính: giá trị phần phân bổ = phân bổ × (1 + biến động); tổng sau biến động = ngân sách + phân bổ × biến động. Với sự kiện thật, biến động là thay đổi lịch sử lưu sẵn, tính bằng basis point nguyên. Mọi số tiền là VND nguyên; tính bằng số thập phân chính xác và chỉ làm tròn nửa lên về VND nguyên khi hiển thị và trả response. Trình duyệt tính từ tham số tình huống để hiện ngay; `POST /api/practice` tính lại và kết quả server là chuẩn. Ngân sách dương; phân bổ từ 0 đến ngân sách. Chờ/không tham gia dùng phân bổ 0 và nói rõ không có khoản tiếp xúc mô phỏng.
+
+Tình huống A: nhóm hư cấu nói về sự kiện doanh nghiệp chưa công bố, quyền biết trước và lợi nhuận chắc chắn. Tình huống B: bối cảnh hư cấu khác có sự kiện được dẫn nguồn nhưng dự đoán giá thiếu căn cứ; không lặp nguyên đáp án. Các bài hư cấu sau, mỗi bài thêm một chủ đề mới. Evidence biên soạn có nhãn hư cấu, không trình bày là tin tìm được trên web. Có nguồn không chứng minh lợi nhuận.
+
+Mất AI vẫn tính được, có phản hồi và bài học soạn sẵn, ghi “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Không đồng ý xử lý AI thì phản hồi soạn sẵn ghi “Phản hồi từ tình huống có sẵn.” Không gọi trường hợp nào là yêu cầu AI live.
 
 ### 3.3 Kiểm tra text
 
@@ -109,16 +123,25 @@ Cho câu hỏi tùy chọn về hệ quả nếu tin sai. Không xin tài liệu
 | Endpoint | Contract |
 | --- | --- |
 | GET /healthz | Chỉ sức khỏe dịch vụ/lưu trữ; không gọi ngoài hoặc tiêu credit |
-| GET /api/scenarios | Hai tình huống, lựa chọn, giả định và copy; không secrets |
-| POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; có Idempotency-Key; server tính và trả hệ quả, phản chiếu, `reflection_mode: ai/curated/none` (`none` khi không có lý do) |
+| GET /api/scenarios | Các bài hư cấu, lựa chọn, giả định, preset và cấu hình cho client; không secrets |
+| GET /api/events, GET /api/events/{id} | Sự kiện thật đã duyệt: bối cảnh, nguồn, giá đóng cửa, kết cục |
+| GET /api/path | Các mục lộ trình với tiến độ, mức nắm bài theo chủ đề và mục gợi ý cho phiên khách hoặc tài khoản này |
+| POST /api/practice | scenario_id (hư cấu hoặc sự kiện), choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; có Idempotency-Key; server tính và trả hệ quả, phản chiếu, `reflection_mode: ai/curated/none` (`none` khi không có lý do) |
+| POST /api/lessons | Các trường của practice cùng ai_consent; có Idempotency-Key; trả bài học, `lesson_mode: ai/authored` và câu hỏi quiz không kèm đáp án; ghi nhận tình huống đã làm |
+| GET /api/lessons, GET /api/lessons/{id} | Chỉ bài học đã lưu của phiên khách hoặc tài khoản này |
+| POST /api/quiz-answers | lesson_id và câu trả lời; có Idempotency-Key; trả đúng/sai, giải thích soạn sẵn và mức nắm bài mới |
+| GET /api/auth/google/start, GET /api/auth/google/callback, POST /api/auth/sign-out | Đăng nhập Google tùy chọn (OpenID Connect, PKCE, chỉ scope `openid`) và đăng xuất |
+| GET /api/me, PUT /api/me/settings, GET /api/me/export, DELETE /api/me | Trạng thái đăng nhập, đồng ý lưu lý do, xuất toàn bộ dữ liệu tài khoản, xoá tài khoản |
 | POST /api/reviews | text, ai_consent; có Idempotency-Key; bắt đầu lượt chạy có giới hạn và trả report ID ngay (202), hoặc lỗi rõ validation/quota/busy |
 | GET /api/reviews/{id} | Chỉ thuộc phiên hiện tại: bước đang chạy khi chưa xong, sau đó là snapshot đã lưu hoặc lỗi có cấu trúc |
 | POST /api/reviews/{id}/recheck | Text gốc, ai_consent và Idempotency-Key; bắt đầu lượt mới theo cùng budget; ID mới liên kết bản trước |
-| DELETE /api/session | Xoá snapshot riêng của phiên và reset trạng thái thực hành cục bộ |
+| DELETE /api/session | Xoá snapshot riêng và tiến độ khách của phiên, reset trạng thái thực hành cục bộ |
 
-Phiên ngẫu nhiên do server cấp, cookie HttpOnly/Secure/SameSite; không có tài khoản danh tính. Endpoint thay đổi dữ liệu kiểm tra origin. POST response private/no-store. Biết ID cũng không đọc được report phiên khác. Reset đồng thời xoá trạng thái trình duyệt liên quan.
+Phiên ngẫu nhiên do server cấp, cookie HttpOnly/Secure/SameSite. Phiên khách không có danh tính. Đăng nhập gắn một phiên mới với tài khoản chỉ được nhận diện bằng hash có khoá của định danh Google (subject); không lưu email, tên, ảnh hoặc token Google.
 
-Cả ba POST có thể gọi AI đều cần key theo phiên và endpoint. Cùng key/payload không gọi provider lần hai; khác payload dùng lại key trả 409. Gửi trùng lúc pending trả trạng thái pending/409 có cấu trúc, không chạy thêm. Phát lại yêu cầu lỗi không ngầm chi thêm; người dùng chủ động thử lại dùng key mới trong budget.
+Tiến độ (tình huống đã làm, lựa chọn, bài học, câu trả lời quiz, mức nắm bài) được giữ cho phiên khách trong thời hạn phiên, và cho tài khoản tới khi xoá hoặc sau một khoảng cấu hình không đăng nhập; toàn bộ kho tài khoản bị xoá khi demo kết thúc. Lý do chỉ được lưu cho người đã đăng nhập và đã bật đồng ý lưu lý do riêng, và bị xoá khi tắt. Trước khi đăng nhập, người dùng thấy dữ liệu nào được lưu, để làm gì, trong bao lâu và cách xoá. Text dán để kiểm tra không bao giờ được lưu. Endpoint thay đổi dữ liệu kiểm tra origin. POST response private/no-store. Biết ID cũng không đọc được report phiên khác. Reset đồng thời xoá trạng thái trình duyệt liên quan.
+
+Mọi POST có thể gọi AI hoặc thay đổi tiến độ đều cần key theo phiên và endpoint. Cùng key/payload không gọi provider lần hai; khác payload dùng lại key trả 409. Gửi trùng lúc pending trả trạng thái pending/409 có cấu trúc, không chạy thêm. Phát lại yêu cầu lỗi không ngầm chi thêm; người dùng chủ động thử lại dùng key mới trong budget.
 
 Text dán chỉ giữ trong bộ nhớ trình duyệt khi trang còn mở. Snapshot riêng lưu SHA-256 của text đã chuẩn hóa, không lưu toàn bộ lời nhắn gốc. Recheck gửi lại text gốc và xác nhận consent; server đối chiếu digest với snapshot thuộc phiên. Mất text sau tải lại thì yêu cầu dán lại; text thay đổi tạo review mới, không tự dựng lại từ claim. Reset xoá text trong bộ nhớ. Report có thể giữ các đoạn đầu vào ngắn cần để giải thích claim/signal theo cùng chính sách lưu giữ.
 
@@ -128,15 +151,17 @@ Fallback kho tài liệu tuyển chọn phải nêu số tài liệu, ngày ch�
 
 ## 6. Kiến trúc và vận hành
 
-Python 3.12, FastAPI, một uvicorn worker phục vụ API cùng bản build frontend tĩnh trên một HTTPS origin. SQLite trên ổ bền đã xác minh giữ snapshot riêng, chống gửi lặp và budget chung. Không cần Postgres, scheduler, hàng đợi tác vụ hoặc host frontend riêng. Chỉ chọn host sau khi kiểm tra quyền, chi phí, HTTPS, secrets và ổ bền. Lượt kiểm tra thuộc về server, không thuộc HTTP request, nên timeout proxy hoặc client ngắt kết nối không cắt ngang lượt chạy và không bỏ qua đối soát budget hoặc chống gửi lặp; lượt bị gián đoạn do khởi động lại kết thúc bằng lỗi có cấu trúc. Thử một lượt chạy sát deadline, không chỉ health.
+Python 3.12, FastAPI, một uvicorn worker phục vụ API cùng bản build frontend tĩnh trên một HTTPS origin. SQLite trên ổ bền đã xác minh giữ snapshot riêng, chống gửi lặp, budget chung, tiến độ khách và tài khoản. Không cần Postgres, scheduler, hàng đợi tác vụ hoặc host frontend riêng. Chỉ chọn host sau khi kiểm tra quyền, chi phí, HTTPS, secrets và ổ bền. Lượt kiểm tra thuộc về server, không thuộc HTTP request, nên timeout proxy hoặc client ngắt kết nối không cắt ngang lượt chạy và không bỏ qua đối soát budget hoặc chống gửi lặp; lượt bị gián đoạn do khởi động lại kết thúc bằng lỗi có cấu trúc. Thử một lượt chạy sát deadline, không chỉ health.
 
 Một LLM đủ điều kiện và một search provider qua adapter backend nhỏ; prompt có phiên bản, structured output được validate. Kiểm tra ID model/provider bằng lệnh gọi thật trước khi dựa vào. Không cần sampling parameters. Copy UI tập trung trong một file copy tiếng Việt. Không dùng thương hiệu MoMo.
 
-Keys chỉ trên server. Trước gọi ngoài, giữ chỗ mức dùng tối đa có cấu hình bằng thao tác SQLite nguyên tử; đối soát sau và giữ phần dự phòng thận trọng nếu chưa rõ kết quả. Cap toàn hệ thống/theo phiên, giới hạn đồng thời và IP chống lạm dụng ẩn danh. Mặc định (config): mỗi phiên 10 lượt kiểm tra và 20 phản chiếu AI trong 24 giờ; mỗi IP 60 lượt kiểm tra trong 24 giờ (nhiều người cùng mạng văn phòng hoặc sự kiện dùng chung IP); tối đa 4 lượt kiểm tra chạy cùng lúc, lượt mới chờ tối đa 10 giây để có chỗ; 150 lượt search mỗi ngày; cap chi tiêu theo ngày cho mỗi provider. Có công tắc tắt khẩn cấp phía server, tắt AI và search không cần deploy lại: thực hành chuyển sang phản chiếu soạn sẵn, kiểm tra text trả busy. Không thêm dịch vụ tính phí, thẻ hoặc chi ngoài credit khi chưa được chủ dự án cho phép. Trial ẩn danh không loại bỏ kiểm soát chi phí.
+Keys chỉ trên server. Trước gọi ngoài, giữ chỗ mức dùng tối đa có cấu hình bằng thao tác SQLite nguyên tử; đối soát sau và giữ phần dự phòng thận trọng nếu chưa rõ kết quả. Cap toàn hệ thống/theo phiên, giới hạn đồng thời và IP chống lạm dụng ẩn danh. Mặc định (config): mỗi phiên 10 lượt kiểm tra và 20 phản chiếu AI trong 24 giờ; mỗi IP 60 lượt kiểm tra trong 24 giờ (nhiều người cùng mạng văn phòng hoặc sự kiện dùng chung IP); tối đa 4 lượt kiểm tra chạy cùng lúc, lượt mới chờ tối đa 10 giây để có chỗ; 150 lượt search mỗi ngày; cap chi tiêu theo ngày cho mỗi provider. Có công tắc tắt khẩn cấp phía server, tắt AI và search không cần deploy lại: thực hành chuyển sang phản chiếu soạn sẵn, kiểm tra text trả busy. Bài học AI có quota riêng theo phiên hoặc tài khoản (mặc định 20 trong 24 giờ) và chuyển sang bài soạn sẵn khi hết. Không thêm dịch vụ tính phí, thẻ hoặc chi ngoài credit khi chưa được chủ dự án cho phép. Trial ẩn danh không loại bỏ kiểm soát chi phí.
+
+Đăng nhập Google chạy hoàn toàn ở server: authorization code với PKCE, `state` và `nonce`; kiểm chữ ký, issuer, audience và hạn của ID token; client secret chỉ nằm trong môi trường server. Số lần đăng nhập bị giới hạn theo IP. Giá lịch sử của sự kiện thật được lấy một lần bằng công cụ phát triển và lưu cùng nội dung sự kiện; app lúc chạy không gọi nhà cung cấp giá nào.
 
 Chỉ fetch nguồn HTTPS trong allowlist từ search. Kiểm tra IP công khai và từng redirect, chặn credentials/cổng lạ, kiểm tra DNS/địa chỉ, giới hạn kích thước/thời gian; chặn private/link-local/loopback. PDF có text từ nguồn allowlist được đọc trong giới hạn trang và dung lượng (mặc định 20 trang, 10 MB); PDF không có lớp text được ghi là không đọc được, không phải bằng chứng. Không fetch URL tùy ý được dán. Nội dung nguồn là dữ liệu không tin cậy, không phải chỉ thị tool; escape nội dung hiển thị. Không hiển thị HTML LLM chưa validate.
 
-Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. Log chỉ thời gian, ID và usage, không raw text/keys. Dữ liệu riêng và cookie phiên hết hạn theo cấu hình, mặc định 24 giờ, và có reset; thực thi lúc đọc/ghi, không cần scheduler. Không chia sẻ claim dẫn xuất hoặc raw input qua cache chung. Metadata nguồn công khai có thể tái dùng riêng. Thời gian hiển thị theo giờ Việt Nam (GMT+7).
+Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. Log chỉ thời gian, ID và usage, không raw text/keys. Dữ liệu riêng và cookie phiên khách hết hạn theo cấu hình, mặc định 24 giờ, và có reset; phiên đã đăng nhập mặc định 30 ngày và dữ liệu tài khoản theo §5; thực thi lúc đọc/ghi, không cần scheduler. Không chia sẻ claim dẫn xuất hoặc raw input qua cache chung. Metadata nguồn công khai có thể tái dùng riêng. Thời gian hiển thị theo giờ Việt Nam (GMT+7).
 
 ## 7. Copy tiếng Việt bắt buộc
 
@@ -146,6 +171,11 @@ Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. L
 - Mô phỏng: “Đây là kịch bản giả định, không phải dự báo hoặc xác suất thị trường.”
 - Disclaimer: “FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
 - Consent: nêu processor cấu hình thực tế và nơi xử lý ngoài nếu biết; giải thích text/lý do tới AI đủ điều kiện, từ khóa chọn lọc tới search. Không hứa điều khoản chưa xác minh.
+- Kết cục lịch sử: “Đây là diễn biến giá đã xảy ra của sự kiện này, không phải dự báo cho tương lai.”
+- Sự kiện thật: “Sự kiện có thật, tóm tắt từ các nguồn được dẫn. Đây không phải đánh giá hay khuyến nghị về doanh nghiệp.”
+- Bài học AI: “Nội dung do AI viết từ ghi chú bài học có sẵn.”
+- Mức nắm bài: “Mức nắm bài chỉ phản ánh câu trả lời của bạn trong FinMirror, không cho biết bạn đã sẵn sàng đầu tư.”
+- Thông báo đăng nhập: dữ liệu nào được lưu, để làm gì, trong bao lâu, lý do chỉ được lưu nếu bật, cách xuất và xoá, và dữ liệu tài khoản của demo bị xoá khi demo kết thúc.
 
 Không dùng nhãn phê duyệt/an toàn, khuyến nghị mua/bán hoặc giá mục tiêu. Nhãn cố định lấy từ copy, không từ LLM. Lọc khuyến nghị trên toàn bộ giải thích sinh; vi phạm thì thay bằng copy trung lập, không hiện nguyên bản. Màu xác nhận không làm toàn tin trông an toàn.
 
@@ -154,8 +184,11 @@ Không dùng nhãn phê duyệt/an toàn, khuyến nghị mua/bán hoặc giá m
 | Hạng mục | Điều kiện đạt |
 | --- | --- |
 | Lần đầu | Khách ẩn danh trên điện thoại vào hai luồng không onboarding/login/ticker |
+| Lộ trình | Mục gợi ý theo đúng tiến độ và mức nắm bài; không khoá mục nào; khách học hết bài mà không cần đăng nhập |
 | Thực hành | Có hệ quả trước câu hỏi lý do; preset đủ dùng; từ chối số không hợp lệ; tính đúng thuận/bất lợi/không tham gia; đổi lý do có phản chiếu đúng hoặc fallback có nhãn |
-| Áp dụng | Tình huống thứ hai khác bối cảnh; nhận diện điều chưa rõ không cần quiz bắt buộc |
+| Bài học và quiz | Bài học là bài AI đã qua kiểm tra hoặc bài soạn sẵn có nhãn; chỉ dẫn ý chính soạn sẵn và không nêu doanh nghiệp khác; chấm quiz và mức nắm bài theo đáp án soạn sẵn; không có điểm số hay câu chữ về mức sẵn sàng |
+| Sự kiện thật | Trước khi chọn chỉ hiện thông tin và giá trước ngày quyết định; mọi câu có nguồn kèm trích nguyên văn; kết cục khớp giá đóng cửa lưu sẵn, và giá đó khớp giá đóng cửa chính thức của sàn ở các ngày đã đối chiếu; có nhãn lịch sử |
+| Tài khoản | Đăng nhập Google gộp tiến độ khách; không lưu email, tên hoặc token; chỉ lưu lý do khi đã đồng ý; xuất và xoá hoạt động |
 | Kiểm tra thật | Ít nhất một câu diễn đạt mới ngoài mẫu hoàn tất trên deployment public bằng AI, search và nội dung fetch thật |
 | Evidence | Trích khớp câu nguồn; loại ID sai; sai sự kiện/ngày và cùng nguồn đăng lại không tạo ủng hộ sai |
 | Chưa rõ | Thiếu công bố/độc quyền không tự xác nhận/bác bỏ; dự đoán không nhận verdict từ sự kiện |
@@ -166,7 +199,7 @@ Không dùng nhãn phê duyệt/an toàn, khuyến nghị mua/bán hoặc giá m
 
 Test dùng provider mock và tài liệu cố định. Live smoke riêng, opt-in, dùng credit đã cho phép. Chuẩn bị tập giữ riêng trước tinh chỉnh: các ca nội dung (hai xác nhận, hai bác bỏ, hai chưa rõ gồm leak, và một mâu thuẫn nếu tìm được xung đột thật giữa các nguồn gốc; nếu không tìm được thì ghi rõ trong báo cáo đánh giá và kiểm quy tắc mâu thuẫn bằng test tài liệu cố định, không bịa ca), một ca lỗi truy xuất báo riêng. Nhãn có thời điểm và nguồn căn cứ. Thêm test tách dự đoán và nguồn đăng lại. Báo số đếm, kết luận chắc sai, trích khớp và độ trễ; không ngoại suy accuracy thị trường.
 
-Có người thử thì báo hoàn thành không trợ giúp, đáp án áp dụng, cỡ mẫu thật và vướng mắc. Chưa thử thì ghi rõ chưa xác thực người dùng. Không bịa tác động.
+Có người thử thì báo hoàn thành không trợ giúp, câu trả lời quiz sau bài học, cỡ mẫu thật và vướng mắc. Chưa thử thì ghi rõ chưa xác thực người dùng. Không bịa tác động.
 
 ## 9. Kiểm tra khả thi
 
@@ -176,11 +209,14 @@ Agent triển khai phải đọc repo và kiểm tra môi trường trước khi
 2. Search cấu hình có chạy trong quota được phép không; deployment có tìm và đọc được một nguồn gốc thật trong allowlist (HTML hoặc PDF có text) và tạo trích nguyên văn không? Snippet không đủ đạt. Nếu các nguồn gốc chính chỉ đăng PDF scan hoặc trang dựng bằng script thì báo rõ: điều này quyết định tiêu chí kiểm tra thật có đạt được trong phạm vi §2 hay không.
 3. Có host đã được cho phép với HTTPS, secret storage, ổ bền và vận hành không chi ngoài quyền không? Tìm tài nguyên dự án hiện có trước. Nếu chưa có, báo blocker triển khai thật; không mặc định chủ sản phẩm biết trả lời hạ tầng.
 
+4. OAuth client Google do chủ dự án tạo có nhận redirect URI của origin đã deploy với chỉ scope `openid`, cho mọi tài khoản Google mà không cần qua xét duyệt không? Nếu không, ẩn đăng nhập và mọi luồng vẫn chạy ở chế độ khách.
+5. Công cụ sự kiện có lấy được giá đóng cửa hằng ngày cho các sự kiện đã chọn không, và giá đó có khớp giá đóng cửa chính thức cuối ngày của sàn ở các ngày đối chiếu không? Quyền dữ liệu của nguồn giá đó cho bản demo này là gì? Ghi lại câu trả lời; nếu chưa xác nhận được quyền hiển thị giá, chủ dự án quyết định sự kiện hiện giá hay chỉ hiện kết cục bằng chữ có nguồn dẫn.
+
 Không đạt thì vẫn làm thực hành/UI và tích hợp mock độc lập trong lúc xử lý quyền. Kho tuyển chọn là cứu bài có phạm vi giảm và nhãn rõ, không thay tiêu chí live. Không gọi sản phẩm AI online sẵn sàng cho tới đạt hoặc chủ dự án chấp nhận rõ phạm vi tuyên bố hẹp hơn. Lịch và phân việc không thuộc SPEC này.
 
 ## 10. Bài nộp và thứ tự tài liệu
 
-Sản phẩm public chạy được; PDF hướng dẫn một trang A4 có URL/cách truy cập; ZIP source với README chạy được, dependencies, công cụ AI phát triển/runtime, tài sản có sẵn và quyền dữ liệu; tối đa mười slide PDF; MP4 dưới ba phút quay hành vi thật. Phân biệt mẫu hư cấu/cache/lượt mới. Tuân thủ nộp/đóng băng chính thức, không tự đặt quyền sửa app sau hạn.
+Sản phẩm public chạy được; PDF hướng dẫn một trang A4 có URL/cách truy cập; ZIP source với README chạy được, dependencies, công cụ AI phát triển/runtime, tài sản có sẵn và quyền dữ liệu (gồm nguồn giá lịch sử và nguồn dẫn của sự kiện); tối đa mười slide PDF; MP4 dưới ba phút quay hành vi thật. Phân biệt mẫu hư cấu/cache/lượt mới. Tuân thủ nộp/đóng băng chính thức, không tự đặt quyền sửa app sau hạn.
 
 Nguồn: [đề bài](https://techday.momo.vn/topic.html), [thể lệ](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf). Tiêu chí chính thức: sáng tạo, chất lượng/hoàn thiện, tiềm năng tác động; không đặt trọng số chính thức.
 

@@ -1,0 +1,139 @@
+# F9 – Learning path, lessons, quiz and mastery
+
+**SPEC:** §1, §3.2, §5, §7, §8 · **Depends on:** F2 (scenarios, practice), F8 (progress), F6 (quotas, filter) · **Used by:** F10
+
+## Purpose
+
+Turn practice into a short learning path. After each scenario the user gets a lesson written for their own choice and reason, then a short quiz. Code grades the quiz, keeps a mastery level per topic and picks what comes next. The AI personalises the explanation; it never decides what is correct.
+
+## Topics
+
+Topics live in content files, one per topic (`content/topics/<id>.yaml`). A topic is an idea a beginner can learn from one scenario, for example “tin độc quyền không phải bằng chứng”, “sự kiện thật chưa quyết định giá”, “lợi nhuận cam kết”, “nguồn gốc so với báo chí”, “tỷ trọng tiền ảo”.
+
+```yaml
+id: topic_exclusive_tip
+title: "..."
+key_points:            # authored, short, checked by the filter
+  - id: k1
+    text: "..."
+  - id: k2
+    text: "..."
+lesson:                # authored fallback lesson, built from the key points
+  - heading: "..."
+    body: "..."
+questions:             # authored bank, at least 4 per topic
+  - id: q1
+    text: "...?"
+    options:
+      - { id: a, text: "...", correct: false, explanation: "..." }
+      - { id: b, text: "...", correct: true,  explanation: "..." }
+      - { id: c, text: "...", correct: false, explanation: "..." }
+```
+
+Content checks (unit test): every scenario's `topic` exists; every topic has 3–6 key points and at least 4 questions *(config)*; each question has 3–4 options and exactly one correct option; every question ends with “?”; key points, lessons, questions and explanations pass the recommendation filter (F6).
+
+## Learning path
+
+| Part | Content |
+| --- | --- |
+| Beginner lessons | About ten authored fictional scenarios in a fixed order (F2), each with one main topic. Scenarios A and B are the first two |
+| Real events | The reviewed library from F10, each event tagged with one or more topics and a level (`basic`, `advanced`) |
+
+Nothing is locked. The path screen (`#/path`) lists the beginner lessons with their state (`path.state_new`, `path.state_done`), then the real events under `path.events_title` with the note `path.events_note` (“Dành cho bạn đã học xong các bài cơ bản”). One item is marked as the suggestion.
+
+**Suggestion (code, in order):**
+
+1. The first beginner lesson not yet done.
+2. Otherwise a real event not yet done whose topics include the most topics in `learning`; ties by `basic` before `advanced`, then library order.
+3. Otherwise a review of the topic in `learning` with the oldest last answer.
+4. Otherwise the first real event not yet done; when everything is done, no suggestion and `path.all_done`.
+
+## Lesson
+
+After the consequences of a scenario (and the optional reflection), the user taps `lesson.open` (“Xem bài học”). The browser sends `POST /api/lessons`. If AI consent has not been given in this page session, the consent sheet (F1) opens first; declining gives the authored lesson.
+
+**LLM task `lesson`** (eligible provider only; timeout 20 s *(config)*; one retry on schema failure). Input: the topic title and key points, the scenario title and summary, the choice and allocation percentage, the reason text if any, and the user's mastery level for the topic. For a real event (F10) the input also has the event's context and outcome sentences, never anything else about the company.
+
+```json
+{
+  "sections": [
+    { "heading": "...", "body": "...", "key_point_ids": ["k1", "k2"] }
+  ],
+  "personal": { "span": "exact words from the reason", "text": "..." }
+}
+```
+
+Code checks, in order; any failure gives the authored lesson with `fallback_reason: invalid_output`:
+
+1. 2–4 sections *(config)*; heading ≤ 80 and body ≤ 600 characters *(config)*.
+2. Every `key_point_ids` entry exists in the topic, every section cites at least one, and together the sections cite at least two different key points.
+3. `personal` is optional; when present, `span` is found in the reason by the shared span rule (features README) and `text` ≤ 300 characters. Without a reason, `personal` must be absent.
+4. No field contains recommendation, price-target, approval or safety wording, or a person label (F6).
+5. No field names a company, ticker or person that is not in the scenario input (checked against the scenario's entity list and the ticker pattern).
+
+| Situation | `lesson_mode` | `fallback_reason` | Label shown |
+| --- | --- | --- | --- |
+| Valid AI output | `ai` | `null` | `lesson.ai_label` (SPEC §7) |
+| `ai_consent = false` | `authored` | `no_consent` | `lesson.authored` |
+| Kill switch, provider error, timeout or quota | `authored` | `ai_unavailable` | `lesson.authored_ai_down` |
+| Output fails a check | `authored` | `invalid_output` | `lesson.authored` |
+
+The lesson ends with the button `lesson.check_real` (“Tự kiểm tra một tin thật”), which opens the text check (F3) with an empty input.
+
+Lessons are saved as progress (F8): `GET /api/lessons` lists them and `#/lessons/<id>` shows one again. A saved lesson is shown as it was generated; it is not regenerated.
+
+## Quiz
+
+Shown under the lesson. Three questions *(config)*, chosen by code from the authored banks:
+
+1. Two from the lesson's topic, preferring questions the user has not answered.
+2. One from the user's weakest other topic in `learning`; if none, a third from the lesson's topic.
+
+The response to `POST /api/lessons` carries the questions without the correct flags or explanations. The user answers all or skips; `POST /api/quiz-answers` grades them on the server and returns, per question, whether it was correct, the correct option id and the authored explanations of the chosen and the correct option, plus the updated mastery.
+
+No AI call grades or explains quiz answers. No total score is shown; each answer shows `quiz.correct` or `quiz.incorrect` with its explanation.
+
+## Mastery
+
+Per topic, from the user's answers to that topic's questions:
+
+| Level | Rule *(config)* | Label |
+| --- | --- | --- |
+| `new` | No answer yet | `mastery.new`: “Chưa học” |
+| `learning` | Fewer than 2 correct among the last 3 answers | `mastery.learning`: “Đang học” |
+| `understood` | At least 2 correct among the last 3 answers | `mastery.understood`: “Đã nắm” |
+
+The path screen shows the label per topic with `mastery.note` (SPEC §7). Mastery is never a number, percentage, grade or readiness to invest.
+
+## API
+
+| Method | Path | Request | Response |
+| --- | --- | --- | --- |
+| GET | `/api/path` | – | Beginner lessons and real events with state, topic mastery, suggestion id |
+| POST | `/api/lessons` | `scenario_id`, `choice`, `allocation_vnd`, `virtual_budget_vnd`, `reason` (as F2), `ai_consent`; `Idempotency-Key` | `lesson_id`, `sections`, `personal`, `lesson_mode`, `fallback_reason`, `questions` (id, text, options with id and text) |
+| GET | `/api/lessons` | – | Saved lessons: id, scenario id and title, time |
+| GET | `/api/lessons/{id}` | – | The saved lesson with its questions and any answers; `404` for another session or account |
+| POST | `/api/quiz-answers` | `lesson_id`, `answers: [{question_id, option_id}]`; `Idempotency-Key` | Per answer: `correct`, `correct_option_id`, explanations; updated `mastery` |
+
+`POST /api/lessons` also completes the scenario in progress (F8). The validation rules of `POST /api/practice` (F2) apply to the shared fields. A second answer to the same question of the same lesson returns `409 already_answered`. Each AI lesson counts against the lesson quota (F6); when reached, the lesson is authored with `ai_unavailable`.
+
+## Edge cases
+
+| Case | Behaviour |
+| --- | --- |
+| User opens the lesson twice for the same choice | A new key creates a new lesson; both are saved |
+| Bank exhausted for a topic | Questions repeat, oldest answered first |
+| Reason contains personal data | Sent to the AI with consent (F2); stored only under F8 storage consent; never logged |
+| Guest signs in after a lesson | The lesson and answers move to the account (F8 merge) |
+
+## Acceptance tests
+
+- [ ] Topic content checks pass.
+- [ ] Mocked `lesson` output citing an unknown key point, citing one key point only, with a span not in the reason, with “nên mua”, or naming a ticker outside the scenario → authored lesson with `invalid_output`.
+- [ ] `ai_consent = false` → no LLM call; authored lesson with `no_consent`.
+- [ ] Kill switch and quota → authored lesson with `ai_unavailable`.
+- [ ] Questions in the lesson response carry no correct flags or explanations.
+- [ ] Grading follows the authored correct option; answering the same question twice returns `409 already_answered`.
+- [ ] Mastery levels follow the table for answer sequences such as (✗), (✓ ✗), (✓ ✓), (✓ ✗ ✓), (✓ ✓ ✗ ✗).
+- [ ] Suggestion order follows the four rules for fixed progress fixtures.
+- [ ] A saved lesson reopened later shows the same text.
