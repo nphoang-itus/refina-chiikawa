@@ -1,10 +1,10 @@
 # F10 – Real-event library
 
-**SPEC:** §1, §2, §3.2, §7, §8, §9 · **Depends on:** F2 (practice engine), F9 (topics, lessons) · **Uses:** F4 text utilities and safe fetcher (build time only)
+**SPEC:** §1, §2, §3.2, §5, §7, §8, §9 · **Depends on:** F2 (practice engine), F9 (topics, lessons) · **Uses:** F4 text utilities and safe fetcher (build time only)
 
 ## Purpose
 
-After the beginner lessons, let the user practise on things that really happened to listed Vietnamese companies: an official announcement, a company benefiting from a policy, a strategy change, a dispute or scandal. The user decides with virtual money as of a past date, then sees what the price actually did afterwards, with every statement traceable to a cited source. The library is built and reviewed before release; nothing about a real company is generated at runtime.
+After the beginner lessons, let the user practise on things that really happened to listed Vietnamese companies: an official announcement, a company benefiting from a policy, a strategy change, a dispute or scandal. The user reads what was public on a past date, places a realistic order with virtual money for the next session, chooses when to sell, and sees what the order would have done against the exchange's real prices, after fees and tax. Every statement is traceable to a cited source. The library is built and reviewed before release; nothing about a real company is generated at runtime.
 
 ## Event content
 
@@ -32,19 +32,35 @@ sources:
     excerpt: "..."               # exact text from the page, ≤ 400 characters
     retrieved_at: "YYYY-MM-DDTHH:MM:SSZ"
 prices:
-  source: "..."                  # data provider name, shown under the chart
-  adjusted: true                 # adjusted for dividends and splits
-  corporate_actions: []          # actions inside the window, or empty
-  closes:                        # sessions from window.before to window.after
-    - { date: "YYYY-MM-DD", close_vnd: 25300 }
+  source: "HOSE – Thống kê cuối ngày"   # exchange page the sessions come from
+  source_url: "https://..."
+  retrieved_at: "YYYY-MM-DDTHH:MM:SSZ"
   window: { before: 10, after: 20 }   # sessions *(content)*
-  checks:                        # official closes compared at build time
-    - { date: "YYYY-MM-DD", official_close_vnd: 25300, url: "https://..." }
-return_bp: -1250                 # (close at end ÷ close at decision_date − 1), whole basis points, half up
+  sessions:                      # official, unadjusted; from window.before to window.after
+    - { date: "YYYY-MM-DD", reference: 25300, ceiling: 27050, floor: 23550,
+        open: 25300, high: 25600, low: 25000, close: 25400 }   # whole VND
+  corporate_actions: []          # must be empty: no dividend, split or rights issue inside the window
+index:                           # optional market index for the same sessions (VN-Index, HNX-Index)
+  name: "VN-Index"
+  source_url: "https://..."
+  closes: [{ date: "YYYY-MM-DD", close: 1100.25 }]
+rules:                           # trading rules in force on decision_date, authored with a source
+  lot: 100                       # shares per order
+  ticks:                         # price step by price level
+    - { from_vnd: 0, tick_vnd: 10 }
+    - { from_vnd: 10000, tick_vnd: 50 }
+    - { from_vnd: 50000, tick_vnd: 100 }
+  settlement_sessions: 2         # bought shares can be sold from this many sessions after the buy session
+  source: s9                     # a source entry stating these rules
+fees:                            # illustrative, shown as such
+  broker_bp: 15                  # per buy and per sell, of the order value
+  sell_tax_bp: 10                # of the sell value
 reasons: [...]                   # as F2
 curated: { ... }                 # as F2 (reflections)
 reviewed: false                  # true only after the owner's review
 ```
+
+Prices are the exchange's own end-of-day statistics, not adjusted for later dividends or splits, so every stored session can be compared with the exchange page as it is. The return of the user's order is correct as long as no corporate action falls inside the window, which is why `corporate_actions` must be empty.
 
 **Build-time rules** (the event tool enforces them; the loader re-checks those that need no network):
 
@@ -54,9 +70,10 @@ reviewed: false                  # true only after the owner's review
 | No hindsight: every source cited by `context` has `published_at` ≤ `decision_date` | Loader |
 | Excerpts are exact | Event tool fetches each URL with the safe fetcher rules and finds the excerpt with the shared span rule; failure stops the build |
 | Context and outcome sentences pass the recommendation filter and contain no person label | Loader |
-| Closes cover the window, are positive whole VND, dates ascending | Loader |
-| `return_bp` matches the closes at `decision_date` and at the last session | Loader |
-| Official cross-check: the closes at `decision_date` and at the last session equal the exchange's published close. When a corporate action falls inside the window, the window is moved or the event is dropped, unless the owner accepts the adjusted series with `corporate_actions` filled | Event tool, recorded in `checks` |
+| Sessions cover the window exactly around `decision_date`, dates ascending, whole positive VND, `floor ≤ low ≤ open, close ≤ high ≤ ceiling` | Loader |
+| No corporate action in the window: on HOSE and HNX every session's `reference` equals the previous session's `close`; on UPCOM, where the reference is the previous average price, the author checks the issuer's disclosures and the reviewer confirms | Loader (HOSE, HNX); review (UPCOM) |
+| Sessions equal the exchange's published statistics | Event tool reads them from the exchange page named in `prices.source_url`; a page that does not return the ticker for a date stops the build |
+| `rules.source` exists; `window.after` > `rules.settlement_sessions` | Loader |
 | Only `reviewed: true` events load in production | Loader |
 
 Primary sources (regulator, exchange, depository, issuer) and press sources may both be cited; each source shows its kind. This library is separate from the text check (F3/F4), where press alone never decides a verdict.
@@ -65,40 +82,82 @@ Primary sources (regulator, exchange, depository, issuer) and press sources may 
 
 `tools/events/` (development only, never imported by the app):
 
-1. **Prices:** `fetch_prices.py <ticker> <decision_date>` downloads daily adjusted closes for the window with `vnstock` (a dependency of the `tools` group only) and writes them into the event file with the provider name.
-2. **Official check:** the closes at the decision date and at the last session are compared with the exchange's end-of-day statistics page (HOSE “Thống kê cuối ngày”, HNX daily statistics) and recorded in `checks` with the page URL. A mismatch stops the build.
+1. **Sessions:** `fetch_sessions.py <event>` reads each session of the window from the exchange's end-of-day statistics (HOSE “Thống kê cuối ngày”, HNX and UPCOM daily statistics) and writes `prices.sessions`, `source_url` and `retrieved_at`. Days without trading are skipped. No third-party price library is used.
+2. **Index (optional):** the same tool writes `index` when the exchange publishes the index closes for those dates; otherwise `index` is left out.
 3. **Excerpts:** `check_sources.py <event>` fetches every source and verifies each excerpt.
-4. **Draft text:** an agent or the owner writes `context`, `outcome`, `reasons` and `curated` from the excerpts only. Any AI used for drafting is opt-in and within caps; the draft is not trusted until review.
-5. **Review:** the owner reads every sentence against its excerpt and sets `reviewed: true`.
+4. **Draft text:** an agent or the owner writes `context`, `outcome`, `rules`, `reasons` and `curated` from the excerpts only. Any AI used for drafting is opt-in and within caps; the draft is not trusted until review.
+5. **Review:** the owner reads every sentence against its excerpt, checks `rules` and `corporate_actions`, and sets `reviewed: true`.
 
-Price data is fetched once per event and stored in the repository; the running app never calls a price provider. Its data rights are recorded in ARCHITECTURE §13 (SPEC §9).
+Prices are fetched once per event and stored in the repository; the running app never calls an exchange or price provider. Their data rights are recorded in ARCHITECTURE §13 (SPEC §9).
+
+## Order simulation
+
+The decision is an order for the first session after `decision_date` (called D+1). The rules are simplified and the screen says so (`event.sim_note`, SPEC §7): they use the session's real open, high, low and close, and ignore volume and queue position.
+
+**Budget.** Virtual cash from the event presets 20,000,000 · 50,000,000 (default) · 100,000,000 VND *(config)*, or a custom whole amount from 10,000,000 to 1,000,000,000 *(config)*.
+
+**Choice.** `wait` and `decline` place no order (zero exposure, as F2) and still show what happened. `buy` places one order:
+
+| Field | Rule |
+| --- | --- |
+| Shares | A positive multiple of `rules.lot` |
+| Order type | `LO` (limit, with a price) or `ATO` (at the opening price) |
+| LO price | Within D+1's `floor`–`ceiling` and on the tick for its price level |
+| Cash check | shares × (LO price, or D+1 `ceiling` for ATO) + buy fee ≤ budget; otherwise `422 insufficient_cash` |
+
+**Buy fill on D+1.** ATO fills at `open`. LO at price P: P ≥ `open` → fills at `open`; `low` ≤ P < `open` → fills at P; P < `low` → not filled, the order expires and the cash is unchanged (`event.not_filled`).
+
+**Sell.** After a filled buy the user picks a sell session S from the buy session + `rules.settlement_sessions` to the last session, and an order type: `ATC` (fills at S's `close`) or `LO` at price P within S's band and tick (P ≤ `open` → fills at `open`; `open` < P ≤ `high` → fills at P; P > `high` → not filled). An unfilled sell, or no sell, is valued at the last session's close as an estimate (`event.mark_note`) with the sell fee and tax that a sale at that close would cost.
+
+**Money.** All amounts whole VND, exact decimal arithmetic, each fee and tax rounded half up on its own:
+
+```
+buy_value   = shares × buy_price          buy_fee  = buy_value × broker_bp / 10000
+sell_value  = shares × sell_price         sell_fee = sell_value × broker_bp / 10000
+sell_tax    = sell_value × sell_tax_bp / 10000
+cash_end    = budget − buy_value − buy_fee + sell_value − sell_fee − sell_tax
+profit      = cash_end − budget           profit_pct = profit ÷ (buy_value + buy_fee), one decimal, half up
+```
+
+The index change over the same sessions is shown beside the result when `index` exists.
 
 ## Screen
 
 `#/event/<id>`, reached from the path (F9).
 
-1. **Header:** company name, ticker, exchange, `event.real_label` (“Sự kiện có thật”) and `event.note` (SPEC §7).
+1. **Header:** company name, ticker, exchange, `event.real_label` (“Sự kiện có thật”) and `event.note` (SPEC §7). The company is named before the decision.
 2. **Before:** the `context` sentences, each with its source chips (publisher, kind, date). A chip opens the excerpt and the link (`https:` only, `rel="noopener noreferrer"`). A line chart of the closes up to `decision_date`, with no axis labels that suggest targets.
-3. **Decision:** budget and choice exactly as F2 (wait, decline, allocate).
-4. **After:** shown only after a valid choice. The full chart with the decision date marked, the price at the decision date and at the last session, the change (`formatPct`) and the virtual outcome: allocated amount × (1 + `return_bp`), total = budget + allocation × `return_bp`. Then the `outcome` sentences with their sources and `event.historical` (SPEC §7). Wait and decline show zero exposure as F2 and still show what happened.
-5. **Reason, reflection, lesson and quiz** as F2 and F9.
+3. **Order:** budget, then `buy`, `wait` or `decline`. For `buy`: D+1's reference, ceiling, floor and tick shown before input; shares, order type and price; the cash needed including the fee. Invalid input shows why (lot, band, tick, cash), with no default that pushes buying.
+4. **Fill:** whether the buy filled, at what price and why, using D+1's open, high and low.
+5. **Sell:** the sessions the user can sell in, marked from the settlement session; sell order type and price; the fill and why.
+6. **Result:** the full chart with the buy, settlement and sell sessions marked, the money table above, the index change when present, then the `outcome` sentences with their sources and `event.historical` (SPEC §7). Wait and decline show zero exposure as F2 and still show what happened.
+7. **Reason, reflection, lesson and quiz** as F2 and F9.
 
-There is exactly one outcome (what happened), not favourable and adverse cases. Neither the screen nor any generated text says whether the decision was right, or what the price will do next.
+Neither the screen nor any generated text says whether the decision was right, or what the price will do next.
 
 ## API
 
 `GET /api/events` → list: id, title, level, topics, company, decision date, state (F9).
 
-`GET /api/events/{id}` → the event without `curated`, `checks` and `reviewed`.
+`GET /api/events/{id}` → the event without `curated` and `reviewed`, plus the event budget rules.
 
-`POST /api/practice` and `POST /api/lessons` accept an event id as `scenario_id`. For an event the response's `consequences` has one `historical` block (`return`, `allocated_vnd`, `total_vnd`) instead of `favourable` and `adverse`; the maths and rounding are those of F2 with `return_bp` from the file.
+`POST /api/practice` and `POST /api/lessons` accept an event id as `scenario_id` with an `order` instead of `allocation_vnd`:
+
+```json
+{ "choice": "buy", "virtual_budget_vnd": 50000000,
+  "order": { "shares": 300, "buy": { "type": "LO", "price_vnd": 25300 },
+             "sell": { "date": "YYYY-MM-DD", "type": "ATC" } } }
+```
+
+`sell` may be `null`. For `wait` and `decline`, `order` is `null`. The response's `consequences` has one `historical` block: buy fill (filled, date, price), sell fill (filled, date, price, or the estimate), each fee and tax, `cash_end`, `profit`, `profit_pct`. The browser computes the same values for immediate display; the server result is authoritative. Validation errors: `invalid_lot`, `invalid_price`, `invalid_sell_date`, `insufficient_cash` (422).
 
 ## Acceptance tests
 
-- [ ] The loader rejects an event with an uncited sentence, a context source published after the decision date, a gap in the closes, or a `return_bp` that does not match the closes.
+- [ ] The loader rejects an event with an uncited sentence, a context source published after the decision date, a gap or out-of-order session, a session outside its own band, or a HOSE/HNX reference that differs from the previous close.
 - [ ] Production loads only reviewed events.
-- [ ] The event tool fails on an excerpt that is not on its page (fixture page) and on an official close mismatch (fixture).
-- [ ] The before view never shows a close after the decision date or an `outcome` sentence.
-- [ ] Historical maths for fixture events matches the shared maths table in backend and browser.
-- [ ] No generated lesson for an event names a company or ticker other than the event's own (F9 check 5).
+- [ ] The event tool fails on an excerpt that is not on its page (fixture page) and on an exchange page without the ticker for a date (fixture).
+- [ ] Order validation rejects a non-lot quantity, a price outside the band or off the tick, a sell before settlement and an order above the cash.
+- [ ] Fill rules for LO and ATO buys and LO and ATC sells, fees, tax and rounding match a shared table in backend and browser (`shared/maths_cases.json`).
+- [ ] The before view never shows a session after the decision date or an `outcome` sentence.
+- [ ] No generated lesson for an event names a company or ticker other than the event's own and those in its cited sentences (F9 check 5).
 - [ ] Every chip link is `https:` and opens with `rel="noopener noreferrer"`.

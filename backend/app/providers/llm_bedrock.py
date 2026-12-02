@@ -15,7 +15,7 @@ from ..config import AppConfig, LlmConfig, TaskConfig
 from ..quotas import QuotaCharge
 from ..settings import Settings
 
-TOOL_NAME = "finmirror_result"
+TOOL_NAME = "refina_result"
 
 
 class LlmUnavailable(RuntimeError):

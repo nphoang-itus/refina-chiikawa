@@ -1,6 +1,6 @@
 # UI and UX redesign brief
 
-This brief is for redesigning the FinMirror frontend. The current UI works and is wired to the real API, but it is a plain single-column page. The goal is an interface that feels like a polished app on phones and also works well on desktop, because judges may open it on a laptop.
+This brief is for redesigning the refina frontend. The current UI works and is wired to the real API, but it is a plain single-column page. The goal is an interface that feels like a polished app on phones and also works well on desktop, because judges may open it on a laptop.
 
 You have wide freedom. Layout, navigation, visual style, component structure, motion and the flow between steps are yours to decide. Only the rules in "Must keep" are fixed. Everything else in this file is context.
 
@@ -30,7 +30,7 @@ These rules come from the SPEC, the feature files, or security. Do not drop them
   - There is no green “safe” state.
   - A “confirmed” badge never colours the whole card or page.
   - “Chưa đủ bằng chứng” must not look like a failure. A busy or failed run must look different from a finished report.
-- **Real event:** before the choice, nothing from after the decision date (no later closes, no outcome text). The single historical outcome carries its label; no colour or wording says the choice was right or wrong.
+- **Real event:** before the choice, nothing from after the decision date (no later closes, no outcome text). The order form shows the band, tick and lot before input and explains invalid input. The result carries the historical and simulation labels; no colour or wording says the choice was right or wrong.
 - **Lesson and quiz:** the AI or authored label is visible; quiz answers show correct or incorrect with the explanation, never a total score, grade or progress-to-readiness meter. Mastery uses its three text labels with the mastery note.
 - **Account:** the sign-in notice and reason-storage sheets are in-page panels with equal-weight buttons; deleting the account needs a confirm panel.
 - **Waiting screen:** a stage is shown as active or done only from the `stage` the server returns. No timer-driven progress or fake animation of progress.

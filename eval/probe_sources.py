@@ -5,7 +5,7 @@ Spends Tavily credits (1 per query). Never prints keys.
 Run from the repository root with the backend environment:
 
     cd backend && uv run --locked python ../eval/probe_sources.py \
-        --key-file ~/.config/finmirror/tavily-dev.key \
+        --key-file ~/.config/refina/tavily-dev.key \
         --extra-ca config/extra-ca.pem \
         --domain hnx.vn --domain vsdc.vn \
         --domain "ssc.gov.vn|search_text|Số hiệu văn bản" \
@@ -32,7 +32,7 @@ import pypdfium2 as pdfium  # type: ignore[import-untyped]
 import trafilatura
 
 TAVILY_URL = "https://api.tavily.com/search"
-USER_AGENT = "Mozilla/5.0 (compatible; FinMirror-source-probe/0.1)"
+USER_AGENT = "Mozilla/5.0 (compatible; refina-source-probe/0.1)"
 MIN_BODY_CHARS = 200
 VIETNAMESE = set("ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ")
 

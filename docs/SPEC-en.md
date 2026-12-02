@@ -1,16 +1,16 @@
-# FinMirror — Submission MVP Specification
+# refina — Submission MVP Specification
 
 **Status: Accepted scope for implementation; not a statement of implemented functionality.** This is the canonical product contract. SPEC-vi.md is its Vietnamese counterpart.
 
 ## 1. Product and user value
 
-FinMirror helps Vietnamese-speaking adult beginners learn to make investment decisions with virtual money and examine the public evidence behind investment information. Primary contest topic: AI Assistant; supporting capability: Anti-Fraud.
+refina helps Vietnamese-speaking adult beginners learn to make investment decisions with virtual money and examine the public evidence behind investment information. Primary contest topic: AI Assistant; supporting capability: Anti-Fraud.
 
 The initial audience is a beginner who already has a concrete question or intention to explore investing. A standalone app cannot assume that people confident in an exclusive tip will seek verification. Overconfidence and attraction to exclusivity are product hypotheses, not diagnoses or measured facts about victims. Do not claim that the app intercepts external chats, prevents real losses, or proves readiness to invest.
 
 There are two equally visible, independently useful home actions:
 
-- **“Thử trước khi đầu tư”**: a short learning path. About ten authored fictional lessons for beginners, then a reviewed library of real past events of listed companies with cited sources and historical prices. In each scenario the user decides with virtual money, sees the consequences, can get an AI reflection on the reason, then reads a lesson the AI writes for that choice and reason from authored notes, and answers a short quiz that code grades. Per-topic mastery decides what is suggested next.
+- **“Thử trước khi đầu tư”**: a short learning path. About ten authored fictional lessons for beginners, then a reviewed library of real past events of listed companies with cited sources and official historical prices, where the user practises placing a realistic order. In each scenario the user decides with virtual money, sees the consequences, can get an AI reflection on the reason, then reads a lesson the AI writes for that choice and reason from authored notes, and answers a short quiz that code grades. Per-topic mastery decides what is suggested next.
 - **“Kiểm tra thông tin”**: paste text and see supported claims, unknowns, forecasts and evidence. No lesson or practice prerequisite.
 
 The flows serve one progression without depending on each other. The first teaches a beginner how investment information and decisions work. The second is a research tool for someone who has learned the basics but lacks the confidence or experience to find evidence for a message; a lesson links to it with “Tự kiểm tra một tin thật”, and a report links back to practice.
@@ -25,7 +25,7 @@ Success for practice means recognising an assumption or consequence, answering t
 | --- | --- |
 | One mobile-first home screen and two independent flows; guest use without sign-in; optional Google sign-in for progress | Email/password or email-link accounts, roles, profiles, social features, any sign-in before an activity |
 | About ten authored fictional lessons; optional free-text reason and AI reflection | Broker simulator, orders, lots, positions, live or intraday prices, portfolio tracking |
-| Reviewed library of real past events with cited sources and stored historical daily closes | Runtime search for new events, AI-written facts about real companies, price predictions |
+| Reviewed library of real past events with cited sources, the exchanges' official daily session prices and a simplified order simulation | Runtime search for new events, AI-written facts about real companies, price predictions, real orders |
 | AI lesson per scenario from authored topic notes; quiz from an authored question bank graded by code; per-topic mastery and next suggestion chosen by code | LLM-graded answers, placement or level test, scores presented as readiness, long curriculum |
 | Text input; live bounded search; reading allowlisted sources as HTML or text PDF | URL-only input, image upload, arbitrary URL fetching, browser automation, OCR of scanned PDFs and PDFs from non-allowlisted sources |
 | Exact excerpts, relevant primary evidence and explicit unknown/incomplete states | Ticker profiles, broad company research and private-information access |
@@ -53,11 +53,11 @@ Show the two actions above, a short purpose statement and “Trải nghiệm h�
 6. Ask for AI-processing consent once per page session, immediately before the first AI request. With consent, return one short reflection and one question tied to a span of the selected or written reason; the LLM returns that span and code accepts it only if it is an exact substring of the reason. Otherwise, and without consent, show the authored reflection for that scenario and choice. No invented motives, labels such as “you are FOMO”, buy/sell advice or approval. No search about the fictional company.
 7. Open the lesson and quiz (below), change the allocation, return to the path or go home.
 
-**A real event** follows the same steps with these differences (F10). The screen names the real company, ticker and exchange, and shows only what was public on or before the decision date, each sentence with its cited source and exact excerpt, and the daily closing prices up to that date. After a valid choice it shows the one historical outcome: the price change from the decision date to the end of the window, applied to the allocation, the full price chart and what happened next with sources, labelled as past and not a forecast. Event text and prices are prepared and reviewed before release; nothing about a real company is generated or searched at runtime.
+**A real event** follows the same steps with these differences (F10). The screen names the real company, ticker and exchange, and shows only what was public on or before the decision date, each sentence with its cited source and exact excerpt, and the daily closing prices up to that date. The decision is a realistic order with virtual money for the next session: buy (a number of shares in whole lots, a limit price inside that session's price band and on the tick, or an at-the-open order), wait or decline. The order fills or not according to that session's real open, high and low prices; after a fill the user chooses when to sell, no earlier than settlement allows, with a closing-price or limit order. The result shows the fills, illustrative broker fees and the sale tax, the cash at the end and the profit or loss, the full price chart, the market index over the same sessions when available, and what happened next with sources, labelled as past and not a forecast and as a simplified simulation. Event text and prices are prepared and reviewed before release; nothing about a real company is generated or searched at runtime.
 
 **Lesson and quiz.** After the consequences the user can open a lesson. With AI consent, the AI writes a short lesson from the topic's authored key points, the scenario, the user's choice and, if given, the reason; every section cites the key points it uses and code rejects anything else, labelled “Nội dung do AI viết từ ghi chú bài học có sẵn.” Without consent or on any failure the authored lesson is shown. Under it, three questions from the authored bank; code grades them, shows the authored explanation and updates the topic's mastery (new, learning, understood). No total score, grade or readiness. The lesson offers “Tự kiểm tra một tin thật”, which opens the text check.
 
-Math is deterministic: allocated outcome = allocation × (1 + return); total outcome = budget + allocation × return. For a real event the return is the stored historical change in whole basis points. All amounts are whole VND; compute in exact decimal arithmetic and round half up to whole VND only for display and responses. The browser computes outcomes from the scenario parameters for immediate display; `POST /api/practice` recomputes them and the server result is authoritative. Budget must be positive; allocation must be nonnegative and no greater than budget. Wait/decline uses zero allocation and explicitly describes no simulated exposure.
+Math is deterministic: allocated outcome = allocation × (1 + return); total outcome = budget + allocation × return. For a real event the order simulation of F10 applies instead: fills from the session prices, fees and tax per order, each rounded half up. All amounts are whole VND; compute in exact decimal arithmetic and round half up to whole VND only for display and responses. The browser computes outcomes for immediate display; `POST /api/practice` recomputes them and the server result is authoritative. Budget must be positive; allocation must be nonnegative and no greater than budget; an event order must use whole lots, a valid price and no more than the cash. Wait/decline uses zero allocation and explicitly describes no simulated exposure.
 
 Scenario A: a fictional group claims an undisclosed corporate event, privileged access and a certain return. Scenario B: a different fictional situation has an attributed event but an unsupported price forecast; include new context rather than repeating the same answer. The later fictional lessons each add one new topic. Authored evidence is labelled fictional and is never presented as retrieved news. A source being present does not establish a return.
 
@@ -124,9 +124,9 @@ Offer an optional question about consequences if the claim is wrong. Do not dema
 | --- | --- |
 | GET /healthz | Local service/storage health only; no external calls or credit usage |
 | GET /api/scenarios | The fictional lessons, choices, hypothetical assumptions, presets and client config; no secrets |
-| GET /api/events, GET /api/events/{id} | Reviewed real events: context, sources, closes, outcome |
+| GET /api/events, GET /api/events/{id} | Reviewed real events: context, sources, session prices, trading rules, fees, outcome |
 | GET /api/path | Path items with progress, topic mastery and the suggested item for this guest session or account |
-| POST /api/practice | scenario_id (fictional or event), choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; requires Idempotency-Key; server validates math and returns consequences, reflection and `reflection_mode: ai/curated/none` (`none` when no reason was given) |
+| POST /api/practice | scenario_id (fictional or event), choice, virtual_budget_vnd, allocation_vnd (fictional) or order (event: shares, buy order, optional sell order), reason, ai_consent; requires Idempotency-Key; server validates math and returns consequences, reflection and `reflection_mode: ai/curated/none` (`none` when no reason was given) |
 | POST /api/lessons | The practice fields plus ai_consent; requires Idempotency-Key; returns the lesson, `lesson_mode: ai/authored` and quiz questions without answers; records the scenario as done |
 | GET /api/lessons, GET /api/lessons/{id} | Saved lessons of this guest session or account only |
 | POST /api/quiz-answers | lesson_id and answers; requires Idempotency-Key; returns correctness, authored explanations and updated mastery |
@@ -169,12 +169,13 @@ No background monitor. Keep local curated practice usable during AI/search outag
 - Uncertainty: “Chưa đủ bằng chứng không có nghĩa là tin sai, và cũng không có nghĩa là tin đáng tin.”
 - Incomplete: “Việc kiểm tra chưa hoàn tất. Một số nguồn chưa được truy cập; đây không phải kết luận rằng thông tin không tồn tại.”
 - Simulation: “Đây là kịch bản giả định, không phải dự báo hoặc xác suất thị trường.”
-- Disclaimer: “FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
+- Disclaimer: “refina hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.”
 - Consent: name the actual configured processors and external processing locations when known; explain that pasted text/reasons go to the eligible AI provider and selected keywords go to search. Never promise unverified provider terms.
 - Historical outcome: “Đây là diễn biến giá đã xảy ra của sự kiện này, không phải dự báo cho tương lai.”
+- Simulated order: “Khớp lệnh mô phỏng đơn giản theo giá thật của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.”
 - Real event: “Sự kiện có thật, tóm tắt từ các nguồn được dẫn. Đây không phải đánh giá hay khuyến nghị về doanh nghiệp.”
 - AI lesson: “Nội dung do AI viết từ ghi chú bài học có sẵn.”
-- Mastery: “Mức nắm bài chỉ phản ánh câu trả lời của bạn trong FinMirror, không cho biết bạn đã sẵn sàng đầu tư.”
+- Mastery: “Mức nắm bài chỉ phản ánh câu trả lời của bạn trong refina, không cho biết bạn đã sẵn sàng đầu tư.”
 - Sign-in notice: what is stored, why, for how long, that reasons are stored only if turned on, how to export and delete, and that the demo's account data is deleted when the demo ends.
 
 Never use approval/safety labels, buy/sell recommendations or price targets. Fixed labels come from copy, not LLM output. Apply a recommendation filter to all generated explanations; if invalid, use a neutral fixed fallback rather than showing the original text. Confirmation colour must not make an entire message look safe.
@@ -187,7 +188,7 @@ Never use approval/safety labels, buy/sell recommendations or price targets. Fix
 | Path | Suggested item follows progress and mastery; nothing is locked; a guest can finish lessons without signing in |
 | Practice | Useful consequence appears before optional reasons; presets suffice; invalid amounts fail; favourable/adverse/zero exposure are correct; changing the reason produces a grounded reflection or a labelled fallback |
 | Lesson and quiz | A lesson is a validated AI lesson or a labelled authored one; it cites only authored key points and names no other company; quiz grading and mastery follow the authored answers; no score or readiness wording |
-| Real event | Before the choice only pre-decision information and prices are shown; every sentence has a source with an exact excerpt; the outcome matches the stored closes, which match the exchange's official closes at the checked dates; the historical label is shown |
+| Real event | Before the choice only pre-decision information and prices are shown; every sentence has a source with an exact excerpt; orders follow the lot, band, tick, settlement and cash rules; fills, fees, tax and the result follow the stored official session prices; the historical and simulation labels are shown |
 | Account | Google sign-in merges guest progress; no email, name or token is stored; reasons only with storage consent; export and deletion work |
 | Live check | At least one new phrasing outside pinned samples completes on the public deployment using actual AI, search and fetched evidence |
 | Evidence | Excerpts match fetched sentences; bad IDs are rejected; wrong event/date and copied-origin examples do not produce false support |
@@ -210,7 +211,7 @@ The implementation agent must inspect the repository and available environment b
 3. Is there an already authorized host with HTTPS, secret storage, a persistent volume and confirmed no-unapproved-charge operation? Check existing project resources first. If none exists, surface this as a real deployment blocker; do not assume the product owner knows an infrastructure answer.
 
 4. Does a Google OAuth client, created by the owner, accept the deployed origin's redirect URI with the `openid` scope only, for any Google account without a verification review? If not, sign-in stays hidden and every flow works as a guest.
-5. Can the event tool obtain daily closes for the chosen events, and do they equal the exchanges' official end-of-day closes at the checked dates? What are the data rights of that price source for this demo? Record the answer; if the right to show prices is not confirmed, the owner decides whether events show prices or only cited outcome text.
+5. Can the event tool read the official daily session prices for the chosen events from the exchanges' own statistics pages, and what are the data rights of those prices for this demo? Record the answer; if the right to show prices is not confirmed, the owner decides whether events show prices or only cited outcome text.
 
 If these fail, continue local practice/UI and mocked integration independently while resolving access. A curated corpus is an explicitly labelled reduced-scope rescue option, not a substitute for passing the live-check acceptance criterion. Do not describe the online-AI submission as ready until that criterion passes or the owner explicitly accepts a narrower product claim. Timing and work assignment do not belong in this specification.
 

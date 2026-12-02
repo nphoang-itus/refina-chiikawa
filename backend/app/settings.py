@@ -2,10 +2,23 @@ from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
+from pydantic import (
+    AliasChoices,
+    Field,
+    SecretStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+
+def _default_db_path() -> Path:
+    current = BACKEND_DIR / "refina.db"
+    legacy = BACKEND_DIR / "finmirror.db"
+    return legacy if not current.exists() and legacy.exists() else current
 
 
 def validate_origin(value: str) -> str:
@@ -32,17 +45,25 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(populate_by_name=True, hide_input_in_errors=True)
 
     environment: Literal["development", "production"] = Field(
-        default="development", validation_alias="FM_ENV"
+        default="development", validation_alias=AliasChoices("REFINA_ENV", "FM_ENV")
     )
-    public_origin: str | None = Field(default=None, validation_alias="FM_PUBLIC_ORIGIN")
+    public_origin: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("REFINA_PUBLIC_ORIGIN", "FM_PUBLIC_ORIGIN"),
+    )
     db_path: Path = Field(
-        default=BACKEND_DIR / "finmirror.db", validation_alias="FM_DB_PATH"
+        default_factory=_default_db_path,
+        validation_alias=AliasChoices("REFINA_DB_PATH", "FM_DB_PATH"),
     )
     ip_hash_salt: SecretStr | None = Field(
-        default=None, validation_alias="FM_IP_HASH_SALT"
+        default=None,
+        validation_alias=AliasChoices("REFINA_IP_HASH_SALT", "FM_IP_HASH_SALT"),
     )
     forwarded_allow_ips: str = Field(
-        default="", validation_alias="FM_FORWARDED_ALLOW_IPS"
+        default="",
+        validation_alias=AliasChoices(
+            "REFINA_FORWARDED_ALLOW_IPS", "FM_FORWARDED_ALLOW_IPS"
+        ),
     )
     aws_bearer_token_bedrock: SecretStr | None = None
     aws_access_key_id: SecretStr | None = None
@@ -52,7 +73,10 @@ class Settings(BaseSettings):
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
     account_key_secret: SecretStr | None = Field(
-        default=None, validation_alias="FM_ACCOUNT_KEY_SECRET"
+        default=None,
+        validation_alias=AliasChoices(
+            "REFINA_ACCOUNT_KEY_SECRET", "FM_ACCOUNT_KEY_SECRET"
+        ),
     )
     site_address: str | None = None
 
@@ -74,7 +98,7 @@ class Settings(BaseSettings):
         if self.environment == "production" and (
             self.public_origin is None or not self.public_origin.startswith("https://")
         ):
-            raise ValueError("FM_PUBLIC_ORIGIN must be HTTPS in production")
+            raise ValueError("REFINA_PUBLIC_ORIGIN must be HTTPS in production")
         return self
 
 

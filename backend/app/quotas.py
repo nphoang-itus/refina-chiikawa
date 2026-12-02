@@ -95,7 +95,7 @@ class Quotas:
 
     def subject(self, request: Request) -> str:
         if self._salt is None:
-            raise RuntimeError("FM_IP_HASH_SALT is required for review quota")
+            raise RuntimeError("REFINA_IP_HASH_SALT is required for review quota")
         return client_subject(request, self._salt)
 
     def _cutoff(self, now: datetime) -> str:

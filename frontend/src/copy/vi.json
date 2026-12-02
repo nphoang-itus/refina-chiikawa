@@ -1,6 +1,6 @@
 {
   "home": {
-    "title": "FinMirror",
+    "title": "refina",
     "purpose": "Tập ra quyết định đầu tư bằng tiền ảo trong tình huống hư cấu, và xem bằng chứng công khai đằng sau một tin nhắn về đầu tư.",
     "practice": "Thử trước khi đầu tư",
     "practice_desc": "Chọn cách xử lý một tình huống hư cấu và xem hai kịch bản giả định.",
@@ -10,7 +10,7 @@
     "start": "Bắt đầu"
   },
   "common": {
-    "disclaimer": "FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.",
+    "disclaimer": "refina hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.",
     "back_home": "Về trang chủ",
     "loading": "Đang tải…",
     "retry": "Thử lại",
@@ -31,7 +31,7 @@
     "title": "Trước khi gửi cho AI",
     "body_ai": "Nội dung bạn dán và lý do bạn nhập trong bài thực hành sẽ được gửi tới Amazon Bedrock (AWS) để phân tích. Dữ liệu có thể được xử lý tại các khu vực của AWS ngoài Việt Nam. Bedrock không dùng nội dung này để huấn luyện mô hình.",
     "body_search": "Chỉ một số từ khoá rút ra từ nội dung được gửi tới dịch vụ tìm kiếm Tavily để tìm nguồn công khai.",
-    "body_keep": "FinMirror giữ một bản kết quả riêng tư cho phiên của bạn trong 24 giờ, không lưu nguyên văn nội dung bạn dán.",
+    "body_keep": "refina giữ một bản kết quả riêng tư cho phiên của bạn trong 24 giờ, không lưu nguyên văn nội dung bạn dán.",
     "accept": "Đồng ý và tiếp tục",
     "decline": "Không đồng ý",
     "required_for_check": "Cần đồng ý gửi nội dung cho AI thì mới kiểm tra được thông tin.",
@@ -104,7 +104,7 @@
     "placeholder": "Dán tin nhắn hoặc bài đăng về đầu tư vào đây…",
     "counter": "{n}/{max}",
     "too_short": "Nội dung cần ít nhất {min} ký tự.",
-    "too_long": "Nội dung dài quá {max} ký tự. Hãy rút gọn; FinMirror không tự cắt nội dung.",
+    "too_long": "Nội dung dài quá {max} ký tự. Hãy rút gọn; refina không tự cắt nội dung.",
     "url_only": "Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.",
     "submit": "Kiểm tra",
     "busy": "Hệ thống đang bận hoặc tạm dừng AI. Bạn chưa bị tính lượt; hãy thử lại sau.",

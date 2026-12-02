@@ -1,4 +1,4 @@
-# FinMirror — Work checklist
+# refina — Work checklist
 
 **Authority:** [SPEC-en.md](SPEC-en.md) > [features/](features/README.md) > [ARCHITECTURE.md](ARCHITECTURE.md) > this file. This file only orders the work. It never adds or changes behaviour: if a task here disagrees with a document above it, that document wins and this file is fixed.
 
@@ -75,14 +75,14 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P1.1 AWS credits.** Confirm in Billing / Cost Explorer that credits cover Bedrock (Nova) and Lightsail; set an AWS Budgets alert. (§13 row 2) Owner decision: the billing account cannot charge real money, so Bedrock usage can only be paid by credits; confirming the Cost Explorer credit line is not required. If calls fail because credits run out, the owner decides then.
 - [x] **P1.2 Nova 2 Lite access.** Find the inference profile ID (prefer `apac.`); call it with a synthetic Vietnamese input using Converse + forced tool choice; then with reasoning on for the `evidence` shape. Record whether forced tool choice and reasoning work together. (§13 row 1)
 - [x] **P1.3 Prices.** Record Nova 2 Lite input/output prices for `providers.yaml`; derive per-task worst-case cost and the daily cap from the confirmed credit. (§13 row 7) Daily cap set to 1.5 USD (owner approved).
-- [x] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/finmirror/` locally and in the server `.env`.
+- [x] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/refina/` locally and in the server `.env`.
 - [x] **P1.5 Tavily.** With `include_domains` set to the draft allowlist, run sample Vietnamese queries; record which primary domains return results. (§13 row 3)
 - [x] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
 - [x] **P1.7 PDF library.** Compare `pypdfium2` and `pypdf` on 3–5 real Vietnamese disclosure PDFs; pick one and record why. (§13 row 5) No real legacy-font PDF was found; the legacy-font check is tested with a generated fixture in P5.6.
 - [x] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
 - [ ] **P1.10 Google OAuth client.** The owner creates an OAuth client (web application) with the `openid` scope only and the redirect URIs for the local origin and the deployed origin; the agent checks the consent screen settings and records whether any Google account can sign in without a verification review. (§13 row 8; SPEC §9 item 4)
   Done when: a local sign-in with a test Google account completes against the real client, and the result is recorded.
-- [ ] **P1.11 Price data probe.** With `vnstock` in the `tools` group, fetch daily closes for 2–3 tickers on HOSE and HNX around past dates; compare the closes at two dates per ticker with HOSE “Thống kê cuối ngày” and HNX daily statistics; note adjusted vs unadjusted behaviour around a dividend or split. (§13 row 9; SPEC §9 item 5)
+- [ ] **P1.11 Price data probe.** Read official daily session prices for 2–3 tickers on each of HOSE, HNX and UPCOM at several past dates from the exchanges' own statistics pages. (§13 row 9; SPEC §9 item 5)
   Done when: matches and mismatches are recorded per ticker and date, with the page used.
 - [ ] **P1.12 Price data rights.** The agent drafts a short request to HOSE and HNX asking whether a non-commercial contest demo may show a few cited historical closes; the owner sends it. Record the answer (or no answer) in §13 row 9.
   Done when: the owner decides, with the recorded evidence, whether events show prices or only cited outcome text (F10).
@@ -96,7 +96,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
   Done when: concurrent writers in a test never interleave a read-check-write.
 - [x] **P2.3 Errors.** Error envelope and codes from the features README; unhandled errors return a generic error with the request ID.
 - [x] **P2.4 Middleware.** Request ID, `Origin` check on `POST`/`DELETE` (`403 origin_rejected`), security headers and CSP (F6), `Cache-Control: private, no-store` on API responses.
-- [x] **P2.5 Session (F1).** Cookie `fm_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
+- [x] **P2.5 Session (F1).** Cookie `refina_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
 - [x] **P2.6 Static frontend serving.** Serve `frontend/dist/`: `/assets/*` immutable cache, `index.html` no-cache, API routes take priority.
 - [x] **P2.7 `/healthz`.** No provider calls, no credit.
 - [ ] **P2.8 Logging.** JSON logs with the allowed fields only (F6 “Logging”).
@@ -174,7 +174,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
   Done when (P7.9–P7.13): every UI-DESIGN.md “Must keep” rule holds, `scripts/check.sh` passes, and screenshots of home, practice, check, waiting and report exist at about 375 px and 1280 px.
 - [ ] **P7.14 Path screen (F9).** Beginner lessons in order with their state, real events with the level note, topic mastery labels with the mastery note, the suggested item, `#/path`.
 - [ ] **P7.15 Lesson and quiz (F9).** Lesson sections with the AI label or the authored label, the personal note, “Tự kiểm tra một tin thật” to the check screen, three questions with per-answer explanations and no total score, saved lessons at `#/lessons/<id>`.
-- [ ] **P7.16 Event screen (F10).** Header with the real-event note, context with source chips and excerpts, the before chart without post-decision closes, the same budget and choice controls, the historical outcome with the full chart and the historical label, outcome sentences with sources.
+- [ ] **P7.16 Event screen (F10).** Header with the real-event note, context with source chips and excerpts, the before chart without post-decision closes; order form (budget, shares in lots, LO or ATO, price with band and tick shown, cash with fee) with reasons for invalid input; buy fill; sell session and order; result with marked chart, money table, index change when present, outcome sentences with sources, the historical and simulation labels; the browser maths matches the shared table.
 - [ ] **P7.17 Account UI (F8).** Sign-in entry, notice sheet, reason-storage sheet, account sheet (switch, export, sign out, delete with confirm), sign-in failure message; hidden when sign-in is not configured or cookies are blocked.
 - [ ] **P7.18 Remove the transfer question.** Practice UI and copy keys of the transfer question removed; the scenario screen offers the lesson after the consequences.
   Done when (P7.14–P7.18): the frontend items of F8, F9 and F10 pass against the local backend and the UI-DESIGN.md rules hold on the new screens.
@@ -189,6 +189,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P8.7 Topics.** One file per topic for the ten beginner lessons: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
 - [ ] **P8.8 Beginner lessons C onwards.** Fictional scenarios after A and B up to about ten in total, one new topic each, with reasons and curated reflections; passes P4.7.
 - [ ] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building.
+- [ ] **P8.12 Order topics.** Topic files for lots and ticks, price bands, and fees, tax and settlement (F9 content checks), with key points citing a rules source; tagged on events.
 - [ ] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
 - [x] **P8.11 Prompt `lesson` v1.** Topic key points and scenario as data; cite key point ids; personal note only from the reason; no other company, no advice, no person labels.
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
@@ -267,9 +268,11 @@ Each row is checked on the public deployment from a fresh mobile session outside
 
 ## P15 — Real-event library (F10)
 
-- [x] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, closes, `return_bp`, reviewed only in production).
-- [x] **P15.2 Price fetch.** `tools/events/fetch_prices.py` with `vnstock` in the `tools` group only.
-- [x] **P15.3 Official check.** Closes at the decision date and the last session compared with exchange pages and recorded in `checks`; mismatch stops the build.
+- [ ] **P15.1 Event loader.** Schema and loader checks (citations, no hindsight, sessions, bands, corporate-action check, rules, fees, reviewed only in production).
+- [ ] **P15.2 Session fetch.** `tools/events/fetch_sessions.py` reads each session of the window (reference, ceiling, floor, open, high, low, close) from the exchange statistics pages; no third-party price library.
+- [ ] **P15.3 Session checks.** The tool stops on a missing ticker or date, a session outside its band, or (HOSE, HNX) a reference that differs from the previous close.
 - [x] **P15.4 Source check.** `tools/events/check_sources.py` verifies every excerpt with the safe fetcher rules and the shared span rule.
-- [ ] **P15.5 API and maths.** `GET /api/events`, `GET /api/events/{id}`; event ids in `POST /api/practice` and `POST /api/lessons` with the `historical` block; event rows in `shared/maths_cases.json`.
+- [ ] **P15.5 API.** `GET /api/events`, `GET /api/events/{id}`; event ids with an `order` in `POST /api/practice` and `POST /api/lessons`, validation errors, the `historical` block.
+- [ ] **P15.6 Order simulation.** Buy and sell fill rules, fees, tax and rounding (F10 “Order simulation”); order rows in `shared/maths_cases.json`.
+- [ ] **P15.7 Market index.** Find whether the exchanges publish VN-Index and HNX-Index closes per date; if so the tool writes `index`, otherwise record the result and leave `index` out.
   Done when: F10 acceptance tests pass; P1.11 and P1.12 are recorded.

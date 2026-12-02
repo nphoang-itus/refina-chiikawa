@@ -10,7 +10,7 @@ Give an anonymous visitor two equally visible entry points, an anonymous private
 
 | Element | Content |
 | --- | --- |
-| Title | `home.title`: “FinMirror” |
+| Title | `home.title`: “refina” |
 | Purpose statement | `home.purpose`: one or two short sentences about practising a decision with virtual money and checking the evidence behind investment information |
 | Action 1 | Card or button `home.practice`: “Thử trước khi đầu tư”, with a one-line description; opens the learning path (F9) |
 | Action 2 | Card or button `home.check`: “Kiểm tra thông tin”, with a one-line description; opens F3 |
@@ -39,7 +39,7 @@ Rules:
 | --- | --- |
 | Creation | Only a `GET` request (the page itself or `GET /api/scenarios`) without a valid cookie creates a session. A `POST` or `DELETE` without a valid session cookie returns `401 no_session` and does no work |
 | Token | 32 random bytes, URL-safe base64; only its SHA-256 hash is stored |
-| Cookie | `fm_session`; `HttpOnly`, `Secure` (release), `SameSite=Lax`, `Path=/`, `Max-Age` = session lifetime |
+| Cookie | `refina_session`; `HttpOnly`, `Secure` (release), `SameSite=Lax`, `Path=/`, `Max-Age` = session lifetime |
 | Lifetime | Guest: 24 hours from creation *(config)*, not extended by activity. Signed in: 30 days from sign-in *(config)* (F8) |
 | Expired or unknown token | Treated as no session: a new one is issued; data of the old one is unreadable and deleted on the next cleanup (F6) |
 | Origin check | `POST` and `DELETE` requests must carry an `Origin` header equal to the configured public origin; otherwise `403 origin_rejected`. Allowed origins are a config list: the release origin, plus the local origin in development and tests |
@@ -53,7 +53,7 @@ One consent step per page session, kept only in browser memory (a JavaScript var
 | --- | --- |
 | When | Immediately before the first request that would send user text to the AI provider: the first AI reflection (F2), the first AI lesson (F9) or the first text check (F3). Never before local practice maths |
 | Copy | `consent.title`, `consent.body`, `consent.accept`: “Đồng ý và tiếp tục”, `consent.decline`: “Không đồng ý” |
-| Body content | Names the configured AI provider and search provider and where they process data (when known); says that pasted text and practice reasons go to the AI provider, that only selected keywords go to search, and that FinMirror keeps a private snapshot for 24 hours. It never promises provider terms that were not verified (SPEC §7). Storing reasons is a separate consent (F8) |
+| Body content | Names the configured AI provider and search provider and where they process data (when known); says that pasted text and practice reasons go to the AI provider, that only selected keywords go to search, and that refina keeps a private snapshot for 24 hours. It never promises provider terms that were not verified (SPEC §7). Storing reasons is a separate consent (F8) |
 | Accept | Sets `ai_consent = true` for the rest of the page session; every request carries it |
 | Decline | Practice continues with authored reflections (F2) and authored lessons (F9). Text check cannot be submitted; the form shows `consent.required_for_check` and the consent sheet can be reopened |
 | Server | A request with `ai_consent = false` never reaches an LLM or search provider (F2 returns curated, F3 returns `422 consent_required`) |

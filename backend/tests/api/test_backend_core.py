@@ -14,10 +14,10 @@ from pydantic import BaseModel, SecretStr
 
 from app.db.store import utc_timestamp
 from app.main import create_app
-from app.session import COOKIE_NAME
+from app.session import COOKIE_NAME, LEGACY_COOKIE_NAME
 from app.settings import Settings
 
-ORIGIN = "https://finmirror.example"
+ORIGIN = "https://refina.example"
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_site(tmp_path: Path) -> Iterator[tuple[TestClient, Path]]:
     assets = dist / "assets"
     assets.mkdir(parents=True)
     (dist / "index.html").write_text(
-        "<!doctype html><title>FinMirror</title>", encoding="utf-8"
+        "<!doctype html><title>refina</title>", encoding="utf-8"
     )
     (assets / "index-HASH.js").write_text("export {};", encoding="utf-8")
     app = create_app(
@@ -93,6 +93,39 @@ def test_only_page_get_creates_session_and_cookie_is_secure(
         )
 
 
+def test_existing_session_cookie_is_renamed_without_extending_expiry(
+    test_site: tuple[TestClient, Path],
+) -> None:
+    client, path = test_site
+    assert client.get("/").status_code == 200
+    token = client.cookies[COOKIE_NAME]
+    client.cookies.clear()
+    client.cookies.set(LEGACY_COOKIE_NAME, token, domain="refina.example", path="/")
+
+    with closing(sqlite3.connect(path)) as connection:
+        before = connection.execute("SELECT id, expires_at FROM sessions").fetchall()
+    assert (
+        client.post(
+            "/api/test-write", headers={"Origin": ORIGIN}, json={"count": 1}
+        ).status_code
+        == 200
+    )
+
+    upgraded = client.get("/")
+    assert upgraded.status_code == 200
+    assert client.cookies[COOKIE_NAME] == token
+    assert LEGACY_COOKIE_NAME not in client.cookies
+    assert any(
+        cookie.startswith(f"{LEGACY_COOKIE_NAME}=") and "Max-Age=0" in cookie
+        for cookie in upgraded.headers.get_list("set-cookie")
+    )
+    with closing(sqlite3.connect(path)) as connection:
+        assert (
+            connection.execute("SELECT id, expires_at FROM sessions").fetchall()
+            == before
+        )
+
+
 def test_writes_require_allowed_origin_and_existing_session(
     test_site: tuple[TestClient, Path],
 ) -> None:
@@ -134,7 +167,7 @@ def test_default_vite_origin_can_reset_a_development_session(tmp_path: Path) -> 
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "index.html").write_text(
-        "<!doctype html><title>FinMirror</title>", encoding="utf-8"
+        "<!doctype html><title>refina</title>", encoding="utf-8"
     )
     app = create_app(
         settings=Settings(
@@ -312,7 +345,7 @@ def test_request_logging_and_generic_errors_do_not_expose_input(
     logs = [
         record.getMessage()
         for record in caplog.records
-        if record.name == "finmirror.requests"
+        if record.name == "refina.requests"
     ]
     captured = "\n".join(logs)
     assert all(

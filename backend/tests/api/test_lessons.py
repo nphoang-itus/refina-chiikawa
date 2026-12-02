@@ -25,7 +25,7 @@ from app.practice.scenarios import ContentError, load_scenarios
 from app.providers.llm_bedrock import TOOL_NAME
 from app.settings import Settings
 
-ORIGIN = "https://finmirror.example"
+ORIGIN = "https://refina.example"
 
 
 class FakeRuntime:

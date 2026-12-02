@@ -24,7 +24,7 @@ from app.main import DEFAULT_CONFIG_DIR, create_app
 from app.session import COOKIE_NAME
 from app.settings import Settings
 
-ORIGIN = "https://finmirror.example"
+ORIGIN = "https://refina.example"
 CLIENT_ID = "test-client.apps.googleusercontent.com"
 SUB = "1234567890-google-sub"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
