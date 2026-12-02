@@ -1,0 +1,404 @@
+id: event_flc_unreported_sale
+title: Giao dịch bán cổ phiếu FLC không báo cáo bị hủy
+level: advanced
+topics:
+- topic_event_vs_price
+company:
+  name: Công ty Cổ phần Tập đoàn FLC
+  ticker: FLC
+  exchange: HOSE
+decision_date: '2022-01-11'
+context:
+- text: Ngày 11/1/2022, HOSE hủy giao dịch bán cổ phiếu FLC của Chủ tịch FLC theo
+    chỉ đạo của Ủy ban Chứng khoán Nhà nước, vì giao dịch không được báo cáo.
+  sources:
+  - s1
+- text: Phiên 10/1/2022, cổ phiếu FLC đóng cửa ở giá sàn 21.150 đồng với 134,96 triệu
+    cổ phiếu được giao dịch.
+  sources:
+  - s2
+- text: Theo quy định, cổ đông lớn phải công bố trước kế hoạch bán cổ phiếu.
+  sources:
+  - s3
+outcome:
+- text: Ngày 18/1/2022, Ủy ban Chứng khoán Nhà nước phạt Chủ tịch FLC 1,5 tỷ đồng
+    và đình chỉ giao dịch chứng khoán 5 tháng.
+  sources:
+  - s6
+  - s7
+- text: Tháng 2/2023, báo chí cho biết cổ phiếu FLC đã bị HOSE hủy niêm yết vì vi
+    phạm nghiêm trọng nghĩa vụ công bố thông tin.
+  sources:
+  - s8
+sources:
+- id: s1
+  url: https://e.vnexpress.net/news/business/companies/ho-chi-minh-stock-exchange-cancels-flc-share-sale-freezes-chairman-s-accounts-4415099.html
+  publisher: VnExpress International
+  kind: press
+  published_at: '2022-01-11'
+  excerpt: The decision was made on directions from the State Securities Commission
+    of Vietnam (SSC), the HoSE announced Tuesday evening. The transaction was canceled
+    because Trinh Van Quyet, chairman of property and leisure company FLC Group, had
+    failed to report his sale of the stocks.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s2
+  url: https://e.vnexpress.net/news/business/companies/ho-chi-minh-stock-exchange-cancels-flc-share-sale-freezes-chairman-s-accounts-4415099.html
+  publisher: VnExpress International
+  kind: press
+  published_at: '2022-01-11'
+  excerpt: On Monday, FLC closed at the floor price of VND21,150 ($0.93) with 134.96
+    million shares being traded
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s3
+  url: https://e.vnexpress.net/news/business/companies/ho-chi-minh-stock-exchange-cancels-flc-share-sale-freezes-chairman-s-accounts-4415099.html
+  publisher: VnExpress International
+  kind: press
+  published_at: '2022-01-11'
+  excerpt: The law requires major shareholders to announce planned stock sales in
+    advance.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s4
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: '- Đối với cổ phiếu, chứng chỉ quỹ đóng: Mức giá Đơn vị yết giá <10.000
+    10 đồng 10.000 - 49.950 50 đồng ≥ 50.000 100 đồng'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s5
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng
+    chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s6
+  url: https://thoibaotaichinhvietnam.vn/ong-trinh-van-quyet-bi-phat-15-ty-dong-va-dinh-chi-giao-dich-5-thang-99013.html
+  publisher: Thời báo Tài chính Việt Nam
+  kind: press
+  published_at: '2022-01-18'
+  excerpt: Theo đó, ông Trịnh Văn Quyết bị phạt tiền 1,5 tỷ đồng
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s7
+  url: https://thoibaotaichinhvietnam.vn/ong-trinh-van-quyet-bi-phat-15-ty-dong-va-dinh-chi-giao-dich-5-thang-99013.html
+  publisher: Thời báo Tài chính Việt Nam
+  kind: press
+  published_at: '2022-01-18'
+  excerpt: ông Trịnh Văn Quyết còn bị áp dụng hình thức xử phạt bổ sung là đình chỉ
+    hoạt động giao dịch chứng khoán 5 tháng
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s8
+  url: https://vnexpress.net/flc-xin-loi-co-dong-4571871.html
+  publisher: VnExpress
+  kind: press
+  published_at: '2023-02-17'
+  excerpt: Cổ phiếu FLC bị loại khỏi HoSE bởi theo cơ quan này, FLC đã vi phạm nghiêm
+    trọng nghĩa vụ công bố thông tin
+  retrieved_at: '2026-12-03T00:00:00Z'
+prices:
+  source: HOSE – Thống kê cuối ngày
+  source_url: https://www1.hsx.vn/vi/du-lieu-giao-dich/thong-ke/du-lieu-cuoi-ngay
+  retrieved_at: '2026-12-02T20:45:28.133162Z'
+  window:
+    before: 10
+    after: 20
+  sessions:
+  - date: '2021-12-27'
+    reference: 17550
+    ceiling: 18750
+    floor: 16350
+    open: 17800
+    high: 18400
+    low: 17450
+    close: 18300
+  - date: '2021-12-28'
+    reference: 18300
+    ceiling: 19550
+    floor: 17050
+    open: 18400
+    high: 19150
+    low: 18250
+    close: 19000
+  - date: '2021-12-29'
+    reference: 19000
+    ceiling: 20300
+    floor: 17700
+    open: 19000
+    high: 19100
+    low: 18200
+    close: 18400
+  - date: '2021-12-30'
+    reference: 18400
+    ceiling: 19650
+    floor: 17150
+    open: 18650
+    high: 19150
+    low: 18400
+    close: 18650
+  - date: '2021-12-31'
+    reference: 18650
+    ceiling: 19950
+    floor: 17350
+    open: 18700
+    high: 18950
+    low: 17850
+    close: 18000
+  - date: '2022-01-04'
+    reference: 18000
+    ceiling: 19250
+    floor: 16750
+    open: 18500
+    high: 19050
+    low: 18200
+    close: 18700
+  - date: '2022-01-05'
+    reference: 18700
+    ceiling: 20000
+    floor: 17400
+    open: 18850
+    high: 20000
+    low: 18650
+    close: 20000
+  - date: '2022-01-06'
+    reference: 20000
+    ceiling: 21400
+    floor: 18600
+    open: 20150
+    high: 21400
+    low: 19950
+    close: 21100
+  - date: '2022-01-07'
+    reference: 21100
+    ceiling: 22550
+    floor: 19650
+    open: 21100
+    high: 22550
+    low: 20950
+    close: 22550
+  - date: '2022-01-10'
+    reference: 22550
+    ceiling: 24100
+    floor: 21000
+    open: 23600
+    high: 24100
+    low: 21000
+    close: 21150
+  - date: '2022-01-11'
+    reference: 21150
+    ceiling: 22600
+    floor: 19700
+    open: 19700
+    high: 21700
+    low: 19700
+    close: 19900
+  - date: '2022-01-12'
+    reference: 19900
+    ceiling: 21250
+    floor: 18550
+    open: 18550
+    high: 18550
+    low: 18550
+    close: 18550
+  - date: '2022-01-13'
+    reference: 18550
+    ceiling: 19800
+    floor: 17300
+    open: 17300
+    high: 17300
+    low: 17300
+    close: 17300
+  - date: '2022-01-14'
+    reference: 17300
+    ceiling: 18500
+    floor: 16100
+    open: 16100
+    high: 16100
+    low: 16100
+    close: 16100
+  - date: '2022-01-17'
+    reference: 16100
+    ceiling: 17200
+    floor: 15000
+    open: 15000
+    high: 15000
+    low: 15000
+    close: 15000
+  - date: '2022-01-18'
+    reference: 15000
+    ceiling: 16050
+    floor: 13950
+    open: 13950
+    high: 13950
+    low: 13950
+    close: 13950
+  - date: '2022-01-19'
+    reference: 13950
+    ceiling: 14900
+    floor: 13000
+    open: 13000
+    high: 13000
+    low: 13000
+    close: 13000
+  - date: '2022-01-20'
+    reference: 13000
+    ceiling: 13900
+    floor: 12100
+    open: 12100
+    high: 12200
+    low: 12100
+    close: 12100
+  - date: '2022-01-21'
+    reference: 12100
+    ceiling: 12900
+    floor: 11300
+    open: 11300
+    high: 12900
+    low: 11300
+    close: 12900
+  - date: '2022-01-24'
+    reference: 12900
+    ceiling: 13800
+    floor: 12000
+    open: 13400
+    high: 13600
+    low: 12000
+    close: 12000
+  - date: '2022-01-25'
+    reference: 12000
+    ceiling: 12800
+    floor: 11200
+    open: 11300
+    high: 11800
+    low: 11200
+    close: 11200
+  - date: '2022-01-26'
+    reference: 11200
+    ceiling: 11950
+    floor: 10450
+    open: 11300
+    high: 11500
+    low: 10450
+    close: 10750
+  - date: '2022-01-27'
+    reference: 10750
+    ceiling: 11500
+    floor: 10000
+    open: 10800
+    high: 11150
+    low: 10200
+    close: 10400
+  - date: '2022-01-28'
+    reference: 10400
+    ceiling: 11100
+    floor: 9680
+    open: 10500
+    high: 11100
+    low: 10050
+    close: 11100
+  - date: '2022-02-07'
+    reference: 11100
+    ceiling: 11850
+    floor: 10350
+    open: 11450
+    high: 11850
+    low: 11250
+    close: 11850
+  - date: '2022-02-08'
+    reference: 11850
+    ceiling: 12800
+    floor: 11200
+    open: 12000
+    high: 12400
+    low: 11600
+    close: 12000
+  - date: '2022-02-09'
+    reference: 12000
+    ceiling: 12800
+    floor: 11200
+    open: 11750
+    high: 12400
+    low: 11400
+    close: 12050
+  - date: '2022-02-10'
+    reference: 12050
+    ceiling: 12850
+    floor: 11250
+    open: 12050
+    high: 12150
+    low: 11700
+    close: 11800
+  - date: '2022-02-11'
+    reference: 11800
+    ceiling: 12600
+    floor: 11000
+    open: 11800
+    high: 12000
+    low: 11500
+    close: 12000
+  - date: '2022-02-14'
+    reference: 12000
+    ceiling: 12800
+    floor: 11200
+    open: 11650
+    high: 12100
+    low: 11550
+    close: 11650
+  - date: '2022-02-15'
+    reference: 11650
+    ceiling: 12450
+    floor: 10850
+    open: 11750
+    high: 11900
+    low: 11550
+    close: 11700
+  corporate_actions: []
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 10
+  - from_vnd: 10000
+    tick_vnd: 50
+  - from_vnd: 50000
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s4
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: Giá đã giảm sàn, tôi nghĩ giá đang rẻ.
+- id: r2
+  text: Lãnh đạo bán không báo cáo là dấu hiệu quản trị có vấn đề.
+- id: r3
+  text: Tôi chưa biết cơ quan quản lý sẽ xử lý tiếp thế nào.
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm thông tin. Vụ việc vừa xảy ra và cơ quan quản lý
+      còn đang xử lý.
+    question: Bạn muốn biết thêm điều gì trước khi quyết định?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Bạn đặt câu hỏi về
+      cách doanh nghiệp công bố thông tin.
+    question: Bạn sẽ kiểm tra điều gì về một doanh nghiệp trước khi tin vào thông
+      tin của họ?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua sau phiên giảm sàn. Giá thấp hơn hôm trước không
+      có nghĩa là giá đã hợp lý.
+    question: Bạn dựa vào điều gì để đánh giá một mức giá là rẻ?
+  by_reason:
+    r1:
+      reflection: Bạn so giá hôm nay với giá hôm trước. Một mức giá thấp hơn chưa
+        cho biết giá trị của doanh nghiệp.
+      question: Bạn sẽ so giá với thông tin nào khác?
+    r2:
+      reflection: Bạn coi cách lãnh đạo giao dịch là một tín hiệu về quản trị. Đây
+        là thông tin bạn có thể kiểm chứng qua công bố của sàn.
+      question: Bạn sẽ tìm thêm dấu hiệu nào về quản trị doanh nghiệp?
+reviewed: false

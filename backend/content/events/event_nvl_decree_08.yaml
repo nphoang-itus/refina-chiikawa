@@ -1,0 +1,404 @@
+id: event_nvl_decree_08
+title: Nghị định 08/2023 về trái phiếu doanh nghiệp
+level: advanced
+topics:
+- topic_event_vs_price
+company:
+  name: Công ty Cổ phần Tập đoàn Đầu tư Địa ốc No Va
+  ticker: NVL
+  exchange: HOSE
+decision_date: '2023-03-06'
+context:
+- text: Ngày 21/2/2023, Novaland công bố chậm thanh toán lãi và gốc hai lô trái phiếu
+    với tổng số tiền gần 1.080 tỷ đồng.
+  sources:
+  - s1
+- text: Novaland cho biết việc chậm trễ là do chưa thu xếp được nguồn tiền thanh toán.
+  sources:
+  - s2
+- text: Nghị định 08/2023 cho phép doanh nghiệp đàm phán với người sở hữu trái phiếu
+    để thanh toán gốc, lãi đến hạn bằng tài sản khác.
+  sources:
+  - s3
+- text: Nghị định 08/2023 cũng cho phép kéo dài kỳ hạn trái phiếu tối đa 2 năm, nếu
+    đáp ứng các nguyên tắc quy định.
+  sources:
+  - s6
+outcome:
+- text: Theo báo chí ngày 23/5/2023, Novaland tiếp tục chậm thanh toán gốc, lãi lô
+    trái phiếu NVLH2123014 trị giá 1.000 tỷ đồng.
+  sources:
+  - s7
+- text: Trước đó, Novaland cho biết đã thỏa thuận gia hạn hai lô trái phiếu khác thêm
+    1 và 2 năm.
+  sources:
+  - s8
+sources:
+- id: s1
+  url: https://nguoiquansat.vn/novaland-nvl-no-lai-2-lo-trai-phieu-tri-gia-hon-1-000-ty-73766.html
+  publisher: Người Quan Sát
+  kind: press
+  published_at: '2023-02-21'
+  excerpt: vừa công bố thông tin bất thường về việc chậm thanh toán lãi, gốc hai lô
+    trái phiếu NVLH2224005 và NVLH2123009 với tổng số tiền gần 1.080 tỷ đồng.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s2
+  url: https://nguoiquansat.vn/novaland-nvl-no-lai-2-lo-trai-phieu-tri-gia-hon-1-000-ty-73766.html
+  publisher: Người Quan Sát
+  kind: press
+  published_at: '2023-02-21'
+  excerpt: Novaland cho biết việc chậm trễ này do doanh nghiệp chưa thu xếp được nguồn
+    tiền thanh toán.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s3
+  url: https://www.sggp.org.vn/quy-dinh-moi-cho-phep-thanh-toan-goc-lai-trai-phieu-den-han-bang-tai-san-khac-post680967.html
+  publisher: Sài Gòn Giải Phóng
+  kind: press
+  published_at: '2023-03-05'
+  excerpt: doanh nghiệp có thể đàm phán với người sở hữu trái phiếu để thanh toán
+    gốc, lãi trái phiếu đến hạn bằng tài sản khác.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s4
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: '- Đối với cổ phiếu, chứng chỉ quỹ đóng: Mức giá Đơn vị yết giá <10.000
+    10 đồng 10.000 - 49.950 50 đồng ≥ 50.000 100 đồng'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s5
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM),
+    bản đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng
+    chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s6
+  url: https://www.sggp.org.vn/quy-dinh-moi-cho-phep-thanh-toan-goc-lai-trai-phieu-den-han-bang-tai-san-khac-post680967.html
+  publisher: Sài Gòn Giải Phóng
+  kind: press
+  published_at: '2023-03-05'
+  excerpt: trường hợp kéo dài kỳ hạn của trái phiếu thì thời gian tối đa không quá
+    2 năm so với kỳ hạn tại phương án phát hành trái phiếu đã công bố cho nhà đầu
+    tư.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s7
+  url: https://cafeland.vn/tin-tuc/sau-on-ao-voi-cong-ty-chung-khoan-psi-novaland-tiep-tuc-cham-thanh-toan-lo-trai-phieu-1000-ty-dong-119837.html
+  publisher: CafeLand
+  kind: press
+  published_at: '2023-05-23'
+  excerpt: Theo kế hoạch, Novaland phải thanh toán số tiền gốc 1.000 tỷ đồng và lãi
+    62,9 tỷ đồng cho lô trái phiếu mã NVLH2123014 vào ngày 18/5/2023. Tuy nhiên, đến
+    hạn, công ty mới thanh toán số tiền lãi 10,4 tỷ đồng.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s8
+  url: https://cafeland.vn/tin-tuc/sau-on-ao-voi-cong-ty-chung-khoan-psi-novaland-tiep-tuc-cham-thanh-toan-lo-trai-phieu-1000-ty-dong-119837.html
+  publisher: CafeLand
+  kind: press
+  published_at: '2023-05-23'
+  excerpt: Trước đó, Novaland cho biết đã đạt được thỏa thuận gia hạn đối với 2 lô
+    trái phiếu NVLH2124002 và NVLH2224006 (tổng giá trị 1.750 tỷ đồng) lần lượt thêm
+    1 và 2 năm.
+  retrieved_at: '2026-12-03T00:00:00Z'
+prices:
+  source: HOSE – Thống kê cuối ngày
+  source_url: https://www1.hsx.vn/vi/du-lieu-giao-dich/thong-ke/du-lieu-cuoi-ngay
+  retrieved_at: '2026-12-02T20:43:24.799324Z'
+  window:
+    before: 10
+    after: 20
+  sessions:
+  - date: '2023-02-20'
+    reference: 11650
+    ceiling: 12450
+    floor: 10850
+    open: 11850
+    high: 12450
+    low: 11800
+    close: 12450
+  - date: '2023-02-21'
+    reference: 12450
+    ceiling: 13300
+    floor: 11600
+    open: 12950
+    high: 13300
+    low: 12750
+    close: 12850
+  - date: '2023-02-22'
+    reference: 12850
+    ceiling: 13700
+    floor: 12000
+    open: 12300
+    high: 12550
+    low: 12000
+    close: 12000
+  - date: '2023-02-23'
+    reference: 12000
+    ceiling: 12800
+    floor: 11200
+    open: 11800
+    high: 11900
+    low: 11200
+    close: 11800
+  - date: '2023-02-24'
+    reference: 11800
+    ceiling: 12600
+    floor: 11000
+    open: 11950
+    high: 12100
+    low: 11400
+    close: 11400
+  - date: '2023-02-27'
+    reference: 11400
+    ceiling: 12150
+    floor: 10650
+    open: 11600
+    high: 11600
+    low: 10750
+    close: 10750
+  - date: '2023-02-28'
+    reference: 10750
+    ceiling: 11500
+    floor: 10000
+    open: 10900
+    high: 11000
+    low: 10600
+    close: 10600
+  - date: '2023-03-01'
+    reference: 10600
+    ceiling: 11300
+    floor: 9860
+    open: 10550
+    high: 10600
+    low: 10050
+    close: 10250
+  - date: '2023-03-02'
+    reference: 10250
+    ceiling: 10950
+    floor: 9540
+    open: 10250
+    high: 10650
+    low: 10250
+    close: 10350
+  - date: '2023-03-03'
+    reference: 10350
+    ceiling: 11050
+    floor: 9630
+    open: 10600
+    high: 10600
+    low: 10150
+    close: 10350
+  - date: '2023-03-06'
+    reference: 10350
+    ceiling: 11050
+    floor: 9630
+    open: 11050
+    high: 11050
+    low: 11000
+    close: 11050
+  - date: '2023-03-07'
+    reference: 11050
+    ceiling: 11800
+    floor: 10300
+    open: 11400
+    high: 11550
+    low: 10800
+    close: 10850
+  - date: '2023-03-08'
+    reference: 10850
+    ceiling: 11600
+    floor: 10100
+    open: 10750
+    high: 11150
+    low: 10550
+    close: 11050
+  - date: '2023-03-09'
+    reference: 11050
+    ceiling: 11800
+    floor: 10300
+    open: 11150
+    high: 11200
+    low: 10850
+    close: 10950
+  - date: '2023-03-10'
+    reference: 10950
+    ceiling: 11700
+    floor: 10200
+    open: 10800
+    high: 10900
+    low: 10600
+    close: 10650
+  - date: '2023-03-13'
+    reference: 10650
+    ceiling: 11350
+    floor: 9910
+    open: 10650
+    high: 11200
+    low: 10600
+    close: 11000
+  - date: '2023-03-14'
+    reference: 11000
+    ceiling: 11750
+    floor: 10250
+    open: 11000
+    high: 11150
+    low: 10650
+    close: 10700
+  - date: '2023-03-15'
+    reference: 10700
+    ceiling: 11400
+    floor: 9960
+    open: 11000
+    high: 11350
+    low: 10900
+    close: 11350
+  - date: '2023-03-16'
+    reference: 11350
+    ceiling: 12100
+    floor: 10600
+    open: 11100
+    high: 11350
+    low: 11050
+    close: 11150
+  - date: '2023-03-17'
+    reference: 11150
+    ceiling: 11900
+    floor: 10400
+    open: 11350
+    high: 11500
+    low: 11150
+    close: 11500
+  - date: '2023-03-20'
+    reference: 11500
+    ceiling: 12300
+    floor: 10700
+    open: 11450
+    high: 11500
+    low: 11050
+    close: 11100
+  - date: '2023-03-21'
+    reference: 11100
+    ceiling: 11850
+    floor: 10350
+    open: 11250
+    high: 11250
+    low: 10900
+    close: 11050
+  - date: '2023-03-22'
+    reference: 11050
+    ceiling: 11800
+    floor: 10300
+    open: 11250
+    high: 11250
+    low: 11050
+    close: 11100
+  - date: '2023-03-23'
+    reference: 11100
+    ceiling: 11850
+    floor: 10350
+    open: 11000
+    high: 11150
+    low: 10900
+    close: 11150
+  - date: '2023-03-24'
+    reference: 11150
+    ceiling: 11900
+    floor: 10400
+    open: 11200
+    high: 11900
+    low: 11100
+    close: 11900
+  - date: '2023-03-27'
+    reference: 11900
+    ceiling: 12700
+    floor: 11100
+    open: 12300
+    high: 12700
+    low: 12100
+    close: 12700
+  - date: '2023-03-28'
+    reference: 12700
+    ceiling: 13550
+    floor: 11850
+    open: 12950
+    high: 13300
+    low: 12600
+    close: 12600
+  - date: '2023-03-29'
+    reference: 12600
+    ceiling: 13450
+    floor: 11750
+    open: 12450
+    high: 12750
+    low: 12400
+    close: 12550
+  - date: '2023-03-30'
+    reference: 12550
+    ceiling: 13400
+    floor: 11700
+    open: 12750
+    high: 13150
+    low: 12600
+    close: 12800
+  - date: '2023-03-31'
+    reference: 12800
+    ceiling: 13650
+    floor: 11950
+    open: 12950
+    high: 12950
+    low: 12650
+    close: 12700
+  - date: '2023-04-03'
+    reference: 12700
+    ceiling: 13550
+    floor: 11850
+    open: 12900
+    high: 13250
+    low: 12700
+    close: 12850
+  corporate_actions: []
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 10
+  - from_vnd: 10000
+    tick_vnd: 50
+  - from_vnd: 50000
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s4
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: Nghị định mới cho doanh nghiệp thêm thời gian xử lý nợ trái phiếu.
+- id: r2
+  text: Nghị định chỉ cho phép đàm phán, chưa chắc người sở hữu trái phiếu đồng ý.
+- id: r3
+  text: Doanh nghiệp vừa chậm trả nợ, tôi lo về khả năng thanh toán.
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm thông tin. Một quy định mới mở ra khả năng, nhưng
+      kết quả còn tùy từng cuộc đàm phán.
+    question: Bạn muốn thấy thêm tin gì trước khi quyết định?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Doanh nghiệp đang chậm
+      trả nợ là một rủi ro bạn đã cân nhắc.
+    question: Điều gì sẽ khiến bạn nhìn lại tình huống này?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua sau khi có quy định mới. Quy định cho phép đàm
+      phán, còn từng lô trái phiếu vẫn cần người sở hữu đồng ý.
+    question: Bạn đã cân nhắc trường hợp đàm phán không thành chưa?
+  by_reason:
+    r2:
+      reflection: Bạn phân biệt giữa điều được phép và điều chắc chắn xảy ra. Đây
+        là điểm quan trọng khi đọc tin chính sách.
+      question: Bạn sẽ theo dõi tín hiệu nào cho thấy đàm phán đang tiến triển?
+reviewed: false

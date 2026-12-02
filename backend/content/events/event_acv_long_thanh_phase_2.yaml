@@ -1,0 +1,394 @@
+id: event_acv_long_thanh_phase_2
+title: ACV được giao làm chủ đầu tư giai đoạn 2 sân bay Long Thành
+level: basic
+topics:
+- topic_event_vs_price
+company:
+  name: Tổng Công ty Cảng hàng không Việt Nam - CTCP
+  ticker: ACV
+  exchange: UPCOM
+decision_date: '2026-01-14'
+context:
+- text: ACV cho biết Bộ Xây dựng đã ban hành Quyết định 26/QĐ-BXD ngày 9/1/2026, giao
+    ACV làm chủ đầu tư giai đoạn 2 Dự án Cảng hàng không quốc tế Long Thành.
+  sources:
+  - s1
+- text: Bộ Xây dựng yêu cầu ACV bố trí đầy đủ nguồn vốn để đầu tư các công trình thuộc
+    giai đoạn 2.
+  sources:
+  - s2
+- text: ACV có trách nhiệm lập Báo cáo nghiên cứu khả thi giai đoạn 2.
+  sources:
+  - s3
+outcome:
+- text: Trong hai phiên 26 và 27/1/2026, cổ phiếu ACV giảm mạnh, về mức 51.200 đồng
+    sau phiên 27/1.
+  sources:
+  - s6
+- text: Báo chí cho biết ACV chuẩn bị được thanh tra theo kế hoạch năm 2026, với trọng
+    tâm là quản lý, sử dụng vốn và tài sản nhà nước giai đoạn 2021–2025.
+  sources:
+  - s7
+- text: Các đợt thanh tra này đã được lên kế hoạch và ban hành từ tháng 11/2025.
+  sources:
+  - s8
+sources:
+- id: s1
+  url: https://doanhnhan.baophapluat.vn/cang-hang-khong-viet-nam-acv-lam-chu-dau-tu-giai-doan-2-du-an-san-bay-long-thanh.html
+  publisher: Doanh nhân - Báo Pháp luật
+  kind: press
+  published_at: '2026-01-14'
+  excerpt: Bộ Xây dựng đã ban hành Quyết định số 26/QĐ-BXD vào ngày 09/01/2026, trong
+    đó giao ACV làm chủ đầu tư giai đoạn 2 Dự án Cảng hàng không quốc tế Long Thành.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s2
+  url: https://doanhnhan.baophapluat.vn/cang-hang-khong-viet-nam-acv-lam-chu-dau-tu-giai-doan-2-du-an-san-bay-long-thanh.html
+  publisher: Doanh nhân - Báo Pháp luật
+  kind: press
+  published_at: '2026-01-14'
+  excerpt: Bộ Xây dựng yêu cầu ACV bố trí đầy đủ nguồn vốn để triển khai đầu tư các
+    công trình thuộc giai đoạn 2
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s3
+  url: https://doanhnhan.baophapluat.vn/cang-hang-khong-viet-nam-acv-lam-chu-dau-tu-giai-doan-2-du-an-san-bay-long-thanh.html
+  publisher: Doanh nhân - Báo Pháp luật
+  kind: press
+  published_at: '2026-01-14'
+  excerpt: ACV có trách nhiệm lập Báo cáo nghiên cứu khả thi giai đoạn 2
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s4
+  url: https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_upcom_1690121567.pdf
+  publisher: Hướng dẫn giao dịch tại UPCoM của Chứng khoán VNCS
+  kind: press
+  published_at: null
+  published_at_note: Tài liệu hướng dẫn quy định giao dịch UPCoM, đăng năm 2023
+  excerpt: 'Đơn vị yết giá đối với cổ phiếu: 100 đồng'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s5
+  url: https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_upcom_1690121567.pdf
+  publisher: Hướng dẫn giao dịch tại UPCoM của Chứng khoán VNCS
+  kind: press
+  published_at: null
+  published_at_note: Tài liệu hướng dẫn quy định giao dịch UPCoM, đăng năm 2023
+  excerpt: 'Đối với lô chẵn: 100 cổ phiếu/trái phiếu'
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s6
+  url: https://vnbusiness.vn/von-hoa-acv-bay-hang-chuc-nghin-ty-dong-sau-2-phien-giao-dich.html
+  publisher: VnBusiness
+  kind: press
+  published_at: '2026-01-27'
+  excerpt: Phiên 27/1, cổ phiếu ACV tiếp tục tiếp tục bị bán tháo dữ dội, giảm mạnh
+    6,57% về mức 51.200 đồng/cp. Trước đó, trong phiên 26/1, thị giá ACV cũng đã giảm
+    gần 9%.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s7
+  url: https://vnbusiness.vn/von-hoa-acv-bay-hang-chuc-nghin-ty-dong-sau-2-phien-giao-dich.html
+  publisher: VnBusiness
+  kind: press
+  published_at: '2026-01-27'
+  excerpt: Cục Thanh tra, giải quyết khiếu nại, tố cáo lĩnh vực tài chính, ngân hàng
+    (Cục VI) sẽ tiến hành thanh tra ACV ngay trong quý I/2026 với trọng tâm là hoạt
+    động quản lý, sử dụng vốn và tài sản Nhà nước trong giai đoạn 2021-2025.
+  retrieved_at: '2026-12-03T00:00:00Z'
+- id: s8
+  url: https://nguoiquansat.vn/co-phieu-acv-va-vcg-bat-ngo-duoc-giai-cuu-271357.html
+  publisher: Người Quan Sát
+  kind: press
+  published_at: '2026-01-28'
+  excerpt: đây đều là các cuộc thanh tra đã được cơ quan quản lý lên kế hoạch và ban
+    hành từ tháng 11/2025, không phải hoạt động kiểm tra đột xuất.
+  retrieved_at: '2026-12-03T00:00:00Z'
+prices:
+  source: HNX – UPCOM daily trading statistics
+  source_url: https://www.hnx.vn/vi-vn/co-phieu-etfs/du-lieu-thi-truong-uc.html
+  retrieved_at: '2026-12-02T20:44:46.387256Z'
+  window:
+    before: 10
+    after: 20
+  sessions:
+  - date: '2025-12-29'
+    reference: 50000
+    ceiling: 57500
+    floor: 42500
+    open: 50000
+    high: 50000
+    low: 48800
+    close: 49000
+  - date: '2025-12-30'
+    reference: 49200
+    ceiling: 56500
+    floor: 41900
+    open: 49200
+    high: 49600
+    low: 49000
+    close: 49300
+  - date: '2025-12-31'
+    reference: 49300
+    ceiling: 56600
+    floor: 42000
+    open: 49400
+    high: 49400
+    low: 48900
+    close: 48900
+  - date: '2026-01-05'
+    reference: 49100
+    ceiling: 56400
+    floor: 41800
+    open: 48900
+    high: 50700
+    low: 48900
+    close: 49600
+  - date: '2026-01-06'
+    reference: 49900
+    ceiling: 57300
+    floor: 42500
+    open: 49900
+    high: 49900
+    low: 48900
+    close: 49000
+  - date: '2026-01-07'
+    reference: 49100
+    ceiling: 56400
+    floor: 41800
+    open: 49000
+    high: 52000
+    low: 49000
+    close: 51200
+  - date: '2026-01-08'
+    reference: 50200
+    ceiling: 57700
+    floor: 42700
+    open: 51200
+    high: 55200
+    low: 51200
+    close: 52900
+  - date: '2026-01-09'
+    reference: 53600
+    ceiling: 61600
+    floor: 45600
+    open: 52900
+    high: 56200
+    low: 52800
+    close: 55400
+  - date: '2026-01-12'
+    reference: 55000
+    ceiling: 63200
+    floor: 46800
+    open: 55600
+    high: 59300
+    low: 55400
+    close: 57200
+  - date: '2026-01-13'
+    reference: 57700
+    ceiling: 66300
+    floor: 49100
+    open: 58000
+    high: 58000
+    low: 54300
+    close: 55200
+  - date: '2026-01-14'
+    reference: 55600
+    ceiling: 63900
+    floor: 47300
+    open: 55200
+    high: 62000
+    low: 55200
+    close: 61100
+  - date: '2026-01-15'
+    reference: 59500
+    ceiling: 68400
+    floor: 50600
+    open: 61700
+    high: 64800
+    low: 61200
+    close: 62100
+  - date: '2026-01-16'
+    reference: 63200
+    ceiling: 72600
+    floor: 53800
+    open: 63200
+    high: 64800
+    low: 60500
+    close: 60800
+  - date: '2026-01-19'
+    reference: 61900
+    ceiling: 71100
+    floor: 52700
+    open: 61900
+    high: 61900
+    low: 59200
+    close: 59600
+  - date: '2026-01-20'
+    reference: 60000
+    ceiling: 69000
+    floor: 51000
+    open: 59500
+    high: 63500
+    low: 58500
+    close: 61400
+  - date: '2026-01-21'
+    reference: 61600
+    ceiling: 70800
+    floor: 52400
+    open: 61300
+    high: 61400
+    low: 58500
+    close: 59800
+  - date: '2026-01-22'
+    reference: 59500
+    ceiling: 68400
+    floor: 50600
+    open: 60000
+    high: 62400
+    low: 59800
+    close: 60400
+  - date: '2026-01-23'
+    reference: 61200
+    ceiling: 70300
+    floor: 52100
+    open: 60500
+    high: 60900
+    low: 56800
+    close: 59400
+  - date: '2026-01-26'
+    reference: 58600
+    ceiling: 67300
+    floor: 49900
+    open: 59400
+    high: 59600
+    low: 52000
+    close: 53400
+  - date: '2026-01-27'
+    reference: 54800
+    ceiling: 63000
+    floor: 46600
+    open: 53500
+    high: 53700
+    low: 50400
+    close: 51200
+  - date: '2026-01-28'
+    reference: 51300
+    ceiling: 58900
+    floor: 43700
+    open: 51200
+    high: 54500
+    low: 51000
+    close: 52900
+  - date: '2026-01-29'
+    reference: 52800
+    ceiling: 60700
+    floor: 44900
+    open: 53600
+    high: 53800
+    low: 51900
+    close: 52600
+  - date: '2026-01-30'
+    reference: 52300
+    ceiling: 60100
+    floor: 44500
+    open: 52600
+    high: 55900
+    low: 52400
+    close: 54800
+  - date: '2026-02-02'
+    reference: 54500
+    ceiling: 62600
+    floor: 46400
+    open: 54900
+    high: 55700
+    low: 52800
+    close: 54300
+  - date: '2026-02-03'
+    reference: 54000
+    ceiling: 62100
+    floor: 45900
+    open: 54400
+    high: 56800
+    low: 54100
+    close: 56100
+  - date: '2026-02-04'
+    reference: 55800
+    ceiling: 64100
+    floor: 47500
+    open: 56100
+    high: 57000
+    low: 55000
+    close: 55700
+  - date: '2026-02-05'
+    reference: 55700
+    ceiling: 64000
+    floor: 47400
+    open: 55700
+    high: 56800
+    low: 54200
+    close: 54200
+  - date: '2026-02-06'
+    reference: 55000
+    ceiling: 63200
+    floor: 46800
+    open: 54200
+    high: 54800
+    low: 51800
+    close: 52800
+  - date: '2026-02-09'
+    reference: 52900
+    ceiling: 60800
+    floor: 45000
+    open: 53500
+    high: 54500
+    low: 53100
+    close: 54000
+  - date: '2026-02-10'
+    reference: 53600
+    ceiling: 61600
+    floor: 45600
+    open: 55500
+    high: 56500
+    low: 53200
+    close: 53700
+  - date: '2026-02-11'
+    reference: 53800
+    ceiling: 61800
+    floor: 45800
+    open: 54000
+    high: 54600
+    low: 53500
+    close: 54300
+  corporate_actions: []
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s4
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: Làm chủ đầu tư giai đoạn 2 có thể giúp ACV mở rộng hoạt động dài hạn.
+- id: r2
+  text: Giai đoạn 2 cần nhiều vốn, tôi chưa rõ ACV lấy tiền từ đâu.
+- id: r3
+  text: Dự án kéo dài nhiều năm, tin hôm nay chưa nói gì về lợi nhuận gần.
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm thông tin. Giai đoạn 2 mới ở bước lập báo cáo khả
+      thi.
+    question: Bạn muốn biết thêm điều gì về chi phí và tiến độ?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Một dự án dài hạn khó
+      cho thấy kết quả trong vài tuần.
+    question: Khoảng thời gian bạn muốn theo dõi một khoản đầu tư là bao lâu?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua sau tin được giao dự án. Giá trong vài tuần
+      tới còn chịu tác động của nhiều tin khác ngoài dự án.
+    question: Bạn đã nghĩ tới những tin nào khác có thể tác động tới doanh nghiệp
+      này chưa?
+  by_reason:
+    r2:
+      reflection: Bạn để ý tới nhu cầu vốn của dự án. Được giao dự án cũng đi kèm
+        nghĩa vụ bố trí vốn.
+      question: Bạn sẽ tìm số liệu nào để biết khả năng bố trí vốn của doanh nghiệp?
+reviewed: false
