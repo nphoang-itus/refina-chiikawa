@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict
 from ..errors import ApiError
 from ..guardrails.recommendation_filter import RecommendationFilter
 from ..prompts import Prompt
-from ..providers.llm_bedrock import LanguageModel, LlmUnavailable
+from ..providers.llm_bedrock import LanguageModel, LlmInvalidOutput, LlmUnavailable
 from ..text.spans import locate
 from .scenarios import Choice, Scenario
 
@@ -104,6 +104,8 @@ async def reflect(
         generation = await llm.generate(
             "reflect", prompt.system, user, ReflectOutput, reflection_session=session_id
         )
+    except LlmInvalidOutput:  # schema failure after the one retry
+        return _curated(scenario, choice, preset_id, "invalid_output")
     except LlmUnavailable:
         return _curated(scenario, choice, preset_id, "ai_unavailable")
     except ApiError as error:
