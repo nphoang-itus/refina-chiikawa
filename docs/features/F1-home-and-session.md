@@ -30,7 +30,7 @@ Rules:
 - Touch targets at least 44 × 44 px. Body text at least 16 px.
 - Semantic HTML: headings in order, `<button>` for actions, `<label>` for every input, visible focus.
 - The disclaimer also sits at the bottom of the practice (F2) and report (F3) screens.
-- Pages are plain HTML/CSS/JavaScript served by the backend on the same origin; no build step is required.
+- The frontend is a static single-page build served by the backend on the same origin (ARCHITECTURE §8).
 
 ## Session
 

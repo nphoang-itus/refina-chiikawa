@@ -1,0 +1,392 @@
+# FinMirror — Architecture
+
+**Status:** implementation target. Nothing here is built or verified yet unless the feasibility record (§13) says so.
+
+**Authority:** [SPEC-en.md](SPEC-en.md) > [features/](features/README.md) > this document > CHECKLIST.md. This document decides structure, technology and operations. It never changes product behaviour; if it seems to, the SPEC or feature file wins and this file is fixed.
+
+## 1. System overview
+
+```mermaid
+flowchart LR
+    B["Mobile browser<br/>React SPA (static build)"] -- HTTPS --> C["Caddy<br/>TLS, reverse proxy"]
+    C --> A["FastAPI app<br/>1 uvicorn worker"]
+    A --> S[("SQLite<br/>persistent volume")]
+    A --> L["Amazon Bedrock<br/>Nova 2 Lite"]
+    A --> T["Tavily search"]
+    A --> F["Allowlisted primary sources<br/>HTML / text PDF"]
+```
+
+- One public HTTPS origin. Caddy terminates TLS and forwards to the app. The app serves both the API (`/api/*`, `/healthz`) and the built frontend files.
+- Same origin is deliberate: the session cookie stays first-party (`SameSite=Lax`), which Safari on iPhone would block if the frontend were hosted on another site; no CORS; one CSP; frontend and API always deploy together (SPEC §6).
+- One Lightsail instance runs Caddy and the app with Docker Compose. SQLite lives on a Docker volume on the instance disk.
+- External calls go only from the backend: Bedrock (LLM), Tavily (search), and the safe fetcher (allowlisted sources). The browser never calls them and never sees a key.
+- No account system, queue, scheduler, background worker or separate frontend host.
+
+## 2. Technology choices
+
+| Part | Choice | Why |
+| --- | --- | --- |
+| Language and runtime | Python 3.12 | SPEC §6 |
+| Web framework | FastAPI, one uvicorn worker, Pydantic v2 | SPEC §6; one worker makes in-process locks and the concurrency semaphore correct (F6) |
+| Settings and config | `pydantic-settings` for environment variables; `PyYAML` + Pydantic models for YAML config | Typed, validated at startup; numbers marked *(config)* in features live here |
+| Storage | SQLite through stdlib `sqlite3`, WAL, one connection, one `asyncio.Lock` | F6 atomic reservation and idempotency; queries take milliseconds; no ORM or migration tool needed |
+| LLM | Amazon Bedrock, **Nova 2 Lite** for all four tasks; low reasoning on `evidence` only | Bedrock does not train on prompts (SPEC §4.1); one model ID to verify; reasoning helps the hardest judgement (F4 step 5). Nova Pro is kept as a measured alternative on the held-out set (F7) |
+| LLM client | `boto3` Bedrock Runtime **Converse** API with a forced tool call for JSON output, called through `asyncio.to_thread` | Structured output (F4 “Prompts”); boto3 is synchronous |
+| Search | Tavily, `search_depth: basic`, `include_domains`, called with `httpx` | Free plan (1,000 credits/month ≈ 500 reviews at 2 searches each); domain filtering (F4 step 3) |
+| HTTP and fetch | `httpx` with a custom safe fetcher | IP pinning with SNI, manual redirects, `trust_env=False` (F6) |
+| HTML text | `trafilatura` (XML output) with an `lxml` body-text fallback | Main-text extraction; XML keeps list and block boundaries for sentence ends (F4 step 4) |
+| PDF text | `pypdfium2`; `pypdf` kept as the alternative if it tests better on real disclosures | Better Vietnamese text extraction; permissive licences (PyMuPDF is AGPL and not used) |
+| Vietnamese text | Own modules: NFC normalisation, regex sentence splitter, diacritic-insensitive span matching with an offset map (`unicodedata`), regex date parser; `tzdata` for `Asia/Ho_Chi_Minh` | No suitable small library; Unidecode is GPL and loses offsets |
+| Frontend | React + TypeScript, built with Vite into static files; Tailwind CSS; shadcn/ui components (only those used) | Report and practice screens have nested data and many states; types generated from the API schema keep frontend and backend in step; Vite output has no inline scripts, so the strict CSP holds (F6) |
+| API types | `openapi-typescript` generates TypeScript types from FastAPI's `/openapi.json` | One source of truth for the report and error schemas |
+| Hosting | Amazon Lightsail, 2 GB plan, `ap-southeast-1`, static IP, Docker Compose (Caddy + app) | Persistent disk for SQLite, HTTPS via Caddy, covered by AWS credits (to verify, §13) |
+| Hostname and TLS | `<static-ip-with-dashes>.sslip.io`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled) | No domain purchase |
+| Tooling | Backend: `uv` + `pyproject.toml`, `ruff` (format and lint), `mypy`, `pytest`, `respx`, `pytest-socket`. Frontend: `pnpm`, ESLint, Prettier, `tsc`, Vitest | No CI: these run locally before every push |
+
+Not used: Postgres, ORMs, Alembic, Next.js or server-side rendering, a separate frontend host, Celery or other queues, Bedrock AgentCore, browser automation, OCR, a second LLM or search provider.
+
+## 3. Repository layout
+
+```text
+backend/
+  pyproject.toml, uv.lock
+  Dockerfile
+  app/
+    main.py              app factory: middleware, routers, built frontend files, startup checks
+    settings.py          environment variables (pydantic-settings)
+    config.py            YAML config loading and validation
+    errors.py            error envelope and codes
+    middleware.py        request ID, security headers, origin check, no-store
+    session.py           cookie issue/lookup, expiry
+    api/
+      health.py          GET /healthz
+      scenarios.py       GET /api/scenarios
+      practice.py        POST /api/practice
+      reviews.py         POST /api/reviews, GET /api/reviews/{id}, POST /api/reviews/{id}/recheck
+      session_api.py     DELETE /api/session
+    db/
+      schema.sql         full schema, applied at startup if missing
+      store.py           connection, lock, transactions, cleanup
+      repos.py           sessions, snapshots, idempotency, usage, quota charges, flags
+    practice/
+      maths.py           consequences (Decimal)
+      scenarios.py       content loading and checks
+      reflect.py         LLM task `reflect` + curated fallback
+    verification/
+      pipeline.py        orchestration, deadline, limitations, coverage
+      extract.py         LLM task `extract`
+      select_facts.py
+      search.py
+      documents.py       fetch + parse + split
+      evidence.py        LLM task `evidence` + pre-filter
+      validate.py        decisive/context rules, excerpts, same origin
+      verdict.py
+      explain.py         LLM task `explain`
+      signals.py         F5 signal validation
+      report.py          report model and summary
+    providers/
+      llm_bedrock.py     Converse adapter, eligibility check, usage
+      search_tavily.py
+      fetcher.py         safe fetcher
+    text/
+      normalize.py       NFC, whitespace, digest
+      spans.py           diacritic-insensitive matching with offset map
+      sentences.py       sentence splitter
+      dates.py           date parser
+      html.py            trafilatura/lxml extraction
+      pdf.py             PDF text extraction and quality check
+    guardrails/
+      recommendation_filter.py
+    budget.py            reservations, caps, kill switch, semaphore
+    ops.py               CLI: `python -m app.ops kill-switch on|off|status`
+  config/
+    app.yaml             limits, caps, timeouts, presets, origins
+    providers.yaml       LLM and search provider settings
+    sources.yaml         source allowlist (F4 step 4)
+    filter.yaml          recommendation filter phrases and allowed phrases
+  content/
+    scenarios/scenario_a.yaml, scenario_b.yaml
+  prompts/
+    extract.v1.md, evidence.v1.md, explain.v1.md, reflect.v1.md
+  tests/
+    unit/, api/, fixtures/ (HTML pages, text PDFs, scanned and legacy-font PDFs, LLM outputs)
+frontend/
+  package.json, pnpm-lock.yaml, vite.config.ts, tsconfig.json, eslint.config.js
+  index.html
+  src/
+    main.tsx, App.tsx    hash router: #/, #/practice/<id>, #/check, #/report/<id>
+    api/client.ts        fetch wrapper: idempotency keys, same-key replay, error mapping
+    api/schema.d.ts      generated by openapi-typescript (committed)
+    copy/vi.json         the single Vietnamese copy file
+    copy/t.ts            t(key, params) with {name} placeholders
+    lib/maths.ts         pure maths (BigInt VND, basis points, round half up)
+    state/consent.ts     in-memory consent for the page session
+    components/ui/       shadcn/ui components actually used
+    components/          shared pieces: Disclaimer, VerdictBadge, EvidenceList, SignalList
+    screens/             Home, Practice, Check, Report
+    styles.css           Tailwind entry
+  tests/                 Vitest: maths (shared table), copy keys, api client
+shared/
+  maths_cases.json       one maths table used by pytest and Vitest (F2)
+eval/
+  cases.yaml             held-out cases (F7), labelled before tuning
+  run.py                 runs cases against a target URL, writes results
+  results/               versioned result files
+infra/
+  docker-compose.yml, Caddyfile, .env.example
+README.md, AGENTS.md
+```
+
+## 4. Request handling
+
+### 4.1 Common path
+
+1. Caddy forwards with `X-Forwarded-For`. Uvicorn runs with `--proxy-headers --forwarded-allow-ips` set to the Compose network (the app port is not published to the host, so only Caddy can reach it).
+2. Middleware assigns a request ID, checks `Origin` on `POST`/`DELETE`, sets security headers (CSP `default-src 'self'`, no inline script or style; `X-Content-Type-Options: nosniff`; `Referrer-Policy: no-referrer`) and `Cache-Control: private, no-store` on POST responses.
+3. Session lookup (F1): only `GET` creates a session; `POST`/`DELETE` without one get `401 no_session`.
+4. Idempotency (F6) for the three POST endpoints, before any work.
+
+### 4.2 Practice
+
+`POST /api/practice` → validate → maths (`Decimal`, round half up) → if a reason exists: consent, kill switch, reflection quota, reservation → `reflect` (timeout 15 s) → validate span and filter → response, or curated fallback (F2 table).
+
+### 4.3 Review
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as API
+    participant P as Pipeline task
+    participant L as Bedrock
+    participant T as Tavily
+    participant W as Sources
+    B->>A: POST /api/reviews (key, text, consent)
+    A->>A: validate, quotas, same-text reuse, idempotency pending
+    A->>P: start shielded task (deadline 90 s)
+    P->>L: extract
+    P->>T: search (≤ 2)
+    P->>W: fetch (≤ 3 documents)
+    P->>L: evidence (batched, low reasoning)
+    P->>P: validate, verdict
+    P->>L: explain (batched)
+    P->>A: report
+    A->>A: store snapshot, charge quota, idempotency done
+    A-->>B: 201 report
+```
+
+- The pipeline runs as an `asyncio` task awaited through `asyncio.shield`, so a client disconnect cannot skip settlement or the idempotency update.
+- Concurrency: an in-process `asyncio.Semaphore(2)`; if no slot is free the request returns `503 busy (capacity)` at once.
+- CPU work (HTML/PDF parsing, splitting) runs in `asyncio.to_thread`.
+- Each external call goes through `budget.reserve()` → call → `budget.settle()`.
+
+## 5. Providers
+
+### 5.1 Bedrock (LLM)
+
+- One adapter `generate(task, system, user, schema)` returning a validated Pydantic object plus usage.
+- The adapter refuses any task when the configured provider has `trains_on_input: true` (F6). There is no fallback provider.
+- Converse request: `toolConfig` with one tool whose `inputSchema` is the task schema and `toolChoice` forcing it. No `temperature` or other sampling parameters.
+- Reasoning for `evidence`: enabled through the model's request fields at low effort. Whether forced tool choice works together with reasoning is **to verify** (§13); if it does not, use automatic tool choice for `evidence` and rely on code validation plus one retry.
+- Model ID: an inference profile for Nova 2 Lite. Prefer an `apac.` profile so processing stays in Asia-Pacific; a `global.` profile is acceptable only if the consent text says so (SPEC §7). Exact ID **to verify**.
+- boto3 client: `read_timeout` per task, `retries={"max_attempts": 1}` (no hidden retries that spend unreserved credit); the single schema retry is done by the adapter and reserved separately.
+- Credentials: a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`, or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Lightsail has no instance role.
+
+### 5.2 Tavily (search)
+
+- `POST /search` with `query`, `include_domains`, `max_results: 5`, `search_depth: basic`; bearer key; timeout 10 s.
+- Daily cap on search calls in config; Tavily's own pay-as-you-go stays off.
+
+### 5.3 Safe fetcher
+
+- Accept only URLs from search results whose host matches `sources.yaml`.
+- Resolve DNS once, reject non-public addresses, connect to the checked IP with `extensions={"sni_hostname": host}` and a `Host` header; certificate verification on.
+- Some Vietnamese government sites send incomplete certificate chains. Missing intermediate certificates may be added to a project CA bundle file; verification is never disabled.
+- Redirects followed manually (≤ 3), each re-checked. `trust_env=False`. Size and time limits from config. PDF detected by `%PDF-` magic bytes.
+- The transport is injectable so tests mock it with `respx`.
+
+## 6. Configuration
+
+Environment variables (names only; values never in the repo):
+
+| Name | Purpose |
+| --- | --- |
+| `FM_ENV` | `development` or `production` |
+| `FM_PUBLIC_ORIGIN` | Release origin, e.g. `https://1-2-3-4.sslip.io` |
+| `FM_DB_PATH` | SQLite file path on the volume |
+| `FM_IP_HASH_SALT` | Salt for hashing client IPs |
+| `FM_FORWARDED_ALLOW_IPS` | Trusted proxy addresses for uvicorn |
+| `AWS_BEARER_TOKEN_BEDROCK` | Bedrock API key (or `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` of the restricted IAM user) |
+| `AWS_REGION` | `ap-southeast-1` |
+| `TAVILY_API_KEY` | Tavily production key |
+| `SITE_ADDRESS` | Caddy site address (the sslip.io hostname) |
+
+`config/app.yaml` (defaults from the feature files):
+
+```yaml
+origins_dev: ["http://localhost:8000"]
+practice:
+  budget_presets: [500000, 2000000, 5000000]
+  budget_default: 2000000
+  budget_min: 100000
+  budget_max: 100000000
+review:
+  min_chars: 20
+  max_chars: 3000
+  max_claims: 8
+  max_checked_facts: 2
+  results_per_query: 5
+  max_documents: 3
+  deadline_s: 90
+  client_margin_s: 10
+  sentences_per_document: 150
+  excerpt_max_chars: 400
+  search_press_context: false
+timeouts_s: { extract: 20, evidence: 30, explain: 15, reflect: 15, search: 10, fetch_connect: 5, fetch_total: 15 }
+html: { max_bytes: 5242880 }
+pdf: { max_pages: 20, max_bytes: 10485760, min_valid_char_ratio: 0.95 }
+quotas: { window_hours: 24, reviews_per_session: 5, reflections_per_session: 20, reviews_per_ip: 20, concurrent_reviews: 2 }
+signals: { max_shown: 6 }
+retention: { session_hours: 24, usage_days: 30, cleanup_batch: 100 }
+idempotency: { pending_grace_s: 30 }
+```
+
+`config/providers.yaml`:
+
+```yaml
+llm:
+  provider: bedrock
+  region: ap-southeast-1
+  trains_on_input: false
+  processing_location: "<from the chosen inference profile>"
+  model_id: "<Nova 2 Lite inference profile, verify>"
+  price_per_million_tokens: { input: "<verify>", output: "<verify>" }
+  daily_cap_usd: "<set from confirmed credit>"
+  tasks:
+    extract:  { max_output_tokens: 2000, reasoning: off }
+    evidence: { max_output_tokens: 1500, reasoning: low }
+    explain:  { max_output_tokens: 800,  reasoning: off }
+    reflect:  { max_output_tokens: 400,  reasoning: off }
+search:
+  provider: tavily
+  depth: basic
+  daily_cap_calls: 30
+```
+
+`config/sources.yaml` follows the F4 step 4 shape. `config/filter.yaml` holds the phrase groups and allowed phrases from F6. All files are validated at startup; the app refuses to start on an invalid file.
+
+## 7. Data model (SQLite)
+
+```sql
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);           -- schema_version, flags
+CREATE TABLE sessions (
+  id TEXT PRIMARY KEY,                 -- SHA-256 of the cookie token
+  created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE TABLE snapshots (
+  id TEXT PRIMARY KEY, session_id TEXT NOT NULL, prior_id TEXT,
+  digest TEXT NOT NULL, checked_at TEXT NOT NULL, status TEXT NOT NULL,
+  report_json TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE INDEX snapshots_session_digest ON snapshots (session_id, digest, checked_at);
+CREATE TABLE idempotency (
+  session_id TEXT NOT NULL, endpoint TEXT NOT NULL, key TEXT NOT NULL,
+  request_digest TEXT NOT NULL, state TEXT NOT NULL,   -- pending | done | failed
+  status_code INTEGER, response_json TEXT,
+  started_at TEXT NOT NULL, expires_at TEXT NOT NULL,
+  PRIMARY KEY (session_id, endpoint, key));
+CREATE TABLE usage (
+  id INTEGER PRIMARY KEY, provider TEXT NOT NULL, task TEXT NOT NULL,
+  day TEXT NOT NULL, reserved_cost REAL NOT NULL, actual_cost REAL,
+  state TEXT NOT NULL,                 -- reserved | settled | kept
+  created_at TEXT NOT NULL);
+CREATE INDEX usage_provider_day ON usage (provider, day);
+CREATE TABLE quota_charges (
+  id INTEGER PRIMARY KEY, kind TEXT NOT NULL,   -- review_session | review_ip | reflection_session
+  subject TEXT NOT NULL,               -- session id or salted IP hash
+  created_at TEXT NOT NULL);
+CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at);
+```
+
+- Times are UTC ISO 8601 text.
+- The kill switch is `meta` key `kill_switch` (`on`/`off`), read before every external call and changed by `python -m app.ops kill-switch on|off` (a second process; WAL and `busy_timeout` make this safe).
+- Quotas count `quota_charges` rows inside the rolling window. Reset deletes session rows but keeps `quota_charges` (F1).
+- No pasted text, reason text or raw IP is stored (SPEC §5, F6). Reports may hold short input spans.
+- Schema changes are new `ALTER`/`CREATE` statements guarded by `schema_version`; there is no migration tool.
+
+## 8. Frontend
+
+- React + TypeScript single-page app built by Vite into `frontend/dist/` (hashed file names). FastAPI serves `dist/` at `/`: `/assets/*` with `Cache-Control: public, max-age=31536000, immutable`, `index.html` with `no-cache`. Hash routes (`#/report/<id>`) avoid server-side route handling.
+- Rendering is text only: JSX escaping everywhere; `dangerouslySetInnerHTML` is forbidden (lint rule). No external fonts, scripts or images, so CSP stays `default-src 'self'`.
+- `t(key, params)` reads `copy/vi.json` (bundled at build time). Every visible string comes from it; a Vitest test fails on keys used in code but missing from the file.
+- `lib/maths.ts` is pure (BigInt VND, returns in basis points, round half up) and is tested against `shared/maths_cases.json`, the same table pytest uses.
+- `api/client.ts` wraps `fetch` with idempotency keys (`crypto.randomUUID()`), the same-key replay rule (F3), `credentials: "same-origin"` and error mapping to copy keys. Request and response types come from `api/schema.d.ts`, regenerated with `pnpm gen:api` whenever the backend schema changes.
+- State (consent, pasted text, practice state) lives in React state and module variables only; nothing in `localStorage` or `sessionStorage`.
+- shadcn/ui components are copied into `components/ui/` and only those used are kept (button, sheet, accordion, badge, input, textarea, radio group, alert). Tailwind tokens define the colours; no brand assets.
+- Mobile-first layout from 360 px; touch targets ≥ 44 px.
+- Development: `pnpm dev` runs Vite with a proxy for `/api` and `/healthz` to the local backend, so the browser still sees one origin.
+
+## 9. Testing
+
+| Layer | Tools | Network |
+| --- | --- | --- |
+| Unit and API | `pytest`, FastAPI `TestClient`, `respx` for httpx, a fake Bedrock adapter, fixture documents | Blocked by `pytest-socket` |
+| Frontend | Vitest (maths with `shared/maths_cases.json`, copy keys, api client with mocked `fetch`), `tsc --noEmit`, ESLint | None |
+| Live smoke | `eval/run.py --smoke <url>` | Real, opt-in, spends credit |
+| Held-out evaluation | `eval/run.py --cases eval/cases.yaml <url>` | Real, opt-in, spends credit |
+
+Without CI, the developer runs `ruff format --check`, `ruff check`, `mypy` and `pytest` (backend) and `pnpm lint`, `pnpm typecheck`, `pnpm test` (frontend) before every push. Exact commands are recorded in README and AGENTS.md once the skeleton exists and they have been run.
+
+## 10. Deployment
+
+| Item | Setting |
+| --- | --- |
+| Instance | Lightsail Linux, 2 GB RAM plan, `ap-southeast-1`, static IP attached |
+| Firewall | 80 and 443 open; 22 limited to the team's IPs |
+| Runtime | Docker Engine with the Compose plugin |
+| Services | `caddy` (official image; ports 80/443; volumes `caddy_data`, `caddy_config`) and `app` (volume `app_data` at `/data`) |
+| Image | Multi-stage `backend/Dockerfile` (build context: repo root): stage 1 `node` + `pnpm build` → `frontend/dist`; stage 2 Python 3.12 slim with `uv sync --frozen`, copies the app and `dist/` |
+| Memory | Add 2 GB swap on the instance so the frontend build does not run out of memory |
+| Restart | `restart: unless-stopped` for both |
+| Secrets | `infra/.env` on the server, mode 600, never committed; `infra/.env.example` lists names only |
+| Deploy | On the server: `git pull`, then `docker compose up -d --build` in `infra/` |
+| Health | `curl https://<host>/healthz` |
+| Rollback | `git checkout <previous commit>` and rebuild |
+
+Caddyfile: one site block `{$SITE_ADDRESS}` with `encode zstd gzip` and `reverse_proxy app:8000`; no response timeout override (Caddy has none by default), so long review requests pass. The `caddy_data` volume keeps certificates across restarts.
+
+The app container runs uvicorn as a non-root user with one worker. SQLite data does not need backups: it holds only 24-hour private snapshots and counters.
+
+Cost guard outside the app: an AWS Budgets alert on the account for Bedrock and Lightsail spend.
+
+## 11. Observability
+
+- JSON logs to stdout (collected by Docker): request ID, endpoint, status, step timings, provider, usage, error codes.
+- Never logged: pasted text, reasons, claims, spans, excerpts, cookies, raw IPs, keys (F6). A test scans captured logs for fixture texts and key values.
+- `python -m app.ops usage` prints today's reserved and settled usage per provider.
+
+## 12. Security summary
+
+| Threat | Control |
+| --- | --- |
+| Cost abuse | Session, IP and global caps; atomic reservation; concurrency limit; kill switch; Budgets alert |
+| SSRF | Allowlist-only fetch, IP checks, pinned connections, re-checked redirects, size and time limits |
+| XSS | `textContent` rendering only; strict CSP; no LLM HTML |
+| Prompt injection from sources | Source text wrapped as data; outputs validated against schemas, sentence ids and spans; verdicts by code |
+| Cross-session access | Session-scoped queries; `404` for foreign IDs |
+| CSRF | `Origin` check on state-changing requests; `SameSite=Lax` cookie |
+| Secret leaks | Keys only in server env; `.env` ignored by git; log scanning test |
+| Advice or safety wording | Recommendation filter on all generated text; fixed labels from copy |
+
+## 13. Feasibility record
+
+SPEC §9 requires non-secret evidence here. Update each row with what was observed and from where; never paste keys or account identifiers.
+
+| # | Question | Evidence so far | Status |
+| --- | --- | --- | --- |
+| 1 | Nova 2 Lite inference profile ID (prefer `apac.`) works from the deployed host with Vietnamese input, forced tool choice, and reasoning on `evidence` | Nova (v1) Lite and Pro calls succeeded from a developer machine through an inference profile; Nova 2 Lite not yet called | To verify |
+| 2 | AWS credits cover Bedrock Nova and Lightsail | Credit's applicable-services list includes Bedrock and Lightsail; Cost Explorer confirmation pending | To verify |
+| 3 | Tavily finds allowlisted primary sources (ssc.gov.vn, hsx.vn, hnx.vn, issuer sites) | Both keys work with `include_domains` from a developer machine; one early query returned no hsx.vn result | To verify from the host |
+| 4 | The host can fetch and read those sources (TLS chain, IP blocking, HTML vs text PDF vs script-rendered) | Not tested | To verify |
+| 5 | `pypdfium2` vs `pypdf` on real Vietnamese disclosure PDFs; legacy-font detection | Not tested | To verify |
+| 6 | Caddy obtains a certificate for the sslip.io hostname; a 95 s request passes through | Not tested | To verify |
+| 7 | Exact Nova 2 Lite prices for the reservation table | Not checked | To verify |
+
+If row 3 or 4 fails for every primary source, the live-check criterion (SPEC §8) is at risk: report it to the owner before building further on the review flow (SPEC §9).

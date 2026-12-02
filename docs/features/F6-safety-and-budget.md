@@ -79,7 +79,7 @@ Provider config lists `trains_on_input`. The LLM adapter refuses to send any tas
 
 ## Output safety
 
-- All user input, source titles and excerpts are inserted into the page as text (`textContent`), never as HTML.
+- All user input, source titles and excerpts are rendered as text (React's default escaping; `dangerouslySetInnerHTML` is never used), never as HTML.
 - Security headers: `Content-Security-Policy` allowing only same-origin scripts and styles (so pages use no inline `<script>`, no `on…=` attributes and no `style=` attributes), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`.
 - POST responses carry `Cache-Control: private, no-store`.
 
