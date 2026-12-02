@@ -130,7 +130,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P6.5 Evidence.** `evidence` prompt, forced tool choice, reasoning off by default (configurable), batched; `evidence_failed` handling; runs of consecutive sentence ids become separate evidence items.
 - [x] **P6.6 Validate.** Sentence IDs exist, excerpts built by code, decisive vs context rules (authority scope, entity, time match, same origin counted once).
 - [x] **P6.7 Verdict.** Conflicting > Refuted > Confirmed > Not enough evidence; forecasts and opinions never get a verdict.
-- [ ] **P6.8 Explain.** `explain` prompt after the verdict, filter, fixed fallback that never adds a limitation.
+- [x] **P6.8 Explain.** `explain` prompt after the verdict, filter, fixed fallback that never adds a limitation.
 - [ ] **P6.9 Coverage and limitations.** Codes and mapping (F4 step 9); `budget_reached`, `timeout`, `cap_reached`.
 - [x] **P6.10 Signals and leaks (F5).** Six types, span check, `endorsed`, dedupe, max 6; leak rules and consequence question flag.
 - [x] **P6.11 Report model.** Summary from counts and copy keys only; claim and evidence fields as in F3.
