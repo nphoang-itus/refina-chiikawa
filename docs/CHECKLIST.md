@@ -75,7 +75,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 ## P2 — Backend core (F1, F6, ARCHITECTURE §4–§7)
 
-- [ ] **P2.1 Settings and config.** `settings.py` (environment variables, ARCHITECTURE §6) and `config.py` loading `app.yaml`, `providers.yaml`, `sources.yaml`, `filter.yaml` into Pydantic models.
+- [x] **P2.1 Settings and config.** `settings.py` (environment variables, ARCHITECTURE §6) and `config.py` loading `app.yaml`, `providers.yaml`, `sources.yaml`, `filter.yaml` into Pydantic models.
   Done when: the app refuses to start on any invalid config file, with a clear message.
 - [ ] **P2.2 SQLite store.** `schema.sql` (ARCHITECTURE §7), WAL, `busy_timeout`, one connection, `asyncio.Lock`, `BEGIN IMMEDIATE` helper, `schema_version` in `meta`, bounded cleanup.
   Done when: concurrent writers in a test never interleave a read-check-write.

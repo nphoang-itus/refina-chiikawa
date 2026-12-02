@@ -236,7 +236,7 @@ Environment variables (names only; values never in the repo):
 `config/app.yaml` (defaults from the feature files):
 
 ```yaml
-origins_dev: ["http://localhost:8000"]
+origins_dev: ["http://localhost:8000", "http://localhost:5173"]
 practice:
   budget_presets: [500000, 2000000, 5000000]
   budget_default: 2000000

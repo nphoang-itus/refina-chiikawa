@@ -1,0 +1,41 @@
+origins_dev: ["http://localhost:8000", "http://localhost:5173"]
+practice:
+  budget_presets: [500000, 2000000, 5000000]
+  budget_default: 2000000
+  budget_min: 100000
+  budget_max: 100000000
+review:
+  min_chars: 20
+  max_chars: 3000
+  max_claims: 8
+  max_checked_facts: 2
+  results_per_query: 5
+  max_documents: 3
+  deadline_s: 90
+  poll_interval_s: 2
+  poll_give_up_after_deadline_s: 30
+  capacity_wait_s: 10
+  sentences_per_document: 150
+  excerpt_max_chars: 400
+  search_press_context: false
+timeouts_s:
+  extract: 20
+  evidence: 30
+  explain: 15
+  reflect: 15
+  search: 10
+  fetch_connect: 5
+  fetch_total: 15
+html: { max_bytes: 5242880 }
+search_text: { min_body_chars: 200 }
+pdf: { max_pages: 20, max_bytes: 10485760, min_valid_char_ratio: 0.95 }
+quotas:
+  window_hours: 24
+  reviews_per_session: 10
+  reflections_per_session: 20
+  reviews_per_ip: 60
+  concurrent_reviews: 4
+  running_reviews_per_session: 1
+signals: { max_shown: 6 }
+retention: { session_hours: 24, usage_days: 30, cleanup_batch: 100 }
+idempotency: { pending_grace_s: 30 }
