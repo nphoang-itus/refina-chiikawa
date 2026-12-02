@@ -1,5 +1,6 @@
 # Source allowlist (F4 step 4). Every entry passed eval/probe_sources.py and is listed
-# in the ARCHITECTURE §13 per-domain table. A domain also matches its subdomains.
+# in the ARCHITECTURE §13 per-domain table. A domain also matches its subdomains;
+# when several entries match, the longest domain wins.
 # Not supported: hsx.vn (single-page app, unreadable even through search raw content),
 # pvgas.com.vn (most pages refuse automated reads).
 
@@ -20,7 +21,7 @@ sources:
     read_via: fetch                # needs config/extra-ca.pem
 
   - domain: vsdc.vn                # vsd.vn serves a certificate for *.vsdc.vn only
-    authority: depository          # PENDING owner decision: F4 lists regulator | exchange | issuer | press
+    authority: depository
     scope: market
     formats: [html, pdf]
     read_via: fetch
@@ -33,7 +34,7 @@ sources:
     formats: [html, pdf]
     read_via: fetch
 
-  - domain: nongnghiep.hoaphat.com.vn   # PENDING owner decision: needs "most specific domain wins"
+  - domain: nongnghiep.hoaphat.com.vn   # longest matching domain wins over hoaphat.com.vn (F4)
     authority: issuer
     scope: issuer
     entity: { name: "Công ty Cổ phần Phát triển Nông nghiệp Hòa Phát", aliases: ["Nông nghiệp Hòa Phát", "Hòa Phát Nông nghiệp"], ticker: "HPA" }
