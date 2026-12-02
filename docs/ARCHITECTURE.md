@@ -106,6 +106,7 @@ backend/
     app.yaml             limits, caps, timeouts, presets, origins
     providers.yaml       LLM and search provider settings
     sources.yaml         source allowlist (F4 step 4)
+    extra-ca.pem         missing intermediate certificates only (§5.3)
     filter.yaml          recommendation filter phrases and allowed phrases
   content/
     scenarios/scenario_a.yaml, scenario_b.yaml
@@ -199,20 +200,20 @@ sequenceDiagram
 - The adapter refuses any task when the configured provider has `trains_on_input: true` (F6). There is no fallback provider.
 - Converse request: `toolConfig` with one tool whose `inputSchema` is the task schema and `toolChoice` forcing it. No `temperature` or other sampling parameters.
 - Reasoning for `evidence`: enabled through the model's request fields at low effort. Whether forced tool choice works together with reasoning is **to verify** (§13); if it does not, use automatic tool choice for `evidence` and rely on code validation plus one retry.
-- Model ID: an inference profile for Nova 2 Lite. Prefer an `apac.` profile so processing stays in Asia-Pacific; a `global.` profile is acceptable only if the consent text says so (SPEC §7). Exact ID **to verify**.
+- Model ID: `global.amazon.nova-2-lite-v1:0` called from `ap-southeast-1` (the only Nova 2 Lite profile there; §13 row 1). A global profile may process requests in any AWS commercial region, so the consent text (`consent.body`) says that pasted text and reasons are processed by Amazon Bedrock and may be processed outside Vietnam (SPEC §7).
 - boto3 client: `read_timeout` per task, `retries={"max_attempts": 1}` (no hidden retries that spend unreserved credit); the single schema retry is done by the adapter and reserved separately.
 - Credentials: a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`, or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Lightsail has no instance role.
 
 ### 5.2 Tavily (search)
 
-- `POST /search` with `query`, `include_domains`, `max_results: 5`, `search_depth: basic`; bearer key; timeout 10 s.
+- `POST /search` with `query`, `include_domains`, `max_results: 5`, `search_depth: basic`, and `include_raw_content: "text"` when an allowlist entry uses `read_via: search_text` (F4); bearer key; timeout 10 s.
 - Daily cap on search calls in config; Tavily's own pay-as-you-go stays off.
 
 ### 5.3 Safe fetcher
 
 - Accept only URLs from search results whose host matches `sources.yaml`.
 - Resolve DNS once, reject non-public addresses, connect to the checked IP with `extensions={"sni_hostname": host}` and a `Host` header; certificate verification on.
-- Some Vietnamese government sites send incomplete certificate chains. Missing intermediate certificates may be added to a project CA bundle file; verification is never disabled.
+- Some Vietnamese government sites send incomplete certificate chains (hnx.vn omits `GlobalSign GCC R3 EV TLS CA 2025`). The fetcher trusts `certifi` plus a project file `backend/config/extra-ca.pem` holding only such missing intermediates, each with a comment naming its source URL; verification is never disabled.
 - Redirects followed manually (≤ 3), each re-checked. `trust_env=False`. Size and time limits from config. PDF detected by `%PDF-` magic bytes.
 - The transport is injectable so tests mock it with `respx`.
 
@@ -271,13 +272,13 @@ llm:
   provider: bedrock
   region: ap-southeast-1
   trains_on_input: false
-  processing_location: "<from the chosen inference profile>"
-  model_id: "<Nova 2 Lite inference profile, verify>"
-  price_per_million_tokens: { input: "<verify>", output: "<verify>" }
-  daily_cap_usd: "<set from confirmed credit>"
+  processing_location: "AWS global cross-region (may be outside Vietnam)"
+  model_id: "global.amazon.nova-2-lite-v1:0"
+  price_per_million_tokens: { input: 0.41, output: 3.39 }   # standard tier, ap-southeast-1
+  daily_cap_usd: 1.5
   tasks:
     extract:  { max_output_tokens: 2000, reasoning: off }
-    evidence: { max_output_tokens: 1500, reasoning: low }
+    evidence: { max_output_tokens: 3000, reasoning: low }   # reasoning tokens count as output
     explain:  { max_output_tokens: 800,  reasoning: off }
     reflect:  { max_output_tokens: 400,  reasoning: off }
 search:
@@ -404,12 +405,25 @@ SPEC §9 requires non-secret evidence here. Update each row with what was observ
 
 | # | Question | Evidence so far | Status |
 | --- | --- | --- | --- |
-| 1 | Nova 2 Lite inference profile ID (prefer `apac.`) works from the deployed host with Vietnamese input, forced tool choice, and reasoning on `evidence` | Nova (v1) Lite and Pro calls succeeded from a developer machine through an inference profile; Nova 2 Lite not yet called | To verify |
-| 2 | AWS credits cover Bedrock Nova and Lightsail | Credit's applicable-services list includes Bedrock and Lightsail; Cost Explorer confirmation pending | To verify |
-| 3 | Tavily finds allowlisted primary sources (ssc.gov.vn, hsx.vn, hnx.vn, issuer sites) | Both keys work with `include_domains` from a developer machine; one early query returned no hsx.vn result | To verify from the host |
-| 4 | The host can fetch and read those sources (TLS chain, IP blocking, HTML vs text PDF vs script-rendered) | Not tested | To verify |
-| 5 | `pypdfium2` vs `pypdf` on real Vietnamese disclosure PDFs; legacy-font detection | Not tested | To verify |
-| 6 | Caddy obtains a certificate for the sslip.io hostname; a 95 s request passes through | Not tested | To verify |
-| 7 | Exact Nova 2 Lite prices for the reservation table | Not checked | To verify |
+| 1 | Nova 2 Lite inference profile ID (prefer `apac.`) works from the deployed host with Vietnamese input, forced tool choice, and reasoning on `evidence` | From a developer machine (P1.2): in `ap-southeast-1` the only Nova 2 Lite profile is `global.amazon.nova-2-lite-v1:0` (no `apac.`); regional alternatives are `jp.` (from `ap-northeast-1`), `us.` and `eu.`. The `global.` profile returned schema-valid Vietnamese `extract` output in 1.6 s. Forced tool choice **works together with** low reasoning on `evidence` (same answer; 0.9 s → 4.7 s, reasoning tokens billed as output, about 650 extra). `jp.` was refused with “account is currently being verified” | `global.` chosen; consent names processing outside Vietnam. Deployed host P9.7 |
+| 2 | AWS credits cover Bedrock Nova and Lightsail | Credit's applicable-services list includes Bedrock and Lightsail. Cost Explorer shows credit lines for EC2 and VPC usage; no Amazon Bedrock line has appeared yet for the earlier Nova test calls (Cost Explorer lag) | Pending: re-check Cost Explorer for a Bedrock usage line with a matching credit line |
+| 3 | Tavily finds allowlisted primary sources | 8 sample Vietnamese queries with `include_domains` (P1.5, dev key): results from ssc.gov.vn, hnx.vn, vsd.vn/vsdc.vn and issuer sites (vinamilk.com.vn, hoaphat.com.vn, fpt.com, vietcombank.com.vn including `web.` subdomains). hsx.vn rarely appears. Ranking is loose (an issuer page answered an exchange query) | Works from developer machine; deployed host P9.7 |
+| 4 | The host can fetch and read those sources | Developer machine, own fetcher (P1.6); see the per-domain table below. Readable: issuer HTML pages, hnx.vn with a project CA bundle, vsdc.vn, text PDFs from ssc.gov.vn and issuers. Not readable without JavaScript: hsx.vn (single-page app) and ssc.gov.vn article pages (Oracle ADF loopback); Tavily `include_raw_content` returns full text for ssc.gov.vn pages but not for hsx.vn | Decided: ssc.gov.vn HTML read through search raw content (`read_via: search_text`); hsx.vn not supported; vsdc.vn instead of vsd.vn; subdomains match; extra CA file for hnx.vn |
+| 5 | `pypdfium2` vs `pypdf` on real Vietnamese disclosure PDFs; legacy-font detection | 5 real PDFs (SSC inspection conclusion, issuer governance report, issuer annual report, two bank AGM proposals). Text equal (word-level similarity 0.998), all Unicode Vietnamese; `pypdfium2` 5–10× faster and uses `\r` line ends. One scanned PDF gave 14 characters in both libraries (correctly rejectable). A 26 MB annual report exceeds the 10 MB limit. No legacy-font (TCVN3/VNI) PDF found yet | **`pypdfium2` chosen**; legacy-font check still needs a sample |
+| 6 | Caddy obtains a certificate for the sslip.io hostname; a 95 s request passes through | Not tested (P9.5) | To verify |
+| 7 | Exact Nova 2 Lite prices for the reservation table | AWS Price List API, `ap-southeast-1`, `global` cross-region, standard tier: input 0.41 USD and output 3.39 USD per million tokens (batch and flex half price; priority 1.75×). For comparison: Nova 2 Pro 1.69 / 13.56, Nova Pro 1.08 / 4.32, Nova Lite 0.081 / 0.324 | Done |
+
+**Per-domain readability (developer machine, own fetcher unless noted):**
+
+| Domain | Authority | Found by Tavily | Format | Readable | Notes |
+| --- | --- | --- | --- | --- | --- |
+| ssc.gov.vn | regulator | Yes | HTML article pages; PDF via `GET_FILE` | PDF yes; HTML no | HTML needs JavaScript (ADF loopback); Tavily raw content has the full text |
+| hsx.vn | exchange | Rarely | Single-page app | No | Also empty through Tavily raw content |
+| hnx.vn | exchange | Yes | HTML | Yes, with CA bundle | Server omits the intermediate certificate `GlobalSign GCC R3 EV TLS CA 2025` (available from the issuer's AIA URL) |
+| vsd.vn → vsdc.vn | depository | Yes (both) | HTML | Yes on vsdc.vn | vsd.vn certificate is only valid for `*.vsdc.vn`; pages are served on vsdc.vn |
+| vinamilk.com.vn | issuer | Yes | HTML (script-rendered) + PDF | PDF yes; HTML no | Investor HTML pages show only navigation without JavaScript |
+| hoaphat.com.vn | issuer | Yes | HTML | Yes | |
+| fpt.com | issuer | Yes | HTML | Yes | |
+| vietcombank.com.vn | issuer | Yes (`www.`, `web.`) | HTML + PDF | Yes | One older PDF is scanned (no text) |
 
 If row 3 or 4 fails for every primary source, the live-check criterion (SPEC §8) is at risk: report it to the owner before building further on the review flow (SPEC §9).

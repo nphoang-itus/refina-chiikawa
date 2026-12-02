@@ -64,13 +64,13 @@ If P1 fails, continue P2–P8 with mocks and report the blocker (SPEC §9). Do n
 Record every result as non-secret evidence in ARCHITECTURE §13. Never paste keys or account identifiers.
 
 - [ ] **P1.1 AWS credits.** Confirm in Billing / Cost Explorer that credits cover Bedrock (Nova) and Lightsail; set an AWS Budgets alert. (§13 row 2)
-- [ ] **P1.2 Nova 2 Lite access.** Find the inference profile ID (prefer `apac.`); call it with a synthetic Vietnamese input using Converse + forced tool choice; then with reasoning on for the `evidence` shape. Record whether forced tool choice and reasoning work together. (§13 row 1)
+- [x] **P1.2 Nova 2 Lite access.** Find the inference profile ID (prefer `apac.`); call it with a synthetic Vietnamese input using Converse + forced tool choice; then with reasoning on for the `evidence` shape. Record whether forced tool choice and reasoning work together. (§13 row 1)
 - [ ] **P1.3 Prices.** Record Nova 2 Lite input/output prices for `providers.yaml`; derive per-task worst-case cost and the daily cap from the confirmed credit. (§13 row 7)
-- [ ] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/finmirror/` locally and in the server `.env`.
-- [ ] **P1.5 Tavily.** With `include_domains` set to the draft allowlist, run sample Vietnamese queries; record which primary domains return results. (§13 row 3)
-- [ ] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
+- [x] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/finmirror/` locally and in the server `.env`.
+- [x] **P1.5 Tavily.** With `include_domains` set to the draft allowlist, run sample Vietnamese queries; record which primary domains return results. (§13 row 3)
+- [x] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
 - [ ] **P1.7 PDF library.** Compare `pypdfium2` and `pypdf` on 3–5 real Vietnamese disclosure PDFs, including one legacy-font file; pick one and record why. (§13 row 5)
-- [ ] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
+- [x] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
 
 ## P2 — Backend core (F1, F6, ARCHITECTURE §4–§7)
 
@@ -153,7 +153,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 - [ ] **P8.1 Scenarios A and B.** Fictional names, setup, authored evidence, returns, reasons, curated reflections (per choice and per reason), transfer question, options and unknowns; passes P4.1.
 - [ ] **P8.2 Copy review.** All Vietnamese copy reviewed for tone, no advice wording, no MoMo name or branding, SPEC §7 texts verbatim.
-- [ ] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, issuer entities (name, aliases, ticker), from P1.6 results only.
+- [ ] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, `read_via`, issuer entities (name, aliases, ticker), from P1.6 results only (ARCHITECTURE §13 per-domain table: `vsdc.vn` not `vsd.vn`; ssc.gov.vn `read_via: search_text`; hsx.vn left out). `extra-ca.pem` with the hnx.vn intermediate.
 - [ ] **P8.4 Filter phrases.** `filter.yaml` positive and negative lists (F6).
 - [ ] **P8.5 Prompts v1.** `extract`, `evidence`, `explain`, `reflect` with the current date passed in; source text wrapped as data.
 - [ ] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting, 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).

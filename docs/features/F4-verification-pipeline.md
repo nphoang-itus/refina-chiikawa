@@ -75,16 +75,18 @@ Code checks:
 - Results outside the allowlist are discarded before fetching.
 - Search error or timeout → limitation `search_failed` for that Fact; the Fact stays `not_enough_evidence` and coverage cannot be `complete`.
 - No results → limitation `no_relevant_result`; this is a finished search, not a failure.
+- `include_raw_content: "text"` is requested when any allowlist entry uses `read_via: search_text`; raw content of other domains is ignored.
 
 ## 4. Fetch and split
 
 Source allowlist entry *(config)*:
 
 ```yaml
-- domain: example-exchange.vn
+- domain: example-exchange.vn  # also matches its subdomains (www., web., …)
   authority: exchange        # regulator | exchange | issuer | press
   scope: market              # market | issuer | context_only
   formats: [html, pdf]
+  read_via: fetch            # fetch (default) | search_text
 - domain: example-issuer.com.vn
   authority: issuer
   scope: issuer
@@ -95,6 +97,15 @@ Source allowlist entry *(config)*:
   formats: [html, pdf]
 ```
 
+Host matching: a URL matches an entry when its host equals `domain` or ends with `.` + `domain`. The same list feeds Tavily `include_domains`.
+
+`read_via`:
+
+- `fetch`: the safe fetcher downloads the page or PDF (F6).
+- `search_text`: for domains whose HTML needs JavaScript, the page text comes from the search response's full raw content for that exact result URL (Tavily `include_raw_content: "text"`), never from the snippet. PDF links on such a domain (body or URL ending `.pdf`, or a file download path) are still fetched directly. Empty or too-short raw content (< 200 characters *(config)*) → `source_unreadable`.
+
+Domains readable neither way (for example a single-page app with no raw content) are left out of the allowlist and named in README and the user guide as unsupported.
+
 Scope rules:
 
 - `market` (regulator, exchange): authoritative for any securities-market entity; no entity list is needed.
@@ -102,7 +113,7 @@ Scope rules:
 - `context_only` (press): never decisive.
 
 - Candidates: primary results first (by search rank, alternating between the two Facts), then press. Dedupe by URL. Stop at 3 documents. The chosen documents are fetched **in parallel**, each with its own timeout, so slow sources do not add up.
-- Fetch through the safe fetcher (F6). A response is a PDF when its body starts with `%PDF-`, whatever the content type (servers often send `application/octet-stream`); otherwise HTML.
+- Read each document as its entry's `read_via` says: through the safe fetcher (F6), or from the search raw content (`retrieved_at` = search time; date from the text only). A response is a PDF when its body starts with `%PDF-`, whatever the content type (servers often send `application/octet-stream`); otherwise HTML.
 - HTML: extract the main text; list items and block elements end a sentence.
 - PDF: text layer only, within 20 pages and 10 MB *(config)*. Lines inside a paragraph are joined before splitting (a line break followed by a lowercase letter or a continuation of a number is not a sentence end). No text layer, or extracted text whose share of valid characters (Latin letters including Vietnamese, digits, punctuation, whitespace) is below 0.95 *(config)*, as happens with legacy TCVN3/VNI fonts → limitation `source_unreadable`.
 - Date: parsed by code from, in order, HTML meta (`article:published_time`, `date`, `DC.date`), PDF `CreationDate`, then the first visible date in the text matching `dd/mm/yyyy`, `d-m-yyyy`, `yyyy-mm-dd` or “ngày d tháng m năm yyyy”. Nothing parseable → `unknown`.
@@ -198,6 +209,8 @@ All with mocked LLM, search and fetcher, using fixed documents:
 - [ ] Mocked `evidence` failure → `evidence_failed`, `status = incomplete`, Facts `not_enough_evidence`.
 - [ ] Explain timeout → fixed explanation, no limitation, status unchanged.
 - [ ] Search timeout → `status = incomplete`, coverage not `complete`.
+- [ ] A `search_text` domain result is never fetched (mock fetcher asserts no call); its raw content is split and excerpts match it; empty raw content → `source_unreadable`; the snippet alone is never used.
+- [ ] `web.example-issuer.com.vn` matches entry `example-issuer.com.vn`; `example-issuer.com.vn.evil.com` does not.
 - [ ] Three documents that each take 10 s are fetched in about 10 s, not 30 s.
 - [ ] The run record's stage moves `analysing` → `searching` → `reading` → `preparing`.
 - [ ] Explain output with “nên mua” → fixed explanation used.

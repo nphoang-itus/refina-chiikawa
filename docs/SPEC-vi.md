@@ -73,7 +73,7 @@ MVP chỉ dùng hồ sơ gốc trực tiếp trên danh sách nguồn được h
 
 Nguồn phải có thẩm quyền với đúng thực thể, sự kiện, thời gian và phát biểu. Công bố doanh nghiệp không xác nhận lợi nhuận tương lai, người chuyển tin hoặc quyền biết trước. Sự kiện cũ tương tự, thiếu công bố hoặc search thất bại không phải bằng chứng bác bỏ. Không xác định được thời điểm cho claim nhạy theo thời gian thì không tính quyết định.
 
-Fetch nội dung và đánh số câu. LLM chọn ID và Supports/Refutes/Unrelated. Code kiểm tra ID, lấy trích đoạn nguyên văn và tính verdict. Snippet search, văn bản sinh và trang chưa đọc không phải bằng chứng đã fetch. Nhiều bài cùng gốc không tạo nguồn độc lập. Hồ sơ bị thay thế vẫn là ngữ cảnh có giải thích; không âm thầm chọn phiên bản thuận tiện.
+Fetch nội dung và đánh số câu. LLM chọn ID và Supports/Refutes/Unrelated. Code kiểm tra ID, lấy trích đoạn nguyên văn và tính verdict. Snippet search, văn bản sinh và trang chưa đọc không phải bằng chứng đã fetch. Với domain trong allowlist mà trang không đọc được nếu không chạy JavaScript, toàn văn trang do search provider trả cho đúng URL kết quả có thể thay cho fetch trực tiếp, khi được cấu hình cho domain đó; nội dung này được đọc và kiểm tra như trang đã fetch. Domain không đọc được bằng cả hai cách thì không được hỗ trợ và được ghi rõ. Nhiều bài cùng gốc không tạo nguồn độc lập. Hồ sơ bị thay thế vẫn là ngữ cảnh có giải thích; không âm thầm chọn phiên bản thuận tiện.
 
 Chỉ lưu trích đoạn ngắn, URL công khai, nguồn, ngày công bố/sự kiện nếu có và thời gian đọc. Toàn văn chỉ tồn tại lúc xử lý. Thiếu ngày phải có nhãn. Nêu ngữ cảnh mâu thuẫn quan trọng, kể cả báo chí liên quan trái công bố phủ nhận, nhưng không coi bài chưa xác minh là chứng minh sự thật.
 

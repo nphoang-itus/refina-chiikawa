@@ -73,7 +73,7 @@ Provider config lists `trains_on_input`. The LLM adapter refuses to send any tas
 
 | Rule | Detail |
 | --- | --- |
-| Source | Only URLs returned by search whose host is on the allowlist; never a URL pasted by the user |
+| Source | Only URLs returned by search whose host is on the allowlist (exact domain or a subdomain of it); never a URL pasted by the user. Domains configured `read_via: search_text` are not fetched for HTML (F4) |
 | Scheme and port | `https` only, port 443, no credentials in the URL; environment proxy settings are ignored |
 | Address | Resolve DNS, reject private, loopback, link-local, multicast and reserved addresses (IPv4 and IPv6); connect to the checked address (no second lookup) while sending the original hostname for TLS SNI, certificate verification and the `Host` header |
 | Redirects | At most 3; each target re-checked against the allowlist and address rules |

@@ -102,7 +102,7 @@ Field contract (SPEC §5):
   "checked_at": "<UTC ISO 8601>", "status": "done", "coverage": "complete",
   "source_mode": "live",
   "summary": { "key": "summary.checked", "counts": { "checked": 2, "confirmed": 1, "refuted": 0, "conflicting": 0, "not_enough": 1, "unchecked": 1, "opinion_forecast": 2, "signals": 3 } },
-  "checked_sources": [ { "url": "...", "title": "...", "authority": "exchange", "read": true } ],
+  "checked_sources": [ { "url": "...", "title": "...", "authority": "exchange", "read": true, "read_via": "fetch" } ],
   "limitations": [ { "code": "cap_reached", "detail_key": "limit.cap_reached" } ],
   "claims": [ { "id": "c1", "text": "...", "original_span": "...", "type": "fact", "checked": true,
                 "verdict": "not_enough_evidence", "explanation": "...", "evidence": [ ... ] } ],
