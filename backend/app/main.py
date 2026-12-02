@@ -18,6 +18,7 @@ from .budget import Budget
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
+from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .quotas import Quotas
@@ -36,6 +37,7 @@ class AppState(TypedDict):
     idempotency: Idempotency
     quotas: Quotas
     budget: Budget
+    recommendation_filter: RecommendationFilter
 
 
 class BuiltAssets(StaticFiles):
@@ -92,6 +94,7 @@ def create_app(
                 "idempotency": Idempotency(db, config.app),
                 "quotas": quotas,
                 "budget": budget,
+                "recommendation_filter": RecommendationFilter(config.filter),
             }
         finally:
             REQUEST_LOG.removeHandler(handler)

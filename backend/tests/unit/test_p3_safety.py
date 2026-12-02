@@ -7,11 +7,13 @@ from typing import cast
 
 import httpx
 import pytest
+import yaml  # type: ignore[import-untyped]
 from app.budget import Budget, TokenUsage
 from app.config import Config, ProvidersConfig, load_config
 from app.db import repos
 from app.db.store import Database
 from app.errors import ApiError
+from app.guardrails.recommendation_filter import RecommendationFilter
 from app.idempotency import Body, Claim, Idempotency, Replay
 from app.main import DEFAULT_CONFIG_DIR
 from app.ops import main as ops_main
@@ -353,6 +355,19 @@ async def test_peers_are_salted_and_only_server_trusted_headers_take_effect() ->
             second = await client.get("/", headers={"X-Forwarded-For": "203.0.113.2"})
         assert (first.text != second.text) == trusted
         assert peer not in first.text and len(first.text) == 64
+
+
+def test_filter_uses_existing_f6_fixture(config: Config) -> None:
+    cases = yaml.safe_load(
+        (Path(__file__).parents[1] / "fixtures" / "filter_cases.yaml").read_text()
+    )
+    detector = RecommendationFilter(config.filter)
+    assert all(detector.rejects(value) for value in cases["caught"])
+    assert not any(detector.rejects(value) for value in cases["passes"])
+    assert detector.rejects("NÊN \n MUA")
+    assert detector.rejects("HoSE chấp thuận niêm yết, bạn nên mua.")
+    assert not detector.rejects("FOMOlogy")
+    assert not detector.rejects("Tham lambert")
 
 
 @pytest.mark.anyio
