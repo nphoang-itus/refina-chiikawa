@@ -21,7 +21,7 @@ Thực hành thành công khi nhận ra một giả định/hệ quả và áp d
 | --- | --- |
 | Trang chủ mobile và hai luồng độc lập | Đăng nhập, đăng ký, email và phân quyền |
 | Hai tình huống hư cấu; lý do viết tùy chọn và phản chiếu AI | Sàn mô phỏng, lệnh, lô, vị thế, giá cổ phiếu và danh mục |
-| Text; tìm web giới hạn và đọc nguồn HTML thật | Chỉ nhập URL, upload ảnh, fetch URL tùy ý, browser automation và PDF |
+| Text; tìm web giới hạn; đọc nguồn trong allowlist dạng HTML hoặc PDF có text | Chỉ nhập URL, upload ảnh, fetch URL tùy ý, browser automation, OCR PDF scan và PDF ngoài allowlist |
 | Trích nguyên văn, nguồn gốc trực tiếp và trạng thái chưa rõ/chưa hoàn tất | Hồ sơ ticker, nghiên cứu doanh nghiệp rộng và truy cập tin mật |
 | Một LLM đủ điều kiện nhận text người dùng và một search provider | Đa provider/failover hoặc agent tự chọn tool tùy ý |
 | Kết quả riêng theo phiên, reset, giới hạn chi phí, phục hồi lỗi | Lịch sử học trên cloud, dashboard năng lực, level quiz, giáo trình dài và alerts |
@@ -31,31 +31,31 @@ Thực hành thành công khi nhận ra một giả định/hệ quả và áp d
 
 ### 3.1 Trang chủ
 
-Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” Không bắt onboarding hoặc kiểm tra kiến thức. Đến hoạt động hữu ích mà không nhập thông tin cá nhân.
+Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” Không bắt onboarding hoặc kiểm tra kiến thức. Đến hoạt động hữu ích mà không nhập thông tin cá nhân. Câu miễn trừ (§7) hiện ở trang chủ và cuối màn thực hành, màn kết quả. Giao diện dùng được từ chiều rộng 360 px trên Chrome và Safari di động hiện hành.
 
 ### 3.2 Thực hành
 
 1. Mở tình huống hư cấu có nhãn, không cần ticker hoặc tự dán tin.
-2. Chọn ngân sách ảo; mặc định 2.000.000 VND, cấu hình được. Preset 500.000, 2.000.000, 5.000.000; tự nhập VND nguyên trong giới hạn cấu hình.
-3. Chọn chờ, không tham gia hoặc thử phân bổ. Preset 25%/100% ngân sách; tự chọn từ 0 đến ngân sách. Không tạo lệnh thật.
-4. Hiện ngay cả hệ quả thuận lợi và bất lợi. Mặc định +10%/-20% chỉ trên phần phân bổ. Không gắn xác suất hoặc coi là dự báo. Tiền chưa phân bổ giữ nguyên trong bài tập.
+2. Chọn ngân sách ảo; mặc định 2.000.000 VND, cấu hình được. Preset 500.000, 2.000.000, 5.000.000; tự nhập VND nguyên trong giới hạn cấu hình (mặc định 100.000 đến 100.000.000).
+3. Chọn một: **chờ** (“Chờ thêm thông tin”), **không tham gia** (“Không tham gia”) hoặc **phân bổ**. Preset 25%/100% ngân sách; tự nhập VND nguyên từ 1 đến ngân sách. Chờ và không tham gia nghĩa là phân bổ 0. Không tạo lệnh thật.
+4. Hiện ngay cả hệ quả thuận lợi và bất lợi. Mỗi tình huống tự định nghĩa biến động giả định; mặc định +10%/-20%, chỉ áp trên phần phân bổ. Không gắn xác suất hoặc coi là dự báo. Tiền chưa phân bổ giữ nguyên trong bài tập.
 5. Hỏi tùy chọn “Điều gì khiến bạn chọn vậy?” bằng lý do có sẵn hoặc tự viết tối đa 1.000 ký tự. Chọn preset là đủ; không bắt gõ hoặc chấm tự tin. Hệ quả hữu ích xuất hiện trước bước này.
-6. Có đồng ý xử lý AI thì trả một phản chiếu ngắn và một câu hỏi gắn đoạn đã kiểm tra trong lý do. Không bịa động cơ, gắn nhãn “bạn FOMO”, khuyên mua/bán hoặc tán thành. Không tìm web về doanh nghiệp hư cấu.
-7. Cho đổi phân bổ, chờ, không tham gia, về trang chủ hoặc thử tình huống thứ hai. Câu hỏi áp dụng hỏi điều còn chưa biết trong tình huống khác; tùy chọn, không phải chứng chỉ đủ điều kiện đầu tư.
+6. Xin đồng ý xử lý AI một lần mỗi phiên trang, ngay trước yêu cầu AI đầu tiên. Có đồng ý thì trả một phản chiếu ngắn và một câu hỏi gắn với một đoạn trong lý do đã chọn hoặc tự viết; LLM trả đoạn đó và code chỉ nhận khi nó là chuỗi con nguyên văn của lý do. Nếu không, hoặc không đồng ý, hiện phản chiếu soạn sẵn cho tình huống và lựa chọn đó. Không bịa động cơ, gắn nhãn “bạn FOMO”, khuyên mua/bán hoặc tán thành. Không tìm web về doanh nghiệp hư cấu.
+7. Cho đổi phân bổ, chờ, không tham gia, về trang chủ hoặc thử tình huống thứ hai. Câu hỏi áp dụng hỏi điều còn chưa biết trong tình huống khác; người dùng chọn đáp án soạn sẵn hoặc bỏ qua, không gọi AI, sau đó hiện danh sách điều chưa biết soạn sẵn. Không phải chứng chỉ đủ điều kiện đầu tư.
 
-Code tính: giá trị phần phân bổ = phân bổ × (1 + biến động giả định); tổng sau biến động = ngân sách + phân bổ × biến động. Hiển thị VND nguyên bằng một quy tắc làm tròn được ghi rõ; không làm tròn tỉ lệ quá sớm. Ngân sách dương; phân bổ từ 0 đến ngân sách. Chờ/không tham gia dùng phân bổ 0 và nói rõ không có khoản tiếp xúc mô phỏng.
+Code tính: giá trị phần phân bổ = phân bổ × (1 + biến động giả định); tổng sau biến động = ngân sách + phân bổ × biến động. Mọi số tiền là VND nguyên; tính bằng số thập phân chính xác và chỉ làm tròn nửa lên về VND nguyên khi hiển thị và trả response. Trình duyệt tính từ tham số tình huống để hiện ngay; `POST /api/practice` tính lại và kết quả server là chuẩn. Ngân sách dương; phân bổ từ 0 đến ngân sách. Chờ/không tham gia dùng phân bổ 0 và nói rõ không có khoản tiếp xúc mô phỏng.
 
 Tình huống A: nhóm hư cấu nói về sự kiện doanh nghiệp chưa công bố, quyền biết trước và lợi nhuận chắc chắn. Tình huống B: bối cảnh hư cấu khác có sự kiện được dẫn nguồn nhưng dự đoán giá thiếu căn cứ; không lặp nguyên đáp án. Evidence biên soạn có nhãn hư cấu, không trình bày là tin tìm được trên web. Có nguồn không chứng minh lợi nhuận.
 
-Mất AI vẫn tính được và có phản hồi soạn sẵn, ghi “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Không tính đây là yêu cầu AI live thành công.
+Mất AI vẫn tính được và có phản hồi soạn sẵn, ghi “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Không đồng ý xử lý AI thì phản hồi soạn sẵn ghi “Phản hồi từ tình huống có sẵn.” Không gọi trường hợp nào là yêu cầu AI live.
 
 ### 3.3 Kiểm tra text
 
-1. Nhận 20–3.000 ký tự sau trim; từ chối quá dài, không cắt ngầm. Chỉ có URL thì báo “Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.” Nêu phạm vi trước khi gửi.
+1. Nhận 20–3.000 ký tự sau trim; từ chối quá dài, không cắt ngầm. Chỉ có URL thì báo “Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.” Hỗ trợ đầu vào tiếng Việt; ngôn ngữ khác nhận thông báo ngoài phạm vi. Nêu phạm vi trước khi gửi.
 2. Xin đồng ý xử lý AI ngắn gọn trước lần gọi ngoài đầu tiên, không chặn thực hành cục bộ. Chưa đồng ý thì không gửi text ra ngoài.
-3. Tiến trình trung thực: phân tích, tìm nguồn công khai, đọc bằng chứng, tạo kết quả. HTTP request có thời hạn và loading không xác định phần trăm là đủ; cấm timer giả theo claim. Chặn gửi lặp.
-4. Tóm tắt dễ hiểu, kết quả từng claim, ý kiến/dự đoán, đoạn thuyết phục, thời điểm và phạm vi. Mở evidence dưới từng claim. Không bắt trả lời phản chiếu để xem kết quả.
-5. Cho mở nguồn, thử lại khi chưa hoàn tất, kiểm tra mới, tùy chọn thực hành hoặc kết thúc. Không tự theo dõi tương lai.
+3. Tiến trình trung thực: phân tích, tìm nguồn công khai, đọc bằng chứng, tạo kết quả. HTTP request có thời hạn và loading không xác định phần trăm là đủ; có thể liệt kê các bước để mô tả quy trình nhưng không hiện là đã xong nếu server chưa báo. Cấm timer giả. Chặn gửi lặp.
+4. Tóm tắt dễ hiểu, kết quả từng claim, ý kiến/dự đoán, đoạn thuyết phục, thời điểm và phạm vi. Mở evidence dưới từng claim. Không có Fact kiểm tra được thì report nói rõ và vẫn hiện ý kiến, dự đoán, dấu hiệu. Không bắt trả lời phản chiếu để xem kết quả.
+5. Cho mở nguồn, kiểm tra lại (lượt mới; cũng là cách thử lại khi chưa hoàn tất), tùy chọn thực hành hoặc kết thúc. Không tự theo dõi tương lai.
 
 ## 4. Contract bằng chứng và điều chưa chắc
 
@@ -63,13 +63,13 @@ Mất AI vẫn tính được và có phản hồi soạn sẵn, ghi “Phản h
 
 LLM tách phát biểu đơn lẻ có đoạn gốc chính xác, loại Fact/Opinion/Forecast, thực thể, thời điểm và điều kiện. Giữ phân biệt kế hoạch, phê duyệt, hoàn thành và thông tin được cho là. Phê duyệt hiện hữu là Fact dù hoàn tất tương lai. Dự đoán giá vẫn là Forecast khi sự kiện được xác nhận.
 
-Kiểm tra tối đa hai Fact mỗi lượt. Claim dư hiện “Chưa kiểm tra: đã đạt giới hạn”, không được gộp vào kết luận toàn tin. Mặc định một truy vấn nhắm nguồn cho mỗi Fact, năm kết quả mỗi truy vấn, tổng ba trang fetch và 90 giây đầu cuối. Giới hạn/domain ở config. Không suy từ phần hẹp đã kiểm tra ra kết luận rộng.
+Tách tối đa 8 claim (config); dài hơn thì cắt và ghi chú rõ. Kiểm tra tối đa hai Fact mỗi lượt, do code chọn: ưu tiên Fact được đánh dấu là trung tâm của điều tin nhắn yêu cầu người đọc làm, sau đó theo thứ tự xuất hiện. Claim dư hiện “Chưa kiểm tra: đã đạt giới hạn”, không được gộp vào kết luận toàn tin. Mặc định một truy vấn nhắm nguồn cho mỗi Fact, năm kết quả mỗi truy vấn, tổng ba tài liệu fetch (trang HTML hoặc PDF có text) và 90 giây đầu cuối. Giới hạn/domain ở config. Không suy từ phần hẹp đã kiểm tra ra kết luận rộng.
 
 Search chỉ nhận từ khóa thực thể/sự kiện cần thiết, không nhận nguyên lời nhắn riêng, thông tin tài khoản hoặc lý do. Text và claim dẫn xuất chỉ tới provider cấu hình `trains_on_input: false`. Không có provider hoạt động thì báo AI không khả dụng; không ngầm chuyển sang pool cho phép huấn luyện.
 
 ### 4.2 Điều kiện bằng chứng
 
-MVP chỉ dùng hồ sơ gốc trực tiếp trên danh sách nguồn được hỗ trợ làm bằng chứng quyết định. Báo chí là ngữ cảnh, không tự tạo Confirmed/Refuted. Hiển thị giới hạn ở đầu vào và kết quả.
+MVP chỉ dùng hồ sơ gốc trực tiếp trên danh sách nguồn được hỗ trợ làm bằng chứng quyết định. Mỗi mục allowlist khai báo domain và phạm vi thẩm quyền (cơ quan quản lý, sở giao dịch hoặc một doanh nghiệp cụ thể); nguồn chỉ tính cho thực thể trong phạm vi đó, và website doanh nghiệp chỉ tính khi config có ánh xạ thực thể–domain. Báo chí là ngữ cảnh, không tự tạo Confirmed/Refuted. Hiển thị giới hạn ở đầu vào và kết quả.
 
 Nguồn phải có thẩm quyền với đúng thực thể, sự kiện, thời gian và phát biểu. Công bố doanh nghiệp không xác nhận lợi nhuận tương lai, người chuyển tin hoặc quyền biết trước. Sự kiện cũ tương tự, thiếu công bố hoặc search thất bại không phải bằng chứng bác bỏ. Không xác định được thời điểm cho claim nhạy theo thời gian thì không tính quyết định.
 
@@ -94,13 +94,13 @@ Opinion/Forecast không có verdict đúng/sai. Trang lỗi/timeout không có s
 
 Report có `coverage`: complete, partial hoặc unavailable; cùng giới hạn cụ thể: nguồn không đọc được, timeout, đạt cap, không có kết quả liên quan, ngoài phạm vi. Complete chỉ nghĩa quy trình giới hạn đã hoàn tất, không phải đã tìm khắp web.
 
-Tool lỗi thì tổng trạng thái incomplete dù một claim đã có căn cứ. Không nói bằng chứng không tồn tại khi tìm chưa xong. Cache ghi thời điểm gốc và nhãn. Recheck tạo snapshot mới, giữ bản theo thời điểm cũ cho tới reset/hết hạn.
+Status là `done` khi coverage complete, ngược lại là `incomplete`. Tool lỗi thì tổng trạng thái incomplete dù một claim đã có căn cứ. Không nói bằng chứng không tồn tại khi tìm chưa xong. Gửi lại cùng text đã chuẩn hóa trong cùng phiên thì trả snapshot cũ với nhãn cache và thời điểm kiểm tra gốc; chỉ kiểm tra lại chủ động mới chạy lượt mới. Recheck tạo snapshot mới, giữ bản theo thời điểm cũ cho tới reset/hết hạn.
 
 ### 4.5 Tin rò rỉ và dấu hiệu thuyết phục
 
 Tách sự kiện được đồn, lời hứa biết trước, lợi nhuận tương lai và yêu cầu hành động. Không có công bố không bác bỏ sự kiện. Hiện “Chưa có đủ bằng chứng công khai để xác nhận hoặc bác bỏ thông tin này tại thời điểm kiểm tra.”
 
-Độc quyền, bí mật, hối thúc, cam kết, tự nhận thẩm quyền và yêu cầu thanh toán phải có đoạn gốc và đúng ngữ cảnh. Báo chí trung lập hoặc trích để phản bác lời hứa không bị coi là tán thành. Dấu hiệu không quyết định verdict và không chứng minh người gửi lừa đảo. Không cần điểm rủi ro tổng hợp.
+Loại dấu hiệu cố định: độc quyền, bí mật, hối thúc, cam kết, tự nhận thẩm quyền và yêu cầu thanh toán. Chỉ hiện khi có đoạn gốc và đúng ngữ cảnh; LLM đề xuất đoạn và loại, code chỉ giữ khi đoạn là chuỗi con nguyên văn của đầu vào và loại nằm trong danh sách. Báo chí trung lập hoặc trích để phản bác lời hứa không bị coi là tán thành. Dấu hiệu không quyết định verdict và không chứng minh người gửi lừa đảo. Không cần điểm rủi ro tổng hợp.
 
 Cho câu hỏi tùy chọn về hệ quả nếu tin sai. Không xin tài liệu mật, danh tính hoặc quyền vào nhóm riêng. Sự kiện được xác nhận sau không xác thực người gửi, quyền biết trước hoặc lợi nhuận đã hứa.
 
@@ -110,7 +110,7 @@ Cho câu hỏi tùy chọn về hệ quả nếu tin sai. Không xin tài liệu
 | --- | --- |
 | GET /healthz | Chỉ sức khỏe dịch vụ/lưu trữ; không gọi ngoài hoặc tiêu credit |
 | GET /api/scenarios | Hai tình huống, lựa chọn, giả định và copy; không secrets |
-| POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; có Idempotency-Key; server tính và trả hệ quả, phản chiếu, `reflection_mode: ai/curated/unavailable` |
+| POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; có Idempotency-Key; server tính và trả hệ quả, phản chiếu, `reflection_mode: ai/curated/none` (`none` khi không có lý do) |
 | POST /api/reviews | text, ai_consent; có Idempotency-Key; HTTP đồng bộ giới hạn thời gian, trả report ID hoặc lỗi rõ validation/busy/incomplete |
 | GET /api/reviews/{id} | Chỉ snapshot thuộc phiên hiện tại |
 | POST /api/reviews/{id}/recheck | Text gốc, ai_consent và Idempotency-Key; kiểm tra mới theo budget; ID mới liên kết bản trước |
@@ -122,7 +122,7 @@ Cả ba POST có thể gọi AI đều cần key theo phiên và endpoint. Cùng
 
 Text dán chỉ giữ trong bộ nhớ trình duyệt khi trang còn mở. Snapshot riêng lưu SHA-256 của text đã chuẩn hóa, không lưu toàn bộ lời nhắn gốc. Recheck gửi lại text gốc và xác nhận consent; server đối chiếu digest với snapshot thuộc phiên. Mất text sau tải lại thì yêu cầu dán lại; text thay đổi tạo review mới, không tự dựng lại từ claim. Reset xoá text trong bộ nhớ. Report có thể giữ các đoạn đầu vào ngắn cần để giải thích claim/signal theo cùng chính sách lưu giữ.
 
-Report gồm id, prior_id nullable, checked_at, status done/incomplete, coverage, source_mode live/cache/curated, summary, checked_sources, limitations, claims, persuasion_signals. Claim gồm id, text, original_span, type, checked, verdict nullable, explanation, evidence. Evidence gồm URL, title, thẩm quyền, ngày công bố/sự kiện hoặc unknown, retrieved_at, stance, ID câu và nguyên văn. Signal có type, đoạn gốc và giải thích. Provider outage có thể trả busy có cấu trúc không kèm report; UI phân biệt với kết quả đã kiểm tra nhưng chưa rõ.
+Report gồm id, prior_id nullable, checked_at, status done/incomplete, coverage, source_mode live/cache/sample/curated, summary, checked_sources, limitations, claims, persuasion_signals. Claim gồm id, text, original_span, type, checked, verdict nullable, explanation, evidence. Evidence gồm URL, title, thẩm quyền, ngày công bố/sự kiện hoặc unknown, retrieved_at, stance, ID câu và nguyên văn. Signal có type, đoạn gốc và giải thích. Summary do code ghép từ copy cố định và số đếm; không bao giờ kết luận cho cả tin nhắn. Giải thích claim được sinh sau verdict, nhận verdict làm đầu vào, và phải qua bộ lọc khuyến nghị; không qua thì dùng giải thích cố định cho verdict đó. `source_mode`: `live` lượt mới, `cache` dùng lại snapshot cùng phiên, `sample` snapshot mẫu ghim, `curated` fallback kho tuyển chọn. Provider outage có thể trả busy có cấu trúc không kèm report; UI phân biệt với kết quả đã kiểm tra nhưng chưa rõ.
 
 Fallback kho tài liệu tuyển chọn phải nêu số tài liệu, ngày chụp và phạm vi ở đầu vào/kết quả. Ngoài kho là ngoài phạm vi, không phải sai. Mẫu ghim ghi rõ hư cấu hoặc snapshot thật và thời điểm; không giả làm lượt mới.
 
@@ -132,11 +132,11 @@ Python 3.12, FastAPI, một uvicorn worker phục vụ API cùng HTML/CSS/JS m�
 
 Một LLM đủ điều kiện và một search provider qua adapter backend nhỏ; prompt có phiên bản, structured output được validate. Kiểm tra ID model/provider bằng lệnh gọi thật trước khi dựa vào. Không cần sampling parameters. Copy UI tập trung trong một file copy tiếng Việt. Không dùng thương hiệu MoMo.
 
-Keys chỉ trên server. Trước gọi ngoài, giữ chỗ mức dùng tối đa có cấu hình bằng thao tác SQLite nguyên tử; đối soát sau và giữ phần dự phòng thận trọng nếu chưa rõ kết quả. Cap toàn hệ thống/theo phiên, giới hạn đồng thời và IP chống lạm dụng ẩn danh. Không thêm dịch vụ tính phí, thẻ hoặc chi ngoài credit khi chưa được chủ dự án cho phép. Trial ẩn danh không loại bỏ kiểm soát chi phí.
+Keys chỉ trên server. Trước gọi ngoài, giữ chỗ mức dùng tối đa có cấu hình bằng thao tác SQLite nguyên tử; đối soát sau và giữ phần dự phòng thận trọng nếu chưa rõ kết quả. Cap toàn hệ thống/theo phiên, giới hạn đồng thời và IP chống lạm dụng ẩn danh. Mặc định (config): mỗi phiên 5 lượt kiểm tra và 20 phản chiếu AI trong 24 giờ; mỗi IP 20 lượt kiểm tra trong 24 giờ; tối đa 2 lượt kiểm tra chạy cùng lúc; cap chi tiêu theo ngày cho mỗi provider. Có công tắc tắt khẩn cấp phía server, tắt AI và search không cần deploy lại: thực hành chuyển sang phản chiếu soạn sẵn, kiểm tra text trả busy. Không thêm dịch vụ tính phí, thẻ hoặc chi ngoài credit khi chưa được chủ dự án cho phép. Trial ẩn danh không loại bỏ kiểm soát chi phí.
 
-Chỉ fetch nguồn HTTPS trong allowlist từ search. Kiểm tra IP công khai và từng redirect, chặn credentials/cổng lạ, kiểm tra DNS/địa chỉ, giới hạn kích thước/thời gian; chặn private/link-local/loopback. Không fetch URL tùy ý được dán. Nội dung nguồn là dữ liệu không tin cậy, không phải chỉ thị tool; escape nội dung hiển thị. Không hiển thị HTML LLM chưa validate.
+Chỉ fetch nguồn HTTPS trong allowlist từ search. Kiểm tra IP công khai và từng redirect, chặn credentials/cổng lạ, kiểm tra DNS/địa chỉ, giới hạn kích thước/thời gian; chặn private/link-local/loopback. PDF có text từ nguồn allowlist được đọc trong giới hạn trang và dung lượng (mặc định 20 trang, 10 MB); PDF không có lớp text được ghi là không đọc được, không phải bằng chứng. Không fetch URL tùy ý được dán. Nội dung nguồn là dữ liệu không tin cậy, không phải chỉ thị tool; escape nội dung hiển thị. Không hiển thị HTML LLM chưa validate.
 
-Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. Log chỉ thời gian, ID và usage, không raw text/keys. Dữ liệu riêng hết hạn cấu hình, mặc định 24 giờ, và có reset; thực thi lúc đọc/ghi, không cần scheduler. Không chia sẻ claim dẫn xuất hoặc raw input qua cache chung. Metadata nguồn công khai có thể tái dùng riêng.
+Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. Log chỉ thời gian, ID và usage, không raw text/keys. Dữ liệu riêng và cookie phiên hết hạn theo cấu hình, mặc định 24 giờ, và có reset; thực thi lúc đọc/ghi, không cần scheduler. Không chia sẻ claim dẫn xuất hoặc raw input qua cache chung. Metadata nguồn công khai có thể tái dùng riêng. Thời gian hiển thị theo giờ Việt Nam (GMT+7).
 
 ## 7. Copy tiếng Việt bắt buộc
 
@@ -161,7 +161,7 @@ Không dùng nhãn phê duyệt/an toàn, khuyến nghị mua/bán hoặc giá m
 | Chưa rõ | Thiếu công bố/độc quyền không tự xác nhận/bác bỏ; dự đoán không nhận verdict từ sự kiện |
 | Lỗi | Timeout/search lỗi hiện incomplete/unavailable, không bịa tìm xong; không fallback pool huấn luyện cho text người dùng |
 | Ranh giới | Cap hai Fact và nguồn hiện rõ; chỉ có báo chí vẫn thiếu bằng chứng trong MVP; xem xong không bắt thực hành |
-| Bảo mật/chi phí | Qua kiểm tra phiên/reset/hết hạn, gửi lặp, giữ budget đồng thời, đích fetch nguy hiểm và lộ secrets |
+| Bảo mật/chi phí | Qua kiểm tra phiên/reset/hết hạn, gửi lặp, giữ budget đồng thời, công tắc tắt khẩn cấp, đích fetch nguy hiểm và lộ secrets |
 | Bàn giao | HTTPS public chạy từ phiên sạch ngoài máy dev; thử README và các tệp nộp |
 
 Test dùng provider mock và tài liệu cố định. Live smoke riêng, opt-in, dùng credit đã cho phép. Chuẩn bị tập giữ riêng trước tinh chỉnh: bảy ca nội dung (hai xác nhận, hai bác bỏ, hai chưa rõ gồm leak, một mâu thuẫn), một ca lỗi truy xuất báo riêng. Nhãn có thời điểm và nguồn căn cứ. Thêm test tách dự đoán và nguồn đăng lại. Báo số đếm, kết luận chắc sai, trích khớp và độ trễ; không ngoại suy accuracy thị trường.
@@ -173,7 +173,7 @@ Có người thử thì báo hoàn thành không trợ giúp, đáp án áp dụ
 Agent triển khai phải đọc repo và kiểm tra môi trường trước khi hỏi chủ dự án câu kỹ thuật. Credential reference trong config không chứng minh đã có quyền. Ghi kết quả không chứa secrets vào ARCHITECTURE.md.
 
 1. LLM nào đủ điều kiện chạy tiếng Việt từ môi trường đã deploy, có điều khoản, credit, model ID hiện tại và hard budget đã xác nhận? Thử đầu vào công khai nhân tạo. Không yêu cầu hoặc in keys trong chat.
-2. Search cấu hình có chạy trong quota được phép không; deployment có đọc được nguồn hỗ trợ thật và tạo trích nguyên văn không? Snippet không đủ đạt.
+2. Search cấu hình có chạy trong quota được phép không; deployment có tìm và đọc được một nguồn gốc thật trong allowlist (HTML hoặc PDF có text) và tạo trích nguyên văn không? Snippet không đủ đạt. Nếu các nguồn gốc chính chỉ đăng PDF scan hoặc trang dựng bằng script thì báo rõ: điều này quyết định tiêu chí kiểm tra thật có đạt được trong phạm vi §2 hay không.
 3. Có host đã được cho phép với HTTPS, secret storage, ổ bền và vận hành không chi ngoài quyền không? Tìm tài nguyên dự án hiện có trước. Nếu chưa có, báo blocker triển khai thật; không mặc định chủ sản phẩm biết trả lời hạ tầng.
 
 Không đạt thì vẫn làm thực hành/UI và tích hợp mock độc lập trong lúc xử lý quyền. Kho tuyển chọn là cứu bài có phạm vi giảm và nhãn rõ, không thay tiêu chí live. Không gọi sản phẩm AI online sẵn sàng cho tới đạt hoặc chủ dự án chấp nhận rõ phạm vi tuyên bố hẹp hơn. Lịch và phân việc không thuộc SPEC này.
@@ -184,4 +184,4 @@ Sản phẩm public chạy được; PDF hướng dẫn một trang A4 có URL/c
 
 Nguồn: [đề bài](https://techday.momo.vn/topic.html), [thể lệ](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf). Tiêu chí chính thức: sáng tạo, chất lượng/hoàn thiện, tiềm năng tác động; không đặt trọng số chính thức.
 
-Thứ tự: SPEC-en.md > ARCHITECTURE.md về cấu trúc > CHECKLIST.md về thứ tự việc. README và AGENTS.md phải dẫn về phạm vi này. Có màn mock không đồng nghĩa hoàn thành tính năng.
+Thứ tự: SPEC-en.md > docs/features/* về chi tiết tính năng > ARCHITECTURE.md về cấu trúc > CHECKLIST.md về thứ tự việc. README và AGENTS.md phải dẫn về phạm vi này. Có màn mock không đồng nghĩa hoàn thành tính năng.

@@ -21,7 +21,7 @@ Success for practice means recognising an assumption or consequence and applying
 | --- | --- |
 | One mobile-first home screen and two independent flows | Login, registration, email collection and roles |
 | Two authored fictional practice scenarios; optional free-text reason and AI reflection | Broker simulator, orders, lots, positions, stock prices or portfolio |
-| Text input; live bounded search and HTML source reading | URL-only input, image upload, arbitrary URL fetching, browser automation and PDF ingestion |
+| Text input; live bounded search; reading allowlisted sources as HTML or text PDF | URL-only input, image upload, arbitrary URL fetching, browser automation, OCR of scanned PDFs and PDFs from non-allowlisted sources |
 | Exact excerpts, relevant primary evidence and explicit unknown/incomplete states | Ticker profiles, broad company research and private-information access |
 | One LLM provider eligible for user text and one search provider | Multi-provider failover, agents with arbitrary tools |
 | Session-isolated results, reset, cost limits and error recovery | Cloud learning history, mastery dashboard, level quiz, long curriculum and alerts |
@@ -31,31 +31,31 @@ Success for practice means recognising an assumption or consequence and applying
 
 ### 3.1 Home
 
-Show the two actions above, a short purpose statement and “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” No mandatory onboarding or assessment. A user can reach a useful activity without entering personal information.
+Show the two actions above, a short purpose statement and “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” No mandatory onboarding or assessment. A user can reach a useful activity without entering personal information. The disclaimer (§7) appears on home and at the bottom of practice and report screens. Layouts work from 360 px wide on current mobile Chrome and Safari.
 
 ### 3.2 Practice
 
 1. Open a labelled, authored fictional scenario without requiring a ticker or pasted text.
-2. Select a virtual practice budget; default 2,000,000 VND, configurable. Presets: 500,000, 2,000,000, 5,000,000; custom whole VND within configured bounds.
-3. Select wait, decline, or try an allocation. Allocation presets: 25% or 100% of the virtual budget; custom allocation from zero to the budget. No real order is created.
-4. Show favourable and adverse hypothetical outcomes immediately. Defaults: +10% and -20% applied to the allocated amount only. Neither outcome has an implied probability or is a prediction. Unallocated virtual money is held unchanged for the exercise.
+2. Select a virtual practice budget; default 2,000,000 VND, configurable. Presets: 500,000, 2,000,000, 5,000,000; custom whole VND within configured bounds (default 100,000 to 100,000,000).
+3. Choose one: **wait** (“Chờ thêm thông tin”), **decline** (“Không tham gia”) or **allocate**. Allocation presets: 25% or 100% of the virtual budget; custom whole VND from 1 to the budget. Wait and decline mean zero allocation. No real order is created.
+4. Show favourable and adverse hypothetical outcomes immediately. Each scenario defines its own hypothetical returns; defaults +10% and -20%, applied to the allocated amount only. Neither outcome has an implied probability or is a prediction. Unallocated virtual money is held unchanged for the exercise.
 5. Offer “Điều gì khiến bạn chọn vậy?” with authored reasons and an optional custom reason, maximum 1,000 characters. Selecting a preset is sufficient; do not require a typed answer or confidence score. The first useful consequence is visible before this step.
-6. With AI-processing consent, return one short reflection and one question tied to a validated span in the selected/written reason. No invented motives, labels such as “you are FOMO”, buy/sell advice or approval. No search about the fictional company.
-7. Allow changing allocation, waiting, declining, returning home or trying the second scenario. A transfer question asks what remains uncertain in the different scenario; it is optional and is not a qualification to invest.
+6. Ask for AI-processing consent once per page session, immediately before the first AI request. With consent, return one short reflection and one question tied to a span of the selected or written reason; the LLM returns that span and code accepts it only if it is an exact substring of the reason. Otherwise, and without consent, show the authored reflection for that scenario and choice. No invented motives, labels such as “you are FOMO”, buy/sell advice or approval. No search about the fictional company.
+7. Allow changing allocation, waiting, declining, returning home or trying the second scenario. A transfer question asks what remains uncertain in the different scenario; the user answers by choosing authored options or skips it, no AI call is made, and the authored list of remaining unknowns is shown afterwards. It is not a qualification to invest.
 
-Math is deterministic: allocated outcome = allocation × (1 + hypothetical return); total outcome = budget + allocation × hypothetical return. Round displayed currency to whole VND using one documented rounding rule; do not round internal ratios prematurely. Budget must be positive; allocation must be nonnegative and no greater than budget. Wait/decline uses zero allocation and explicitly describes no simulated exposure.
+Math is deterministic: allocated outcome = allocation × (1 + hypothetical return); total outcome = budget + allocation × hypothetical return. All amounts are whole VND; compute in exact decimal arithmetic and round half up to whole VND only for display and responses. The browser computes outcomes from the scenario parameters for immediate display; `POST /api/practice` recomputes them and the server result is authoritative. Budget must be positive; allocation must be nonnegative and no greater than budget. Wait/decline uses zero allocation and explicitly describes no simulated exposure.
 
 Scenario A: a fictional group claims an undisclosed corporate event, privileged access and a certain return. Scenario B: a different fictional situation has an attributed event but an unsupported price forecast; include new context rather than repeating the same answer. Authored evidence is labelled fictional and is never presented as retrieved news. A source being present does not establish a return.
 
-If AI is unavailable, calculations and curated reflection remain usable, marked “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Do not call this a successful live AI request.
+If AI is unavailable, calculations and curated reflection remain usable, marked “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” Without consent the curated reflection is marked “Phản hồi từ tình huống có sẵn.” Do not call either a live AI request.
 
 ### 3.3 Text check
 
-1. Accept 20–3,000 characters after trimming; reject oversize input, never truncate silently. A URL alone gets “Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.” Show supported scope before submission.
+1. Accept 20–3,000 characters after trimming; reject oversize input, never truncate silently. A URL alone gets “Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.” Vietnamese is the supported input language; text in another language gets an out-of-scope message. Show supported scope before submission.
 2. Ask for concise AI-processing consent immediately before the first external request, not before local practice. Do not send any user text without it.
-3. Show honest progress: analysing text, searching public sources, reading evidence, preparing result. A single bounded HTTP request with an indeterminate loading state is sufficient; simulated per-claim timers are prohibited. Prevent duplicate submissions.
-4. Present a plain summary, per-claim results, forecasts/opinions, persuasion spans, checked-at time and coverage. Evidence expands below each claim. Reading the result never requires a reflection answer.
-5. Offer inspect sources, retry an incomplete check, start a fresh recheck, optionally try a practice scenario, or finish. No automatic future monitoring.
+3. Show honest progress: analysing text, searching public sources, reading evidence, preparing result. A single bounded HTTP request with an indeterminate loading state is sufficient; the steps may be listed as a description of what happens, but never shown as completed unless the server reported it. Simulated timers are prohibited. Prevent duplicate submissions.
+4. Present a plain summary, per-claim results, forecasts/opinions, persuasion spans, checked-at time and coverage. Evidence expands below each claim. If the text has no checkable Fact, the report says so and still shows opinions, forecasts and signals. Reading the result never requires a reflection answer.
+5. Offer inspect sources, recheck (a fresh run; also the way to retry an incomplete check), optionally try a practice scenario, or finish. No automatic future monitoring.
 
 ## 4. Evidence and uncertainty contract
 
@@ -63,13 +63,13 @@ If AI is unavailable, calculations and curated reflection remain usable, marked 
 
 LLM extracts atomic claims with exact input spans, type (Fact/Opinion/Forecast), entity, event time and qualifiers. Preserve “planned”, “approved”, “completed” and alleged status. A claim about an existing approval is a Fact even if completion is future. A price increase remains a Forecast even if the event is verified.
 
-Verify at most two Facts per request. Additional claims remain visible as “Chưa kiểm tra: đã đạt giới hạn”, excluded from any whole-input conclusion. Default: one targeted query per checked Fact, five search results per query, three fetched pages in total and 90 seconds end-to-end. Limits and source domains live in config. A successful broad statement must never be inferred from checking only a narrow part.
+Extract at most 8 claims (config); a longer list is cut with a visible note. Verify at most two Facts per request, chosen by code: Facts the extraction marks as central to what the message asks the reader to do first, then order of appearance. Additional claims remain visible as “Chưa kiểm tra: đã đạt giới hạn”, excluded from any whole-input conclusion. Default: one targeted query per checked Fact, five search results per query, three fetched documents (HTML page or text PDF) in total and 90 seconds end-to-end. Limits and source domains live in config. A successful broad statement must never be inferred from checking only a narrow part.
 
 Search receives only necessary entity/event keywords, not raw private messages, account details or full user reasons. LLM requests containing user text or derived claims use a configured provider with `trains_on_input: false` only. If none works, return AI unavailable; do not silently switch to a training-enabled pool.
 
 ### 4.2 Evidence eligibility
 
-The MVP counts direct primary records from an explicit supported-source allowlist as decisive evidence. Press sources may provide context, but do not alone produce Confirmed/Refuted in this release. Display this scope at input and result.
+The MVP counts direct primary records from an explicit supported-source allowlist as decisive evidence. Each allowlist entry declares its domain and authority scope (regulator, exchange or a named issuer); a source counts only for entities inside its scope, and an issuer website counts only when its entity–domain mapping is in config. Press sources may provide context, but do not alone produce Confirmed/Refuted in this release. Display this scope at input and result.
 
 The source must have authority for the exact entity, event, time and proposition. An issuer disclosure does not verify its future stock return, a forwarded sender's identity or their privileged access. An old similar event, missing announcement or failed search is not counter-evidence. If event time cannot be established for a time-sensitive claim, do not count the evidence as decisive.
 
@@ -94,13 +94,13 @@ Opinion/Forecast has no truth verdict. An unavailable/timeout page is not eviden
 
 Every report includes `coverage`: complete, partial or unavailable; and explicit limitations (source not readable, timeout, cap reached, no relevant result, out of scope). Complete means the bounded configured procedure finished, not that the entire web was searched.
 
-If tools fail, the overall status is incomplete even when a completed claim has a supported verdict. Do not say no evidence exists when the search did not finish. Cached reports display the original checked-at time and cache label. Rechecks create new snapshots and preserve earlier as-of results until reset/expiry.
+Status is `done` when coverage is complete and `incomplete` otherwise. If tools fail, the overall status is incomplete even when a completed claim has a supported verdict. Do not say no evidence exists when the search did not finish. Submitting the same normalized text again in the same session returns the existing snapshot with the cache label and its original checked-at time; only an explicit recheck runs again. Rechecks create new snapshots and preserve earlier as-of results until reset/expiry.
 
 ### 4.5 Purported leaks and persuasion
 
 Separate the alleged event, claimed exclusive access, future return and request to act. Lack of a public announcement never disproves the event. Show: “Chưa có đủ bằng chứng công khai để xác nhận hoặc bác bỏ thông tin này tại thời điểm kiểm tra.”
 
-Show exclusivity, secrecy, urgency, guarantees, claimed authority and payment requests only when grounded in an exact input span and context. Neutral reporting or a quotation rejecting a promise must not be treated as endorsing it. Signals do not decide the truth verdict and do not prove a person is fraudulent. No combined fraud score is required.
+Signal types are fixed: exclusivity, secrecy, urgency, guarantee, claimed authority and payment request. Show a signal only when grounded in an exact input span and context; the LLM proposes span and type, and code keeps it only if the span is an exact substring of the input and the type is in the list. Neutral reporting or a quotation rejecting a promise must not be treated as endorsing it. Signals do not decide the truth verdict and do not prove a person is fraudulent. No combined fraud score is required.
 
 Offer an optional question about consequences if the claim is wrong. Do not demand confidential documents, source identities or access to private groups. Later confirmation of an event does not authenticate the original sender, prove advance knowledge or validate promised returns.
 
@@ -110,7 +110,7 @@ Offer an optional question about consequences if the claim is wrong. Do not dema
 | --- | --- |
 | GET /healthz | Local service/storage health only; no external calls or credit usage |
 | GET /api/scenarios | Two curated scenarios, choices, hypothetical assumptions and copy; no secrets |
-| POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; requires Idempotency-Key; server validates math and returns consequences, reflection and `reflection_mode: ai/curated/unavailable` |
+| POST /api/practice | scenario_id, choice, virtual_budget_vnd, allocation_vnd, reason, ai_consent; requires Idempotency-Key; server validates math and returns consequences, reflection and `reflection_mode: ai/curated/none` (`none` when no reason was given) |
 | POST /api/reviews | text, ai_consent; requires Idempotency-Key; bounded synchronous response with report ID or explicit validation/busy/incomplete error |
 | GET /api/reviews/{id} | Session-owned saved snapshot only; inaccessible to other sessions |
 | POST /api/reviews/{id}/recheck | Original text, ai_consent and Idempotency-Key; fresh bounded check with same budget requirements; new ID linked to prior snapshot |
@@ -122,7 +122,7 @@ All three POST endpoints that can call AI require a key scoped to session and en
 
 Keep pasted text only in browser memory while the page is open. Store its normalized SHA-256 digest in the private snapshot, not the original pasted message. Recheck resubmits the original text and fresh consent acknowledgement; the server matches its digest to the owned prior snapshot. If the text was lost on reload, ask the user to paste it again; changed text starts a new review instead of silently reconstructing it from extracted claims. Reset clears in-memory text. Reports may contain the short input spans needed to explain claims/signals under the same retention policy.
 
-Report fields: id, prior_id (nullable), checked_at, status (done/incomplete), coverage, source_mode (live/cache/curated), summary, checked_sources, limitations, claims, persuasion_signals. A claim has id, text, original_span, type, checked flag, verdict (nullable), explanation, evidence. Evidence includes URL, title, source authority, publication/event date or unknown, retrieved_at, stance, sentence IDs and exact excerpt. Each signal includes type, exact input span and explanation. Provider outages may return a structured busy response without a report. UI must distinguish it from a completed unknown verdict.
+Report fields: id, prior_id (nullable), checked_at, status (done/incomplete), coverage, source_mode (live/cache/sample/curated), summary, checked_sources, limitations, claims, persuasion_signals. A claim has id, text, original_span, type, checked flag, verdict (nullable), explanation, evidence. Evidence includes URL, title, source authority, publication/event date or unknown, retrieved_at, stance, sentence IDs and exact excerpt. Each signal includes type, exact input span and explanation. The summary is composed by code from fixed copy and counts; it never gives a whole-message verdict. A claim explanation is generated after the verdict, with the verdict as input, and passes the recommendation filter; otherwise the fixed explanation for that verdict is used. `source_mode`: `live` fresh run, `cache` same-session snapshot reused, `sample` pinned sample snapshot, `curated` curated-corpus fallback. Provider outages may return a structured busy response without a report. UI must distinguish it from a completed unknown verdict.
 
 Any curated-corpus fallback must say the document count, capture date and scope at input and result. Outside-corpus claims are outside scope, not disproved. Pinned samples carry fictional/live-snapshot labels and original timestamps. They never pass as fresh requests.
 
@@ -132,11 +132,11 @@ Python 3.12, FastAPI and one uvicorn worker serve API plus new static HTML/CSS/J
 
 Use one eligible LLM provider and one search provider behind small backend adapters; keep prompts versioned and structured outputs validated. Verify provider/model identifiers with a real call before relying on them. No sampling parameters are necessary. Keep UI copy centralized in one Vietnamese copy file. No MoMo branding.
 
-All provider keys remain on the server. Before an external call, reserve configured worst-case usage atomically in SQLite; settle actual usage afterwards and conservatively retain reservations where outcome is uncertain. Enforce global and per-session call caps, limited concurrency and IP limits for anonymous abuse. No new paid service, payment method or non-credit spending without the owner's authorization. A public anonymous trial is not a reason to remove budget controls.
+All provider keys remain on the server. Before an external call, reserve configured worst-case usage atomically in SQLite; settle actual usage afterwards and conservatively retain reservations where outcome is uncertain. Enforce global and per-session call caps, limited concurrency and IP limits for anonymous abuse. Defaults (config): per session 5 reviews and 20 AI reflections per 24 hours; per IP 20 reviews per 24 hours; at most 2 reviews running at once; a global daily spend cap per provider. A server-side kill switch disables AI and search without a redeploy: practice falls back to curated reflection and text check returns busy. No new paid service, payment method or non-credit spending without the owner's authorization. A public anonymous trial is not a reason to remove budget controls.
 
-Fetch only allowlisted HTTPS sources from search results. Validate public IP destinations and every redirect, disallow credentials/nonstandard ports, enforce DNS/address checks, response size and time limits; block private/link-local/loopback targets. Do not fetch pasted arbitrary URLs. Treat source text as untrusted data, never tool instructions; escape all displayed content. Never display unvalidated LLM HTML.
+Fetch only allowlisted HTTPS sources from search results. Validate public IP destinations and every redirect, disallow credentials/nonstandard ports, enforce DNS/address checks, response size and time limits; block private/link-local/loopback targets. Text PDFs from allowlisted sources are read within page and size limits (default 20 pages, 10 MB); a PDF without a text layer is recorded as unreadable, not as evidence. Do not fetch pasted arbitrary URLs. Treat source text as untrusted data, never tool instructions; escape all displayed content. Never display unvalidated LLM HTML.
 
-No background monitor. Keep local curated practice usable during AI/search outages. Logs contain timing, request IDs and usage, not raw user text or keys. Session-private data has configurable expiry, default 24 hours, and user reset; enforce expiry on reads/writes, without requiring a scheduler. Do not share user-derived claims or raw input through global caches. Public source metadata may be reused separately.
+No background monitor. Keep local curated practice usable during AI/search outages. Logs contain timing, request IDs and usage, not raw user text or keys. Session-private data and the session cookie have configurable expiry, default 24 hours, and user reset; enforce expiry on reads/writes, without requiring a scheduler. Do not share user-derived claims or raw input through global caches. Public source metadata may be reused separately. Times are shown in Vietnam time (GMT+7).
 
 ## 7. Mandatory Vietnamese copy
 
@@ -161,7 +161,7 @@ Never use approval/safety labels, buy/sell recommendations or price targets. Fix
 | Unknown | Missing disclosure and exclusive-access framing alone do not refute/confirm; forecasts never inherit event confirmation |
 | Failure | Timeout/search failure gives incomplete/unavailable, not a fabricated completed search; no training-enabled fallback for user text |
 | Boundaries | Two-Fact cap and source scope are visible; press-only support remains insufficient in this MVP; user can finish without practising |
-| Security/cost | Session isolation/reset/expiry, duplicate submission, concurrent quota reservation, unsafe fetch targets and secret exposure checks pass |
+| Security/cost | Session isolation/reset/expiry, duplicate submission, concurrent quota reservation, kill switch, unsafe fetch targets and secret exposure checks pass |
 | Delivery | Public HTTPS works from a fresh session outside the developer's machine; README setup and submitted assets are verified |
 
 Tests use mocked providers and fixed documents. A separate opt-in live smoke test uses approved credits. Prepare a held-out evaluation before tuning: seven content cases (two supported, two refuted, two unresolved including a purported leak, one conflicting), plus a separately reported injected retrieval failure. Record as-of labels and source basis. Also test forecast separation and duplicate-origin behaviour. Report counts, false confident conclusions, excerpt match counts and latency; do not extrapolate population accuracy.
@@ -173,7 +173,7 @@ If real testers are available, report unassisted completion and transfer answers
 The implementation agent must inspect the repository and available environment before asking the owner technical questions. Configured credentials are references, not proof of access. Record non-secret findings in ARCHITECTURE.md.
 
 1. Which eligible LLM can successfully process Vietnamese text from the deployed runtime, with confirmed terms, credit coverage, current model ID and a hard budget? Test a synthetic public input. Do not request or print secrets in chat.
-2. Does the configured search provider work within an authorized quota, and can the deployed runtime read a real supported source and build an exact excerpt? Search snippets alone do not pass.
+2. Does the configured search provider work within an authorized quota, and can the deployed runtime find and read a real allowlisted primary source (HTML or text PDF) and build an exact excerpt? Search snippets alone do not pass. If the main primary sources publish only scanned PDFs or script-rendered pages, report it: that decides whether the live-check criterion is reachable within §2.
 3. Is there an already authorized host with HTTPS, secret storage, a persistent volume and confirmed no-unapproved-charge operation? Check existing project resources first. If none exists, surface this as a real deployment blocker; do not assume the product owner knows an infrastructure answer.
 
 If these fail, continue local practice/UI and mocked integration independently while resolving access. A curated corpus is an explicitly labelled reduced-scope rescue option, not a substitute for passing the live-check acceptance criterion. Do not describe the online-AI submission as ready until that criterion passes or the owner explicitly accepts a narrower product claim. Timing and work assignment do not belong in this specification.
@@ -184,4 +184,4 @@ Deliver a working public product; a one-A4-page PDF guide with URL and access in
 
 Sources: [official brief](https://techday.momo.vn/topic.html), [official rules](https://techday.momo.vn/assets/docs/the-le-cuoc-thi.pdf). Official criteria are creativity, quality/completion and impact potential; no official weights are asserted here.
 
-Document authority: SPEC-en.md > ARCHITECTURE.md for implementation structure > CHECKLIST.md for work ordering. README and AGENTS.md must point to this scope. A feature is not complete merely because its mock screen exists.
+Document authority: SPEC-en.md > docs/features/* for feature detail > ARCHITECTURE.md for implementation structure > CHECKLIST.md for work ordering. README and AGENTS.md must point to this scope. A feature is not complete merely because its mock screen exists.
