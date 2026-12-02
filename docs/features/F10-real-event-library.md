@@ -109,6 +109,8 @@ The decision is an order for the first session after `decision_date` (called D+1
 
 **Sell.** After a filled buy the user picks a sell session S from the buy session + `rules.settlement_sessions` to the last session, and an order type: `ATC` (fills at S's `close`) or `LO` at price P within S's band and tick (P ≤ `open` → fills at `open`; `open` < P ≤ `high` → fills at P; P > `high` → not filled). An unfilled sell, or no sell, is valued at the last session's close as an estimate (`event.mark_note`) with the sell fee and tax that a sale at that close would cost.
 
+**Locked sessions.** Volume is not stored, so a session that traded only at its limit is recognised from its prices. A session locked at its ceiling (`low` = `ceiling`) had almost no sellers: a buy in it is not filled (`event.locked_ceiling`). A session locked at its floor (`high` = `floor`) had almost no buyers: a sell in it is not filled (`event.locked_floor`) and the position is valued as an unfilled sell.
+
 **Money.** All amounts whole VND, exact decimal arithmetic, each fee and tax rounded half up on its own:
 
 ```
@@ -157,7 +159,7 @@ Neither the screen nor any generated text says whether the decision was right, o
 - [ ] Production loads only reviewed events.
 - [ ] The event tool fails on an excerpt that is not on its page (fixture page) and on an exchange page without the ticker for a date (fixture).
 - [ ] Order validation rejects a non-lot quantity, a price outside the band or off the tick, a sell before settlement and an order above the cash.
-- [ ] Fill rules for LO and ATO buys and LO and ATC sells, fees, tax and rounding match a shared table in backend and browser (`shared/maths_cases.json`).
+- [ ] Fill rules for LO and ATO buys and LO and ATC sells, including ceiling- and floor-locked sessions, fees, tax and rounding match a shared table in backend and browser (`shared/maths_cases.json`).
 - [ ] The before view never shows a session after the decision date or an `outcome` sentence.
 - [ ] No generated lesson for an event names a company or ticker other than the event's own and those in its cited sentences (F9 check 5).
 - [ ] Every chip link is `https:` and opens with `rel="noopener noreferrer"`.

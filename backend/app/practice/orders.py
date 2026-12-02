@@ -157,7 +157,9 @@ def simulate_order(event: Event, budget: int, order: EventOrder | None) -> Simul
             raise OrderError("invalid_sell_date")
         sell_limit = _price(event, sessions[sell_index], order.sell)
 
-    if limit is not None and limit < buy_session.low:
+    # A session locked at its ceiling had almost no sellers (F10 “Locked sessions”).
+    locked_buy = buy_session.low == buy_session.ceiling
+    if locked_buy or (limit is not None and limit < buy_session.low):
         return Simulation(
             Decimal(0),
             Historical(
@@ -174,7 +176,10 @@ def simulate_order(event: Event, budget: int, order: EventOrder | None) -> Simul
     fill = None
     if order.sell is not None:
         price = (
-            sell_session.close
+            None
+            # A session locked at its floor had almost no buyers.
+            if sell_session.high == sell_session.floor
+            else sell_session.close
             if sell_limit is None
             else max(sell_limit, sell_session.open)
             if sell_limit <= sell_session.high
