@@ -26,6 +26,7 @@ def insert_session(
 
 
 def delete_session(connection: sqlite3.Connection, session_id: str) -> None:
+    connection.execute("DELETE FROM signin_states WHERE session_id = ?", (session_id,))
     connection.execute("DELETE FROM idempotency WHERE session_id = ?", (session_id,))
     connection.execute("DELETE FROM snapshots WHERE session_id = ?", (session_id,))
     connection.execute("DELETE FROM sessions WHERE id = ?", (session_id,))

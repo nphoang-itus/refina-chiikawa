@@ -7,8 +7,12 @@ from pathlib import Path
 
 from ..config import RetentionConfig
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
+SCHEMA_V2_FILE = Path(__file__).with_name("schema_v2.sql")
+QUOTA_KINDS_V2 = (
+    "'review_session', 'review_ip', 'reflection_session', 'lesson', 'signin_ip'"
+)
 
 
 def utc_timestamp(value: datetime) -> str:
@@ -17,11 +21,17 @@ def utc_timestamp(value: datetime) -> str:
 
 class Database:
     def __init__(
-        self, path: Path, retention: RetentionConfig, quota_window_hours: int
+        self,
+        path: Path,
+        retention: RetentionConfig,
+        quota_window_hours: int,
+        *,
+        inactive_account_days: int = 90,
     ) -> None:
         self._lock = asyncio.Lock()
         self._retention = retention
         self._quota_window = timedelta(hours=quota_window_hours)
+        self._inactive_accounts = timedelta(days=inactive_account_days)
         self._connection = sqlite3.connect(path, timeout=5, autocommit=True)
         try:
             self._connection.row_factory = sqlite3.Row
@@ -37,13 +47,15 @@ class Database:
     def _initialize(self) -> None:
         connection = self._connection
         schema = SCHEMA_FILE.read_text(encoding="utf-8")
+        schema_v2 = SCHEMA_V2_FILE.read_text(encoding="utf-8")
         connection.execute("BEGIN IMMEDIATE")
         try:
             meta_exists = connection.execute(
                 "SELECT 1 FROM sqlite_schema WHERE name = 'meta' AND type = 'table'"
             ).fetchone()
             if meta_exists is None:
-                connection.executescript(schema)
+                _run_script(connection, schema)
+                _run_script(connection, schema_v2)
                 connection.execute(
                     "INSERT INTO meta (key, value) VALUES ('schema_version', ?)",
                     (str(SCHEMA_VERSION),),
@@ -52,7 +64,9 @@ class Database:
                 version = connection.execute(
                     "SELECT value FROM meta WHERE key = 'schema_version'"
                 ).fetchone()
-                if version is None or version["value"] != str(SCHEMA_VERSION):
+                if version is not None and version["value"] == "1":
+                    _migrate_v1_to_v2(connection, schema_v2)
+                elif version is None or version["value"] != str(SCHEMA_VERSION):
                     raise RuntimeError("Unsupported SQLite schema_version")
             connection.execute("COMMIT")
         except BaseException:
@@ -94,6 +108,7 @@ class Database:
             ("sessions", "expires_at", expiry),
             ("snapshots", "expires_at", expiry),
             ("idempotency", "expires_at", expiry),
+            ("signin_states", "expires_at", expiry),
             ("usage", "created_at", usage_cutoff),
             ("quota_charges", "created_at", quota_cutoff),
         ):
@@ -105,4 +120,111 @@ class Database:
             )
             remaining -= deleted.rowcount
             if remaining == 0:
-                break
+                return
+        remaining -= self._cleanup_inactive_accounts(now, remaining)
+        if remaining > 0:
+            self._cleanup_orphaned_progress(remaining)
+
+    def _cleanup_inactive_accounts(self, now: datetime, limit: int) -> int:
+        cutoff = utc_timestamp(now - self._inactive_accounts)
+        rows = self._connection.execute(
+            "SELECT id FROM accounts WHERE last_signin_at <= ? "
+            "ORDER BY last_signin_at, id LIMIT ?",
+            (cutoff, limit),
+        ).fetchall()
+        for row in rows:
+            delete_account_rows(self._connection, row["id"])
+        return len(rows)
+
+    def _cleanup_orphaned_progress(self, limit: int) -> None:
+        """Guest progress whose session expired or was deleted (F8 retention)."""
+        connection = self._connection
+        orphaned = connection.execute(
+            "SELECT id FROM lessons WHERE session_id IS NOT NULL AND session_id NOT IN "
+            "(SELECT id FROM sessions) LIMIT ?",
+            (limit,),
+        ).fetchall()
+        for row in orphaned:
+            connection.execute(
+                "DELETE FROM quiz_answers WHERE lesson_id = ?", (row["id"],)
+            )
+            connection.execute("DELETE FROM lessons WHERE id = ?", (row["id"],))
+        remaining = limit - len(orphaned)
+        if remaining > 0:
+            connection.execute(
+                "DELETE FROM completions WHERE rowid IN (SELECT rowid FROM completions "
+                "WHERE session_id IS NOT NULL AND session_id NOT IN "
+                "(SELECT id FROM sessions) LIMIT ?)",
+                (remaining,),
+            )
+
+
+def _run_script(connection: sqlite3.Connection, script: str) -> None:
+    """Run DDL statements one by one inside the open transaction.
+
+    ``executescript`` would commit the transaction first.
+    """
+    for statement in script.split(";"):
+        lines = [
+            line for line in statement.splitlines() if not line.strip().startswith("--")
+        ]
+        if "".join(lines).strip():
+            connection.execute("\n".join(lines))
+
+
+def _migrate_v1_to_v2(connection: sqlite3.Connection, schema_v2: str) -> None:
+    connection.execute("ALTER TABLE sessions ADD COLUMN account_id TEXT")
+    # SQLite cannot change a CHECK constraint, so the quota table is rebuilt.
+    connection.execute(
+        "CREATE TABLE quota_charges_v2 (id INTEGER PRIMARY KEY, kind TEXT NOT NULL "
+        f"CHECK (kind IN ({QUOTA_KINDS_V2})), subject TEXT NOT NULL, "
+        "created_at TEXT NOT NULL)"
+    )
+    connection.execute(
+        "INSERT INTO quota_charges_v2 (id, kind, subject, created_at) "
+        "SELECT id, kind, subject, created_at FROM quota_charges"
+    )
+    connection.execute("DROP TABLE quota_charges")
+    connection.execute("ALTER TABLE quota_charges_v2 RENAME TO quota_charges")
+    connection.execute(
+        "CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at)"
+    )
+    connection.execute(
+        "CREATE INDEX quota_charges_created_at ON quota_charges (created_at)"
+    )
+    _run_script(connection, schema_v2)
+    connection.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version'")
+
+
+def delete_owner_progress(
+    connection: sqlite3.Connection, *, session_id: str | None, account_id: str | None
+) -> None:
+    """Delete completions, lessons and quiz answers of one guest session or account."""
+    column, owner = (
+        ("account_id", account_id)
+        if account_id is not None
+        else ("session_id", session_id)
+    )
+    connection.execute(
+        f"DELETE FROM quiz_answers WHERE lesson_id IN "
+        f"(SELECT id FROM lessons WHERE {column} = ?)",
+        (owner,),
+    )
+    connection.execute(f"DELETE FROM lessons WHERE {column} = ?", (owner,))
+    connection.execute(f"DELETE FROM completions WHERE {column} = ?", (owner,))
+
+
+def delete_account_rows(connection: sqlite3.Connection, account_id: str) -> None:
+    """F8: the account, its sessions and all its progress, in the caller's transaction."""
+    delete_owner_progress(connection, session_id=None, account_id=account_id)
+    sessions = connection.execute(
+        "SELECT id FROM sessions WHERE account_id = ?", (account_id,)
+    ).fetchall()
+    for row in sessions:
+        connection.execute("DELETE FROM idempotency WHERE session_id = ?", (row["id"],))
+        connection.execute("DELETE FROM snapshots WHERE session_id = ?", (row["id"],))
+        connection.execute(
+            "DELETE FROM signin_states WHERE session_id = ?", (row["id"],)
+        )
+    connection.execute("DELETE FROM sessions WHERE account_id = ?", (account_id,))
+    connection.execute("DELETE FROM accounts WHERE id = ?", (account_id,))

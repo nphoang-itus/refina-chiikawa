@@ -110,7 +110,55 @@ def test_database_reopens_and_rejects_unknown_schema(tmp_path: Path) -> None:
     with closing(sqlite3.connect(path)) as connection, connection:
         assert connection.execute(
             "SELECT value FROM meta WHERE key = 'schema_version'"
-        ).fetchone() == ("1",)
+        ).fetchone() == ("2",)
         connection.execute("UPDATE meta SET value = '99' WHERE key = 'schema_version'")
     with pytest.raises(RuntimeError, match="Unsupported SQLite schema_version"):
         Database(path, RETENTION, 24)
+
+
+def test_version_1_database_migrates_to_version_2(tmp_path: Path) -> None:
+    path = tmp_path / "v1.db"
+    with closing(sqlite3.connect(path)) as connection, connection:
+        v1 = (
+            Path(__file__)
+            .resolve()
+            .parents[2]
+            .joinpath("app", "db", "schema.sql")
+            .read_text(encoding="utf-8")
+            .replace("    account_id TEXT,\n", "")
+            .replace(", 'lesson', 'signin_ip'", "")
+        )
+        connection.executescript(v1)
+        connection.execute(
+            "INSERT INTO meta (key, value) VALUES ('schema_version', '1')"
+        )
+        connection.execute(
+            "INSERT INTO quota_charges (kind, subject, created_at) "
+            "VALUES ('review_ip', 'x', '2000-01-01T00:00:00+00:00')"
+        )
+    Database(path, RETENTION, 24).close()
+    with closing(sqlite3.connect(path)) as connection, connection:
+        assert connection.execute(
+            "SELECT value FROM meta WHERE key = 'schema_version'"
+        ).fetchone() == ("2",)
+        assert connection.execute("SELECT COUNT(*) FROM quota_charges").fetchone() == (
+            1,
+        )
+        connection.execute(
+            "INSERT INTO quota_charges (kind, subject, created_at) VALUES ('lesson', 'a', 'x')"
+        )
+        columns = [row[1] for row in connection.execute("PRAGMA table_info(sessions)")]
+        assert "account_id" in columns
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_schema WHERE type = 'table'"
+            )
+        }
+        assert {
+            "accounts",
+            "signin_states",
+            "completions",
+            "lessons",
+            "quiz_answers",
+        } <= tables
