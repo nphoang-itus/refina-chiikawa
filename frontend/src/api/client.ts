@@ -1,4 +1,4 @@
-import { t } from "@/copy/t";
+import { hasKey, t } from "@/copy/t";
 import type { components } from "@/api/schema";
 import type { ReviewState, StartResponse } from "@/api/reviews";
 
@@ -16,8 +16,16 @@ export class ApiFailure extends Error {
     readonly messageKey: string,
     readonly reason?: string,
   ) {
-    super(t(messageKey)); // the user-facing text, from copy
+    super(userText(code, messageKey)); // the user-facing text, from copy
   }
+}
+
+/** Copy for an error. Keys whose text needs parameters (for example `{min}`) fall
+ *  back to the plain `error.<code>` text. */
+function userText(code: string, messageKey: string): string {
+  const text = t(messageKey);
+  const plain = `error.${code}`;
+  return /\{\w+\}/.test(text) && hasKey(plain) ? t(plain) : text;
 }
 
 type Fetch = typeof fetch;
