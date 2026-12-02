@@ -1,6 +1,6 @@
 # UI and UX redesign brief
 
-This brief is for redesigning the refina frontend. The current UI works and is wired to the real API, but it is a plain single-column page. The goal is an interface that feels like a polished app on phones and also works well on desktop, because judges may open it on a laptop.
+This brief is for redesigning the refina frontend. The current UI works and is wired to the real API, but it is a plain single-column page. The goal is a polished desktop web app, because judges open it on a laptop; it must still work on phones.
 
 You have wide freedom. Layout, navigation, visual style, component structure, motion and the flow between steps are yours to decide. Only the rules in "Must keep" are fixed. Everything else in this file is context.
 
@@ -8,8 +8,8 @@ Behaviour and scope come from [SPEC-en.md](SPEC-en.md) and the feature files [F1
 
 ## Goals
 
-- **Phone:** feels like a native app. Clear hierarchy, comfortable spacing, one obvious next action, readable numbers.
-- **Desktop:** uses the width well, for example side-by-side reading and deciding, or a summary column next to the report. It is not just the phone layout stretched.
+- **Desktop first:** designed at 1280 px. Uses the width well, for example side-by-side reading and deciding, or a summary column next to the report.
+- **Phone:** still usable, with clear hierarchy and one obvious next action.
 - **Calm and trustworthy:** this is a learning tool about money and misinformation, so the tone is calm rather than flashy.
 - **Fast to understand:** a first-time visitor reaches either flow without onboarding. A judge understands what happened in a report at a glance.
 
@@ -66,7 +66,7 @@ These rules come from the SPEC, the feature files, or security. Do not drop them
   - The browser maths must keep matching `shared/maths_cases.json`.
 - **Libraries:**
   - The stack is React, TypeScript, Vite and Tailwind.
-  - Approved: Be Vietnam Pro through `@fontsource/be-vietnam-pro` and icons from `lucide-react` (ARCHITECTURE §2, §8). Components stay small and own, in the shadcn/ui style; no component library.
+  - Approved: Be Vietnam Pro through `@fontsource/be-vietnam-pro`, Bricolage Grotesque through `@fontsource/bricolage-grotesque`, Open Peeps illustrations (CC0) and icons from `lucide-react` (ARCHITECTURE §2, §8). Components stay small and own, in the shadcn/ui style; no component library.
   - Any other new library must be small, work offline under the CSP and have a clear reason. Ask the owner before adding it, then record it in [ARCHITECTURE.md](ARCHITECTURE.md) §2 and §8.
 
 ## Free to change
@@ -102,11 +102,13 @@ These rules come from the SPEC, the feature files, or security. Do not drop them
 
 ## Decisions
 
-- Light theme only, one ink-blue accent; no green and no pink or magenta anywhere.
-- Motion: 150 ms transitions on hover and selection only, none under `prefers-reduced-motion`. No spinner or animation on the waiting screen; the active stage is a static ring and its label.
+- Light theme on a white background, in the style of wise.com (style only, not its content). One bright blue for interaction (buttons, links, selection, focus, progress); a small bright palette (sky, blue, coral, yellow, lilac) for illustrations and tiles only. Body text in Be Vietnam Pro; display headings (h1, h2, feature titles, large numbers) in Bricolage Grotesque 700–800, sentence case; buttons, badges and forms stay in the body font. No green and no pink or magenta anywhere.
+- Characters: Open Peeps (CC0) only, black line art on bright tint shapes, decorative (`aria-hidden`). Used on home, practice cards, chat avatars and the waiting, busy and expired screens; never next to a verdict or an outcome, and never as a happy or sad cue.
+- Motion: 150 ms transitions on hover, selection and the guide illustration swap only, none under `prefers-reduced-motion`. No spinner or animation on the waiting screen; the active stage is a static ring and its label.
 - Practice runs as four steps (read, decide, outcomes and reason, reflection) with a stepper that reopens reached steps. On desktop the scenario stays in a fixed side column; on phones it collapses under “Xem lại tình huống” after the read step.
 - The report summary keeps the fixed sentence and adds a short outline of the checked facts with their badges, linking to each claim. No verdict counters or score-like tiles.
 - Consent buttons (“Đồng ý và tiếp tục”, “Không đồng ý”) have equal visual weight.
-- Desktop layouts start at 1024 px, with content up to about 1200 px wide.
+- Desktop-first: designed at 1280 px, desktop layouts from 1024 px, content up to about 1200 px wide; phones from 360 px still work.
+- Home is one long page: hero (purpose on the left, the two equal actions on the right), introduction (problem, solution, goal), guide (steps on one side, a code-drawn illustration on the other), how the check works, and help (questions and answers). The app bar links to the two flows, the guide and help. Every page ends with a fintech-style site footer (columns for features, learning and data; disclaimer, demo note and illustration credit below).
 
 Work on a branch named `phase/7-ui-redesign` from the latest `main`, with tasks P7.9–P7.13 in [CHECKLIST.md](CHECKLIST.md), and follow [AGENTS.md](../AGENTS.md) for commits and reporting.

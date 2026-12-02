@@ -178,6 +178,10 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P7.17 Account UI (F8).** Sign-in entry, notice sheet, reason-storage sheet, account sheet (switch, export, sign out, delete with confirm), sign-in failure message; hidden when sign-in is not configured or cookies are blocked.
 - [ ] **P7.18 Remove the transfer question.** Practice UI and copy keys of the transfer question removed; the scenario screen offers the lesson after the consequences.
   Done when (P7.14–P7.18): the frontend items of F8, F9 and F10 pass against the local backend and the UI-DESIGN.md rules hold on the new screens.
+- [x] **P7.19 Desktop-first visual refresh.** White background, bright blue interaction colour, bright illustration palette, Be Vietnam Pro 800 display headings; existing screens restyled ([UI-DESIGN.md](UI-DESIGN.md) Decisions).
+- [x] **P7.20 Home page sections (F1).** Hero with purpose and the two equal actions, introduction (problem, solution, goal), guide with code-drawn illustrations, how the check works.
+- [x] **P7.21 Help and navigation (F1).** Help questions and answers at the bottom of home; app bar links to the flows, the guide and help; `#/guide` and `#/help`.
+  Done when (P7.19–P7.21): the F1 home acceptance items hold at 1280 px and 360 px, `scripts/check.sh` passes, and screenshots of home and every flow exist at 1280 px.
 
 ## P8 — Content and configuration
 

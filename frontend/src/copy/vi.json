@@ -7,7 +7,9 @@
     "check": "Kiểm tra thông tin",
     "check_desc": "Dán một tin nhắn về đầu tư để xem dữ kiện nào có nguồn công khai.",
     "virtual": "Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.",
-    "start": "Bắt đầu"
+    "start": "Bắt đầu",
+    "headline": "Thử trước, kiểm tra kỹ, rồi mới quyết định.",
+    "actions_title": "Chọn một việc để bắt đầu"
   },
   "common": {
     "disclaimer": "refina hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.",
@@ -290,6 +292,126 @@
   },
   "nav": {
     "label": "Điều hướng chính",
-    "home": "Tổng quan"
+    "guide": "Hướng dẫn",
+    "help": "Trợ giúp"
+  },
+  "about": {
+    "eyebrow": "Vì sao có refina",
+    "title": "Một tin nhắn “kèo” thường muốn bạn quyết định ngay.",
+    "problem_title": "Vấn đề",
+    "problem_body": "Tin nhắn mời đầu tư hay hứa lãi cao, tự nhận là tin nội bộ và giục vào ngay. Người mới khó biết điều nào đã có nguồn công khai, điều nào chỉ là lời hứa, và hiếm có chỗ để tập quyết định mà không dùng tiền thật.",
+    "solution_title": "Giải pháp",
+    "solution_body": "Hai công cụ độc lập: tập quyết định bằng tiền ảo trong tình huống hư cấu, và kiểm tra một tin nhắn bằng nguồn chính thức kèm trích dẫn nguyên văn.",
+    "goal_title": "Mục tiêu",
+    "goal_body": "Giúp bạn nhận ra giả định và hệ quả trước khi quyết định, và hiểu rõ điều gì đã hoặc chưa được kiểm chứng. refina không khuyến nghị mua hay bán."
+  },
+  "guide": {
+    "eyebrow": "Hướng dẫn",
+    "title": "Dùng refina trong vài bước",
+    "lead": "Hai tính năng độc lập; bạn có thể bắt đầu với bất kỳ tính năng nào.",
+    "tabs": "Chọn tính năng để xem hướng dẫn",
+    "step": "Bước {n}",
+    "practice": {
+      "title_1": "Chọn một tình huống",
+      "body_1": "Mỗi tình huống là hư cấu: công ty, người và mã đều được đặt ra để luyện tập.",
+      "title_2": "Đọc tin nhắn và tài liệu",
+      "body_2": "Đọc kỹ những gì bạn nhận được. Tình huống luôn nằm bên cạnh trong lúc bạn quyết định.",
+      "title_3": "Quyết định bằng tiền ảo",
+      "body_3": "Chọn ngân sách ảo, rồi chờ thêm thông tin, không tham gia hoặc đặt một phần tiền ảo.",
+      "title_4": "Xem hai kịch bản và phản hồi",
+      "body_4": "Kịch bản thuận lợi và bất lợi hiện cùng lúc và không phải dự báo. Nếu muốn, chọn lý do để nhận một câu hỏi giúp bạn tự xem lại."
+    },
+    "check": {
+      "title_1": "Dán tin nhắn",
+      "body_1": "Dán nội dung tin nhắn tiếng Việt cần kiểm tra. Bản này chưa đọc link trực tiếp.",
+      "title_2": "Đồng ý trước khi gửi",
+      "body_2": "refina hỏi bạn đồng ý cho AI xử lý văn bản trước lần gửi đầu tiên. Không đồng ý thì không có gì được gửi đi.",
+      "title_3": "Theo dõi tiến trình thật",
+      "body_3": "Màn chờ chỉ hiện bước máy chủ đang làm: phân tích, tìm nguồn, đọc bằng chứng, tạo kết quả.",
+      "title_4": "Đọc kết quả",
+      "body_4": "Mỗi dữ kiện có nhãn kết luận, trích dẫn nguyên văn và đường dẫn tới nguồn. Ý kiến, dự đoán và dấu hiệu thuyết phục được tách riêng."
+    }
+  },
+  "solution": {
+    "eyebrow": "Cách kiểm tra hoạt động",
+    "title": "Kết quả dựa trên nguồn, không dựa trên lời của AI.",
+    "lead": "Mỗi lần kiểm tra đi qua cùng một quy trình, và mọi giới hạn đều được ghi lại trong kết quả.",
+    "flow_label": "Quy trình kiểm tra",
+    "flow": {
+      "title_1": "Tách nhận định",
+      "body_1": "Chia tin nhắn thành dữ kiện, ý kiến và dự đoán.",
+      "title_2": "Tìm nguồn chính thức",
+      "body_2": "Chỉ tìm trong danh sách nguồn được phép.",
+      "title_3": "Đọc và trích nguyên văn",
+      "body_3": "Đọc trang nguồn và lấy đúng câu liên quan.",
+      "title_4": "Áp luật kết luận",
+      "body_4": "Code chọn nhãn từ các trích dẫn đã kiểm tra.",
+      "title_5": "Báo cáo kèm phạm vi",
+      "body_5": "Ghi rõ điều đã kiểm tra và điều chưa."
+    },
+    "rules": {
+      "title_1": "Chỉ nguồn trong danh sách cho phép",
+      "body_1": "Sở giao dịch, cơ quan quản lý, trung tâm lưu ký và trang công bố của doanh nghiệp. Báo chí chỉ được dùng làm bối cảnh.",
+      "title_2": "Trích dẫn được đối chiếu",
+      "body_2": "Mỗi đoạn trích phải có nguyên văn trong trang nguồn đã đọc. Đoạn tóm tắt tìm kiếm hay lời AI không được tính là bằng chứng.",
+      "title_3": "Nhãn kết luận theo luật cố định",
+      "body_3": "AI chỉ đánh dấu câu nào ủng hộ hay bác bỏ. Code quyết định nhãn từ các trích dẫn đó.",
+      "title_4": "Nói rõ giới hạn",
+      "body_4": "Phần chưa kiểm tra, trang không đọc được hay hết thời gian đều được ghi trong kết quả.",
+      "title_5": "Không khuyến nghị mua bán",
+      "body_5": "Kết quả nói về từng dữ kiện, không đánh giá việc có nên tham gia hay độ an toàn của lời mời.",
+      "title_6": "Tôn trọng dữ liệu của bạn",
+      "body_6": "Hỏi đồng ý trước khi gửi cho AI, không lưu văn bản bạn dán, và bạn có thể xoá dữ liệu của phiên bất cứ lúc nào."
+    }
+  },
+  "help": {
+    "eyebrow": "Trợ giúp",
+    "title": "Câu hỏi thường gặp",
+    "lead": "Chưa thấy câu trả lời? Xem lại phần hướng dẫn ở trên.",
+    "group_general": "Chung",
+    "group_practice": "Thử trước khi đầu tư",
+    "group_check": "Kiểm tra thông tin",
+    "group_data": "Dữ liệu và quyền riêng tư",
+    "general": {
+      "q_1": "refina có phải tư vấn đầu tư không?",
+      "a_1": "Không. refina hỗ trợ học và kiểm tra thông tin. Ứng dụng không khuyến nghị mua hay bán, không dự đoán giá và không đánh giá một lời mời là an toàn.",
+      "q_2": "Tôi có cần tạo tài khoản không?",
+      "a_2": "Không. Bạn dùng được cả hai tính năng ngay, không cần đăng nhập hay thông tin cá nhân."
+    },
+    "practice": {
+      "q_1": "Tiền trong bài thực hành có thật không?",
+      "a_1": "Không. Mọi số tiền là tiền ảo và không có giao dịch thật. Công ty, người và mã trong tình huống đều hư cấu.",
+      "q_2": "Hai kịch bản có phải dự báo không?",
+      "a_2": "Không. Đó là hai kết quả giả định để bạn thấy hệ quả của lựa chọn, không phải dự báo hay xác suất thị trường.",
+      "q_3": "Phản hồi về lý do đến từ đâu?",
+      "a_3": "Nếu bạn đồng ý, AI viết một phản hồi ngắn và một câu hỏi dựa trên đúng lý do bạn chọn. Nếu không, bạn nhận phản hồi soạn sẵn cho tình huống đó."
+    },
+    "check": {
+      "q_1": "“Chưa đủ bằng chứng” nghĩa là gì?",
+      "a_1": "refina chưa tìm được nguồn chính thức đọc được để xác nhận hay bác bỏ dữ kiện đó. Đây không phải kết luận rằng tin nhắn đúng hay sai.",
+      "q_2": "Vì sao không phải nhận định nào cũng được kiểm tra?",
+      "a_2": "Mỗi lần kiểm tra có giới hạn số dữ kiện và thời gian để kết quả nhanh và chi phí có kiểm soát. Phần chưa kiểm tra luôn được ghi rõ.",
+      "q_3": "Ý kiến và dự đoán được xử lý thế nào?",
+      "a_3": "Ý kiến và dự đoán không có nhãn đúng hay sai. Chúng được liệt kê riêng để bạn biết điều nào không kiểm chứng được.",
+      "q_4": "Kết quả chưa hoàn tất thì làm gì?",
+      "a_4": "Bấm “Kiểm tra lại” để chạy một lượt mới với cùng nội dung."
+    },
+    "data": {
+      "q_1": "refina có lưu tin nhắn tôi dán không?",
+      "a_1": "Không lưu văn bản gốc. Máy chủ chỉ giữ kết quả kiểm tra riêng cho phiên của bạn trong thời gian ngắn.",
+      "q_2": "Làm sao xoá dữ liệu của tôi?",
+      "a_2": "Bấm “Xoá dữ liệu phiên này” ở cuối trang chủ. Kết quả và dữ liệu của phiên bị xoá ngay."
+    }
+  },
+  "footer": {
+    "label": "Chân trang",
+    "tagline": "Tập ra quyết định bằng tiền ảo và xem bằng chứng công khai trước khi tin một lời mời đầu tư.",
+    "product": "Tính năng",
+    "learn": "Tìm hiểu",
+    "data": "Dữ liệu của bạn",
+    "how": "Cách kiểm tra hoạt động",
+    "privacy": "Dữ liệu và quyền riêng tư",
+    "demo": "Bản demo phục vụ học tập. Không có giao dịch thật và không thu tiền.",
+    "credits": "Hình minh hoạ: Open Peeps của Pablo Stanley (CC0)"
   }
 }

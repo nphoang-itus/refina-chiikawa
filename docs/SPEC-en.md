@@ -23,7 +23,7 @@ Success for practice means recognising an assumption or consequence, answering t
 
 | Required | Excluded from this release |
 | --- | --- |
-| One mobile-first home screen and two independent flows; guest use without sign-in; optional Google sign-in for progress | Email/password or email-link accounts, roles, profiles, social features, any sign-in before an activity |
+| One desktop-first home page (actions, introduction, usage guide, how the check works, help) and two independent flows; guest use without sign-in; optional Google sign-in for progress | Email/password or email-link accounts, roles, profiles, social features, any sign-in before an activity |
 | About ten authored fictional lessons; optional free-text reason and AI reflection | Broker simulator, orders, lots, positions, live or intraday prices, portfolio tracking |
 | Reviewed library of real past events with cited sources, the exchanges' official daily session prices and a simplified order simulation | Runtime search for new events, AI-written facts about real companies, price predictions, real orders |
 | AI lesson per scenario from authored topic notes; quiz from an authored question bank graded by code; per-topic mastery and next suggestion chosen by code | LLM-graded answers, placement or level test, scores presented as readiness, long curriculum |
@@ -37,7 +37,7 @@ Success for practice means recognising an assumption or consequence, answering t
 
 ### 3.1 Home
 
-Show the two actions above, a short purpose statement and “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” No mandatory onboarding, assessment or sign-in. A user can reach a useful activity without entering personal information. The app bar offers “Đăng nhập bằng Google” as an option to keep progress; it never blocks an action. The disclaimer (§7) appears on home and at the bottom of practice and report screens. Layouts work from 360 px wide on current mobile Chrome and Safari.
+Show the two actions above, a short purpose statement and “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” No mandatory onboarding, assessment or sign-in. A user can reach a useful activity without entering personal information. The app bar offers “Đăng nhập bằng Google” as an option to keep progress; it never blocks an action. Below the actions, home introduces the problem, the solution and the goal, gives a step-by-step guide to both flows, explains how the check works and ends with a help section of questions and answers; the app bar links to the guide and to help. None of it is required before an action, and it states no statistic without a cited source. The disclaimer (§7) appears on home and at the bottom of practice and report screens. Layouts are designed desktop-first and still work from 360 px wide on current mobile Chrome and Safari.
 
 ### 3.2 Learning path and practice
 

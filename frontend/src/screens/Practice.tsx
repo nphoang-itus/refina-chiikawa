@@ -23,6 +23,7 @@ import {
 } from "@/api/client";
 import { useAppConfig } from "@/api/config";
 import { ConsentSheet } from "@/components/ConsentSheet";
+import { Peep, PeepAvatar, avatarFor, type PeepName } from "@/components/Peep";
 import { Page, Section, StickyActions } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -78,7 +79,8 @@ export function Practice({ id }: { id: string | null }) {
   return <ScenarioView scenario={scenario} data={data} />;
 }
 
-const LIST_TINTS = ["bg-tint-peach", "bg-tint-sky"];
+const LIST_TINTS = ["bg-pop-coral", "bg-pop-sky"];
+const LIST_PEEPS: PeepName[] = ["peep-10", "peep-63"];
 
 function ScenarioList({ scenarios }: { scenarios: Scenario[] }) {
   return (
@@ -98,20 +100,24 @@ function ScenarioList({ scenarios }: { scenarios: Scenario[] }) {
               <span
                 aria-hidden
                 className={cn(
-                  "flex h-36 items-end justify-between rounded-[1.5rem] p-5",
+                  "relative flex h-44 items-start justify-between overflow-hidden rounded-[1.5rem] p-5",
                   LIST_TINTS[index % LIST_TINTS.length],
                 )}
               >
                 <span className="grid size-12 place-items-center rounded-2xl bg-surface shadow-card">
                   <MessagesSquare className="size-6" />
                 </span>
-                <span className="text-5xl font-semibold text-foreground/10 tabular-nums">
+                <span className="text-5xl font-display font-extrabold text-foreground/20 tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
+                <Peep
+                  name={LIST_PEEPS[index % LIST_PEEPS.length]}
+                  className="absolute bottom-0 left-1/2 h-40 -translate-x-1/2"
+                />
               </span>
               <span className="flex flex-1 flex-col p-4 pt-5">
                 <Badge className="self-start">{scenario.label}</Badge>
-                <span className="mt-3 flex-1 text-xl font-semibold tracking-tight">
+                <span className="mt-3 flex-1 font-display text-xl font-bold tracking-tight">
                   {scenario.title}
                 </span>
                 <span className="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-sunken py-1 pr-1 pl-4 font-medium group-hover:bg-accent group-hover:text-accent-foreground motion-safe:transition-colors">
@@ -172,15 +178,25 @@ function Materials({ scenario }: { scenario: Scenario }) {
       <Section title={t("practice.setup_title")} icon={<MessagesSquare />}>
         <ul className="space-y-4">
           {scenario.setup.map((item, index) => (
-            <li key={index}>
-              {item.author && (
-                <p className="mb-1 ml-1 text-sm font-medium text-muted-foreground">
-                  {item.author}
-                </p>
+            <li key={index} className="flex gap-3">
+              {item.author ? (
+                <PeepAvatar
+                  name={avatarFor(item.author)}
+                  className="mt-0.5 size-10"
+                />
+              ) : (
+                <span aria-hidden className="size-10 shrink-0" />
               )}
-              <p className="rounded-2xl rounded-tl-sm bg-surface p-4 whitespace-pre-line shadow-card">
-                {item.text}
-              </p>
+              <div className="min-w-0 flex-1">
+                {item.author && (
+                  <p className="mb-1 ml-1 text-sm font-medium text-muted-foreground">
+                    {item.author}
+                  </p>
+                )}
+                <p className="rounded-2xl rounded-tl-sm bg-surface p-4 whitespace-pre-line shadow-card">
+                  {item.text}
+                </p>
+              </div>
             </li>
           ))}
         </ul>
@@ -607,7 +623,7 @@ function ScenarioView({
                               <dt className="text-sm text-muted-foreground">
                                 {t("practice.total")}
                               </dt>
-                              <dd className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
+                              <dd className="font-display text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
                                 {formatVnd(server?.total_vnd ?? local.totalVnd)}
                               </dd>
                               <dt className="mt-3 text-sm text-muted-foreground">

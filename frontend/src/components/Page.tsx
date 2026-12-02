@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Disclaimer } from "@/components/Disclaimer";
 import { Logo } from "@/components/Logo";
@@ -6,78 +6,231 @@ import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
 import { href } from "@/lib/router";
 
-export type Flow = "practice" | "check";
+/** Where the page sits, for the app-bar links: a flow or a home section. */
+export type Flow = "practice" | "check" | "guide" | "help";
 
-type Width = "narrow" | "wide";
+type Width = "narrow" | "wide" | "full";
 
 export const CONTAINER: Record<Width, string> = {
   narrow: "mx-auto w-full max-w-2xl px-4 sm:px-6",
   wide: "mx-auto w-full max-w-6xl px-4 sm:px-6",
+  full: "w-full",
 };
 
-function AppBar({ back, flow }: { back: boolean; flow?: Flow }) {
-  const links = [
-    { to: href({ name: "home" }), label: t("nav.home"), on: !flow },
-    {
-      to: href({ name: "practice", id: null }),
-      label: t("home.practice"),
-      on: flow === "practice",
-    },
-    {
-      to: href({ name: "check" }),
-      label: t("home.check"),
-      on: flow === "check",
-    },
-  ];
+/** Same-address click on a home section link: scroll instead of doing nothing. */
+function sectionClick(section: "guide" | "help") {
+  return (event: MouseEvent<HTMLAnchorElement>) => {
+    if (window.location.hash !== href({ name: "home", section })) return;
+    event.preventDefault();
+    document.getElementById(section)?.scrollIntoView();
+  };
+}
+
+function NavLink({
+  to,
+  on,
+  onClick,
+  children,
+}: {
+  to: string;
+  on: boolean;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  children: ReactNode;
+}) {
   return (
-    <header className="sticky top-0 z-30 bg-background/70 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none">
+    <a
+      href={to}
+      onClick={onClick}
+      aria-current={on ? "page" : undefined}
+      className={cn(
+        "inline-flex min-h-11 items-center rounded-full px-4 font-medium motion-safe:transition-colors",
+        on
+          ? "bg-accent-soft text-accent-strong"
+          : "text-foreground hover:bg-sunken",
+      )}
+    >
+      {children}
+    </a>
+  );
+}
+
+function AppBar({ back, flow }: { back: boolean; flow?: Flow }) {
+  return (
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-background">
       <div
-        className={cn(
-          CONTAINER.wide,
-          "flex h-16 items-center gap-4 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr]",
-        )}
+        className={cn(CONTAINER.wide, "flex h-16 items-center gap-2 lg:h-20")}
       >
-        <div className="flex shrink-0 items-center gap-1">
-          {back && (
-            <a
-              href={href({ name: "home" })}
-              aria-label={t("common.back_home")}
-              className="-ml-2 grid size-11 place-items-center rounded-full hover:bg-surface lg:hidden"
-            >
-              <ArrowLeft aria-hidden className="size-5" />
-            </a>
-          )}
+        {back && (
           <a
             href={href({ name: "home" })}
-            className="inline-flex min-h-11 items-center rounded-full"
+            aria-label={t("common.back_home")}
+            className="-ml-2 grid size-11 place-items-center rounded-full hover:bg-sunken lg:hidden"
           >
-            <Logo />
+            <ArrowLeft aria-hidden className="size-5" />
           </a>
-        </div>
-        {/* Desktop pill navigation; the two flows share one style. */}
-        <nav aria-label={t("nav.label")} className="hidden lg:block">
-          <ul className="flex gap-1 rounded-full bg-surface/80 p-1 shadow-card backdrop-blur">
-            {links.map((link) => (
-              <li key={link.to}>
-                <a
-                  aria-current={link.on ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-11 items-center rounded-full px-5 font-medium motion-safe:transition-colors",
-                    link.on
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                  href={link.to}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+        )}
+        <a
+          href={href({ name: "home" })}
+          className="mr-4 inline-flex min-h-11 shrink-0 items-center rounded-full"
+        >
+          <Logo />
+        </a>
+        <nav
+          aria-label={t("nav.label")}
+          className="hidden flex-1 items-center justify-between lg:flex"
+        >
+          {/* The two flows share one style; neither is primary (F1). */}
+          <ul className="flex gap-1">
+            <li>
+              <NavLink
+                to={href({ name: "practice", id: null })}
+                on={flow === "practice"}
+              >
+                {t("home.practice")}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to={href({ name: "check" })} on={flow === "check"}>
+                {t("home.check")}
+              </NavLink>
+            </li>
+          </ul>
+          <ul className="flex gap-1">
+            <li>
+              <NavLink
+                to={href({ name: "home", section: "guide" })}
+                on={flow === "guide"}
+                onClick={sectionClick("guide")}
+              >
+                {t("nav.guide")}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                to={href({ name: "home", section: "help" })}
+                on={flow === "help"}
+                onClick={sectionClick("help")}
+              >
+                {t("nav.help")}
+              </NavLink>
+            </li>
           </ul>
         </nav>
-        <div className="hidden lg:block" />
       </div>
     </header>
+  );
+}
+
+function FooterLink({
+  to,
+  onClick,
+  children,
+}: {
+  to: string;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  children: ReactNode;
+}) {
+  return (
+    <li>
+      <a
+        href={to}
+        onClick={onClick}
+        className="inline-flex min-h-11 items-center text-foreground/80 hover:text-accent hover:underline hover:underline-offset-4"
+      >
+        {children}
+      </a>
+    </li>
+  );
+}
+
+function FooterColumn({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <h2 className="font-sans text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+        {title}
+      </h2>
+      <ul className="mt-3">{children}</ul>
+    </div>
+  );
+}
+
+/** Site footer: product links, learning links, data controls, disclaimer. */
+function SiteFooter({ extra }: { extra?: ReactNode }) {
+  return (
+    <footer
+      aria-label={t("footer.label")}
+      className="mt-16 border-t border-border bg-sunken"
+    >
+      <div className={cn(CONTAINER.wide, "py-12 lg:py-16")}>
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+          <div className="max-w-sm">
+            <a
+              href={href({ name: "home" })}
+              className="inline-flex min-h-11 items-center"
+            >
+              <Logo />
+            </a>
+            <p className="mt-3 text-muted-foreground">{t("footer.tagline")}</p>
+          </div>
+          <FooterColumn title={t("footer.product")}>
+            <FooterLink to={href({ name: "practice", id: null })}>
+              {t("home.practice")}
+            </FooterLink>
+            <FooterLink to={href({ name: "check" })}>
+              {t("home.check")}
+            </FooterLink>
+          </FooterColumn>
+          <FooterColumn title={t("footer.learn")}>
+            <FooterLink
+              to={href({ name: "home", section: "guide" })}
+              onClick={sectionClick("guide")}
+            >
+              {t("nav.guide")}
+            </FooterLink>
+            <FooterLink
+              to={href({ name: "home", section: "help" })}
+              onClick={sectionClick("help")}
+            >
+              {t("nav.help")}
+            </FooterLink>
+          </FooterColumn>
+          <FooterColumn title={t("footer.data")}>
+            <FooterLink
+              to={href({ name: "home", section: "help" })}
+              onClick={sectionClick("help")}
+            >
+              {t("footer.privacy")}
+            </FooterLink>
+            {extra && <li>{extra}</li>}
+          </FooterColumn>
+        </div>
+
+        <div className="mt-10 border-t border-border pt-6">
+          <Disclaimer />
+          <div className="mt-4 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:gap-6">
+            <p>
+              © {t("home.title")} · {t("footer.demo")}
+            </p>
+            <p>
+              <a
+                href="https://www.openpeeps.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline-offset-4 hover:underline"
+              >
+                {t("footer.credits")}
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -109,7 +262,9 @@ export function Page({
         className={cn(
           CONTAINER[width],
           // Room for the phone sticky action bar, when the page has one.
-          "flex-1 py-6 has-[.sticky-bar]:pb-28 lg:py-10 lg:has-[.sticky-bar]:pb-10",
+          width === "full"
+            ? "flex-1"
+            : "flex-1 py-6 has-[.sticky-bar]:pb-28 lg:py-10 lg:has-[.sticky-bar]:pb-10",
         )}
       >
         {(title || eyebrow) && (
@@ -125,14 +280,7 @@ export function Page({
         )}
         {children}
       </main>
-      <footer>
-        <div className={cn(CONTAINER[width], "pb-6")}>
-          <div className="rounded-card bg-surface/60 px-5 py-4 backdrop-blur">
-            <Disclaimer />
-            {footer && <div className="mt-2">{footer}</div>}
-          </div>
-        </div>
-      </footer>
+      <SiteFooter extra={footer} />
     </div>
   );
 }
