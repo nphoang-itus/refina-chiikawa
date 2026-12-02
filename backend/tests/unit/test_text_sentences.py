@@ -61,3 +61,13 @@ def test_ids_are_stable_and_offsets_map_to_source() -> None:
     ]
     assert sentences[1].text == "Câu hai."
     assert split_sentences(text) == sentences
+
+
+def test_numbered_list_markers_do_not_split() -> None:
+    text = "1. Địa điểm: trụ sở. 2. Giấy tờ: căn cước.\nII. Nội dung khác\na. Mục nhỏ"
+    assert texts(text) == [
+        "1. Địa điểm: trụ sở.",
+        "2. Giấy tờ: căn cước.",
+        "II. Nội dung khác",
+        "a. Mục nhỏ",
+    ]

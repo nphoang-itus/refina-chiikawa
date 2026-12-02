@@ -3,7 +3,8 @@
 Line breaks are block boundaries (paragraphs, list items, table rows) and always end
 a sentence. Inside a block, a sentence ends at ``.``, ``!``, ``?`` or ``…`` followed by
 whitespace and an upper-case letter, digit, quote or bullet, except after a known
-abbreviation or a single-letter initial. Dots inside numbers, dates and tokens such as
+abbreviation, a single-letter initial or a list marker at the start of the sentence
+(“1.”, “a.”, “II.”). Dots inside numbers, dates and tokens such as
 “TP.HCM” are never followed by whitespace, so they never split.
 """
 
@@ -18,6 +19,9 @@ ABBREVIATIONS = frozenset(
      "mr", "mrs", "ms", "dr", "no"}
 )  # fmt: skip
 
+_LIST_MARKER = re.compile(
+    r"\s*[-•+*]?\s*(?:\d{1,3}|[a-zđ]|[ivxlc]{1,6})[.)]", re.IGNORECASE
+)
 _BOUNDARY = re.compile(r"[.!?…]+[”\"’')\]]*(?=\s+[\"“‘(\[•\-–\d\w])")
 _LAST_TOKEN = re.compile(r"(\S+?)[.!?…]+[”\"’')\]]*$")
 
@@ -54,7 +58,9 @@ def _split_block(block: str) -> list[tuple[int, int]]:
         rest = block[end:].lstrip()
         if not rest or not _starts_sentence(rest[0]):
             continue
-        if match.group(0).startswith(".") and _is_abbreviation(block, end):
+        if match.group(0).startswith(".") and (
+            _is_abbreviation(block, end) or _LIST_MARKER.fullmatch(block[start:end])
+        ):
             continue
         pieces.append((start, end))
         start = end
