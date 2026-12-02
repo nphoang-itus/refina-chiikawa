@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+
+export type Route =
+  | { name: "home" }
+  | { name: "practice"; id: string | null }
+  | { name: "check" }
+  | { name: "report"; id: string };
+
+export function parseHash(hash: string): Route {
+  const path = hash.replace(/^#/, "");
+  const practice = /^\/practice(?:\/([A-Za-z0-9_-]+))?$/.exec(path);
+  if (practice) return { name: "practice", id: practice[1] ?? null };
+  if (path === "/check") return { name: "check" };
+  const report = /^\/report\/([A-Za-z0-9_-]+)$/.exec(path);
+  if (report) return { name: "report", id: report[1] };
+  return { name: "home" };
+}
+
+export function href(route: Route): string {
+  switch (route.name) {
+    case "home":
+      return "#/";
+    case "practice":
+      return route.id ? `#/practice/${route.id}` : "#/practice";
+    case "check":
+      return "#/check";
+    case "report":
+      return `#/report/${route.id}`;
+  }
+}
+
+export function navigate(route: Route): void {
+  window.location.hash = href(route);
+}
+
+export function useRoute(): Route {
+  const [route, setRoute] = useState(() => parseHash(window.location.hash));
+  useEffect(() => {
+    const update = () => {
+      setRoute(parseHash(window.location.hash));
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  return route;
+}

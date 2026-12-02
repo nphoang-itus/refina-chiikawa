@@ -3,15 +3,42 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-highlight: var(--highlight);
+  --color-verdict-confirmed: var(--verdict-confirmed);
+  --color-verdict-refuted: var(--verdict-refuted);
+  --color-verdict-conflicting: var(--verdict-conflicting);
+  --color-verdict-unknown: var(--verdict-unknown);
 }
 
+/* Neutral palette; no brand colours. No green “safe” state (F3 colour rules). */
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.2 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --border: oklch(0.88 0 0);
+  --ring: oklch(0.45 0.12 260);
+  --warning: oklch(0.7 0.13 70);
+  --warning-soft: oklch(0.97 0.03 85);
+  --highlight: oklch(0.94 0.06 95);
+  --verdict-confirmed: oklch(0.45 0.1 250);
+  --verdict-refuted: oklch(0.5 0.15 30);
+  --verdict-conflicting: oklch(0.5 0.12 300);
+  --verdict-unknown: oklch(0.45 0 0);
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-base text-foreground;
+    overflow-wrap: anywhere;
   }
 }

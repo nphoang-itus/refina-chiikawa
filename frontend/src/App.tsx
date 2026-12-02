@@ -1,9 +1,22 @@
-import copy from "@/copy/vi.json";
+import { Home } from "@/screens/Home";
+import { Check } from "@/screens/Check";
+import { Practice } from "@/screens/Practice";
+import { ReportScreen } from "@/screens/Report";
+import { useRoute, type Route } from "@/lib/router";
+
+export function Screen({ route }: { route: Route }) {
+  switch (route.name) {
+    case "home":
+      return <Home />;
+    case "practice":
+      return <Practice key={route.id ?? "list"} id={route.id} />;
+    case "check":
+      return <Check />;
+    case "report":
+      return <ReportScreen key={route.id} id={route.id} />;
+  }
+}
 
 export function App() {
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">{copy.home.title}</h1>
-    </main>
-  );
+  return <Screen route={useRoute()} />;
 }

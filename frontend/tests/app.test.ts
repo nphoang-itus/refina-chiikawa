@@ -1,9 +1,58 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { App } from "@/App";
-import copy from "@/copy/vi.json";
+import { Screen } from "@/App";
+import { t } from "@/copy/t";
+import { parseHash } from "@/lib/router";
 
-test("renders the app title from Vietnamese copy", () => {
-  expect(renderToStaticMarkup(createElement(App))).toContain(copy.home.title);
+test("home shows both actions, the virtual money line, reset and disclaimer", () => {
+  const html = renderToStaticMarkup(
+    createElement(Screen, { route: { name: "home" } }),
+  );
+  for (const key of [
+    "home.title",
+    "home.practice",
+    "home.check",
+    "home.virtual",
+    "session.reset",
+    "common.disclaimer",
+  ]) {
+    expect(html).toContain(t(key));
+  }
+  // Equal prominence: both actions share one element style.
+  const cards = [
+    ...html.matchAll(/<a href="#\/(practice|check)" class="([^"]+)"/g),
+  ];
+  expect(cards).toHaveLength(2);
+  expect(cards[0][2]).toBe(cards[1][2]);
+});
+
+test("hash routes", () => {
+  expect(parseHash("#/practice/scenario_a")).toEqual({
+    name: "practice",
+    id: "scenario_a",
+  });
+  expect(parseHash("#/practice")).toEqual({ name: "practice", id: null });
+  expect(parseHash("#/check")).toEqual({ name: "check" });
+  expect(parseHash("#/report/rv_abc")).toEqual({
+    name: "report",
+    id: "rv_abc",
+  });
+  expect(parseHash("#/nope")).toEqual({ name: "home" });
+});
+
+test("no browser storage is used", async () => {
+  const { readFileSync, readdirSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((n) =>
+      statSync(join(dir, n)).isDirectory()
+        ? walk(join(dir, n))
+        : [join(dir, n)],
+    );
+  const code = walk(new URL("../src", import.meta.url).pathname)
+    .filter((f) => /\.tsx?$/.test(f))
+    .map((f) => readFileSync(f, "utf8"))
+    .join("\n");
+  expect(code).not.toMatch(/localStorage|sessionStorage|indexedDB/);
 });
