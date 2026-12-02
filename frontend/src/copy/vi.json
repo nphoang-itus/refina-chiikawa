@@ -1,30 +1,264 @@
 {
   "home": {
-    "title": "FinMirror"
+    "title": "FinMirror",
+    "purpose": "Tập ra quyết định đầu tư bằng tiền ảo trong tình huống hư cấu, và xem bằng chứng công khai đằng sau một tin nhắn về đầu tư.",
+    "practice": "Thử trước khi đầu tư",
+    "practice_desc": "Chọn cách xử lý một tình huống hư cấu và xem hai kịch bản giả định.",
+    "check": "Kiểm tra thông tin",
+    "check_desc": "Dán một tin nhắn về đầu tư để xem dữ kiện nào có nguồn công khai.",
+    "virtual": "Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật."
+  },
+  "common": {
+    "disclaimer": "FinMirror hỗ trợ học và kiểm tra thông tin, không đưa ra khuyến nghị mua hay bán. Mọi số tiền trong bài thực hành là tiền ảo.",
+    "back_home": "Về trang chủ",
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "close": "Đóng",
+    "vnd": "{amount} đ",
+    "quote": "“{text}”"
+  },
+  "session": {
+    "no_session": "Phiên này không còn khả dụng. Hãy tải lại trang.",
+    "reset": "Xoá dữ liệu phiên này",
+    "reset_confirm": "Xoá toàn bộ dữ liệu của phiên này, gồm các kết quả kiểm tra đã lưu?",
+    "reset_yes": "Xoá",
+    "reset_no": "Huỷ",
+    "reset_done": "Đã xoá dữ liệu của phiên này.",
+    "cookies_blocked": "Trình duyệt đang chặn cookie nên chưa thể dùng phần cần máy chủ. Bạn vẫn có thể thực hành tính toán."
+  },
+  "consent": {
+    "title": "Trước khi gửi cho AI",
+    "body_ai": "Nội dung bạn dán và lý do bạn nhập trong bài thực hành sẽ được gửi tới Amazon Bedrock (AWS) để phân tích. Dữ liệu có thể được xử lý tại các khu vực của AWS ngoài Việt Nam. Bedrock không dùng nội dung này để huấn luyện mô hình.",
+    "body_search": "Chỉ một số từ khoá rút ra từ nội dung được gửi tới dịch vụ tìm kiếm Tavily để tìm nguồn công khai.",
+    "body_keep": "FinMirror giữ một bản kết quả riêng tư cho phiên của bạn trong 24 giờ, không lưu nguyên văn nội dung bạn dán.",
+    "accept": "Đồng ý và tiếp tục",
+    "decline": "Không đồng ý",
+    "required_for_check": "Cần đồng ý gửi nội dung cho AI thì mới kiểm tra được thông tin.",
+    "open": "Xem lại điều khoản gửi cho AI"
+  },
+  "practice": {
+    "list_title": "Chọn một tình huống",
+    "list_intro": "Mỗi tình huống là hư cấu: công ty, người và mã trong đó đều được đặt ra để luyện tập.",
+    "open": "Mở tình huống",
+    "setup_title": "Bạn nhận được",
+    "evidence_title": "Tài liệu đi kèm",
+    "budget_title": "Ngân sách ảo",
+    "budget_custom": "Số khác (đ)",
+    "budget_invalid": "Nhập số nguyên từ {min} đến {max} đ.",
+    "choice_title": "Bạn sẽ làm gì?",
+    "choice_wait": "Chờ thêm thông tin",
+    "choice_decline": "Không tham gia",
+    "choice_allocate": "Đặt tiền ảo",
+    "allocation_title": "Số tiền ảo đặt vào",
+    "allocation_25": "25% ngân sách",
+    "allocation_100": "Toàn bộ ngân sách",
+    "allocation_custom": "Số khác (đ)",
+    "allocation_invalid": "Nhập số nguyên từ 1 đến {max} đ.",
+    "consequences_title": "Hai kịch bản giả định",
+    "allocation_pct": "Bạn đặt {pct}% ngân sách ảo.",
+    "favourable": "Kịch bản thuận lợi ({rate})",
+    "adverse": "Kịch bản bất lợi ({rate})",
+    "allocated": "Phần tiền đã đặt",
+    "total": "Tổng ngân sách ảo",
+    "no_exposure": "Bạn chưa đặt khoản tiền ảo nào vào tình huống này.",
+    "simulation_note": "Đây là kịch bản giả định, không phải dự báo hoặc xác suất thị trường.",
+    "reason_title": "Điều gì khiến bạn chọn vậy?",
+    "reason_hint": "Không bắt buộc. Chọn một lý do hoặc tự viết.",
+    "reason_custom": "Lý do của bạn",
+    "reason_counter": "{n}/1.000",
+    "reason_too_long": "Lý do dài tối đa 1.000 ký tự.",
+    "get_reflection": "Nhận phản hồi về lý do",
+    "reflection_title": "Phản hồi",
+    "curated": "Phản hồi từ tình huống có sẵn.",
+    "curated_ai_down": "Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.",
+    "change_hint": "Bạn có thể đổi lựa chọn hoặc lý do để xem lại.",
+    "other_scenario": "Sang tình huống khác",
+    "not_found": "Không tìm thấy tình huống này."
+  },
+  "transfer": {
+    "title": "Áp dụng vào tình huống mới",
+    "skip": "Bỏ qua",
+    "unknowns_title": "Những điều vẫn chưa được xác nhận",
+    "not_scored": "Không có điểm số; đây chỉ là gợi ý để bạn tự nghĩ."
+  },
+  "check": {
+    "title": "Kiểm tra thông tin",
+    "scope": "Bản này kiểm tra tối đa 2 dữ kiện, ưu tiên các nguồn công khai được hỗ trợ. Báo chí chỉ được dùng làm ngữ cảnh.",
+    "label": "Nội dung cần kiểm tra",
+    "placeholder": "Dán tin nhắn hoặc bài đăng về đầu tư vào đây…",
+    "counter": "{n}/3.000",
+    "too_short": "Nội dung cần ít nhất 20 ký tự.",
+    "too_long": "Nội dung dài quá 3.000 ký tự. Hãy rút gọn; FinMirror không tự cắt nội dung.",
+    "url_only": "Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp.",
+    "submit": "Kiểm tra",
+    "busy": "Hệ thống đang bận hoặc tạm dừng AI. Bạn chưa bị tính lượt; hãy thử lại sau.",
+    "out_of_scope_language": "Bản này chỉ hỗ trợ nội dung tiếng Việt.",
+    "interrupted": "Lượt kiểm tra bị gián đoạn. Bạn chưa bị tính lượt; hãy thử lại.",
+    "waiting_title": "Đang kiểm tra",
+    "waiting_note": "Bạn có thể khoá màn hình; lượt kiểm tra vẫn chạy trên máy chủ.",
+    "still_running": "Lượt kiểm tra đang lâu hơn dự kiến.",
+    "reload": "Tải lại kết quả",
+    "failed_title": "Chưa có kết quả",
+    "incomplete": "Việc kiểm tra chưa hoàn tất. Một số nguồn chưa được truy cập; đây không phải kết luận rằng thông tin không tồn tại.",
+    "text_changed": "Nội dung đã thay đổi. Hãy dùng Kiểm tra để tạo lượt mới.",
+    "paste_again": "Hãy dán lại nội dung gốc để kiểm tra lại.",
+    "recheck": "Kiểm tra lại",
+    "try_practice": "Thử tình huống luyện tập",
+    "done": "Xong",
+    "expired": "Kết quả này đã hết hạn hoặc không thuộc phiên của bạn.",
+    "new_check": "Kiểm tra nội dung khác"
+  },
+  "stage": {
+    "analysing": "Phân tích nội dung",
+    "searching": "Tìm nguồn công khai",
+    "reading": "Đọc bằng chứng",
+    "preparing": "Tổng hợp kết quả",
+    "state_done": "Xong",
+    "state_active": "Đang làm",
+    "state_waiting": "Chưa đến"
+  },
+  "source": {
+    "live": "Kiểm tra lúc {time}",
+    "cache": "Kết quả đã lưu lúc {time}",
+    "sample": "Kết quả mẫu đã ghim, kiểm tra lúc {time}",
+    "curated": "Kết quả từ kho tuyển chọn, kiểm tra lúc {time}"
+  },
+  "status": {
+    "done": "Đã hoàn tất",
+    "incomplete": "Chưa hoàn tất"
+  },
+  "coverage": {
+    "title": "Phạm vi kiểm tra",
+    "complete": "Đã chạy đủ các bước kiểm tra trong phạm vi trên.",
+    "partial": "Chỉ chạy được một phần các bước kiểm tra.",
+    "unavailable": "Chưa tìm hoặc đọc được nguồn nào cho các dữ kiện đã chọn."
+  },
+  "limit": {
+    "cap_reached": "Chỉ kiểm tra tối đa 2 dữ kiện; các dữ kiện còn lại chưa được kiểm tra.",
+    "claims_truncated": "Nội dung có nhiều nhận định; chỉ xét 8 nhận định đầu.",
+    "claim_dropped": "Một số nhận định không khớp với nội dung gốc nên đã bị bỏ qua.",
+    "search_failed": "Dịch vụ tìm kiếm không phản hồi cho ít nhất một dữ kiện.",
+    "no_relevant_result": "Không tìm thấy trang liên quan trong các nguồn được hỗ trợ cho ít nhất một dữ kiện.",
+    "source_unreadable": "Có nguồn không đọc được (ví dụ bản PDF dạng ảnh).",
+    "source_truncated": "Có nguồn quá dài nên chỉ đọc một phần.",
+    "fetch_blocked": "Có đường dẫn không được phép truy cập nên đã bị bỏ qua.",
+    "evidence_failed": "Bước đọc bằng chứng không hoàn tất.",
+    "budget_reached": "Đã chạm giới hạn sử dụng trong ngày nên một số bước chưa chạy.",
+    "timeout": "Hết thời gian kiểm tra trước khi xong mọi bước."
+  },
+  "summary": {
+    "checked": "Đã kiểm tra {checked} dữ kiện: {confirmed} đã xác nhận, {refuted} bị bác bỏ, {conflicting} có nguồn mâu thuẫn, {not_enough} chưa đủ bằng chứng. Chưa kiểm tra {unchecked} dữ kiện. Có {opinion_forecast} ý kiến hoặc dự đoán và {signals} dấu hiệu thúc giục.",
+    "no_facts": "Không có dữ kiện nào cần kiểm tra trong nội dung này."
+  },
+  "verdict": {
+    "confirmed": "Đã xác nhận",
+    "refuted": "Bị bác bỏ",
+    "conflicting": "Các nguồn mâu thuẫn",
+    "not_enough_evidence": "Chưa đủ bằng chứng"
+  },
+  "explain": {
+    "confirmed": "Một nguồn chính thức được hỗ trợ có nội dung khớp với dữ kiện này. Điều đó chỉ xác nhận đúng dữ kiện được nêu, không nói gì về các phần khác của tin nhắn.",
+    "refuted": "Một nguồn chính thức được hỗ trợ có nội dung trái với dữ kiện này.",
+    "conflicting": "Các nguồn chính thức được hỗ trợ đưa ra nội dung khác nhau về dữ kiện này. Hãy đọc từng đoạn trích.",
+    "not_enough_evidence": "Chưa tìm thấy đoạn nào trong các nguồn được hỗ trợ đủ để xác nhận hoặc bác bỏ dữ kiện này."
+  },
+  "claim": {
+    "checked_title": "Dữ kiện đã kiểm tra",
+    "unchecked_title": "Dữ kiện chưa kiểm tra",
+    "opinions_title": "Ý kiến và dự đoán",
+    "uncertainty": "Chưa đủ bằng chứng không có nghĩa là tin sai, và cũng không có nghĩa là tin đáng tin.",
+    "unchecked": "Chưa kiểm tra: đã đạt giới hạn",
+    "no_verdict": "Đây là ý kiến hoặc dự đoán, không có kết luận đúng/sai.",
+    "type_opinion": "Ý kiến",
+    "type_forecast": "Dự đoán",
+    "evidence_toggle": "Xem bằng chứng ({n})",
+    "no_evidence": "Không có đoạn trích nào được dùng.",
+    "original": "Trong tin nhắn: “{span}”"
+  },
+  "evidence": {
+    "decisive": "Bằng chứng chính",
+    "context": "Ngữ cảnh",
+    "published": "Ngày công bố: {date}",
+    "event": "Ngày sự kiện: {date}",
+    "retrieved": "Truy cập lúc {time}",
+    "open_source": "Mở nguồn",
+    "same_origin": "Cùng nội dung với một nguồn khác; chỉ tính là một nguồn.",
+    "superseded": "Đã có văn bản mới hơn từ cùng cơ quan thay thế.",
+    "press_context": "Bài báo chỉ dùng làm ngữ cảnh, không quyết định kết luận.",
+    "out_of_scope_entity": "Nguồn này không có thẩm quyền về đúng tổ chức trong dữ kiện.",
+    "date_unknown": "Không rõ ngày của nguồn nên chỉ dùng làm ngữ cảnh.",
+    "time_mismatch": "Thời điểm trong nguồn không khớp với dữ kiện."
+  },
+  "stance": {
+    "supports": "Khớp với dữ kiện",
+    "refutes": "Trái với dữ kiện"
+  },
+  "authority": {
+    "regulator": "Cơ quan quản lý",
+    "exchange": "Sở giao dịch",
+    "depository": "Tổng công ty Lưu ký",
+    "issuer": "Doanh nghiệp",
+    "press": "Báo chí (ngữ cảnh)"
+  },
+  "date": {
+    "unknown": "Không rõ ngày"
+  },
+  "sources": {
+    "title": "Nguồn đã xem",
+    "read": "Đã đọc",
+    "not_read": "Chưa đọc được",
+    "none": "Chưa có nguồn nào được chọn."
+  },
+  "signal": {
+    "section": "Cách nội dung này thúc giục bạn",
+    "none": "Không thấy kỹ thuật thúc giục quen thuộc trong nội dung này. Điều này không chứng minh nội dung đáng tin.",
+    "footer": "Các dấu hiệu này mô tả cách viết, không kết luận ai là người lừa đảo.",
+    "label_exclusivity": "Thông tin “độc quyền”",
+    "label_secrecy": "Yêu cầu giữ bí mật",
+    "label_urgency": "Thúc giục làm ngay",
+    "label_guarantee": "Hứa chắc lợi nhuận",
+    "label_claimed_authority": "Nhận danh tổ chức",
+    "label_payment_request": "Yêu cầu chuyển tiền",
+    "exclusivity": "Tin được nói là chỉ vài người biết. Việc một nhóm nói mình biết trước không cho thấy thông tin đó đúng.",
+    "secrecy": "Người đọc được yêu cầu giữ kín. Điều này khiến thông tin khó được kiểm tra với người khác.",
+    "urgency": "Người đọc bị thúc phải làm ngay, nên có ít thời gian để kiểm tra.",
+    "guarantee": "Lợi nhuận được hứa chắc chắn. Các khoản đầu tư thật đều có rủi ro, và lời hứa không phải bằng chứng.",
+    "claimed_authority": "Nội dung nói mình đại diện hoặc được một tổ chức cho phép. Có thể tra lại danh tính đó trên kênh chính thức của tổ chức.",
+    "payment_request": "Nội dung yêu cầu chuyển tiền hoặc nộp phí. Đây là bước khó lấy lại nếu thông tin sai."
+  },
+  "leak": {
+    "unresolved": "Chưa có đủ bằng chứng công khai để xác nhận hoặc bác bỏ thông tin này tại thời điểm kiểm tra.",
+    "confirmed_note": "Sự kiện đã được xác nhận không chứng minh người gửi biết trước, cũng không đảm bảo lợi nhuận đã hứa.",
+    "consequence_question": "Nếu thông tin này sai, bạn có thể mất gì?"
   },
   "error": {
     "bad_request": "Yêu cầu chưa hợp lệ.",
+    "consent_required": "Cần đồng ý gửi nội dung cho AI thì mới kiểm tra được thông tin.",
     "db_unavailable": "Hệ thống tạm thời không truy cập được dữ liệu. Hãy thử lại sau.",
     "idempotency_conflict": "Yêu cầu trùng mã nhưng có nội dung khác. Hãy gửi lại.",
     "idempotency_key_required": "Thiếu mã yêu cầu hợp lệ. Hãy thử lại.",
-    "interrupted": "Yêu cầu đã bị gián đoạn. Hãy gửi lại.",
-    "ip_quota": "Mạng này đã dùng hết lượt kiểm tra trong thời gian cho phép.",
-    "pending": "Yêu cầu này đang được xử lý.",
-    "reflection_quota": "Phiên này đã dùng hết lượt phản hồi AI.",
-    "review_running": "Phiên này đang có một lượt kiểm tra.",
-    "session_quota": "Phiên này đã dùng hết lượt kiểm tra.",
     "internal_error": "Hệ thống gặp sự cố. Hãy thử lại sau.",
+    "interrupted": "Yêu cầu đã bị gián đoạn. Hãy gửi lại.",
+    "invalid_allocation": "Số tiền ảo đặt vào chưa hợp lệ.",
+    "invalid_budget": "Ngân sách ảo chưa hợp lệ.",
+    "invalid_choice": "Lựa chọn chưa hợp lệ.",
+    "invalid_reason": "Lý do chưa hợp lệ.",
     "invalid_request": "Nội dung yêu cầu chưa hợp lệ.",
+    "ip_quota": "Mạng này đã dùng hết lượt kiểm tra trong thời gian cho phép.",
     "method_not_allowed": "Thao tác này chưa được hỗ trợ.",
+    "network": "Không kết nối được máy chủ. Hãy kiểm tra mạng và thử lại.",
     "not_found": "Không tìm thấy nội dung này.",
     "origin_rejected": "Không thể thực hiện thao tác từ trang này.",
+    "pending": "Yêu cầu này đang được xử lý.",
     "range_not_satisfiable": "Không thể tải phần nội dung được yêu cầu.",
-    "request_failed": "Không thể thực hiện yêu cầu."
-  },
-  "check": {
-    "busy": "Hệ thống đang bận hoặc tạm dừng AI. Bạn chưa bị tính lượt; hãy thử lại sau."
-  },
-  "session": {
-    "no_session": "Phiên này không còn khả dụng. Hãy tải lại trang."
+    "reflection_quota": "Phiên này đã dùng hết lượt phản hồi AI.",
+    "request_failed": "Không thể thực hiện yêu cầu.",
+    "review_running": "Phiên này đang có một lượt kiểm tra.",
+    "session_quota": "Phiên này đã dùng hết lượt kiểm tra.",
+    "text_mismatch": "Nội dung đã thay đổi. Hãy dùng Kiểm tra để tạo lượt mới.",
+    "too_long": "Nội dung dài quá 3.000 ký tự.",
+    "too_short": "Nội dung cần ít nhất 20 ký tự.",
+    "unknown_scenario": "Không tìm thấy tình huống này.",
+    "url_only": "Hãy dán nội dung tin cần kiểm tra; bản này chưa đọc link trực tiếp."
   }
 }
