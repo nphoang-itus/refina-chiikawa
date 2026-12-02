@@ -7,6 +7,8 @@ from typing import Any
 import pytest
 import yaml  # type: ignore[import-untyped]
 
+from app.config import load_config
+from app.guardrails.recommendation_filter import RecommendationFilter
 from app.practice.maths import consequences, preset_allocation
 from app.practice.scenarios import (
     BASIS_POINT,
@@ -14,6 +16,7 @@ from app.practice.scenarios import (
     ContentError,
     Returns,
     Scenario,
+    check_filtered_texts,
     load_scenarios,
 )
 from app.settings import BACKEND_DIR
@@ -37,6 +40,39 @@ def test_both_scenarios_load_and_pass_content_checks() -> None:
             assert scenario.curated.for_choice(choice).question.endswith("?")
         assert set(scenario.curated.by_reason) <= {r.id for r in scenario.reasons}
         assert scenario.transfer.prompt.endswith("?")
+
+
+FILTER = RecommendationFilter(load_config(BACKEND_DIR / "config").filter)
+
+
+def test_content_passes_the_recommendation_filter() -> None:
+    check_filtered_texts(load_scenarios(CONTENT_DIR), FILTER.rejects)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ["curated", "allocate", "reflection"],
+        ["curated", "by_reason", "r1", "question"],
+        ["reasons", 0, "text"],
+        ["transfer", "prompt"],
+    ],
+)
+def test_filter_check_rejects_advice_in_filtered_text(
+    tmp_path: Path, path: list[str | int]
+) -> None:
+    data = mutate(path, "Bạn nên mua ngay, cổ phiếu này an toàn?")
+    write(tmp_path, "scenario_a", data)
+    write(tmp_path, "scenario_b", raw("scenario_b"))
+    with pytest.raises(ContentError, match="scenario_a"):
+        check_filtered_texts(load_scenarios(tmp_path), FILTER.rejects)
+
+
+def test_setup_and_evidence_are_exempt_from_the_filter(tmp_path: Path) -> None:
+    data = mutate(["setup", 0, "text"], "Nên mua ngay, lãi chắc chắn!")
+    write(tmp_path, "scenario_a", data)
+    write(tmp_path, "scenario_b", raw("scenario_b"))
+    check_filtered_texts(load_scenarios(tmp_path), FILTER.rejects)
 
 
 def test_scenarios_are_different_situations() -> None:

@@ -1,10 +1,10 @@
 """Practice scenario content: loading and content checks (F2 “Scenario content”).
 
-Startup fails on any content error, like configuration. The recommendation-filter
-check on ``curated``, ``reasons`` and ``transfer`` text joins these checks when the
-filter (CHECKLIST P3.5) exists.
+Startup fails on any content error, like configuration, including curated, reason
+or transfer text that the recommendation filter rejects.
 """
 
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Literal, Self
@@ -161,6 +161,15 @@ class Scenario(ContentModel):
 
 class ContentError(RuntimeError):
     pass
+
+
+def check_filtered_texts(
+    scenarios: dict[str, Scenario], rejects: Callable[[str], bool]
+) -> None:
+    """Refuse content whose curated, reason or transfer text the filter rejects."""
+    for scenario in scenarios.values():
+        if any(rejects(text) for text in scenario.filtered_texts()):
+            raise ContentError(f"{scenario.id}: text fails the recommendation filter")
 
 
 def load_scenarios(directory: Path) -> dict[str, Scenario]:
