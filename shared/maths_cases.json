@@ -1,0 +1,17 @@
+{
+  "description": "F2 maths table. Read by backend pytest and frontend Vitest; both must produce these values. Returns are in basis points; amounts in whole VND.",
+  "cases": [
+    { "budget": 2000000, "allocation": 500000, "favourable_bp": 1000, "adverse_bp": -2000, "allocation_pct": 25.0,
+      "favourable_allocated": 550000, "favourable_total": 2050000, "adverse_allocated": 400000, "adverse_total": 1900000 },
+    { "budget": 2000000, "allocation": 2000000, "favourable_bp": 1000, "adverse_bp": -2000, "allocation_pct": 100.0,
+      "favourable_allocated": 2200000, "favourable_total": 2200000, "adverse_allocated": 1600000, "adverse_total": 1600000 },
+    { "budget": 2000000, "allocation": 333333, "favourable_bp": 1000, "adverse_bp": -2000, "allocation_pct": 16.7,
+      "favourable_allocated": 366666, "favourable_total": 2033333, "adverse_allocated": 266666, "adverse_total": 1933333 },
+    { "budget": 2000000, "allocation": 0, "favourable_bp": 1000, "adverse_bp": -2000, "allocation_pct": 0.0,
+      "favourable_allocated": 0, "favourable_total": 2000000, "adverse_allocated": 0, "adverse_total": 2000000 },
+    { "budget": 2000000, "allocation": 5, "favourable_bp": 1000, "adverse_bp": -2000, "allocation_pct": 0.0,
+      "favourable_allocated": 6, "favourable_total": 2000001, "adverse_allocated": 4, "adverse_total": 1999999 },
+    { "budget": 100001, "allocation_preset_pct": 25, "allocation": 25000, "favourable_bp": 1000, "adverse_bp": -2000, "allocation_pct": 25.0,
+      "favourable_allocated": 27500, "favourable_total": 102501, "adverse_allocated": 20000, "adverse_total": 95001 }
+  ]
+}
