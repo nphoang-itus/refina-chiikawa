@@ -77,7 +77,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 - [x] **P2.1 Settings and config.** `settings.py` (environment variables, ARCHITECTURE §6) and `config.py` loading `app.yaml`, `providers.yaml`, `sources.yaml`, `filter.yaml` into Pydantic models.
   Done when: the app refuses to start on any invalid config file, with a clear message.
-- [ ] **P2.2 SQLite store.** `schema.sql` (ARCHITECTURE §7), WAL, `busy_timeout`, one connection, `asyncio.Lock`, `BEGIN IMMEDIATE` helper, `schema_version` in `meta`, bounded cleanup.
+- [x] **P2.2 SQLite store.** `schema.sql` (ARCHITECTURE §7), WAL, `busy_timeout`, one connection, `asyncio.Lock`, `BEGIN IMMEDIATE` helper, `schema_version` in `meta`, bounded cleanup.
   Done when: concurrent writers in a test never interleave a read-check-write.
 - [ ] **P2.3 Errors.** Error envelope and codes from the features README; unhandled errors return a generic error with the request ID.
 - [ ] **P2.4 Middleware.** Request ID, `Origin` check on `POST`/`DELETE` (`403 origin_rejected`), security headers and CSP (F6), `Cache-Control: private, no-store` on API responses.
