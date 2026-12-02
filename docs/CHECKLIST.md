@@ -69,7 +69,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P1.4 Bedrock credential.** Create a Bedrock API key or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Store it only in `~/.config/finmirror/` locally and in the server `.env`.
 - [x] **P1.5 Tavily.** With `include_domains` set to the draft allowlist, run sample Vietnamese queries; record which primary domains return results. (§13 row 3)
 - [x] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
-- [ ] **P1.7 PDF library.** Compare `pypdfium2` and `pypdf` on 3–5 real Vietnamese disclosure PDFs, including one legacy-font file; pick one and record why. (§13 row 5)
+- [x] **P1.7 PDF library.** Compare `pypdfium2` and `pypdf` on 3–5 real Vietnamese disclosure PDFs; pick one and record why. (§13 row 5) No real legacy-font PDF was found; the legacy-font check is tested with a generated fixture in P5.6.
 - [x] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
 
 ## P2 — Backend core (F1, F6, ARCHITECTURE §4–§7)
@@ -117,7 +117,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P5.3 Sentence splitter** with stable sentence IDs; list and block boundaries end sentences.
 - [ ] **P5.4 Date parser** (F4 date order) and GMT+7 display helper.
 - [ ] **P5.5 HTML text.** trafilatura (XML) with lxml fallback, in a worker thread.
-- [ ] **P5.6 PDF text.** Chosen library (P1.7), 20 pages / 10 MB, line joining, legacy-font check at 0.95, scanned PDFs rejected.
+- [ ] **P5.6 PDF text.** Chosen library (P1.7), 20 pages / 10 MB, line joining, legacy-font check at 0.95, scanned PDFs rejected. Generate the fixtures in `backend/tests/fixtures/`: a text PDF, an image-only PDF, and a legacy-font PDF whose text layer holds TCVN3-encoded Vietnamese (for example “Cæ tøc” bytes instead of “Cổ tức”), with the script that builds them committed.
   Done when: fixtures (HTML pages, text PDF, scanned PDF, legacy-font PDF) produce the expected sentences or rejections.
 
 ## P6 — Verification pipeline and reviews (F3, F4, F5)
