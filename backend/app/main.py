@@ -22,6 +22,7 @@ from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .providers.fetcher import SafeFetcher
+from .providers.llm_bedrock import Bedrock, LanguageModel
 from .quotas import Quotas
 from .session import ensure_session
 from .settings import BACKEND_DIR, Settings, load_settings
@@ -40,6 +41,7 @@ class AppState(TypedDict):
     budget: Budget
     recommendation_filter: RecommendationFilter
     fetcher: SafeFetcher
+    llm: LanguageModel
 
 
 class BuiltAssets(StaticFiles):
@@ -102,6 +104,9 @@ def create_app(
                     config.sources,
                     budget,
                     extra_ca_bundle=config_dir / "extra-ca.pem",
+                ),
+                "llm": Bedrock.from_settings(
+                    config.app, config.providers.llm, budget, app_settings
                 ),
             }
         finally:

@@ -1,18 +1,25 @@
 import asyncio
+import json
 import ssl
-from collections.abc import Iterator
+import time
+from collections.abc import Iterator, Mapping
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
 import pytest
 import respx
-from app.budget import Budget
+from app.budget import Budget, TaskName, TokenUsage
 from app.config import Config, load_config
+from app.db import repos
 from app.db.store import Database
 from app.errors import ApiError
 from app.main import DEFAULT_CONFIG_DIR
 from app.providers.fetcher import FetchError, SafeFetcher
-from pydantic import SecretStr
+from app.providers.llm_bedrock import TOOL_NAME, Bedrock, FakeBedrock, LlmUnavailable
+from app.quotas import Quotas
+from app.settings import Settings
+from pydantic import BaseModel, SecretStr
 
 ORIGIN = "https://hnx.vn"
 URL = ORIGIN + "/disclosures/sample"
@@ -198,6 +205,171 @@ def test_longest_allowlisted_domain_wins(config: Config) -> None:
     assert config.sources.match_host("not-hoaphat.com.vn") is None
 
 
+class Value(BaseModel):
+    count: int
+
+
+def valid_response(count: int) -> dict[str, object]:
+    return {
+        "stopReason": "tool_use",
+        "output": {
+            "message": {
+                "content": [{"toolUse": {"name": TOOL_NAME, "input": {"count": count}}}]
+            }
+        },
+        "usage": {"inputTokens": 120, "outputTokens": 20},
+    }
+
+
+class FakeRuntime:
+    def __init__(self, responses: list[Mapping[str, object]]) -> None:
+        self.responses = iter(responses)
+        self.payloads: list[dict[str, object]] = []
+
+    def converse(self, **payload: object) -> Mapping[str, object]:
+        self.payloads.append(payload)
+        return next(self.responses)
+
+
+@pytest.mark.anyio
+async def test_bedrock_retries_schema_once_and_settles_each_attempt(
+    config: Config, budget: Budget
+) -> None:
+    first = valid_response(1)
+    first["stopReason"] = "max_tokens"
+    runtime = FakeRuntime([first, valid_response(2)])
+    timeouts: list[float] = []
+
+    def factory(timeout: float) -> FakeRuntime:
+        timeouts.append(timeout)
+        return runtime
+
+    adapter = Bedrock(config.app, config.providers.llm, budget, factory)
+    result = await adapter.generate(
+        "extract", "system", "Vietnamese synthetic request", Value
+    )
+    assert result.value.count == 2 and result.usage == TokenUsage(120, 20)
+    assert timeouts == [config.app.timeouts_s.extract] * 2
+    assert len(runtime.payloads) == 2
+    assert runtime.payloads[0]["toolConfig"] == {
+        "tools": [
+            {
+                "toolSpec": {
+                    "name": TOOL_NAME,
+                    "description": "Return the structured output.",
+                    "inputSchema": {"json": Value.model_json_schema()},
+                },
+            }
+        ],
+        "toolChoice": {"tool": {"name": TOOL_NAME}},
+    }
+    assert runtime.payloads[0]["inferenceConfig"] == {
+        "maxTokens": config.providers.llm.tasks.extract.max_output_tokens
+    }
+    assert (await budget.usage_today())[0]["calls"] == 2
+    assert (await budget.usage_today())[0]["state"] == "settled"
+
+
+@pytest.mark.anyio
+async def test_bedrock_never_dispatches_to_ineligible_or_oversize_input(
+    config: Config, budget: Budget
+) -> None:
+    def forbidden(_timeout: float) -> FakeRuntime:
+        pytest.fail("An ineligible call instantiated Bedrock")
+
+    ineligible = config.providers.llm.model_copy(update={"trains_on_input": True})
+    adapter = Bedrock(config.app, ineligible, budget, forbidden)
+    tasks: tuple[TaskName, ...] = ("extract", "evidence", "explain", "reflect")
+    for task in tasks:
+        with pytest.raises(LlmUnavailable):
+            await adapter.generate(task, "system", "user", Value)
+
+    adapter = Bedrock(config.app, config.providers.llm, budget, forbidden)
+    with pytest.raises(LlmUnavailable):
+        await adapter.generate("extract", "system", "x" * 20000, Value)
+    assert await budget.usage_today() == []
+
+
+@pytest.mark.anyio
+async def test_bedrock_timeout_is_conservative_and_never_retries(
+    config: Config, budget: Budget
+) -> None:
+    class SlowRuntime:
+        def converse(self, **_payload: object) -> Mapping[str, object]:
+            time.sleep(0.08)
+            return valid_response(1)
+
+    calls = 0
+
+    def factory(_timeout: float) -> SlowRuntime:
+        nonlocal calls
+        calls += 1
+        return SlowRuntime()
+
+    app = config.app.model_copy(
+        update={
+            "timeouts_s": config.app.timeouts_s.model_copy(update={"extract": 0.02}),
+        }
+    )
+    adapter = Bedrock(app, config.providers.llm, budget, factory)
+    with pytest.raises(LlmUnavailable):
+        await adapter.generate("extract", "system", "user", Value)
+    assert calls == 1
+    assert (await budget.usage_today())[0]["state"] == "kept"
+
+
+@pytest.mark.anyio
+async def test_fake_bedrock_needs_no_provider_or_credentials() -> None:
+    model = FakeBedrock([{"count": 9}])
+    generation = await model.generate("reflect", "system", "reason", Value)
+    assert generation.value.count == 9 and model.calls == ["reflect"]
+
+
+@pytest.mark.anyio
+async def test_bedrock_uses_one_sdk_attempt_and_the_configured_bearer(
+    config: Config, budget: Budget, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from botocore.awsrequest import AWSResponse  # type: ignore[import-untyped]
+    from botocore.httpsession import URLLib3Session  # type: ignore[import-untyped]
+
+    token = SecretStr("TEST_BEDROCK_BEARER")
+    calls: list[tuple[str, str]] = []
+
+    class MockRaw:
+        def __init__(self, data: dict[str, object]) -> None:
+            self.data = data
+
+        def stream(self, _size: int | None = None) -> Iterator[bytes]:
+            yield json.dumps(self.data).encode()
+
+    def send(_session: object, request: object) -> object:
+        prepared = vars(request)
+        headers = prepared["headers"]
+        value = headers["Authorization"]
+        if isinstance(value, bytes):
+            value = value.decode()
+        calls.append((prepared["url"], value))
+        if len(calls) == 1:
+            status, body = 200, valid_response(4)
+        else:
+            status, body = 500, {"message": "Transient fixture failure"}
+        return AWSResponse(
+            prepared["url"], status, {"content-type": "application/json"}, MockRaw(body)
+        )
+
+    monkeypatch.setattr(URLLib3Session, "send", send)
+    settings = Settings(aws_bearer_token_bedrock=token)
+    adapter = Bedrock.from_settings(config.app, config.providers.llm, budget, settings)
+    result = await adapter.generate("extract", "system", "user", Value)
+    assert result.value.count == 4
+    assert len(calls) == 1
+    assert calls[0][1] == f"Bearer {token.get_secret_value()}"
+    assert calls[0][0].startswith("https://bedrock-runtime.")
+    with pytest.raises(LlmUnavailable):
+        await adapter.generate("extract", "system", "user", Value)
+    assert len(calls) == 2
+
+
 @pytest.mark.anyio
 async def test_fetch_rejects_ipv6_site_local_dns(
     config: Config, budget: Budget
@@ -248,3 +420,37 @@ async def test_fetch_rechecks_kill_switch_after_dns(
     with pytest.raises(ApiError) as error:
         await operation
     assert error.value.reason == "kill_switch"
+
+
+@pytest.mark.anyio
+async def test_unconfigured_bedrock_does_not_reserve_or_charge_reflection(
+    config: Config, budget: Budget, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unexpected_sdk() -> object:
+        pytest.fail("Missing credentials must be rejected before SDK initialization")
+
+    monkeypatch.setattr("boto3.session.Session", unexpected_sdk)
+    settings = Settings(
+        aws_bearer_token_bedrock=SecretStr(""),
+        aws_access_key_id=None,
+        aws_secret_access_key=None,
+    )
+    quotas = Quotas(budget.db, config.app)
+    charged_budget = Budget(budget.db, config.providers, quotas=quotas)
+    now = datetime.now(UTC)
+    session_id = "test-session"
+    async with budget.db.transaction(now=now) as connection:
+        repos.insert_session(connection, session_id, now, now + timedelta(hours=24))
+
+    adapter = Bedrock.from_settings(
+        config.app, config.providers.llm, charged_budget, settings
+    )
+    with pytest.raises(LlmUnavailable):
+        await adapter.generate(
+            "reflect", "system", "reason", Value, reflection_session=session_id
+        )
+    assert await charged_budget.usage_today() == []
+    async with budget.db.read() as connection:
+        assert (
+            connection.execute("SELECT COUNT(*) FROM quota_charges").fetchone()[0] == 0
+        )

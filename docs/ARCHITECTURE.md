@@ -201,7 +201,7 @@ sequenceDiagram
 - Converse request: `toolConfig` with one tool whose `inputSchema` is the task schema and `toolChoice` forcing it. No `temperature` or other sampling parameters.
 - Reasoning: off for every task by default. The adapter supports `reasoning: low` per task (Converse `additionalModelRequestFields.reasoningConfig`), which works with forced tool choice but took 10–30 s on `evidence` in P1 and once returned no tool output (§13). It is enabled only if P10.4 shows fewer false confident conclusions within the time limits; a response without tool output counts as a schema failure (one retry).
 - Model ID: `global.amazon.nova-2-lite-v1:0` called from `ap-southeast-1` (the only Nova 2 Lite profile there; §13 row 1). A global profile may process requests in any AWS commercial region, so the consent text (`consent.body`) says that pasted text and reasons are processed by Amazon Bedrock and may be processed outside Vietnam (SPEC §7).
-- boto3 client: `read_timeout` per task, `retries={"max_attempts": 1}` (no hidden retries that spend unreserved credit); the single schema retry is done by the adapter and reserved separately.
+- boto3 client: `read_timeout` per task, `retries={"total_max_attempts": 1}` (no hidden retries that spend unreserved credit); the single schema retry is done by the adapter and reserved separately.
 - Credentials: a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`, or an IAM user limited to `bedrock:InvokeModel` on the chosen profile and model ARNs. Lightsail has no instance role.
 
 ### 5.2 Tavily (search)

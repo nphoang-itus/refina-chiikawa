@@ -96,7 +96,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P3.5 Recommendation filter.** Phrase groups and allowed phrases from `filter.yaml`; word boundaries; diacritic-stripped matching for multi-word phrases only; positive and negative test lists.
 - [x] **P3.6 Provider eligibility.** Adapter refuses tasks for any provider with `trains_on_input: true`; no fallback provider.
 - [x] **P3.7 Safe fetcher.** Allowlist, https/443, DNS once, public-address check, pinned connection with SNI and `Host`, manual redirects ≤ 3, `trust_env=False`, size and time limits, `%PDF-` detection, optional project CA bundle.
-- [ ] **P3.8 Bedrock adapter.** Converse with forced tool call, Pydantic validation, one schema retry (reserved separately), boto3 `max_attempts: 1`, per-task timeouts and token limits, usage recording, fake adapter for tests.
+- [x] **P3.8 Bedrock adapter.** Converse with forced tool call, Pydantic validation, one schema retry (reserved separately), boto3 `total_max_attempts: 1`, per-task timeouts and token limits, usage recording, fake adapter for tests.
 - [ ] **P3.9 Tavily client.** `/search` with `include_domains`, `max_results: 5`, `basic`; timeout; respx-mocked tests.
 - [ ] **P3.10 Secret scan test.** Responses and captured logs contain no key values and no fixture input texts.
   Done when: F6 acceptance tests pass.
