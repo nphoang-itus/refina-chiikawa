@@ -4,7 +4,7 @@ Instructions for every coding agent (and human) working in this repository. Read
 
 ## 1. What this project is
 
-refina is a mobile-first web app with two independent flows, usable as a guest; Google sign-in is optional and only keeps learning progress:
+refina is a desktop-first web app (still usable on phones) with two independent flows, usable as a guest; Google sign-in is optional and only keeps learning progress:
 
 - **“Thử trước khi đầu tư”**: a learning path. Practise a decision with virtual money in about ten fictional lessons, then in reviewed real past events with cited sources and historical prices; get an optional AI reflection, an AI lesson built from authored notes, and a quiz graded by code that drives per-topic mastery.
 - **“Kiểm tra thông tin”**: paste a Vietnamese investment message, check up to two Facts against allowlisted primary sources with exact excerpts, and see persuasion signals.

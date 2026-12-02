@@ -23,7 +23,7 @@ Thực hành thành công khi nhận ra một giả định/hệ quả, trả l�
 
 | Bắt buộc | Không làm trong bản này |
 | --- | --- |
-| Trang chủ mobile và hai luồng độc lập; dùng ở chế độ khách không cần đăng nhập; đăng nhập Google tùy chọn để giữ tiến độ | Tài khoản email/mật khẩu hoặc link qua email, phân quyền, hồ sơ, tính năng mạng xã hội, bắt đăng nhập trước bất kỳ hoạt động nào |
+| Trang chủ ưu tiên desktop (hai hành động, giới thiệu, hướng dẫn sử dụng, cách kiểm tra hoạt động, trợ giúp) và hai luồng độc lập; dùng ở chế độ khách không cần đăng nhập; đăng nhập Google tùy chọn để giữ tiến độ | Tài khoản email/mật khẩu hoặc link qua email, phân quyền, hồ sơ, tính năng mạng xã hội, bắt đăng nhập trước bất kỳ hoạt động nào |
 | Khoảng mười bài hư cấu soạn sẵn; lý do viết tùy chọn và phản chiếu AI | Sàn mô phỏng, lệnh, lô, vị thế, giá realtime hoặc trong phiên, theo dõi danh mục |
 | Thư viện sự kiện có thật trong quá khứ đã duyệt, có nguồn dẫn và giá đóng cửa lịch sử lưu sẵn | Tìm sự kiện mới lúc chạy, AI tự viết dữ kiện về doanh nghiệp thật, dự báo giá |
 | Bài học AI cho từng tình huống từ ghi chú chủ đề soạn sẵn; quiz từ ngân hàng câu hỏi soạn sẵn do code chấm; mức nắm bài theo chủ đề và gợi ý tiếp theo do code chọn | LLM chấm đáp án, bài kiểm tra xếp trình độ, điểm số trình bày như mức sẵn sàng, giáo trình dài |
@@ -37,7 +37,7 @@ Thực hành thành công khi nhận ra một giả định/hệ quả, trả l�
 
 ### 3.1 Trang chủ
 
-Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” Không bắt onboarding, kiểm tra kiến thức hoặc đăng nhập. Đến hoạt động hữu ích mà không nhập thông tin cá nhân. Thanh trên cùng có “Đăng nhập bằng Google” như một lựa chọn để giữ tiến độ; không bao giờ chặn hành động nào. Câu miễn trừ (§7) hiện ở trang chủ và cuối màn thực hành, màn kết quả. Giao diện dùng được từ chiều rộng 360 px trên Chrome và Safari di động hiện hành.
+Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” Không bắt onboarding, kiểm tra kiến thức hoặc đăng nhập. Đến hoạt động hữu ích mà không nhập thông tin cá nhân. Thanh trên cùng có “Đăng nhập bằng Google” như một lựa chọn để giữ tiến độ; không bao giờ chặn hành động nào. Bên dưới hai hành động, trang chủ giới thiệu vấn đề, giải pháp và mục tiêu, hướng dẫn từng bước cho cả hai luồng, giải thích cách kiểm tra hoạt động và kết thúc bằng phần trợ giúp hỏi–đáp; thanh trên cùng có liên kết tới phần hướng dẫn và trợ giúp. Không phần nào bắt buộc trước một hành động, và không nêu số liệu thống kê nào thiếu nguồn trích dẫn. Câu miễn trừ (§7) hiện ở trang chủ và cuối màn thực hành, màn kết quả. Giao diện thiết kế ưu tiên desktop và vẫn dùng được từ chiều rộng 360 px trên Chrome và Safari di động hiện hành.
 
 ### 3.2 Lộ trình học và thực hành
 

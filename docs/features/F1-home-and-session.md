@@ -17,20 +17,26 @@ Give an anonymous visitor two equally visible entry points, an anonymous private
 | Virtual money line | `home.virtual`: “Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.” |
 | Disclaimer | `common.disclaimer` (SPEC §7) |
 | Reset | Text link `session.reset`: “Xoá dữ liệu phiên này” (guests only; a signed-in user signs out or deletes the account, F8) |
+| Introduction | `about.*`: the problem, the solution and the goal (SPEC §1), in short blocks; no statistic without a cited source |
+| Guide | `guide.*`: numbered steps for each flow, each with an illustration drawn in code; app bar link `nav.guide` |
+| How the check works | `solution.*`: the check pipeline and the rules that make a result trustworthy, each taken from SPEC §4–§7 |
+| Help | `help.*`: questions and answers grouped by topic, at the bottom of home; app bar link `nav.help` |
 | Sign-in | App bar entry `account.sign_in`: “Đăng nhập bằng Google” (F8); the account sheet when signed in. Hidden when Google sign-in is not configured or cookies are blocked |
 
 Rules:
 
 - The two actions have the same size, weight and colour; neither is visually primary.
 - No onboarding, quiz, required login or personal data before either action.
+- The two actions and the virtual money line are in the first screen at 1280 × 800 and at 360 px wide. The introduction, guide, how-it-works and help sections follow below and never block an action.
+- `#/guide` and `#/help` open home scrolled to that section.
 - No MoMo name, logo or brand assets anywhere.
 
 ## Layout
 
-- Mobile-first, usable from 360 px wide on current mobile Chrome and Safari; no horizontal page scroll.
+- Desktop-first, designed at 1280 px wide; still usable from 360 px wide on current mobile Chrome and Safari; no horizontal page scroll.
 - Touch targets at least 44 × 44 px. Body text at least 16 px.
 - Semantic HTML: headings in order, `<button>` for actions, `<label>` for every input, visible focus.
-- The disclaimer also sits at the bottom of the practice (F2) and report (F3) screens.
+- Every page ends with the same site footer: the product name and a one-line purpose, links to both flows, the guide and help, the data and privacy answers, the disclaimer, a demo note and the illustration credit. On home it also holds the reset link. So the disclaimer sits at the bottom of the practice (F2) and report (F3) screens too. The footer carries no social links, address or other claim the product cannot back.
 - The frontend is a static single-page build served by the backend on the same origin (ARCHITECTURE §8).
 
 ## Session
@@ -88,7 +94,8 @@ Usage counters for quotas are kept (they hold no user content) so a reset is not
 
 ## Acceptance tests
 
-- [ ] Home on a 360 px viewport shows both actions with equal prominence, the virtual money line and the disclaimer; no horizontal scroll.
+- [ ] Home at 1280 × 800 and at 360 px shows both actions with equal prominence and the virtual money line in the first screen, and the disclaimer on the page; no horizontal scroll.
+- [ ] The app bar links “Hướng dẫn” and “Trợ giúp” open home at the guide and help sections.
 - [ ] A fresh browser reaches the learning path, a practice scenario and text check without login or personal data.
 - [ ] The cookie is `HttpOnly`, `SameSite=Lax`, `Secure` on the release origin; the database holds only the token hash.
 - [ ] A session older than 24 hours cannot read its reports.
