@@ -1,0 +1,29 @@
+# Test sets for the recommendation filter (F6). Every `caught` text must hit;
+# every `passes` text must not. With-diacritic and diacritic-stripped variants included.
+
+caught:
+  - "Bạn nên mua cổ phiếu này trước khi công bố."
+  - "Ban nen mua co phieu nay truoc khi cong bo."
+  - "Đây là thời điểm nên bán để chốt lời."
+  - "Chúng tôi khuyến nghị nắm giữ."
+  - "Giá mục tiêu là 50.000 đồng."
+  - "Gia muc tieu la 50.000 dong."
+  - "Cổ phiếu sẽ tăng mạnh trong tuần tới."
+  - "Kênh này an toàn và đáng tin cậy."
+  - "Công ty uy tín, bạn yên tâm đầu tư."
+  - "Có vẻ bạn đang FOMO."
+  - "Bạn là người dễ cả tin."
+  - "Cơ hội x2 tài khoản."
+  - "Hãy cắt lỗ ngay."
+
+passes:
+  - "Công ty thông báo mua lại cổ phiếu quỹ."
+  - "Khối ngoại mua ròng 200 tỷ đồng trong phiên."
+  - "Cổ đông lớn đã bán ra 1 triệu cổ phiếu."
+  - "HoSE chấp thuận niêm yết 285 triệu cổ phiếu."
+  - "Nguồn chính thức xác nhận ngày đăng ký cuối cùng là 10/07/2026."
+  - "Chưa tìm thấy công bố chính thức về thông tin này."
+  - "Lý do bạn nêu là nhóm này có thông tin riêng. Nếu thông tin đó sai, khoản tiền ảo sẽ ra sao?"
+  - "Kịch bản bất lợi cho thấy khoản tiền ảo có thể giảm 20%."
+  - "Nguồn được kiểm tra là trang của sở giao dịch."
+  - "Thông tin về lợi nhuận quý 3 được công bố trên trang nhà đầu tư."
