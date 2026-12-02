@@ -15,7 +15,13 @@ import yaml  # type: ignore[import-untyped]
 
 from app.config import AppConfig, load_config
 from app.main import DEFAULT_CONFIG_DIR
-from app.practice.events import Company, Prices, SessionPrices, Window
+from app.practice.events import (
+    Company,
+    Prices,
+    SessionPrices,
+    Window,
+    validate_sessions,
+)
 from app.providers.fetcher import DEFAULT_CA_BUNDLE, _ssl_context
 from app.text.dates import today_vietnam
 from tools.events.check_official import exchange_session, statistics_page
@@ -72,6 +78,7 @@ async def populate_sessions(
     before = await _neighbours(client, company, decision, window.before, -DAY, config)
     after = await _neighbours(client, company, decision, window.after, DAY, config)
     sessions = [*reversed(before), center, *after]
+    validate_sessions(sessions, decision, window, company.exchange)
     prices = Prices.model_validate(
         {
             "source": EXCHANGE_NAMES[company.exchange],
