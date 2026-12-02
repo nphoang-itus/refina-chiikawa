@@ -1,5 +1,121 @@
-from fastapi import FastAPI
+import logging
+import sqlite3
+import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import TypedDict
+
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse
+from starlette.exceptions import HTTPException
+from starlette.staticfiles import StaticFiles
+from starlette.types import Scope
+
+from .api import health, session_api
+from .config import Config, load_config
+from .db.store import Database
+from .errors import ApiError, ErrorEnvelope, handle_error
+from .middleware import REQUEST_LOG, RequestMiddleware
+from .session import ensure_session
+from .settings import BACKEND_DIR, Settings, load_settings
+
+DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
+DEFAULT_FRONTEND_DIR = BACKEND_DIR.parent / "frontend" / "dist"
 
 
-def create_app() -> FastAPI:
-    return FastAPI(title="FinMirror", version="0.1.0")
+class AppState(TypedDict):
+    settings: Settings
+    config: Config
+    db: Database
+    allowed_origins: frozenset[str]
+
+
+class BuiltAssets(StaticFiles):
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        if response.status_code in {200, 206, 304}:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
+def create_app(
+    *,
+    settings: Settings | None = None,
+    config_dir: Path = DEFAULT_CONFIG_DIR,
+    frontend_dir: Path = DEFAULT_FRONTEND_DIR,
+) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[AppState]:
+        app_settings = settings if settings is not None else load_settings()
+        config = load_config(config_dir)
+        origins = (
+            set(config.app.origins_dev)
+            if app_settings.environment == "development"
+            else set()
+        )
+        if app_settings.public_origin is not None:
+            origins.add(app_settings.public_origin)
+        try:
+            db = Database(
+                app_settings.db_path,
+                config.app.retention,
+                config.app.quotas.window_hours,
+            )
+        except sqlite3.Error as error:
+            code = getattr(error, "sqlite_errorname", "SQLITE_ERROR")
+            raise RuntimeError(f"Cannot initialize SQLite ({code})") from None
+
+        handler = logging.StreamHandler(sys.stdout)
+        access_log = logging.getLogger("uvicorn.access")
+        access_disabled = access_log.disabled
+        request_level, request_propagate = REQUEST_LOG.level, REQUEST_LOG.propagate
+        access_log.disabled = True
+        REQUEST_LOG.setLevel(logging.INFO)
+        REQUEST_LOG.propagate = False
+        REQUEST_LOG.addHandler(handler)
+        try:
+            yield {
+                "settings": app_settings,
+                "config": config,
+                "db": db,
+                "allowed_origins": frozenset(origins),
+            }
+        finally:
+            REQUEST_LOG.removeHandler(handler)
+            REQUEST_LOG.setLevel(request_level)
+            REQUEST_LOG.propagate = request_propagate
+            access_log.disabled = access_disabled
+            db.close()
+
+    app = FastAPI(
+        title="FinMirror",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        responses={500: {"model": ErrorEnvelope}},
+    )
+    app.add_exception_handler(ApiError, handle_error)
+    app.add_exception_handler(HTTPException, handle_error)
+    app.add_exception_handler(RequestValidationError, handle_error)
+    app.add_middleware(RequestMiddleware)
+    app.include_router(health.router)
+    app.include_router(session_api.router)
+
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+    @app.api_route("/index.html", methods=["GET", "HEAD"], include_in_schema=False)
+    async def index(request: Request) -> FileResponse:
+        path = frontend_dir / "index.html"
+        if not path.is_file():
+            raise ApiError(404, "not_found", "error.not_found")
+        response = FileResponse(path, headers={"Cache-Control": "private, no-cache"})
+        if request.method == "GET":
+            await ensure_session(request, response)
+        return response
+
+    assets = frontend_dir / "assets"
+    if assets.is_dir():
+        app.mount("/assets", BuiltAssets(directory=assets))
+    return app

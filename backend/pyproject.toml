@@ -34,5 +34,6 @@ strict = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-addopts = "--disable-socket"
+addopts = "--disable-socket --allow-unix-socket"
 testpaths = ["tests"]
+pythonpath = ["."]
