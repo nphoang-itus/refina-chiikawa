@@ -87,6 +87,8 @@ Source allowlist entry *(config)*:
   scope: market              # market | issuer | context_only
   formats: [html, pdf]
   read_via: fetch            # fetch (default) | search_text
+  body_start_after: null     # search_text only: text marker; keep text after its first occurrence
+  body_end_before: null      # search_text only: text marker; drop text from its first occurrence
 - domain: example-issuer.com.vn
   authority: issuer
   scope: issuer
@@ -102,7 +104,7 @@ Host matching: a URL matches an entry when its host equals `domain` or ends with
 `read_via`:
 
 - `fetch`: the safe fetcher downloads the page or PDF (F6).
-- `search_text`: for domains whose HTML needs JavaScript, the page text comes from the search response's full raw content for that exact result URL (Tavily `include_raw_content: "text"`), never from the snippet. PDF links on such a domain (body or URL ending `.pdf`, or a file download path) are still fetched directly. Empty or too-short raw content (< 200 characters *(config)*) → `source_unreadable`.
+- `search_text`: for domains whose HTML needs JavaScript, the page text comes from the search response's full raw content for that exact result URL (Tavily `include_raw_content: "text"`), never from the snippet. PDF links on such a domain (body or URL ending `.pdf`, or a file download path) are still fetched directly. Raw content also carries navigation and lists of other articles, so it is cut to the article body with the entry's `body_start_after` / `body_end_before` markers before splitting (for ssc.gov.vn the end marker is “Số hiệu văn bản”, which precedes the related-article list). A `search_text` entry without an end marker is rejected at startup. A marker that is not found → `source_unreadable` (never the uncut text). Empty or too-short body (< 200 characters *(config)*) → `source_unreadable`.
 
 Domains readable neither way (for example a single-page app with no raw content) are left out of the allowlist and named in README and the user guide as unsupported.
 
@@ -150,7 +152,7 @@ A (fact, document) pair is **decisive** only if all hold; otherwise it is droppe
 | Source authority is not `press` | Context only (press never decides in this release) |
 | For a time-sensitive Fact (`event_time` set, or `status` is `planned`/`approved`/`completed`): the source date is known (parsed by code) and `time_match = yes` | Context only (`evidence.date_unknown` or `evidence.time_mismatch`) |
 
-The excerpt is built by code: the referenced sentences joined in order from the fetched text, cut to 400 characters *(config)* at a sentence boundary. The LLM never writes excerpt text.
+The excerpt is built by code from the referenced sentences, cut to 400 characters *(config)* at a sentence boundary. Sentence ids are grouped into runs of consecutive ids; **each run becomes its own evidence item** with its own excerpt, so an excerpt is always one continuous passage of the source. Non-adjacent sentences are never joined into one quotation. The LLM never writes excerpt text.
 
 **Same origin:** decisive pairs whose excerpts are identical after normalisation, or that come from the same document URL, are shown once with the note `evidence.same_origin`, and count as one source in `checked_sources` and the summary. Because one decisive source is enough for a verdict, copies never change a verdict; they must never be presented as independent confirmation.
 
@@ -196,7 +198,9 @@ All with mocked LLM, search and fetcher, using fixed documents:
 - [ ] A claim whose `span` is not in the input is dropped with `claim_dropped`; a span differing only in tone-mark placement (“hoà”/“hòa”) is kept with the input's own words.
 - [ ] Three central Facts → the first two central are checked; the third is “not checked” with `cap_reached`.
 - [ ] Search query contains no words from the input that are not in `entity`/`keywords`.
-- [ ] Sentence ids out of range → evidence dropped; excerpt always equals the joined source sentences.
+- [ ] Sentence ids out of range → evidence dropped; every excerpt is one continuous passage of the source text (after whitespace normalisation).
+- [ ] Ids `[0, 1, 8]` → two evidence items, excerpts from sentences 0–1 and from sentence 8.
+- [ ] A `search_text` document is cut at its end marker: a fixture with a related-article title list after “Số hiệu văn bản” never yields evidence from that list; a missing marker → `source_unreadable`.
 - [ ] Wrong entity or wrong event date from a primary source → context only; verdict `not_enough_evidence`.
 - [ ] Two pages with the same excerpt are shown once with `evidence.same_origin` and counted once in `checked_sources`.
 - [ ] Press-only support → `not_enough_evidence` with press shown as context.

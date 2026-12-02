@@ -71,6 +71,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P1.6 Source readability.** For each allowlisted primary domain: fetch a real disclosure, record HTML vs text PDF vs scanned PDF vs script-rendered, certificate chain problems, and whether an exact sentence can be extracted. Drop unreadable domains. (§13 row 4)
 - [x] **P1.7 PDF library.** Compare `pypdfium2` and `pypdf` on 3–5 real Vietnamese disclosure PDFs; pick one and record why. (§13 row 5) No real legacy-font PDF was found; the legacy-font check is tested with a generated fixture in P5.6.
 - [x] **P1.8 Gate decision.** If no primary source is findable and readable, report to the owner before building further on the review flow (SPEC §9).
+- [x] **P1.9 Source probe script.** Commit `eval/probe_sources.py` (no keys in code or output): Tavily search with `include_domains`, read each result as `fetch` or `search_text`, report format, readability, sentence count and certificate problems per domain. Used by P8.3 and P9.7.
 
 ## P2 — Backend core (F1, F6, ARCHITECTURE §4–§7)
 
@@ -126,7 +127,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P6.2 Select Facts.** Max 8 claims, central Facts first, at most 2 checked.
 - [ ] **P6.3 Search.** One query per Fact, primary-only, results deduped.
 - [ ] **P6.4 Documents.** Pick ≤ 3 candidates, fetch **in parallel** with per-document timeouts, parse, split, pre-filter to 150 sentences.
-- [ ] **P6.5 Evidence.** `evidence` prompt (low reasoning, or automatic tool choice per P1.2), batched; `evidence_failed` handling.
+- [ ] **P6.5 Evidence.** `evidence` prompt, forced tool choice, reasoning off by default (configurable), batched; `evidence_failed` handling; runs of consecutive sentence ids become separate evidence items.
 - [ ] **P6.6 Validate.** Sentence IDs exist, excerpts built by code, decisive vs context rules (authority scope, entity, time match, same origin counted once).
 - [ ] **P6.7 Verdict.** Conflicting > Refuted > Confirmed > Not enough evidence; forecasts and opinions never get a verdict.
 - [ ] **P6.8 Explain.** `explain` prompt after the verdict, filter, fixed fallback that never adds a limitation.
@@ -153,7 +154,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 - [ ] **P8.1 Scenarios A and B.** Fictional names, setup, authored evidence, returns, reasons, curated reflections (per choice and per reason), transfer question, options and unknowns; passes P4.1.
 - [ ] **P8.2 Copy review.** All Vietnamese copy reviewed for tone, no advice wording, no MoMo name or branding, SPEC §7 texts verbatim.
-- [ ] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, `read_via`, issuer entities (name, aliases, ticker), from P1.6 results only (ARCHITECTURE §13 per-domain table: `vsdc.vn` not `vsd.vn`; ssc.gov.vn `read_via: search_text`; hsx.vn left out). `extra-ca.pem` with the hnx.vn intermediate.
+- [ ] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, `read_via` (with body markers for `search_text`), issuer entities (name, aliases, ticker). Every domain, including each new issuer, must pass `eval/probe_sources.py` and be added to the ARCHITECTURE §13 per-domain table before it enters the list (ARCHITECTURE §13 per-domain table: `vsdc.vn` not `vsd.vn`; ssc.gov.vn `read_via: search_text`; hsx.vn left out). `extra-ca.pem` with the hnx.vn intermediate.
 - [ ] **P8.4 Filter phrases.** `filter.yaml` positive and negative lists (F6).
 - [ ] **P8.5 Prompts v1.** `extract`, `evidence`, `explain`, `reflect` with the current date passed in; source text wrapped as data.
 - [ ] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting, 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
@@ -166,7 +167,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P9.4 Secrets.** `infra/.env` on the server (mode 600) from `.env.example`; nothing committed.
 - [ ] **P9.5 First deploy and certificate.** `<ip>.sslip.io` gets a certificate; `/healthz` is `ok` over HTTPS. (§13 row 6)
 - [ ] **P9.6 Alerts.** Lightsail status-check alarm by email; AWS Budgets alert confirmed (P1.1).
-- [ ] **P9.7 Deployed feasibility.** Repeat P1.2, P1.5 and P1.6 from the instance; run one review close to the deadline and confirm polling shows the result. Update ARCHITECTURE §13.
+- [ ] **P9.7 Deployed feasibility.** Repeat P1.2, and P1.5–P1.6 with `eval/probe_sources.py`, from the instance; run one review close to the deadline and confirm polling shows the result. Update ARCHITECTURE §13.
 - [ ] **P9.8 Ops runbook.** Deploy, rollback, kill switch, usage and log commands written in README.
 
 ## P10 — Evaluation (F7)
@@ -174,7 +175,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P10.1 Live smoke.** `eval/smoke.py` against the public URL: `/healthz`, one review with real extraction, search, a fetched primary source and an excerpt checked by hand; one AI reflection. Record results.
 - [ ] **P10.2 Baseline evaluation.** `python -m app.eval` on the server with Nova 2 Lite and prompts v1; save the versioned result file.
 - [ ] **P10.3 Tuning.** Change prompts or config only to fix listed mismatches; labels never change. Re-run and save each version.
-- [ ] **P10.4 Model comparison.** Run the same set with Nova Pro; keep Nova 2 Lite unless Pro clearly reduces false confident conclusions within the budget. Record the decision in ARCHITECTURE.
+- [ ] **P10.4 Model comparison.** Run the same set with Nova 2 Lite + low reasoning on `evidence`, and with Nova Pro; keep Nova 2 Lite without reasoning unless an option clearly reduces false confident conclusions within the budget and the time limits. Record the decision in ARCHITECTURE.
 - [ ] **P10.5 Final run.** One run on the frozen configuration; report per-class counts, false confident conclusions, excerpt matches, latency and failures (F7 metrics), without percentages alone.
 - [ ] **P10.6 User testing (if testers are available).** Unassisted completion of both flows and transfer answers, with sample size and observed difficulties. Otherwise record “User testing not performed.”
 
