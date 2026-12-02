@@ -11,7 +11,7 @@ from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from .api import session_api
+from .api import health, session_api
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
@@ -87,6 +87,7 @@ def create_app(
     app.add_exception_handler(HTTPException, handle_error)
     app.add_exception_handler(RequestValidationError, handle_error)
     app.add_middleware(RequestMiddleware)
+    app.include_router(health.router)
     app.include_router(session_api.router)
 
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
