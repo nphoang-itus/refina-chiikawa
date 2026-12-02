@@ -14,13 +14,14 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from .accounts import Google
-from .api import auth, health, me, practice, reviews, scenarios, session_api
+from .api import auth, health, lessons, me, practice, reviews, scenarios, session_api
 from .budget import Budget
 from .config import Config, load_config
 from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
 from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
+from .learning.topics import Topic, check_topics, load_topics
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .practice.scenarios import Scenario, check_filtered_texts, load_scenarios
 from .prompts import Prompt, load_prompt
@@ -38,6 +39,7 @@ from .verification.search import SearchClient
 DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
 DEFAULT_FRONTEND_DIR = BACKEND_DIR.parent / "frontend" / "dist"
 DEFAULT_SCENARIO_DIR = BACKEND_DIR / "content" / "scenarios"
+DEFAULT_TOPIC_DIR = BACKEND_DIR / "content" / "topics"
 
 
 class AppState(TypedDict):
@@ -45,6 +47,7 @@ class AppState(TypedDict):
     config: Config
     db: Database
     scenarios: dict[str, Scenario]
+    topics: dict[str, Topic]
     allowed_origins: frozenset[str]
     idempotency: Idempotency
     quotas: Quotas
@@ -72,6 +75,7 @@ def create_app(
     config_dir: Path = DEFAULT_CONFIG_DIR,
     frontend_dir: Path = DEFAULT_FRONTEND_DIR,
     scenario_dir: Path = DEFAULT_SCENARIO_DIR,
+    topic_dir: Path = DEFAULT_TOPIC_DIR,
     bedrock_client: ClientFactory | None = None,
     review_model: LanguageModel | None = None,
     review_search: SearchClient | None = None,
@@ -87,9 +91,11 @@ def create_app(
         practice_scenarios = load_scenarios(scenario_dir)
         recommendation_filter = RecommendationFilter(config.filter)
         check_filtered_texts(practice_scenarios, recommendation_filter.rejects)
+        topics = load_topics(topic_dir, config.app.learning)
+        check_topics(topics, practice_scenarios, recommendation_filter.rejects)
         prompts = {
             task: load_prompt(task)
-            for task in ("extract", "evidence", "explain", "reflect")
+            for task in ("extract", "evidence", "explain", "reflect", "lesson")
         }
         origins = (
             set(config.app.origins_dev)
@@ -162,6 +168,7 @@ def create_app(
                 "settings": app_settings,
                 "config": config,
                 "scenarios": practice_scenarios,
+                "topics": topics,
                 "prompts": prompts,
                 "db": db,
                 "allowed_origins": frozenset(origins),
@@ -207,6 +214,7 @@ def create_app(
     app.include_router(reviews.router)
     app.include_router(auth.router)
     app.include_router(me.router)
+    app.include_router(lessons.router)
 
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     @app.api_route("/index.html", methods=["GET", "HEAD"], include_in_schema=False)

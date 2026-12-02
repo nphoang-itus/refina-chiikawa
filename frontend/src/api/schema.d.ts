@@ -221,10 +221,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Lessons */
+        get: operations["list_lessons_api_lessons_get"];
+        put?: never;
+        /** Create Lesson */
+        post: operations["create_lesson_api_lessons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Lesson */
+        get: operations["get_lesson_api_lessons__lesson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Quiz */
+        post: operations["answer_quiz_api_quiz_answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/path": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Path */
+        get: operations["path_api_path_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnswerIn */
+        AnswerIn: {
+            /** Question Id */
+            question_id: string;
+            /** Option Id */
+            option_id: string;
+        };
+        /** AnswerResult */
+        AnswerResult: {
+            /** Question Id */
+            question_id: string;
+            /** Option Id */
+            option_id: string;
+            /** Correct */
+            correct: boolean;
+            /** Correct Option Id */
+            correct_option_id: string;
+            /** Explanation */
+            explanation: string;
+            /** Correct Explanation */
+            correct_explanation: string;
+        };
         /** BudgetRules */
         BudgetRules: {
             /** Presets Vnd */
@@ -404,6 +495,62 @@ export interface components {
              */
             db: "ok";
         };
+        /** @enum {string} */
+        LessonMode: "ai" | "authored";
+        /** LessonRequest */
+        LessonRequest: {
+            /** Scenario Id */
+            scenario_id: string;
+            /**
+             * Choice
+             * @enum {string}
+             */
+            choice: "wait" | "decline" | "allocate";
+            /** Virtual Budget Vnd */
+            virtual_budget_vnd: number;
+            /** Allocation Vnd */
+            allocation_vnd: number;
+            reason?: components["schemas"]["ReasonIn"] | null;
+            /**
+             * Ai Consent
+             * @default false
+             */
+            ai_consent: boolean;
+        };
+        /** LessonResponse */
+        LessonResponse: {
+            /** Lesson Id */
+            lesson_id: string;
+            /** Scenario Id */
+            scenario_id: string;
+            /** Topic Id */
+            topic_id: string;
+            /** Sections */
+            sections: components["schemas"]["SectionOut"][];
+            personal: components["schemas"]["PersonalOut"] | null;
+            lesson_mode: components["schemas"]["LessonMode"];
+            fallback_reason: components["schemas"]["FallbackReason"] | null;
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+        };
+        /** LessonSummary */
+        LessonSummary: {
+            /** Id */
+            id: string;
+            /** Scenario Id */
+            scenario_id: string;
+            /** Title */
+            title: string;
+            /** Created At */
+            created_at: string;
+        };
+        /** LessonsResponse */
+        LessonsResponse: {
+            /** Lessons */
+            lessons: components["schemas"]["LessonSummary"][];
+        };
+        /** @enum {string} */
+        Level: "new" | "learning" | "understood";
         /** LimitationOut */
         LimitationOut: {
             /**
@@ -425,6 +572,13 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
+        /** OptionOut */
+        OptionOut: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
         /** OutcomeOut */
         OutcomeOut: {
             /** Return */
@@ -433,6 +587,49 @@ export interface components {
             allocated_vnd: number;
             /** Total Vnd */
             total_vnd: number;
+        };
+        /** PathLesson */
+        PathLesson: {
+            /** Id */
+            id: string;
+            /** Order */
+            order: number;
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "new" | "done";
+        };
+        /** PathResponse */
+        PathResponse: {
+            /** Lessons */
+            lessons: components["schemas"]["PathLesson"][];
+            /** Events */
+            events: {
+                [key: string]: unknown;
+            }[];
+            /** Topics */
+            topics: components["schemas"]["PathTopic"][];
+            suggestion: components["schemas"]["SuggestionOut"] | null;
+        };
+        /** PathTopic */
+        PathTopic: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            mastery: components["schemas"]["Level"];
+        };
+        /** PersonalOut */
+        PersonalOut: {
+            /** Span */
+            span: string | null;
+            /** Text */
+            text: string;
         };
         /** PracticeRequest */
         PracticeRequest: {
@@ -460,6 +657,33 @@ export interface components {
             reflection: components["schemas"]["ReflectionOut"] | null;
             reflection_mode: components["schemas"]["ReflectionMode"];
             fallback_reason: components["schemas"]["FallbackReason"] | null;
+        };
+        /** QuestionOut */
+        QuestionOut: {
+            /** Id */
+            id: string;
+            /** Topic Id */
+            topic_id: string;
+            /** Text */
+            text: string;
+            /** Options */
+            options: components["schemas"]["OptionOut"][];
+        };
+        /** QuizRequest */
+        QuizRequest: {
+            /** Lesson Id */
+            lesson_id: string;
+            /** Answers */
+            answers: components["schemas"]["AnswerIn"][];
+        };
+        /** QuizResponse */
+        QuizResponse: {
+            /** Results */
+            results: components["schemas"]["AnswerResult"][];
+            /** Mastery */
+            mastery: {
+                [key: string]: components["schemas"]["Level"];
+            };
         };
         /** Reason */
         Reason: {
@@ -564,6 +788,26 @@ export interface components {
             state: "running";
             stage: components["schemas"]["Stage"];
         };
+        /** SavedLesson */
+        SavedLesson: {
+            /** Lesson Id */
+            lesson_id: string;
+            /** Scenario Id */
+            scenario_id: string;
+            /** Topic Id */
+            topic_id: string;
+            /** Sections */
+            sections: components["schemas"]["SectionOut"][];
+            personal: components["schemas"]["PersonalOut"] | null;
+            lesson_mode: components["schemas"]["LessonMode"];
+            fallback_reason: components["schemas"]["FallbackReason"] | null;
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+            /** Created At */
+            created_at: string;
+            /** Answers */
+            answers: components["schemas"]["AnswerResult"][];
+        };
         /** ScenarioOut */
         ScenarioOut: {
             /** Id */
@@ -591,6 +835,15 @@ export interface components {
             scenarios: components["schemas"]["ScenarioOut"][];
             budget: components["schemas"]["BudgetRules"];
             client: components["schemas"]["ClientRules"];
+        };
+        /** SectionOut */
+        SectionOut: {
+            /** Heading */
+            heading: string;
+            /** Body */
+            body: string;
+            /** Key Point Ids */
+            key_point_ids: string[];
         };
         /** SettingsRequest */
         SettingsRequest: {
@@ -647,6 +900,16 @@ export interface components {
              * @constant
              */
             stage: "analysing";
+        };
+        /** SuggestionOut */
+        SuggestionOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "lesson" | "event" | "review";
+            /** Id */
+            id: string;
         };
         /** SummaryOut */
         SummaryOut: {
@@ -1461,6 +1724,309 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_lessons_api_lessons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_lesson_api_lessons_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_lesson_api_lessons__lesson_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedLesson"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    answer_quiz_api_quiz_answers_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    path_api_path_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathResponse"];
                 };
             };
             /** @description Internal Server Error */

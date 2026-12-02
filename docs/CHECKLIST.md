@@ -190,7 +190,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P8.8 Beginner lessons C onwards.** Fictional scenarios after A and B up to about ten in total, one new topic each, with reasons and curated reflections; passes P4.7.
 - [ ] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building.
 - [ ] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
-- [ ] **P8.11 Prompt `lesson` v1.** Topic key points and scenario as data; cite key point ids; personal note only from the reason; no other company, no advice, no person labels.
+- [x] **P8.11 Prompt `lesson` v1.** Topic key points and scenario as data; cite key point ids; personal note only from the reason; no other company, no advice, no person labels.
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
 
 ## P9 — Deployment (ARCHITECTURE §10)
@@ -257,12 +257,12 @@ Each row is checked on the public deployment from a fresh mobile session outside
 
 ## P14 — Learning path, lessons and quiz (F9)
 
-- [ ] **P14.1 Topics loader.** Topic files and content checks; scenario `topic` references checked at startup.
-- [ ] **P14.2 Progress.** Completions recorded by `POST /api/lessons`; reasons stored only under F8 consent.
-- [ ] **P14.3 Lesson task.** `lesson` prompt use, key-point, span, entity and filter checks, authored fallback table, quota, shielded call.
-- [ ] **P14.4 Quiz.** Question choice, grading, `409 already_answered`.
-- [ ] **P14.5 Mastery and suggestion.** Levels from the last answers; the four suggestion rules.
-- [ ] **P14.6 API.** `GET /api/path`, `POST /api/lessons`, `GET /api/lessons`, `GET /api/lessons/{id}`, `POST /api/quiz-answers`.
+- [x] **P14.1 Topics loader.** Topic files and content checks; scenario `topic` references checked at startup.
+- [x] **P14.2 Progress.** Completions recorded by `POST /api/lessons`; reasons stored only under F8 consent.
+- [x] **P14.3 Lesson task.** `lesson` prompt use, key-point, span, entity and filter checks, authored fallback table, quota, shielded call.
+- [x] **P14.4 Quiz.** Question choice, grading, `409 already_answered`.
+- [x] **P14.5 Mastery and suggestion.** Levels from the last answers; the four suggestion rules.
+- [x] **P14.6 API.** `GET /api/path`, `POST /api/lessons`, `GET /api/lessons`, `GET /api/lessons/{id}`, `POST /api/quiz-answers`.
   Done when: F9 acceptance tests pass with the fake adapter.
 
 ## P15 — Real-event library (F10)
