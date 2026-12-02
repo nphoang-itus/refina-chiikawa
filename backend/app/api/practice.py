@@ -157,16 +157,23 @@ async def _finish(
     )
 
 
+def _failure(error: ApiError) -> Replay:
+    payload: Body = {"error": {"code": error.code, "message_key": error.message_key}}
+    return Replay(error.status, payload)
+
+
 async def _work(request: Request, body: PracticeRequest, claim: Claim) -> JSONResponse:
     idempotency: Idempotency = request.state.idempotency
     try:
         response = await _run(request, body, claim)
     except ApiError as error:
-        payload: Body = {
-            "error": {"code": error.code, "message_key": error.message_key}
-        }
-        await idempotency.finish(claim, Replay(error.status, payload))
+        await idempotency.finish(claim, _failure(error))
         raise
+    except Exception:  # noqa: BLE001 - stored as a generic failure, then re-raised
+        # Store the failure so an automatic retry gets it instead of 409 pending.
+        internal = ApiError(500, "internal_error", "error.internal_error")
+        await idempotency.finish(claim, _failure(internal))
+        raise internal from None
     await _finish(idempotency, claim, response)
     return JSONResponse(response.model_dump(mode="json", by_alias=True))
 

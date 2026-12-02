@@ -195,6 +195,33 @@ def test_invalid_output_falls_back_to_curated_by_reason(
     assert body["reflection"]["span"] is None
 
 
+def test_schema_failure_after_one_retry_is_invalid_output(
+    client: TestClient, runtime: FakeRuntime
+) -> None:
+    runtime.outputs = [{"span": "x"}, {"reflection": 1}]
+    body = post(client, BASE).json()
+    assert (body["reflection_mode"], body["fallback_reason"]) == (
+        "curated",
+        "invalid_output",
+    )
+    assert len(runtime.calls) == 2
+
+
+def test_unexpected_failure_is_stored_for_the_same_key(
+    client: TestClient, runtime: FakeRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import app.api.practice as practice_api
+
+    async def broken(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(practice_api, "reflect", broken)
+    first = post(client, BASE, key="broken-key-00000001")
+    again = post(client, BASE, key="broken-key-00000001")
+    assert first.status_code == again.status_code == 500
+    assert again.json()["error"]["code"] == "internal_error"
+
+
 def test_curated_for_custom_reason_uses_the_choice_entry(
     client: TestClient, runtime: FakeRuntime
 ) -> None:
