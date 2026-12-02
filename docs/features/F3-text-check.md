@@ -105,8 +105,10 @@ Field contract (SPEC §5):
   "checked_sources": [ { "url": "...", "title": "...", "authority": "exchange", "read": true, "read_via": "fetch" } ],
   "limitations": [ { "code": "cap_reached", "detail_key": "limit.cap_reached" } ],
   "claims": [ { "id": "c1", "text": "...", "original_span": "...", "type": "fact", "checked": true,
-                "verdict": "not_enough_evidence", "explanation": "...", "evidence": [ ... ] } ],
-  "persuasion_signals": [ { "type": "exclusivity", "span": "...", "explanation": "..." } ]
+                "verdict": "not_enough_evidence", "explanation": "...", "explanation_key": null,
+                "leak_note_key": "leak.unresolved", "evidence": [ ... ] } ],
+  "persuasion_signals": [ { "type": "exclusivity", "span": "...", "explanation_key": "signal.exclusivity" } ],
+  "consequence_question": true
 }
 ```
 
@@ -124,7 +126,7 @@ Evidence item:
 
 `role = context` items are shown under the claim with their `note_key` (for example `evidence.press_context`, `evidence.superseded`, `evidence.out_of_scope_entity`, `evidence.date_unknown`) and never affect the verdict.
 
-Claim fields: `explanation` is `null` for unchecked claims and for opinions/forecasts (the UI shows fixed copy). The claim `text` written by the LLM passes the recommendation filter; on a hit the UI shows `original_span` instead.
+Fixed text is never written by the server: it is sent as a copy key the page renders from `vi.json`. Claim fields: `explanation` is the generated explanation that passed its checks, else `null`. `explanation_key` is set exactly when `explanation` is `null`: `explain.<verdict>` for a checked Fact whose generated explanation failed or was skipped (F4 step 8), `claim.unchecked` for a Fact not checked, `claim.no_verdict` for opinions and forecasts. `leak_note_key` is `leak.unresolved` or `leak.confirmed_note` for a purported leak (F5), else `null`. `consequence_question` is true when the F5 condition holds. Each signal's `explanation_key` is `signal.<type>`. The claim `text` written by the LLM passes the recommendation filter; on a hit the UI shows `original_span` instead.
 
 `source_mode` is `live` or `cache` in this release. `sample` and `curated` are reserved for the rescue option in SPEC §9 and are not built unless the owner accepts that option; if built, the input and result must show the document count, capture date and scope (SPEC §5).
 
@@ -134,7 +136,7 @@ Claim fields: `explanation` is `null` for unchecked claims and for opinions/fore
 2. **Coverage:** the scope note `check.scope` again, `coverage.complete` / `coverage.partial` / `coverage.unavailable`, and each limitation as one line. When `status = incomplete`, the SPEC §7 “Incomplete” text is shown prominently.
 3. **Summary** from fixed copy.
 4. **Checked facts:** claim text, verdict badge (fixed label: “Đã xác nhận”, “Bị bác bỏ”, “Các nguồn mâu thuẫn”, “Chưa đủ bằng chứng”), explanation, and a collapsed evidence list. “Chưa đủ bằng chứng” always shows the SPEC §7 “Uncertainty” sentence; purported leaks use the F5 leak sentence.
-5. **Not checked:** remaining Facts with “Chưa kiểm tra: đã đạt giới hạn”.
+5. **Not checked:** remaining Facts with `claim.unchecked`: “Chưa kiểm tra: đã đạt giới hạn”.
 6. **Opinions and forecasts:** listed with `claim.no_verdict`: “Đây là ý kiến hoặc dự đoán, không có kết luận đúng/sai.”
 7. **Persuasion signals** (F5): the input span highlighted and a fixed explanation.
 8. **Actions:** inspect sources, `check.recheck` “Kiểm tra lại”, `check.try_practice` (optional link to F2), `check.done` “Xong”.

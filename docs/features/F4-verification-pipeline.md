@@ -146,7 +146,7 @@ A (fact, document) pair is **decisive** only if all hold; otherwise it is droppe
 
 | Check | Failure |
 | --- | --- |
-| `sentence_ids` exist in the document, 1–3 ids *(config)*, each within range | Dropped (`bad_sentence_ids` counted) |
+| `sentence_ids` exist in the document, 1–3 ids *(config `review.max_sentence_ids`)*, each within range | Dropped (`bad_sentence_ids` counted) |
 | `stance` ≠ `unrelated` | Dropped |
 | `same_entity` and `same_event` are true | Context only |
 | Source authority covers the Fact's entity (scope rules in step 4) | Context only (`evidence.out_of_scope_entity`) |

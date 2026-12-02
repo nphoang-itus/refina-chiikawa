@@ -254,6 +254,7 @@ review:
   poll_give_up_after_deadline_s: 30
   capacity_wait_s: 10
   sentences_per_document: 150
+  max_sentence_ids: 3
   excerpt_max_chars: 400
   search_press_context: false
 timeouts_s: { extract: 20, evidence: 30, explain: 15, reflect: 15, search: 10, fetch_connect: 5, fetch_total: 15 }
