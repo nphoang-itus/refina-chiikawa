@@ -194,7 +194,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P8.8 Beginner lessons C onwards.** Fictional scenarios after A and B up to about ten in total, one new topic each, with reasons and curated reflections; passes P4.7.
 - [x] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building. Approved list: `tools/events/candidates.yaml`.
 - [ ] **P8.12 Order topics.** Topic files for lots and ticks, price bands, and fees, tax and settlement (F9 content checks), with key points citing a rules source; tagged on events.
-- [ ] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
+- [x] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
 - [x] **P8.11 Prompt `lesson` v1.** Topic key points and scenario as data; cite key point ids; personal note only from the reason; no other company, no advice, no person labels.
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
 

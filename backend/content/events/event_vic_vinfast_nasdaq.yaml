@@ -407,7 +407,7 @@ curated:
       reflection: Bạn nhận ra định giá 23 tỷ USD là con số của thương vụ, không phải
         giá thị trường. Đây là sự khác biệt quan trọng.
       question: Bạn sẽ theo dõi điều gì để thấy thị trường định giá VinFast?
-reviewed: false
+reviewed: true
 index:
   name: VN-Index
   source_url: https://api.hsx.vn/n/api/v1/1/news/1624270

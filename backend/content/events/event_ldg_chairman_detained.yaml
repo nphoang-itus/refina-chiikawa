@@ -389,7 +389,7 @@ curated:
       reflection: Bạn cho rằng giá thấp thì khó giảm thêm. Một mức giá thấp vẫn có
         thể giảm tiếp theo tỷ lệ phần trăm.
       question: Bạn dựa vào thông tin nào ngoài mức giá để đánh giá rủi ro?
-reviewed: false
+reviewed: true
 index:
   name: VN-Index
   source_url: https://api.hsx.vn/n/api/v1/1/news/1624452

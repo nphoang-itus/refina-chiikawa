@@ -385,7 +385,7 @@ curated:
       reflection: Bạn nhận ra mình chưa biết doanh nghiệp làm gì. Đây là thông tin
         nền trước mọi quyết định.
       question: Bạn sẽ tìm hiểu hoạt động kinh doanh của doanh nghiệp ở đâu?
-reviewed: false
+reviewed: true
 index:
   name: HNX-Index
   source_url: https://owa.hnx.vn/ftp/THONGKEGIAODICH/20220520/INDEX/20220520_ID_Index_statistics.pdf
