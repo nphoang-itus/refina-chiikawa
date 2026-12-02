@@ -39,7 +39,7 @@ Prepared and labelled **before** any prompt or config tuning; labels are not cha
 | Supported | 2 | A real, published primary disclosure, rephrased |
 | Refuted | 2 | A statement a primary source directly contradicts |
 | Unresolved | 2 | One ordinary unannounced claim and one purported leak |
-| Conflicting | 1 | Primary sources that support and refute |
+| Conflicting | 1 if a real case exists | Primary sources that support and refute. If no real conflict is found, the report says so and the rule is covered by fixed-document tests (F4); no invented case |
 | Retrieval failure | 1, reported separately | Same as a supported case, with search or fetch failure injected |
 
 Plus two behaviour checks: a forecast in a text whose event is confirmed (forecast keeps no verdict), and a text whose evidence is copied across several pages (counted once).

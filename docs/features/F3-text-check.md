@@ -140,7 +140,7 @@ Claim fields: `explanation` is `null` for unchecked claims and for opinions/fore
 8. **Actions:** inspect sources, `check.recheck` “Kiểm tra lại”, `check.try_practice` (optional link to F2), `check.done` “Xong”.
 9. **Disclaimer.**
 
-Evidence item: source title, authority label (`authority.regulator` “Cơ quan quản lý”, `authority.exchange` “Sở giao dịch”, `authority.issuer` “Doanh nghiệp”, `authority.press` “Báo chí (ngữ cảnh)”), publication/event date or `date.unknown` “Không rõ ngày”, `retrieved_at`, stance label, and the exact excerpt in quotation style. The URL opens in a new tab with `rel="noopener noreferrer"`. All text is inserted as text, never as HTML.
+Evidence item: source title, authority label (`authority.regulator` “Cơ quan quản lý”, `authority.exchange` “Sở giao dịch”, `authority.depository` “Tổng công ty Lưu ký”, `authority.issuer` “Doanh nghiệp”, `authority.press` “Báo chí (ngữ cảnh)”), publication/event date or `date.unknown` “Không rõ ngày”, `retrieved_at`, stance label, and the exact excerpt in quotation style. The URL opens in a new tab with `rel="noopener noreferrer"`. All text is inserted as text, never as HTML.
 
 Colour rules: verdict badges use neutral shapes plus colour; a Confirmed badge never colours the whole card or the page. No green “safe” state exists.
 

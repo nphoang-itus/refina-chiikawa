@@ -69,7 +69,7 @@ Search receives only necessary entity/event keywords, not raw private messages, 
 
 ### 4.2 Evidence eligibility
 
-The MVP counts direct primary records from an explicit supported-source allowlist as decisive evidence. Each allowlist entry declares its domain and authority scope (regulator, exchange or a named issuer); a source counts only for entities inside its scope, and an issuer website counts only when its entity–domain mapping is in config. Press sources may provide context, but do not alone produce Confirmed/Refuted in this release. Display this scope at input and result.
+The MVP counts direct primary records from an explicit supported-source allowlist as decisive evidence. Each allowlist entry declares its domain and authority scope (regulator, exchange, securities depository or a named issuer); a source counts only for entities inside its scope, and an issuer website counts only when its entity–domain mapping is in config. Press sources may provide context, but do not alone produce Confirmed/Refuted in this release. Display this scope at input and result.
 
 The source must have authority for the exact entity, event, time and proposition. An issuer disclosure does not verify its future stock return, a forwarded sender's identity or their privileged access. An old similar event, missing announcement or failed search is not counter-evidence. If event time cannot be established for a time-sensitive claim, do not count the evidence as decisive.
 
@@ -164,7 +164,7 @@ Never use approval/safety labels, buy/sell recommendations or price targets. Fix
 | Security/cost | Session isolation/reset/expiry, duplicate submission, concurrent quota reservation, kill switch, unsafe fetch targets and secret exposure checks pass |
 | Delivery | Public HTTPS works from a fresh session outside the developer's machine; README setup and submitted assets are verified |
 
-Tests use mocked providers and fixed documents. A separate opt-in live smoke test uses approved credits. Prepare a held-out evaluation before tuning: seven content cases (two supported, two refuted, two unresolved including a purported leak, one conflicting), plus a separately reported injected retrieval failure. Record as-of labels and source basis. Also test forecast separation and duplicate-origin behaviour. Report counts, false confident conclusions, excerpt match counts and latency; do not extrapolate population accuracy.
+Tests use mocked providers and fixed documents. A separate opt-in live smoke test uses approved credits. Prepare a held-out evaluation before tuning: content cases (two supported, two refuted, two unresolved including a purported leak, and one conflicting when a real primary-source conflict can be found; if none is found, say so in the evaluation report and cover the conflicting rule with fixed-document tests, never with an invented case), plus a separately reported injected retrieval failure. Record as-of labels and source basis. Also test forecast separation and duplicate-origin behaviour. Report counts, false confident conclusions, excerpt match counts and latency; do not extrapolate population accuracy.
 
 If real testers are available, report unassisted completion and transfer answers with actual sample size and observed difficulties. Otherwise state that user validation remains unperformed. Never fabricate impact metrics.
 
