@@ -23,6 +23,7 @@ from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
 from .learning.topics import Topic, check_topics, load_topics
 from .middleware import REQUEST_LOG, RequestMiddleware
+from .practice.events import Event, load_events
 from .practice.scenarios import Scenario, check_filtered_texts, load_scenarios
 from .prompts import Prompt, load_prompt
 from .providers.fetcher import SafeFetcher
@@ -40,6 +41,7 @@ DEFAULT_CONFIG_DIR = BACKEND_DIR / "config"
 DEFAULT_FRONTEND_DIR = BACKEND_DIR.parent / "frontend" / "dist"
 DEFAULT_SCENARIO_DIR = BACKEND_DIR / "content" / "scenarios"
 DEFAULT_TOPIC_DIR = BACKEND_DIR / "content" / "topics"
+DEFAULT_EVENT_DIR = BACKEND_DIR / "content" / "events"
 
 
 class AppState(TypedDict):
@@ -48,6 +50,7 @@ class AppState(TypedDict):
     db: Database
     scenarios: dict[str, Scenario]
     topics: dict[str, Topic]
+    events: dict[str, Event]
     allowed_origins: frozenset[str]
     idempotency: Idempotency
     quotas: Quotas
@@ -76,6 +79,7 @@ def create_app(
     frontend_dir: Path = DEFAULT_FRONTEND_DIR,
     scenario_dir: Path = DEFAULT_SCENARIO_DIR,
     topic_dir: Path = DEFAULT_TOPIC_DIR,
+    event_dir: Path = DEFAULT_EVENT_DIR,
     bedrock_client: ClientFactory | None = None,
     review_model: LanguageModel | None = None,
     review_search: SearchClient | None = None,
@@ -93,6 +97,12 @@ def create_app(
         check_filtered_texts(practice_scenarios, recommendation_filter.rejects)
         topics = load_topics(topic_dir, config.app.learning)
         check_topics(topics, practice_scenarios, recommendation_filter.rejects)
+        practice_events = load_events(
+            event_dir,
+            production=app_settings.environment == "production",
+            topics=set(topics),
+            rejects=recommendation_filter.rejects,
+        )
         prompts = {
             task: load_prompt(task)
             for task in ("extract", "evidence", "explain", "reflect", "lesson")
@@ -169,6 +179,7 @@ def create_app(
                 "config": config,
                 "scenarios": practice_scenarios,
                 "topics": topics,
+                "events": practice_events,
                 "prompts": prompts,
                 "db": db,
                 "allowed_origins": frozenset(origins),

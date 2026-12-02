@@ -1,0 +1,48 @@
+id: event_fixture
+title: Fixture report exercise
+level: basic
+topics: [topic_event_vs_price, topic_exclusive_tip]
+company: {name: Fixture Harbor, ticker: ZZX, exchange: HNX}
+decision_date: 2024-01-03
+context:
+  - text: "Doanh nghiệp công bố kế hoạch mới."
+    sources: [s1]
+outcome:
+  - text: "Doanh nghiệp công bố tiến độ sau đó."
+    sources: [s2]
+sources:
+  - id: s1
+    url: https://issuer.example/announcement
+    publisher: Fixture issuer
+    kind: primary
+    published_at: 2024-01-02
+    excerpt: "Doanh nghiệp công bố kế hoạch mới."
+    retrieved_at: 2024-02-01T00:00:00Z
+  - id: s2
+    url: https://press.example/update
+    publisher: Fixture press
+    kind: press
+    published_at: 2024-01-04
+    excerpt: "Doanh nghiệp công bố tiến độ sau đó."
+    retrieved_at: 2024-02-01T00:00:00Z
+prices:
+  source: Fixture prices
+  adjusted: true
+  corporate_actions: []
+  closes:
+    - {date: 2024-01-02, close_vnd: 19000}
+    - {date: 2024-01-03, close_vnd: 20000}
+    - {date: 2024-01-04, close_vnd: 17500}
+  window: {before: 1, after: 1}
+  checks:
+    - {date: 2024-01-03, official_close_vnd: 20000, url: "https://www.hnx.vn/fixture/03"}
+    - {date: 2024-01-04, official_close_vnd: 17500, url: "https://www.hnx.vn/fixture/04"}
+return_bp: -1250
+reasons:
+  - {id: r1, text: "Tôi dựa vào kế hoạch đã công bố."}
+curated:
+  wait: {reflection: "Bạn muốn thêm thông tin.", question: "Bạn còn cần biết gì?"}
+  decline: {reflection: "Bạn giữ nguyên ngân sách ảo.", question: "Bạn dựa vào thông tin nào?"}
+  allocate: {reflection: "Bạn chọn một tỷ trọng.", question: "Thông tin nào ảnh hưởng đến lựa chọn?"}
+  by_reason: {}
+reviewed: true
