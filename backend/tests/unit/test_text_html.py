@@ -149,3 +149,28 @@ def test_content_xpath_keeps_grid_and_drops_other_notices() -> None:
 def test_content_xpath_without_match_is_unreadable(html: str) -> None:
     assert extract_html(html, VSDC_XPATH) is None
     assert asyncio.run(extract_html_async(html, VSDC_XPATH)) is None
+
+
+def test_xhtml_with_encoding_declaration() -> None:
+    html = (
+        '<?xml version="1.0" encoding="utf-8"?>\n<html><body><p>Cổ tức bằng tiền '
+        "năm 2025 được chi trả theo tỷ lệ 10% cho cổ đông hiện hữu.</p></body></html>"
+    )
+    assert "Cổ tức bằng tiền" in page_of(html).text
+    assert page_of(html, "//p").text.startswith("Cổ tức")
+
+
+@pytest.mark.parametrize("xpath", ["//p[foo()]", "count(//p)", "//p/text()"])
+def test_content_xpath_that_selects_no_elements_is_unreadable(xpath: str) -> None:
+    assert (
+        extract_html("<html><body><p>Một đoạn văn bản.</p></body></html>", xpath)
+        is None
+    )
+
+
+def test_content_region_keeps_its_own_header() -> None:
+    html = (
+        "<html><body><nav>Menu</nav><article><header><h1>Tiêu đề thông báo</h1>"
+        "</header><p>Nội dung chính.</p></article></body></html>"
+    )
+    assert page_of(html, "//article").text == "Tiêu đề thông báo\nNội dung chính."

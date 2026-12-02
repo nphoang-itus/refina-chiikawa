@@ -222,9 +222,11 @@ class SourceConfig(ConfigModel):
     def compiles(cls, value: str | None) -> str | None:
         if value is not None:
             try:
-                etree.XPath(value)
-            except etree.XPathSyntaxError:
+                result = etree.XPath(value)(etree.fromstring("<html><body/></html>"))
+            except etree.XPathError:
                 raise ValueError("content_xpath is not a valid XPath") from None
+            if not isinstance(result, list):
+                raise ValueError("content_xpath must select elements")
         return value
 
     @model_validator(mode="after")

@@ -107,6 +107,7 @@ def test_settings_read_environment_and_redact_values(
     ("extra", "problem"),
     [
         ({"content_xpath": "//div["}, "not a valid XPath"),
+        ({"content_xpath": "count(//div)"}, "must select elements"),
         (
             {
                 "content_xpath": "//main",

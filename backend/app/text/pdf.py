@@ -24,8 +24,12 @@ UnreadableReason = Literal["too_large", "invalid", "no_text_layer", "legacy_font
 # pdfium writes U+FFFE for a hyphen it found in the text layer: a word broken across
 # a line (“kinh ng\ufffehiệm”) or a real hyphen (“01/2024/NQ\ufffeĐHĐCĐ”).
 _PDFIUM_HYPHEN = re.compile(r"\ufffe(.?)", re.DOTALL)
+# A number split across lines keeps a thousands group on both sides of the break
+# (“36.000.” + “000.000”, “36.” + “000.000.000”); “Điều 1.” + “100 cổ phiếu” is not one.
 _NUMBER_END = re.compile(r"\d[.,]$")
-_NUMBER_CONTINUATION = re.compile(r"\d{3}(?![\d])")
+_GROUP_BEFORE = re.compile(r"\d[.,]\d{3}[.,]$")
+_NUMBER_CONTINUATION = re.compile(r"\d{3}(?!\d)")
+_GROUPS_AFTER = re.compile(r"\d{3}[.,]\d{3}(?!\d)")
 
 
 @dataclass(frozen=True)
@@ -57,7 +61,10 @@ def join_lines(text: str) -> str:
     for line in lines:
         previous = out[-1] if out else ""
         if line and previous:
-            if _NUMBER_END.search(previous) and _NUMBER_CONTINUATION.match(line):
+            if _NUMBER_END.search(previous) and (
+                (_GROUP_BEFORE.search(previous) and _NUMBER_CONTINUATION.match(line))
+                or _GROUPS_AFTER.match(line)
+            ):
                 out[-1] = previous + line
                 continue
             if line[0].islower():
