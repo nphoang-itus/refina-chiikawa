@@ -65,6 +65,7 @@ class ReviewConfig(ConfigModel):
     poll_give_up_after_deadline_s: PositiveFloat
     capacity_wait_s: PositiveFloat
     sentences_per_document: PositiveInt
+    max_sentence_ids: PositiveInt
     excerpt_max_chars: PositiveInt
     search_press_context: bool
 
