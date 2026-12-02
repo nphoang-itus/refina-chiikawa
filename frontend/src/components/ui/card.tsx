@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 type Tone = "surface" | "sunken" | "outline";
 
 const TONES: Record<Tone, string> = {
-  surface: "bg-surface shadow-card",
+  surface: "border border-border bg-surface shadow-card",
   sunken: "bg-sunken",
   outline: "border border-border bg-surface/60",
 };

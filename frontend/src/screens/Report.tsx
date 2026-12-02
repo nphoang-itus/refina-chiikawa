@@ -95,6 +95,7 @@ function Failure({ message, icon }: { message: string; icon?: ReactNode }) {
     <Page flow="check">
       <StateScreen
         tone="warning"
+        peep="peep-38"
         icon={icon ?? <CircleAlert />}
         title={t("check.failed_title")}
         actions={
@@ -136,7 +137,11 @@ export function Waiting({
   }));
   return (
     <Page flow="check">
-      <StateScreen icon={<ScanSearch />} title={t("check.waiting_title")} />
+      <StateScreen
+        peep="peep-sitting-6"
+        icon={<ScanSearch />}
+        title={t("check.waiting_title")}
+      />
       <div className="mx-auto max-w-md">
         <Card aria-live="polite">
           <VerticalStepper
