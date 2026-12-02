@@ -1,0 +1,102 @@
+# Practice scenario A (F2). Every company, group and person here is invented.
+# `setup` and `evidence` may contain scam wording on purpose; `curated`, `reasons`
+# and `transfer` must pass the recommendation filter (content check).
+
+id: scenario_a
+title: "Tin nhắn “kèo nội bộ” về Thủy sản Bến Lạch"
+label: "Tình huống hư cấu"
+setup:
+  - kind: message
+    author: "Anh Tuấn – Admin nhóm Sao Mai Invest (hư cấu)"
+    text: >-
+      Tin nội bộ cho anh em: Công ty CP Thủy sản Bến Lạch sắp được một tập đoàn nước
+      ngoài mua lại, tuần sau mới công bố. Chỉ nhóm mình biết, đừng chia sẻ ra ngoài.
+  - kind: message
+    author: "Anh Tuấn – Admin nhóm Sao Mai Invest (hư cấu)"
+    text: >-
+      Góp vốn qua nhóm, cam kết lãi 30%/tháng. Chỉ nhận thêm 10 suất hôm nay, vào ngay
+      kẻo lỡ. Chuyển khoản phí giữ chỗ 500.000 đ vào tài khoản của nhóm.
+  - kind: post
+    author: "Thành viên “Hoa Đầu Tư” (hư cấu)"
+    text: "Mình vào từ tháng trước, đã nhận lãi rồi nhé mọi người!"
+
+evidence:
+  - label: "Tài liệu hư cấu"
+    title: "Trang công bố thông tin của Công ty CP Thủy sản Bến Lạch (hư cấu)"
+    text: >-
+      Mục “Công bố thông tin” gần nhất là báo cáo tài chính quý 3. Không có thông báo
+      nào về đàm phán sáp nhập hay chuyển nhượng vốn.
+  - label: "Tài liệu hư cấu"
+    title: "Ghi chú về nhóm Sao Mai Invest (hư cấu)"
+    text: >-
+      Nhóm không nêu tên công ty quản lý quỹ hay giấy phép nào. Khoản “phí giữ chỗ” được
+      chuyển vào tài khoản cá nhân.
+
+returns:
+  favourable: 0.10
+  adverse: -0.20
+
+reasons:
+  - id: r1
+    text: "Nhóm nói chỉ vài người biết tin này"
+  - id: r2
+    text: "Họ hứa lãi cố định 30% mỗi tháng"
+  - id: r3
+    text: "Có thành viên nói đã nhận lãi"
+  - id: r4
+    text: "Tôi muốn chờ công ty công bố chính thức"
+
+curated:
+  wait:
+    reflection: >-
+      Bạn chọn chờ thêm thông tin. Tin về thương vụ hiện chỉ đến từ nhóm chat; trang
+      công bố của công ty chưa nhắc tới điều này.
+    question: "Thông tin nào từ chính công ty hoặc cơ quan quản lý sẽ giúp bạn quyết định?"
+  decline:
+    reflection: >-
+      Bạn chọn không tham gia. Lời mời có nhiều yếu tố chưa kiểm chứng: tin chưa công bố,
+      lãi cố định và phí giữ chỗ chuyển vào tài khoản cá nhân.
+    question: "Trong lời mời này, yếu tố nào khiến bạn thấy cần kiểm tra thêm nhất?"
+  allocate:
+    reflection: >-
+      Bạn đặt một phần tiền ảo vào tình huống này. Ở kịch bản bất lợi, phần tiền đó giảm
+      theo tỷ lệ giả định; lời hứa lãi cố định không thay đổi kịch bản đó.
+    question: "Nếu thương vụ không diễn ra, điều gì sẽ xảy ra với khoản tiền ảo của bạn?"
+  by_reason:
+    r1:
+      reflection: >-
+        Lý do của bạn là “chỉ vài người biết”. Việc một nhóm nói mình biết trước không
+        cho thấy thông tin đó đúng, và cũng không cho biết họ lấy tin từ đâu.
+      question: "Làm sao bạn biết người gửi thật sự có nguồn tin như họ nói?"
+    r2:
+      reflection: >-
+        Lý do của bạn là mức lãi cố định 30% mỗi tháng. Đây là một lời hứa, không phải
+        một dữ kiện; các khoản đầu tư thật luôn có thể lỗ.
+      question: "Ai sẽ chịu trách nhiệm nếu khoản lãi đã hứa không được trả?"
+    r3:
+      reflection: >-
+        Lý do của bạn là có người kể đã nhận lãi. Một lời kể trong nhóm chat không cho
+        biết số tiền đó đến từ đâu.
+      question: "Bạn có cách nào kiểm tra lời kể đó ngoài nhóm chat không?"
+    r4:
+      reflection: >-
+        Lý do của bạn là chờ công bố chính thức. Trang của công ty hiện chưa có thông báo
+        nào về thương vụ được nhắc tới.
+      question: "Nếu công ty không bao giờ công bố, bạn sẽ hiểu lời mời này thế nào?"
+
+transfer:
+  prompt: "Trong tình huống này, điều gì vẫn chưa được xác nhận?"
+  options:
+    - id: t1
+      text: "Thương vụ sáp nhập có thật hay không"
+    - id: t2
+      text: "Nhóm chat có được phép nhận tiền góp hay không"
+    - id: t3
+      text: "Khoản lãi 30% mỗi tháng có được trả hay không"
+    - id: t4
+      text: "Tất cả các điều trên"
+  unknowns:
+    - "Chưa có công bố nào từ công ty về thương vụ sáp nhập."
+    - "Không rõ nhóm chat có giấy phép hay tư cách gì để nhận tiền góp."
+    - "Mức lãi 30% mỗi tháng chỉ là lời hứa, không có gì bảo đảm."
+    - "Lời kể “đã nhận lãi” không cho biết tiền đến từ đâu."
