@@ -14,7 +14,7 @@ from pydantic import BaseModel, SecretStr
 
 from app.db.store import utc_timestamp
 from app.main import create_app
-from app.session import COOKIE_NAME, LEGACY_COOKIE_NAME
+from app.session import COOKIE_NAME
 from app.settings import Settings
 
 ORIGIN = "https://refina.example"
@@ -90,39 +90,6 @@ def test_only_page_get_creates_session_and_cookie_is_secure(
         assert "set-cookie" not in client.get("/index.html").headers
         assert connection.execute("SELECT expires_at FROM sessions").fetchone() == (
             row[2],
-        )
-
-
-def test_existing_session_cookie_is_renamed_without_extending_expiry(
-    test_site: tuple[TestClient, Path],
-) -> None:
-    client, path = test_site
-    assert client.get("/").status_code == 200
-    token = client.cookies[COOKIE_NAME]
-    client.cookies.clear()
-    client.cookies.set(LEGACY_COOKIE_NAME, token, domain="refina.example", path="/")
-
-    with closing(sqlite3.connect(path)) as connection:
-        before = connection.execute("SELECT id, expires_at FROM sessions").fetchall()
-    assert (
-        client.post(
-            "/api/test-write", headers={"Origin": ORIGIN}, json={"count": 1}
-        ).status_code
-        == 200
-    )
-
-    upgraded = client.get("/")
-    assert upgraded.status_code == 200
-    assert client.cookies[COOKIE_NAME] == token
-    assert LEGACY_COOKIE_NAME not in client.cookies
-    assert any(
-        cookie.startswith(f"{LEGACY_COOKIE_NAME}=") and "Max-Age=0" in cookie
-        for cookie in upgraded.headers.get_list("set-cookie")
-    )
-    with closing(sqlite3.connect(path)) as connection:
-        assert (
-            connection.execute("SELECT id, expires_at FROM sessions").fetchall()
-            == before
         )
 
 

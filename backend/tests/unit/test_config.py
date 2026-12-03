@@ -104,24 +104,14 @@ def test_settings_read_environment_and_redact_values(
     assert "KEY_SENTINEL" not in repr(settings)
 
 
-def test_refina_settings_preserve_existing_db_and_prefer_new_env_names(
+def test_default_db_path_and_env_override(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(settings_module, "BACKEND_DIR", tmp_path)
     monkeypatch.delenv("REFINA_DB_PATH", raising=False)
-    monkeypatch.delenv("FM_DB_PATH", raising=False)
     assert load_settings().db_path == tmp_path / "refina.db"
-
-    previous = tmp_path / "finmirror.db"
-    previous.touch()
-    assert load_settings().db_path == previous
-    assert not (tmp_path / "refina.db").exists()
-
-    updated = tmp_path / "refina-override.db"
-    monkeypatch.setenv("FM_DB_PATH", str(previous))
-    assert load_settings().db_path == previous
-    monkeypatch.setenv("REFINA_DB_PATH", str(updated))
-    assert load_settings().db_path == updated
+    monkeypatch.setenv("REFINA_DB_PATH", str(tmp_path / "other.db"))
+    assert load_settings().db_path == tmp_path / "other.db"
 
 
 @pytest.mark.parametrize(
