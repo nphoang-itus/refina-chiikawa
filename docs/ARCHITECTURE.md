@@ -48,7 +48,7 @@ flowchart LR
 | Price charts | Own inline SVG line chart component | A few dozen points per event; no chart library needed under the CSP |
 | Event tool | `tools/events/` scripts using the backend's own dependencies (httpx, lxml); no third-party price library; never imported by the app | Historical closes fetched once per event and cross-checked with exchange pages (F10, §13 row 9) |
 | Hosting | Amazon Lightsail, 2 GB plan, `ap-southeast-1`, static IP, Docker Compose (Caddy + app) | Persistent disk for SQLite, HTTPS via Caddy, covered by AWS credits (to verify, §13) |
-| Hostname and TLS | `<static-ip-with-dashes>.sslip.io`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled) | No domain purchase |
+| Hostname and TLS | One public host name, currently `refina-chiikawa.duckdns.org`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled). A former host name may redirect to it | Free DuckDNS name, no domain purchase |
 | Tooling | Backend: `uv` + `pyproject.toml`, `ruff` (format and lint), `mypy`, `pytest`, `respx`, `pytest-socket`. Frontend: `pnpm`, ESLint, Prettier, `tsc`, Vitest; Playwright (dev only) for `pnpm screens`, a screenshot script with the review API mocked | No CI: these run locally before every push |
 
 Not used: Postgres, ORMs, Alembic, Next.js or server-side rendering, a separate frontend host, Celery or other queues, Bedrock AgentCore, browser automation, OCR, a second LLM or search provider.
@@ -270,7 +270,7 @@ Environment variables (names only; values never in the repo):
 | Name | Purpose |
 | --- | --- |
 | `REFINA_ENV` | `development` or `production` |
-| `REFINA_PUBLIC_ORIGIN` | Release origin, e.g. `https://1-2-3-4.sslip.io` |
+| `REFINA_PUBLIC_ORIGIN` | Release origin, `https://` plus `SITE_ADDRESS`; requests from any other origin are refused and the Google redirect URI is built from it |
 | `REFINA_DB_PATH` | SQLite file path on the volume |
 | `REFINA_IP_HASH_SALT` | Salt for hashing client IPs |
 | `REFINA_FORWARDED_ALLOW_IPS` | Trusted proxy addresses for uvicorn |
@@ -279,7 +279,8 @@ Environment variables (names only; values never in the repo):
 | `TAVILY_API_KEY` | Tavily production key |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client created by the owner; sign-in is hidden when unset |
 | `REFINA_ACCOUNT_KEY_SECRET` | Secret for the HMAC account key; changing it orphans every account |
-| `SITE_ADDRESS` | Caddy site address (the sslip.io hostname) |
+| `SITE_ADDRESS` | Caddy site address: the one public host name |
+| `LEGACY_SITE_ADDRESS` | Optional former host name; Caddy only redirects it (308) to `SITE_ADDRESS` |
 
 `config/app.yaml` (defaults from the feature files):
 
@@ -505,7 +506,7 @@ Without CI, every developer and agent runs `scripts/check.sh` before every push.
 | Health | `curl https://<host>/healthz` |
 | Rollback | `git checkout <previous commit>` and rebuild |
 
-Caddyfile: one site block `{$SITE_ADDRESS}` with `encode zstd gzip` and `reverse_proxy app:8000`; no response timeout override (Caddy has none by default), so long review requests pass. The `caddy_data` volume keeps certificates across restarts.
+Caddyfile: one site block `{$SITE_ADDRESS}` with `encode zstd gzip` and `reverse_proxy app:8000`; no response timeout override (Caddy has none by default), so long review requests pass. The `caddy_data` volume keeps certificates across restarts. A second block for `LEGACY_SITE_ADDRESS` only redirects to the site address; when the variable is unset it listens for a name that never resolves. Changing the host name also needs the new redirect URI in the Google OAuth client.
 
 The app container runs uvicorn as a non-root user with one worker. SQLite data does not need backups: it holds only 24-hour private snapshots and counters.
 

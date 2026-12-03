@@ -58,7 +58,7 @@ Production runs on one Amazon Lightsail instance (Ubuntu, 2 GB RAM, 2 GB swap,
 Docker with Compose) with two containers: `caddy` (HTTPS) and `app` (FastAPI and
 the built frontend, SQLite in the `app_data` volume). See
 [ARCHITECTURE §10](docs/ARCHITECTURE.md#10-deployment). Commands below use
-`<host>` for the public host name (for example `<static-ip>.sslip.io`) and
+`<host>` for the public host name (currently `refina-chiikawa.duckdns.org`) and
 `<server>` for the SSH target (`ubuntu@<static-ip>`).
 
 ### First setup on the server
@@ -79,6 +79,10 @@ the built frontend, SQLite in the `app_data` volume). See
 
 3. Create `infra/.env` from `infra/.env.example`, fill in the values, and keep it
    private with `chmod 600 infra/.env`. Never commit it or paste its values.
+   `SITE_ADDRESS` is the public host name and `REFINA_PUBLIC_ORIGIN` is
+   `https://` plus that name. To move to another name, change both, put the old
+   one in `LEGACY_SITE_ADDRESS`, and add
+   `https://<host>/api/auth/google/callback` to the Google OAuth client.
 4. Start the stack in `infra/` with `docker compose up -d --build`. Caddy obtains
    the certificate at the first start.
 
