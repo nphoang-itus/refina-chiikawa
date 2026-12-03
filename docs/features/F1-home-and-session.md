@@ -64,7 +64,7 @@ Optional help for someone new to the stock market. All of it is authored copy: i
 - Desktop-first, designed at 1280 px wide; still usable from 360 px wide on current mobile Chrome and Safari; no horizontal page scroll.
 - Touch targets at least 44 × 44 px. Body text at least 16 px.
 - Semantic HTML: headings in order, `<button>` for actions, `<label>` for every input, visible focus.
-- Every page ends with the same site footer: the product name and a one-line purpose, links to both flows, the guide and help, the data and privacy answers, the disclaimer, a demo note and the illustration credit. On home it also holds the reset link. So the disclaimer sits at the bottom of the practice (F2) and report (F3) screens too. The footer carries no social links, address or other claim the product cannot back.
+- Every page ends with the same site footer: the product name and a one-line purpose, links to both flows, the guide and help, the data and privacy answers, two short facts (virtual money only; checked against official sources), the disclaimer, a demo note and a back-to-top link. It sits on the dark band. Open Peeps is CC0, so the footer carries no illustration credit; the credit stays in `frontend/src/assets/CREDITS.md` and the README. On home it also holds the reset link. So the disclaimer sits at the bottom of the practice (F2) and report (F3) screens too. The footer carries no social links, address or other claim the product cannot back.
 - The frontend is a static single-page build served by the backend on the same origin (ARCHITECTURE §8).
 
 ## Session

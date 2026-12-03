@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUp, Quote, Wallet } from "lucide-react";
 import { AccountEntry, AccountLink } from "@/components/Account";
 import { Disclaimer } from "@/components/Disclaimer";
 import { GlossaryButton, GlossaryProvider } from "@/components/Glossary";
@@ -139,7 +139,7 @@ function FooterLink({
       <a
         href={to}
         onClick={onClick}
-        className="inline-flex min-h-11 items-center text-foreground/80 hover:text-accent hover:underline hover:underline-offset-4"
+        className="inline-flex min-h-10 items-center text-foreground/80 transition-colors hover:text-accent"
       >
         {children}
       </a>
@@ -156,23 +156,38 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <h2 className="font-sans text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 className="font-sans text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
         {title}
       </h2>
-      <ul className="mt-3">{children}</ul>
+      <ul className="mt-4 space-y-1">{children}</ul>
     </div>
   );
 }
 
-/** Site footer: product links, learning links, data controls, disclaimer. */
+function FooterFact({
+  icon: Icon,
+  children,
+}: {
+  icon: typeof Wallet;
+  children: ReactNode;
+}) {
+  return (
+    <li className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm text-foreground/80">
+      <Icon aria-hidden className="size-4 shrink-0 text-accent" />
+      {children}
+    </li>
+  );
+}
+
+/** Site footer on the dark band: brand, product links, learning links, data controls, disclaimer. */
 function SiteFooter({ extra }: { extra?: ReactNode }) {
   return (
     <footer
       aria-label={t("footer.label")}
-      className="mt-16 border-t border-border bg-sunken"
+      className="on-band mt-16 bg-band text-foreground"
     >
-      <div className={cn(CONTAINER.wide, "py-12 lg:py-16")}>
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className={cn(CONTAINER.wide, "pt-14 pb-8 lg:pt-20")}>
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-10">
           <div className="max-w-sm">
             <a
               href={href({ name: "home" })}
@@ -180,7 +195,11 @@ function SiteFooter({ extra }: { extra?: ReactNode }) {
             >
               <Logo />
             </a>
-            <p className="mt-3 text-muted-foreground">{t("footer.tagline")}</p>
+            <p className="mt-4 text-foreground/75">{t("footer.tagline")}</p>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              <FooterFact icon={Wallet}>{t("footer.fact_virtual")}</FooterFact>
+              <FooterFact icon={Quote}>{t("footer.fact_sources")}</FooterFact>
+            </ul>
           </div>
           <FooterColumn title={t("footer.product")}>
             <FooterLink to={href({ name: "path" })}>
@@ -212,29 +231,27 @@ function SiteFooter({ extra }: { extra?: ReactNode }) {
               {t("footer.privacy")}
             </FooterLink>
             <li>
-              <AccountLink className="inline-flex min-h-11 cursor-pointer items-center text-foreground/80 hover:text-accent hover:underline hover:underline-offset-4" />
+              <AccountLink className="inline-flex min-h-10 cursor-pointer items-center text-foreground/80 transition-colors hover:text-accent" />
             </li>
             {extra && <li>{extra}</li>}
           </FooterColumn>
         </div>
 
-        <div className="mt-10 border-t border-border pt-6">
+        <div className="mt-14 rounded-2xl border border-border bg-foreground/5 px-4 py-3 sm:px-5">
           <Disclaimer />
-          <div className="mt-4 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:gap-6">
-            <p>
-              © {t("home.title")} · {t("footer.demo")}
-            </p>
-            <p>
-              <a
-                href="https://www.openpeeps.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline-offset-4 hover:underline"
-              >
-                {t("footer.credits")}
-              </a>
-            </p>
-          </div>
+        </div>
+        <div className="mt-8 flex flex-col gap-4 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {t("home.title")} · {t("footer.demo")}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 self-start text-foreground/80 transition-colors hover:text-accent sm:self-auto"
+          >
+            {t("footer.top")}
+            <ArrowUp aria-hidden className="size-4" />
+          </button>
         </div>
       </div>
     </footer>

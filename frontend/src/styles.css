@@ -167,3 +167,13 @@
 :root {
   --tour-dim: rgb(15 23 42 / 0.5);
 }
+
+/* Dark band sections reuse the light-theme tokens with light ink. */
+.on-band {
+  --foreground: var(--band-foreground);
+  --muted-foreground: oklch(0.78 0.03 260);
+  --border: oklch(1 0 0 / 0.14);
+  --accent: oklch(0.82 0.09 250);
+  --accent-foreground: var(--band);
+  --ring: oklch(0.82 0.09 250);
+}
