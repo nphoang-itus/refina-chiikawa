@@ -312,7 +312,7 @@ export function Section({
         {title}
       </h2>
       {description && (
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1 text-muted-foreground">{description}</p>
       )}
       <div className="mt-3">{children}</div>
     </section>

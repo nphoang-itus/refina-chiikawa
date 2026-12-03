@@ -487,7 +487,7 @@ export function ReportView({
                 })}
               </ul>
             )}
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-3 text-muted-foreground">
               {t("signal.footer")}
             </p>
           </Section>

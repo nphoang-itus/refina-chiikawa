@@ -167,7 +167,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P7.5 Practice screens (F2).** Scenario list, read, budget, choice, instant consequences from `lib/maths.ts` (Vitest on the shared table), reason, reflection with labels, transfer question on the second scenario.
 - [x] **P7.6 Check screen (F3).** Input rules, counter, URL-only, submit, waiting state with server stages only, still-running and failure states, busy vs finished distinction.
 - [x] **P7.7 Report screen (F3, F5).** Header, coverage and limitations, summary, checked facts with badges and evidence, not checked, opinions/forecasts, signals, leak notes, consequence question, actions (recheck, paste again, try practice, done).
-- [ ] **P7.8 Hardening.** No external assets; CSP passes in the browser console; source titles with `<script>` render as text; no `localStorage`/`sessionStorage`; tested on iPhone Safari and Android Chrome at 360 px.
+- [x] **P7.8 Hardening.** No external assets; CSP passes in the browser console; source titles with `<script>` render as text; no `localStorage`/`sessionStorage`; tested on iPhone Safari and Android Chrome at 360 px.
   Done when: frontend items of the F1, F2, F3, F5 and F8–F10 acceptance lists pass against the local backend. Run after P7.9–P7.18 so device testing covers the final UI.
 - [x] **P7.9 Design foundation.** Tokens in `styles.css` (colour, type scale, radius, shadow), Be Vietnam Pro, `lucide-react`, own primitives in `components/ui/` ([UI-DESIGN.md](UI-DESIGN.md)).
 - [x] **P7.10 App shell and home.** App bar, footer disclaimer, sticky action bar on phones, desktop container; home with two equal actions.

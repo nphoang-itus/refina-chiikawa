@@ -15,7 +15,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "gen:api": "node scripts/gen-api.mjs",
-    "screens": "node scripts/screens.mjs"
+    "screens": "node scripts/screens.mjs",
+    "harden": "node scripts/harden.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",

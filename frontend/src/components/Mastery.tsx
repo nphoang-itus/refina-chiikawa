@@ -47,7 +47,7 @@ export function MasteryList({
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-sm text-muted-foreground">{t("mastery.note")}</p>
+      <p className="mt-3 text-muted-foreground">{t("mastery.note")}</p>
     </>
   );
 }
