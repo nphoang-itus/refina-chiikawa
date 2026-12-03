@@ -160,13 +160,16 @@ class Database:
             )
             connection.execute("DELETE FROM lessons WHERE id = ?", (row["id"],))
         remaining = limit - len(orphaned)
-        if remaining > 0:
-            connection.execute(
-                "DELETE FROM completions WHERE rowid IN (SELECT rowid FROM completions "
+        for table in ("completions", "generated_scenarios"):
+            if remaining <= 0:
+                break
+            deleted = connection.execute(
+                f"DELETE FROM {table} WHERE rowid IN (SELECT rowid FROM {table} "
                 "WHERE session_id IS NOT NULL AND session_id NOT IN "
                 "(SELECT id FROM sessions) LIMIT ?)",
                 (remaining,),
             )
+            remaining -= deleted.rowcount
 
 
 def _run_script(connection: sqlite3.Connection, script: str) -> None:
@@ -217,7 +220,7 @@ def _replace_quota_kinds(connection: sqlite3.Connection, allowed: str) -> None:
 def delete_owner_progress(
     connection: sqlite3.Connection, *, session_id: str | None, account_id: str | None
 ) -> None:
-    """Delete completions, lessons and quiz answers of one guest session or account."""
+    """Delete all learning progress of one guest session or account."""
     column, owner = (
         ("account_id", account_id)
         if account_id is not None
@@ -230,6 +233,7 @@ def delete_owner_progress(
     )
     connection.execute(f"DELETE FROM lessons WHERE {column} = ?", (owner,))
     connection.execute(f"DELETE FROM completions WHERE {column} = ?", (owner,))
+    connection.execute(f"DELETE FROM generated_scenarios WHERE {column} = ?", (owner,))
 
 
 def delete_account_rows(connection: sqlite3.Connection, account_id: str) -> None:

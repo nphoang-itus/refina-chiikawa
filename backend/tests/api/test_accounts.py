@@ -346,6 +346,92 @@ def test_export_has_only_this_accounts_data(
     assert "key" not in data["account"]
 
 
+def add_guest_generated(client: TestClient) -> dict[str, Any]:
+    scenario_id = "gen_" + "1" * 32
+    topic_id = "topic_exclusive_tip"
+    reflection = {"reflection": "Compare the evidence.", "question": "What is missing?"}
+    scenario = {
+        "id": scenario_id,
+        "order": 9,
+        "topic": topic_id,
+        "title": "Fictional example",
+        "label": "generated.label",
+        "setup": [{"kind": "note", "author": "Lan", "text": "A fictional note."}],
+        "evidence": [],
+        "returns": {"favourable": "0.1", "adverse": "-0.2"},
+        "reasons": [{"id": "r1", "text": "Inspect the evidence."}],
+        "curated": dict.fromkeys(("wait", "decline", "allocate"), reflection),
+        "names": ["Fictional Company", "Fictional Group", "Lan", "Nam"],
+    }
+    session_id = db_rows(client, "SELECT id FROM sessions WHERE account_id IS NULL")[0][
+        0
+    ]
+    created_at = "2099-01-01T00:00:00+00:00"
+    habit_id = "large_share"
+    with closing(sqlite3.connect(DB_PATHS[id(client)])) as connection, connection:
+        connection.execute(
+            "INSERT INTO generated_scenarios "
+            "(id, session_id, topic_id, habit_id, scenario_json, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                scenario_id,
+                session_id,
+                topic_id,
+                habit_id,
+                json.dumps(scenario),
+                created_at,
+            ),
+        )
+    return {
+        "id": scenario_id,
+        "topic_id": topic_id,
+        "habit_id": habit_id,
+        "scenario_json": scenario,
+        "created_at": created_at,
+    }
+
+
+def test_generated_scenario_follows_account_through_merge_export_reset_and_delete(
+    client: TestClient, fake: FakeGoogle
+) -> None:
+    guest(client)
+    generated = add_guest_generated(client)
+    url = f"/api/generated-scenarios/{generated['id']}"
+    before_signin = client.get(url)
+    assert before_signin.status_code == 200
+    assert sign_in(client, fake).status_code == 302
+    assert client.get(url).json() == before_signin.json()
+    assert client.get("/api/me/export").json()["generated_scenarios"] == [generated]
+
+    assert client.delete("/api/session", headers=HEADERS).status_code == 204
+    assert client.get(url).status_code == 404
+    assert db_rows(
+        client, "SELECT session_id, account_id FROM generated_scenarios"
+    ) == [(None, db_rows(client, "SELECT id FROM accounts")[0][0])]
+    guest(client)
+    assert sign_in(client, fake).status_code == 302
+    assert client.get(url).json() == before_signin.json()
+    assert client.delete("/api/me", headers=HEADERS).status_code == 204
+    assert client.get(url).status_code == 404
+    assert db_rows(client, "SELECT id FROM generated_scenarios") == []
+
+
+@pytest.mark.parametrize("expire", [False, True], ids=["reset", "expiry"])
+def test_generated_scenario_is_deleted_with_guest_session(
+    client: TestClient, expire: bool
+) -> None:
+    guest(client)
+    generated = add_guest_generated(client)
+    if expire:
+        with closing(sqlite3.connect(DB_PATHS[id(client)])) as connection, connection:
+            connection.execute("UPDATE sessions SET expires_at = '2000-01-01'")
+        guest(client)
+    else:
+        assert client.delete("/api/session", headers=HEADERS).status_code == 204
+    assert db_rows(client, "SELECT id FROM generated_scenarios") == []
+    assert client.get(f"/api/generated-scenarios/{generated['id']}").status_code == 404
+
+
 def test_delete_removes_account_rows_but_keeps_quota_counters(
     client: TestClient, fake: FakeGoogle
 ) -> None:

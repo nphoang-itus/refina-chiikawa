@@ -195,7 +195,7 @@ def merge_guest(
 
     Guests never have stored reasons, so nothing to clear there.
     """
-    for table in ("completions", "lessons"):
+    for table in ("completions", "lessons", "generated_scenarios"):
         connection.execute(
             f"UPDATE {table} SET account_id = ?, session_id = NULL "
             "WHERE session_id = ?",
@@ -261,6 +261,11 @@ def export_account(connection: sqlite3.Connection, account_id: str) -> dict[str,
         "WHERE l.account_id = ? ORDER BY q.created_at",
         (account_id,),
     ).fetchall()
+    generated = connection.execute(
+        "SELECT id, topic_id, habit_id, scenario_json, created_at "
+        "FROM generated_scenarios WHERE account_id = ? ORDER BY created_at, id",
+        (account_id,),
+    ).fetchall()
     return {
         "account": {
             **dict(account),
@@ -278,6 +283,10 @@ def export_account(connection: sqlite3.Connection, account_id: str) -> dict[str,
         ],
         "quiz_answers": [
             {**dict(row), "correct": bool(row["correct"])} for row in answers
+        ],
+        "generated_scenarios": [
+            {**dict(row), "scenario_json": json.loads(row["scenario_json"])}
+            for row in generated
         ],
         "exported_at": utc_timestamp(datetime.now(UTC)),
     }
