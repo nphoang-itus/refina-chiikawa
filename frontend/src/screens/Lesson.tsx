@@ -15,6 +15,9 @@ import {
   type QuizResponse,
   type SavedLesson,
 } from "@/api/client";
+import { GlossaryText } from "@/components/Glossary";
+import { TourCoach } from "@/components/Tour";
+import { useTourScreen } from "@/state/tour";
 import { MasteryList } from "@/components/Mastery";
 import { Page, Section, StickyActions } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
@@ -93,18 +96,23 @@ function LessonView({
     path?.lessons.find((l) => l.id === lesson.scenario_id)?.title ??
     path?.events.find((e) => e.id === lesson.scenario_id)?.title;
   const [mastery, setMastery] = useState<QuizResponse["mastery"] | null>(null);
+  useTourScreen("lesson");
 
   return (
     <Page
       width="wide"
       flow="practice"
+      glossary
+      tour
       eyebrow={
-        <Badge
-          tone={lesson.lesson_mode === "ai" ? "accent" : "neutral"}
-          icon={lesson.lesson_mode === "ai" ? <Sparkles /> : <BookOpen />}
-        >
-          {modeLabel(lesson)}
-        </Badge>
+        <span data-tour="lesson-label" className="inline-block">
+          <Badge
+            tone={lesson.lesson_mode === "ai" ? "accent" : "neutral"}
+            icon={lesson.lesson_mode === "ai" ? <Sparkles /> : <BookOpen />}
+          >
+            {modeLabel(lesson)}
+          </Badge>
+        </span>
       }
       title={topicTitle(lesson.topic_id) || t("lesson.eyebrow")}
       lead={
@@ -116,15 +124,18 @@ function LessonView({
         </>
       }
     >
+      <TourCoach part="lesson" />
       <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10">
         <div>
-          <article className="space-y-8">
+          <article data-tour="lesson-body" className="space-y-8">
             {lesson.sections.map((section, index) => (
               <section key={index}>
                 <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-                  {section.heading}
+                  <GlossaryText text={section.heading} />
                 </h2>
-                <p className="mt-2 text-lg leading-relaxed">{section.body}</p>
+                <p className="mt-2 text-lg leading-relaxed">
+                  <GlossaryText text={section.body} />
+                </p>
               </section>
             ))}
             {lesson.personal && (
@@ -137,15 +148,19 @@ function LessonView({
                     </mark>
                   </p>
                 )}
-                <p className="mt-3">{lesson.personal.text}</p>
+                <p className="mt-3">
+                  <GlossaryText text={lesson.personal.text} />
+                </p>
               </section>
             )}
             {lesson.habit && (
               <section className="rounded-card bg-tint-sky/70 p-5 sm:p-6">
                 <h2 className="font-semibold">{t("habit.lesson_title")}</h2>
-                <p className="mt-3">{lesson.habit.text}</p>
+                <p className="mt-3">
+                  <GlossaryText text={lesson.habit.text} />
+                </p>
                 <p className="mt-3 text-muted-foreground">
-                  {t("habit.note")}
+                  <GlossaryText text={t("habit.note")} />
                 </p>
               </section>
             )}
@@ -161,7 +176,7 @@ function LessonView({
               {t("lesson.check_real")}
             </h2>
             <p className="mt-2 text-muted-foreground">
-              {t("lesson.check_real_hint")}
+              <GlossaryText text={t("lesson.check_real_hint")} />
             </p>
             <ButtonLink
               variant="outline"
@@ -173,7 +188,7 @@ function LessonView({
             </ButtonLink>
           </Card>
           {mastery && path && (
-            <Card aria-live="polite">
+            <Card aria-live="polite" data-tour="lesson-mastery">
               <h2 className="text-lg font-semibold">
                 {t("quiz.mastery_title")}
               </h2>
@@ -253,7 +268,8 @@ function Quiz({
   return (
     <Section
       title={t("quiz.title")}
-      description={t("quiz.lead")}
+      description={<GlossaryText text={t("quiz.lead")} />}
+      tour="lesson-quiz"
       className="mt-12 border-t border-border pt-10"
     >
       <ol className="space-y-5">
@@ -308,7 +324,9 @@ function QuestionCard({
         <legend className="text-sm font-medium text-muted-foreground">
           {t("quiz.question_n", { n })}
         </legend>
-        <p className="mt-1 text-lg font-semibold">{question.text}</p>
+        <p className="mt-1 text-lg font-semibold">
+          <GlossaryText text={question.text} />
+        </p>
         {result ? (
           <div className="mt-4 space-y-3" aria-live="polite">
             <p
@@ -330,8 +348,12 @@ function QuestionCard({
               <p className="text-sm text-muted-foreground">
                 {t("quiz.your_answer")}
               </p>
-              <p className="font-medium">{optionText(result.option_id)}</p>
-              <p className="mt-2">{result.explanation}</p>
+              <p className="font-medium">
+                <GlossaryText text={optionText(result.option_id)} />
+              </p>
+              <p className="mt-2">
+                <GlossaryText text={result.explanation} />
+              </p>
             </div>
             {!result.correct && (
               <div className="rounded-control border border-border p-4">
@@ -339,9 +361,11 @@ function QuestionCard({
                   {t("quiz.correct_answer")}
                 </p>
                 <p className="font-medium">
-                  {optionText(result.correct_option_id)}
+                  <GlossaryText text={optionText(result.correct_option_id)} />
                 </p>
-                <p className="mt-2">{result.correct_explanation}</p>
+                <p className="mt-2">
+                  <GlossaryText text={result.correct_explanation} />
+                </p>
               </div>
             )}
           </div>

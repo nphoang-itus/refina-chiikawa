@@ -43,14 +43,21 @@ Optional help for someone new to the stock market. All of it is authored copy: i
 | Opening a term | An in-page popover or sheet with title and body, by tap, click or keyboard; closes with Escape or outside |
 | `help.glossary` | A button on those screens opens the whole list, grouped (stocks and prices, orders, fees and settlement, sources) |
 
-**Walkthrough.** An in-page panel of short steps, each with fixed copy (`tour.<screen>.<step>`) and a drawing made in code: `path`; `scenario` (read, decide, scenarios and reason, lesson and quiz); `event` (sources, price chart, order, fill, sell, result with fees and tax); `check` (paste, progress, report). The order steps include one diagram of the process: decide after a session, order for the next session, fill or not, shares arrive after settlement, sell, fees and tax, result.
+**Walkthrough.** An optional guided tour of “Thử trước khi đầu tư”. Each step is a small card next to the part of the screen it explains, with that part outlined and the rest of the screen dimmed; the dim layer lets clicks through. The user can drag the card by its top row; it keeps that place until the next step. The card also folds to one line, by its button or by itself when the user touches the page while the card covers the part it explains. Each step says what the part is for and how to use it. The card holds fixed copy (`tour.<part>.<step>`); glossary terms in it open as everywhere else. The order process step carries one diagram made in code: decide after a session, order for the next session, fill or not, shares arrive after settlement, sell, fees and tax, result.
+
+| Part | Steps |
+| --- | --- |
+| `path` | The layout of the path screen: next suggestion, beginner lessons by stage, real events, extra practice, order level, mastery, saved lessons and the glossary button. The last step opens the guided event |
+| `event` | One real event, the first `basic` event of the path list, practised for real while the steps follow the screen: sources (real and cited, or invented for a fictional event), price chart, start of the order, budget, choice, amount and order level with the extra order options (lot, tick, band, LO, ATO, ATC), the order process diagram, placing the order, the fill, the sell, the result with fees, tax and the market index, the reflection and the lesson |
+| `lesson` | The lesson label (AI or authored), its text, the quiz and how answers change mastery. The last step returns to the path |
 
 | Rule | Behaviour |
 | --- | --- |
-| Offer | While `GET /api/path` shows no finished lesson, a card on the path, scenario and event screens offers it (`tour.offer`). Dismissing hides it for the page session (memory only) |
-| Never blocks | It never opens by itself over a screen, never disables a control, and closes at any step |
-| Reopen | `tour.open` (“Xem hướng dẫn”) is always on the path, scenario, event and check screens and opens at the part for the user's current screen and step; any other part can be chosen from it |
-| Fictional and real | The same steps serve both; the sources step says whether the sources are real or invented |
+| Offer | While `GET /api/path` shows no finished lesson or event, a card on the path offers it (`tour.offer`). Dismissing hides it for the page session (memory only) |
+| Follows the user | Steps move with “Tiếp” and “Trước”; on the event and lesson screens the tour moves to the first step of the stage the user reaches. The user does every action on the page |
+| Never blocks | It never opens by itself, never disables a control, does not cover the control it explains, and closes at any step (button or Escape) |
+| Reopen | `tour.open` (“Xem hướng dẫn”) is always on the path, event and lesson screens and opens at the step for the current screen and stage |
+| No storage | Tour state lives in memory only; nothing is sent to the server |
 
 ## Layout
 
@@ -127,4 +134,4 @@ Usage counters for quotas are kept (they hold no user content) so a reset is not
 - [ ] Reset deletes the session's snapshots (a saved report ID returns `404`) and clears browser state.
 - [ ] `/healthz` makes no outbound network call (asserted with mocked providers).
 - [ ] Every glossary term has a title, body and match words and passes the recommendation filter; a term in a scenario, lesson or event sentence opens its explanation by tap and keyboard, built without HTML from data.
-- [ ] The walkthrough is offered only without a finished lesson, never covers a screen unasked, closes at any step and reopens at the current screen's step; no browser storage is written.
+- [ ] The tour is offered only without a finished lesson or event, never opens unasked or disables a control, follows the event and lesson stages the user reaches, closes at any step and reopens at the current screen's step; no browser storage is written.

@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Evidence, Verdict } from "@/api/reviews";
+import { GlossaryText } from "@/components/Glossary";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
@@ -110,11 +111,17 @@ export function EvidenceList({ items }: { items: Evidence[] }) {
               <Badge>{t(`authority.${item.authority}`)}</Badge>
               <Badge>{t(`stance.${item.stance}`)}</Badge>
             </div>
-            <p className="mt-2 font-semibold">{item.title}</p>
+            <p className="mt-2 font-semibold">
+              <GlossaryText text={item.title} />
+            </p>
             <blockquote className="my-3 border-l-4 border-accent/40 bg-surface py-2 pr-3 pl-3 italic">
-              {t("common.quote", { text: item.excerpt })}
+              <GlossaryText text={t("common.quote", { text: item.excerpt })} />
             </blockquote>
-            {item.note_key && <p className="text-sm">{t(item.note_key)}</p>}
+            {item.note_key && (
+              <p className="text-sm">
+                <GlossaryText text={t(item.note_key)} />
+              </p>
+            )}
             <p className="mt-1 text-sm text-muted-foreground">
               {sourceDate(item)} ·{" "}
               {t("evidence.retrieved", {

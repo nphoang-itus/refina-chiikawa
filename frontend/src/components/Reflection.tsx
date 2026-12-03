@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import type { PracticeResponse } from "@/api/client";
+import { GlossaryText } from "@/components/Glossary";
 import { t } from "@/copy/t";
 
 /** The reflection on the user's reason (F2), with the curated label when it
@@ -30,8 +31,12 @@ export function ReflectionBlock({ response }: { response: PracticeResponse }) {
           </mark>
         </p>
       )}
-      <p className="mt-3">{reflection.text}</p>
-      <p className="mt-3 text-lg font-semibold">{reflection.question}</p>
+      <p className="mt-3">
+        <GlossaryText text={reflection.text} />
+      </p>
+      <p className="mt-3 text-lg font-semibold">
+        <GlossaryText text={reflection.question} />
+      </p>
       <p className="mt-4 text-sm text-muted-foreground">
         {t("practice.change_hint")}
       </p>

@@ -145,6 +145,69 @@ const SCREENS = {
     },
   },
   path: { hash: "#/path" },
+  // A glossary term opened from the keyboard (F1): focus, Enter, the sheet
+  // shows the term; Escape closes it and focus returns to the page.
+  "glossary-term": {
+    hash: "#/event/event_fpt_nvidia_ai_factory",
+    act: async (page) => {
+      const term = page
+        .locator("main button", { hasText: /^phiên$|^Phiên$/ })
+        .first();
+      await term.focus();
+      await page.keyboard.press("Enter");
+      const sheet = page.locator("dialog[open]");
+      await sheet.waitFor({ timeout: 3000 });
+      if (!(await sheet.innerText()).includes("Phiên giao dịch"))
+        throw new Error("glossary sheet does not show the term");
+      await page.keyboard.press("Escape");
+      await sheet.waitFor({ state: "hidden", timeout: 3000 });
+      await page.waitForTimeout(150); // let React handle the close event
+      await term.focus();
+      await page.keyboard.press("Enter");
+      await sheet.waitFor({ timeout: 3000 });
+    },
+  },
+  "glossary-list": {
+    hash: "#/path",
+    act: async (page) => {
+      await page
+        .getByRole("button", { name: "Giải thích thuật ngữ" })
+        .first()
+        .click();
+      await page.locator("dialog[open]").waitFor({ timeout: 3000 });
+    },
+  },
+  // Guided tour (F1): the path layout, then the order process on an event.
+  "tour-path": {
+    hash: "#/path",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Bắt đầu hướng dẫn" }).click();
+      const card = page.getByRole("region", { name: "Hướng dẫn" });
+      await card.getByRole("button", { name: /^Tiếp/ }).click();
+      await page.waitForTimeout(600);
+    },
+  },
+  "tour-event": {
+    hash: "#/event/event_fpt_nvidia_ai_factory",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Xem hướng dẫn" }).click();
+      await page
+        .getByRole("button", { name: /Bắt đầu đặt lệnh/ })
+        .first()
+        .click();
+      const card = page.getByRole("region", { name: "Hướng dẫn" });
+      await card.getByRole("button", { name: /^Tiếp/ }).click();
+      await page
+        .locator("label", { hasText: "Đặt lệnh mua bằng tiền ảo" })
+        .click();
+      await page.locator("#amount").fill("20000000");
+      await card.getByRole("button", { name: /^Tiếp/ }).click();
+      await card.getByRole("button", { name: /^Tiếp/ }).click();
+      if (!(await card.innerText()).includes("Quy trình một lệnh"))
+        throw new Error("tour did not reach the order process step");
+      await page.waitForTimeout(600);
+    },
+  },
   "path-progress": { hash: "#/path", routes: fakePath },
   "path-generate-failed": {
     hash: "#/path",

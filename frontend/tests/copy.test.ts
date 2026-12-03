@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { COPY_KEYS, t } from "@/copy/t";
+import { COPY_KEYS, GLOSSARY, t } from "@/copy/t";
 import { summaryText } from "@/lib/summary";
 
 const SRC = new URL("../src", import.meta.url).pathname;
@@ -83,6 +83,18 @@ const DYNAMIC = [
   ...each("leak.", ["unresolved", "confirmed_note", "consequence_question"]),
   ...each("claim.", ["unchecked", "no_verdict"]),
   ...each("summary.", ["checked", "no_facts"]),
+  ...each("path.stage_1_", ["title", "goal"]),
+  ...each("path.stage_2_", ["title", "goal"]),
+  ...each("path.stage_3_", ["title", "goal"]),
+  ...Object.keys(GLOSSARY).flatMap((term) => [
+    `glossary.${term}.title`,
+    `glossary.${term}.body`,
+  ]),
+  "help.glossary",
+  "help.glossary_prices",
+  "help.glossary_orders",
+  "help.glossary_fees",
+  "help.glossary_sources",
   "session.no_session",
   "session.cookies_blocked",
   ...each("error.", [

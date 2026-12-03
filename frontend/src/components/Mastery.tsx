@@ -1,5 +1,6 @@
 import { Circle, CircleCheck, CircleDot } from "lucide-react";
 import type { MasteryLevel } from "@/api/client";
+import { GlossaryText } from "@/components/Glossary";
 import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
 
@@ -47,7 +48,9 @@ export function MasteryList({
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-muted-foreground">{t("mastery.note")}</p>
+      <p className="mt-3 text-muted-foreground">
+        <GlossaryText text={t("mastery.note")} />
+      </p>
     </>
   );
 }

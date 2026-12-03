@@ -21,6 +21,15 @@ function flatten(
 const TEXTS = new Map<string, string>();
 flatten(copy, "", TEXTS);
 
+export interface GlossaryEntry {
+  title: string;
+  body: string;
+  match: string[];
+}
+
+/** Glossary entries read directly from `vi.json`. */
+export const GLOSSARY: Readonly<Record<string, GlossaryEntry>> = copy.glossary;
+
 /** Every key in the copy file (used by the copy-key test). */
 export const COPY_KEYS: ReadonlySet<string> = new Set(TEXTS.keys());
 

@@ -23,6 +23,9 @@ import {
 import { useAppConfig } from "@/api/config";
 import { AmountInput } from "@/components/AmountInput";
 import { ConsentSheet } from "@/components/ConsentSheet";
+import { GlossaryText } from "@/components/Glossary";
+import { TourCoach } from "@/components/Tour";
+import { useTourScreen } from "@/state/tour";
 import {
   PriceChart,
   type Level,
@@ -160,6 +163,7 @@ function EventView({
   const rules = event.budget;
 
   const [stage, setStage] = useState<Stage>("read");
+  useTourScreen("event", stage);
   const [reached, setReached] = useState(0);
   const [budgetPreset, setBudgetPreset] = useState<number | "custom">(
     rules.default_vnd,
@@ -480,12 +484,14 @@ function EventView({
           date: formatDate(event.decision_date),
         })}
         icon={<Landmark />}
+        tour="event-sources"
       >
         <CitedSentences sentences={event.context} sources={event.sources} />
       </Section>
       <Section
         title={t("event.chart_before", { date: formatDate(decision.date) })}
         className="mt-8"
+        tour="event-chart"
       >
         <PriceChart
           sessions={before}
@@ -500,6 +506,8 @@ function EventView({
     <Page
       width="wide"
       flow="practice"
+      glossary
+      tour
       eyebrow={
         <div className="flex flex-wrap gap-2">
           <Badge tone="accent" icon={<Landmark />}>
@@ -516,10 +524,13 @@ function EventView({
           <span className="block font-medium text-foreground">
             {event.company.name}
           </span>
-          <span className="mt-1 block">{t("event.note")}</span>
+          <span className="mt-1 block">
+            <GlossaryText text={t("event.note")} />
+          </span>
         </>
       }
     >
+      <TourCoach part="event" stage={stage} />
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
         <aside
           className={cn(
@@ -537,7 +548,10 @@ function EventView({
         </aside>
 
         <div className="mt-8 lg:mt-0">
-          <Card className="sticky top-16 z-10 py-3 sm:py-3 lg:top-24">
+          <Card
+            data-tour="event-stepper"
+            className="sticky top-16 z-10 py-3 sm:py-3 lg:top-24"
+          >
             <HorizontalStepper steps={steps} label={t("event.progress")} />
           </Card>
 
@@ -570,12 +584,18 @@ function EventView({
                   {t("event.step_read")}
                 </h2>
                 <p className="mt-2 text-muted-foreground">
-                  {t("event.read_hint", {
-                    date: formatDate(decision.date),
-                  })}
+                  <GlossaryText
+                    text={t("event.read_hint", {
+                      date: formatDate(decision.date),
+                    })}
+                  />
                 </p>
                 <StickyActions>
-                  <Button size="lg" onClick={() => go("order")}>
+                  <Button
+                    size="lg"
+                    data-tour="event-start"
+                    onClick={() => go("order")}
+                  >
                     {t("event.start_order")}
                     <ArrowRight aria-hidden />
                   </Button>
@@ -585,7 +605,7 @@ function EventView({
 
             {stage === "order" && (
               <>
-                <Card>
+                <Card data-tour="event-budget">
                   <h2 className="text-lg font-semibold">
                     {t("practice.budget_title")}
                   </h2>
@@ -626,7 +646,7 @@ function EventView({
                   )}
                 </Card>
 
-                <Card>
+                <Card data-tour="event-choice">
                   <h2 className="text-lg font-semibold">
                     {t("practice.choice_title")}
                   </h2>
@@ -656,20 +676,20 @@ function EventView({
                 )}
 
                 {choice === "buy" && budgetValid && !pendingConcept && (
-                  <Card>
+                  <Card data-tour="event-order">
                     <h2 className="text-lg font-semibold">
                       {t("event.session_title", {
                         date: formatDate(buySession.date),
                       })}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {t("event.session_hint")}
+                      <GlossaryText text={t("event.session_hint")} />
                     </p>
                     <p className="mt-3 rounded-control bg-sunken px-4 py-3 text-sm">
                       <span className="block font-medium">
                         {t("path.order_level_title")}
                       </span>
-                      {t(`path.order_level_${level}`)}
+                      <GlossaryText text={t(`path.order_level_${level}`)} />
                     </p>
                     {simple ? (
                       <>
@@ -682,11 +702,13 @@ function EventView({
                         />
                         {simplePick && need !== null && (
                           <p className="mt-5 rounded-control bg-accent-soft px-4 py-3">
-                            {t("event.simple_shares", {
-                              shares: simplePick.shares,
-                              lots: simplePick.shares / market.lot,
-                              cash: formatVnd(need),
-                            })}
+                            <GlossaryText
+                              text={t("event.simple_shares", {
+                                shares: simplePick.shares,
+                                lots: simplePick.shares / market.lot,
+                                cash: formatVnd(need),
+                              })}
+                            />
                           </p>
                         )}
                       </>
@@ -735,7 +757,7 @@ function EventView({
                                 name="buy-type"
                                 checked={buyType === type}
                                 onChange={() => editOrder(setBuyType)(type)}
-                                hint={t(`glossary.${type.toLowerCase()}`)}
+                                hint={t(`glossary.${type.toLowerCase()}.body`)}
                               >
                                 {t(`event.type_${type}`)}
                               </ChoiceCard>
@@ -779,6 +801,7 @@ function EventView({
                       <Button
                         variant="outline"
                         className="mt-5"
+                        data-tour="event-more"
                         onClick={raiseLevel}
                       >
                         <SlidersHorizontal aria-hidden />
@@ -791,6 +814,7 @@ function EventView({
                 <StickyActions>
                   <Button
                     size="lg"
+                    data-tour="event-place"
                     disabled={!orderReady || !!pendingConcept}
                     onClick={placeBuy}
                   >
@@ -815,12 +839,14 @@ function EventView({
 
             {stage === "sell" && buyFill && buyOrder && (
               <>
-                <BuyFillNote
-                  order={buyOrder}
-                  session={buySession}
-                  fill={buyFill}
-                />
-                <Card>
+                <div data-tour="event-fill">
+                  <BuyFillNote
+                    order={buyOrder}
+                    session={buySession}
+                    fill={buyFill}
+                  />
+                </div>
+                <Card data-tour="event-sell">
                   <h2 className="text-lg font-semibold">
                     {t("event.sell_title")}
                   </h2>
@@ -891,7 +917,9 @@ function EventView({
                                   name="sell-type"
                                   checked={sellType === type}
                                   onChange={() => editSell(setSellType)(type)}
-                                  hint={t(`glossary.${type.toLowerCase()}`)}
+                                  hint={t(
+                                    `glossary.${type.toLowerCase()}.body`,
+                                  )}
                                 >
                                   {t(`event.type_${type}`)}
                                 </ChoiceCard>
@@ -937,37 +965,45 @@ function EventView({
                     <ul className="mt-2 list-disc space-y-1 pl-5">
                       {simple && (
                         <li>
-                          {t("event.auto_buy", {
-                            date: formatDate(buySession.date),
-                          })}
+                          <GlossaryText
+                            text={t("event.auto_buy", {
+                              date: formatDate(buySession.date),
+                            })}
+                          />
                         </li>
                       )}
                       {historical.buy?.filled && (
                         <li>
-                          {t("event.auto_sell", {
-                            date: formatDate(lastSession.date),
-                          })}
+                          <GlossaryText
+                            text={t("event.auto_sell", {
+                              date: formatDate(lastSession.date),
+                            })}
+                          />
                         </li>
                       )}
                     </ul>
                   </Card>
                 )}
-                <Result
-                  event={event}
-                  market={market}
-                  order={finalOrder}
-                  budget={budget}
-                  historical={historical}
-                />
-                <ReasonForm
-                  reasons={event.reasons}
-                  presetId={presetId}
-                  setPresetId={editReason(setPresetId)}
-                  reasonText={reasonText}
-                  setReasonText={editReason(setReasonText)}
-                  tooLong={reasonTooLong}
-                  max={reasonMax}
-                />
+                <div data-tour="event-result">
+                  <Result
+                    event={event}
+                    market={market}
+                    order={finalOrder}
+                    budget={budget}
+                    historical={historical}
+                  />
+                </div>
+                <div data-tour="event-reason">
+                  <ReasonForm
+                    reasons={event.reasons}
+                    presetId={presetId}
+                    setPresetId={editReason(setPresetId)}
+                    reasonText={reasonText}
+                    setReasonText={editReason(setReasonText)}
+                    tooLong={reasonTooLong}
+                    max={reasonMax}
+                  />
+                </div>
                 {requestError && <Alert tone="warning">{requestError}</Alert>}
                 <StickyActions>
                   <Button
@@ -981,7 +1017,10 @@ function EventView({
                     {t("practice.get_reflection")}
                   </Button>
                 </StickyActions>
-                <div className="flex flex-col gap-3 rounded-card bg-sunken p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  data-tour="event-lesson"
+                  className="flex flex-col gap-3 rounded-card bg-sunken p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
                   <p className="text-muted-foreground">
                     {t("practice.lesson_hint")}
                   </p>
@@ -1022,8 +1061,14 @@ function EventView({
                     </div>
                   </Card>
                 )}
-                <ReflectionBlock response={reflection} />
-                <Section title={t("practice.next_title")} className="mt-8">
+                <div data-tour="event-reflection">
+                  <ReflectionBlock response={reflection} />
+                </div>
+                <Section
+                  title={t("practice.next_title")}
+                  className="mt-8"
+                  tour="event-next"
+                >
                   {requestError && (
                     <div className="mb-3">
                       <Alert tone="warning">{requestError}</Alert>
@@ -1161,7 +1206,9 @@ function BuyFillNote({
   return (
     <p className="flex gap-2 rounded-card bg-sunken p-4">
       <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
-      {buyNote(order, session, fill)}
+      <span>
+        <GlossaryText text={buyNote(order, session, fill)} />
+      </span>
     </p>
   );
 }
@@ -1289,7 +1336,9 @@ function Result({
           {sellNotes(order, sessions, sell).map((note) => (
             <p key={note} className="flex gap-2 rounded-card bg-sunken p-4">
               <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
-              {note}
+              <span>
+                <GlossaryText text={note} />
+              </span>
             </p>
           ))}
         </div>
@@ -1368,15 +1417,19 @@ function Result({
           )}
           {rows.length > 0 && (
             <p className="mt-3 text-sm text-muted-foreground">
-              {t("event.fee_note", {
-                broker: bpText(market.brokerBp),
-                tax: bpText(market.sellTaxBp),
-              })}
+              <GlossaryText
+                text={t("event.fee_note", {
+                  broker: bpText(market.brokerBp),
+                  tax: bpText(market.sellTaxBp),
+                })}
+              />
             </p>
           )}
           <p className="mt-4 flex gap-2 rounded-control bg-sunken p-3 text-sm">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t("event.sim_note")}
+            <span>
+              <GlossaryText text={t("event.sim_note")} />
+            </span>
           </p>
         </Card>
       </Section>
@@ -1386,7 +1439,9 @@ function Result({
           <CitedSentences sentences={event.outcome} sources={event.sources} />
           <p className="mt-5 flex gap-2 rounded-control bg-sunken p-3 text-sm">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t("event.historical")}
+            <span>
+              <GlossaryText text={t("event.historical")} />
+            </span>
           </p>
         </Card>
       </Section>

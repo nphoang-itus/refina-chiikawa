@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ApiFailure, api } from "@/api/client";
 import { useAppConfig } from "@/api/config";
 import { ConsentSheet } from "@/components/ConsentSheet";
+import { GlossaryText } from "@/components/Glossary";
 import { Lock, Search } from "lucide-react";
 import { STAGES } from "@/api/reviews";
 import { Page, StickyActions } from "@/components/Page";
@@ -71,12 +72,15 @@ export function Check({
     <Page
       width="wide"
       flow="check"
+      glossary
       title={recheckOf ? t("check.recheck") : t("check.title")}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-10">
         {/* Scope note stays above the input on phones (F3); right column on desktop. */}
         <aside className="lg:order-last lg:sticky lg:top-24 lg:self-start">
-          <Alert>{t("check.scope")}</Alert>
+          <Alert>
+            <GlossaryText text={t("check.scope")} />
+          </Alert>
           <Card tone="outline" className="mt-4 hidden lg:block">
             <h2 className="font-semibold">{t("check.how_title")}</h2>
             <ol className="mt-4 space-y-3">

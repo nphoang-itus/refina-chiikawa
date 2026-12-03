@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ExternalLink, Quote } from "lucide-react";
 import type { components } from "@/api/schema";
+import { GlossaryText } from "@/components/Glossary";
 import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
@@ -54,7 +55,9 @@ function CitedSentence({
   const link = shown ? safeUrl(shown.url) : null;
   return (
     <li>
-      <p>{sentence.text}</p>
+      <p>
+        <GlossaryText text={sentence.text} />
+      </p>
       <div
         className="mt-2 flex flex-wrap gap-1.5"
         aria-label={t("event.sources_label")}
@@ -90,11 +93,11 @@ function CitedSentence({
             {t("event.excerpt")}
           </p>
           <blockquote className="mt-1 border-l-2 border-accent pl-3 italic">
-            {shown.excerpt}
+            <GlossaryText text={shown.excerpt} />
           </blockquote>
           {shown.published_at_note && (
             <p className="mt-2 text-sm text-muted-foreground">
-              {shown.published_at_note}
+              <GlossaryText text={shown.published_at_note} />
             </p>
           )}
           {link && (
