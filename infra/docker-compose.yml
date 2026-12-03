@@ -18,6 +18,7 @@ services:
       - "443:443/udp"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in infra/.env}
+      LEGACY_SITE_ADDRESS: ${LEGACY_SITE_ADDRESS:-http://legacy.invalid}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
