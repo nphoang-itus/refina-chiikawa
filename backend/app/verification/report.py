@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict
 
 from .extract import Claim, LimitationCode
 from .signals import Signal, Verdict, leak_note_key, show_consequence_question
-from .validate import EvidenceItem
+from .validate import EvidenceItem, figure_missing
 from .verdict import verdict
 
 Coverage = Literal["complete", "partial", "unavailable"]
@@ -241,6 +241,9 @@ def build_report(
         if claim.id in checked_ids:
             fact_verdict = verdicts[claim.id]
             explanation = result.explanations.get(claim.id)
+            fixed = f"explain.{fact_verdict}"
+            if figure_missing(result.evidence.get(claim.id, ()), fact_verdict):
+                explanation, fixed = None, "explain.figure_missing"
             claims.append(
                 ClaimOut(
                     id=claim.id,
@@ -250,7 +253,7 @@ def build_report(
                     checked=True,
                     verdict=fact_verdict,
                     explanation=explanation,
-                    explanation_key=None if explanation else f"explain.{fact_verdict}",
+                    explanation_key=None if explanation else fixed,
                     leak_note_key=leak_note_key(claim, fact_verdict, result.signals),
                     evidence=evidence,
                 )

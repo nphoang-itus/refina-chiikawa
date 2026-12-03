@@ -7,6 +7,7 @@ consecutive ids, so an excerpt is always one continuous passage of the source.
 
 import re
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Literal
@@ -17,10 +18,14 @@ from ..text.sentences import Sentence
 from ..text.spans import fold
 from .evidence import Judgement
 from .extract import Claim
+from .figures import all_quoted
+from .signals import Verdict
 from .verdict import Stance
 
 Role = Literal["decisive", "context"]
 _COMPANY_PREFIXES = re.compile(r"^(?:cong ty co phan|ctcp|cong ty)\s+")
+
+FIGURE_MISSING = "evidence.figure_missing"
 
 
 @dataclass(frozen=True)
@@ -55,6 +60,13 @@ class EvidenceItem:
     @property
     def date_kind(self) -> Literal["published", "unknown"]:
         return "unknown" if self.date is None else "published"
+
+
+def figure_missing(items: Iterable[EvidenceItem], verdict: Verdict) -> bool:
+    """The figure rule took support away and nothing else decided the Fact."""
+    return verdict == "not_enough_evidence" and any(
+        item.note_key == FIGURE_MISSING for item in items
+    )
 
 
 @dataclass(frozen=True)
@@ -157,13 +169,24 @@ def validate(
             bad += 1
             continue
         role, note = _role(fact, document, judgement)
+        passages = [
+            passage
+            for run in _runs(ids)
+            if (passage := _excerpt(document, run, excerpt_max_chars)) is not None
+        ]
+        # F4 “Figures must be quoted”: support needs every figure of the Fact in
+        # this document's own excerpts.
+        if (
+            role == "decisive"
+            and judgement.stance == "supports"
+            and not all_quoted(
+                (fact.span, fact.text), (excerpt for _, excerpt in passages)
+            )
+        ):
+            role, note = "context", FIGURE_MISSING
         if judgement.supersedes_doc_id is not None:
             supersedes[(fact.id, document.id)] = judgement.supersedes_doc_id
-        for run in _runs(ids):
-            passage = _excerpt(document, run, excerpt_max_chars)
-            if passage is None:
-                continue
-            used, excerpt = passage
+        for used, excerpt in passages:
             items[fact.id].append(
                 EvidenceItem(
                     fact_id=fact.id,

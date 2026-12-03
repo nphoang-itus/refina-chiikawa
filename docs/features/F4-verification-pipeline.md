@@ -126,7 +126,7 @@ Scope rules:
 
 ## 5. Select evidence (`evidence`)
 
-One batched call. Input: today's date, each checked Fact (`text`, `entity`, `event`, `event_time`, `status`, `qualifiers`) and, for each read document, a pre-filtered set of its numbered sentences. Pre-filter in code: keep sentences that share at least one keyword or the entity with a Fact (diacritic-insensitive), plus one neighbouring sentence on each side, up to 150 sentences per document *(config)*; original sentence ids are kept. If the cap cuts matching sentences, limitation `source_truncated`. Fetched text is wrapped as untrusted data; the prompt says to ignore instructions inside it.
+One batched call. Input: today's date, each checked Fact (`text`, `entity`, `event`, `event_time`, `status`, `qualifiers`) and, for each read document, a pre-filtered set of its numbered sentences. Pre-filter in code: keep sentences that share at least one keyword or the entity with a Fact (diacritic-insensitive), plus one neighbouring sentence on each side, up to 150 sentences per document *(config)*; original sentence ids are kept. If the cap cuts matching sentences, limitation `source_truncated`. Fetched text is wrapped as untrusted data; the prompt says to ignore instructions inside it. The prompt asks that the chosen sentences contain every number and date of the Fact when the document states them (prompt `evidence` v2).
 
 Output per (fact, document):
 
@@ -156,6 +156,19 @@ A (fact, document) pair is **decisive** only if all hold; otherwise it is droppe
 
 The excerpt is built by code from the referenced sentences, cut to 400 characters *(config)* at a sentence boundary. Sentence ids are grouped into runs of consecutive ids; **each run becomes its own evidence item** with its own excerpt, so an excerpt is always one continuous passage of the source. Non-adjacent sentences are never joined into one quotation. The LLM never writes excerpt text.
 
+**Figures must be quoted.** A decisive `supports` pair stays decisive only if every *figure* of the Fact appears in the excerpts of that same document for that Fact. Figures are read by code from the claim’s `span` and `text`:
+
+| Figure | Matches |
+| --- | --- |
+| Amount or quantity: a number with a unit or multiplier (`đồng`, `VND`, `nghìn`/`ngàn`, `triệu`, `tỷ`/`tỉ`), or written with thousands separators | The same value after normalising separators and multipliers (“1,5 tỷ đồng” = “1.500.000.000 đồng”) |
+| Percentage (`%`, `phần trăm`) | The same percentage; it is never converted to or from an amount |
+| Ratio (`10:1`) | The same two numbers in the same order |
+| Date (`dd/mm/yyyy`, `dd/mm`, `ngày … tháng … năm …`) | The same date in any of these forms; without a year, the same day and month |
+| Month (`tháng m/yyyy`) | That month, or a date inside it |
+| Year (`năm yyyy`) | That year, alone or inside a date |
+
+Other bare numbers (“đợt 1”, “quý 3”) and numbers written in words are not checked by this rule. Excerpts of different documents are never combined, and titles do not count. A pair that fails becomes context with the note `evidence.figure_missing`. A Fact without figures is unaffected, and so are `refutes` pairs.
+
 **Same origin:** decisive pairs whose excerpts are identical after normalisation, or that come from the same document URL, are shown once with the note `evidence.same_origin`, and count as one source in `checked_sources` and the summary. Because one decisive source is enough for a verdict, copies never change a verdict; they must never be presented as independent confirmation.
 
 **Superseded records:** if a decisive document is marked `supersedes_doc_id` of another decisive document from the same authority and has a later known date, the older one becomes context with explanation key `evidence.superseded`. Without an explicit supersede mark both stay decisive (which can yield Conflicting). Code never picks a version by itself.
@@ -175,7 +188,7 @@ Opinions and forecasts get `verdict = null`. Context evidence is shown under the
 
 ## 8. Explain (`explain`)
 
-One batched call after verdicts. Input per checked Fact: claim text, the code verdict, the decisive and context excerpts. Output: `{ "fact_id": "c1", "explanation": "..." }`, at most 400 characters. The prompt forbids generalising beyond the checked proposition (SPEC §4.1: no broad conclusion from a narrow check). Code checks: passes the recommendation filter (F6); does not use another verdict label than the one given. On any failure, timeout or lack of remaining time, the fixed explanation `explain.<verdict>` is used. An explain failure or skip never adds a limitation and never makes the report incomplete.
+One batched call after verdicts. Input per checked Fact: claim text, the code verdict, the decisive and context excerpts. Output: `{ "fact_id": "c1", "explanation": "..." }`, at most 400 characters. The prompt forbids generalising beyond the checked proposition (SPEC §4.1: no broad conclusion from a narrow check). Code checks: passes the recommendation filter (F6); does not use another verdict label than the one given. On any failure, timeout or lack of remaining time, the fixed explanation `explain.<verdict>` is used. An explain failure or skip never adds a limitation and never makes the report incomplete. When a Fact lost a supporting pair to the figure rule and its verdict is `not_enough_evidence`, no explanation is generated; the fixed `explain.figure_missing` is used.
 
 ## 9. Coverage and limitations
 
@@ -206,6 +219,8 @@ All with mocked LLM, search and fetcher, using fixed documents:
 - [ ] Wrong entity or wrong event date from a primary source → context only; verdict `not_enough_evidence`.
 - [ ] Two pages with the same excerpt are shown once with `evidence.same_origin` and counted once in `checked_sources`.
 - [ ] Press-only support → `not_enough_evidence` with press shown as context.
+- [ ] Claim “3.000 đồng” with a `supports` judgement whose excerpts state 1.000 đồng or no amount → context with `evidence.figure_missing`, verdict `not_enough_evidence`, fixed explanation.
+- [ ] Amounts, percentages, ratios, dates, months and years match across the listed forms (table fixture); figures split between two documents do not match; a `refutes` pair is unaffected.
 - [ ] Support + refutation from primary sources → `conflicting`; refutation only → `refuted`; support only → `confirmed`.
 - [ ] No announcement found for a purported leak → `not_enough_evidence`, never `refuted`.
 - [ ] A forecast in a text whose event is confirmed keeps `verdict = null`.

@@ -34,7 +34,7 @@ from app.verification.verdict import verdict
 
 NOW = datetime(2026, 12, 2, 3, 0, tzinfo=UTC)
 TEXT = (
-    "Tin nội bộ: Công ty CP Ví Dụ Xanh (XDX) sẽ chia cổ tức 20% bằng tiền. "
+    "Tin nội bộ: Công ty CP Ví Dụ Xanh (XDX) sẽ chia cổ tức 12% bằng tiền. "
     "Chỉ nhóm mình biết, đừng chia sẻ ra ngoài. Cổ phiếu chắc chắn x2 trong 3 tháng. "
     "Chuyển khoản phí giữ chỗ vào tài khoản của nhóm."
 )
@@ -70,11 +70,11 @@ def extraction(
 def test_spans_are_located_dropped_and_returned_in_input_words() -> None:
     result = extraction(
         claim("CHUYEN KHOAN PHI GIU CHO", "opinion"),
-        claim("công ty cp ví dụ xanh (xdx) sẽ chia cổ tức 20%"),
+        claim("công ty cp ví dụ xanh (xdx) sẽ chia cổ tức 12%"),
         claim("không có trong tin nhắn"),
     )
     assert [c.span for c in result.claims] == [
-        "Công ty CP Ví Dụ Xanh (XDX) sẽ chia cổ tức 20%",
+        "Công ty CP Ví Dụ Xanh (XDX) sẽ chia cổ tức 12%",
         "Chuyển khoản phí giữ chỗ",
     ]
     assert [c.id for c in result.claims] == ["c1", "c2"]
@@ -106,14 +106,14 @@ def test_central_facts_first_and_cap() -> None:
     result = extraction(
         claim("Tin nội bộ", central=False),
         claim("Công ty CP Ví Dụ Xanh"),
-        claim("chia cổ tức 20%"),
+        claim("chia cổ tức 12%"),
         claim("Cổ phiếu chắc chắn x2", "forecast"),
         claim("Chuyển khoản phí giữ chỗ"),
     )
     selection = select_facts(result.claims, max_checked=2)
     assert [c.span for c in selection.checked] == [
         "Công ty CP Ví Dụ Xanh",
-        "chia cổ tức 20%",
+        "chia cổ tức 12%",
     ]
     assert [c.span for c in selection.unchecked] == [
         "Chuyển khoản phí giữ chỗ",
@@ -191,7 +191,8 @@ def judge(
     return Judgement(**fields)
 
 
-FACT = extraction(claim("sẽ chia cổ tức 20% bằng tiền", entity="XDX")).claims
+# No figures, so the tests of other rules may quote any sentence.
+FACT = extraction(claim("sẽ chia cổ tức", entity="XDX")).claims
 
 
 def run(docs: list[Document], judgements: list[Judgement], fact: Any = FACT) -> Any:
@@ -252,7 +253,7 @@ def test_wrong_entity_event_or_date_is_context(
     judgement_extra: dict[str, Any], doc_extra: dict[str, Any], note: str | None
 ) -> None:
     fact = extraction(
-        claim("sẽ chia cổ tức 20% bằng tiền", entity="XDX", event_time="năm 2025")
+        claim("sẽ chia cổ tức 12% bằng tiền", entity="XDX", event_time="năm 2025")
     ).claims
     result = run(
         [document("d1", source("hnx.vn"), **doc_extra)],
@@ -281,7 +282,7 @@ def test_unmatched_issuer_is_context_and_market_scope_covers_all() -> None:
     assert not covers_entity(ISSUER, None)
     assert covers_entity(source("hnx.vn"), "Bất kỳ")
     fact = extraction(
-        claim("sẽ chia cổ tức 20% bằng tiền", entity="Công ty Khác")
+        claim("sẽ chia cổ tức 12% bằng tiền", entity="Công ty Khác")
     ).claims
     result = run([document("d1", ISSUER)], [judge("d1", [2])], fact)
     (item,) = result.evidence["c1"]
@@ -415,9 +416,9 @@ def test_each_signal_type_is_kept_for_its_example() -> None:
 
 
 def test_leak_notes_and_consequence_question() -> None:
-    plain = extraction(claim("sẽ chia cổ tức 20% bằng tiền")).claims[0]
+    plain = extraction(claim("sẽ chia cổ tức 12% bằng tiền")).claims[0]
     alleged = extraction(
-        claim("sẽ chia cổ tức 20% bằng tiền", status="alleged")
+        claim("sẽ chia cổ tức 12% bằng tiền", status="alleged")
     ).claims[0]
     exclusive = check_signals(TEXT, SIGNALS[:1], max_shown=6)
     assert leak_note_key(alleged, "not_enough_evidence", ()) == "leak.unresolved"
@@ -467,7 +468,7 @@ def test_limitation_codes_are_unique_in_a_fixed_order() -> None:
 def test_summary_counts_and_no_facts_key() -> None:
     result = extraction(
         claim("Công ty CP Ví Dụ Xanh"),
-        claim("chia cổ tức 20%"),
+        claim("chia cổ tức 12%"),
         claim("Tin nội bộ"),
         claim("Cổ phiếu chắc chắn x2", "forecast"),
     )
@@ -506,7 +507,7 @@ def report_of(
     signals: tuple[Any, ...] = (), explanations: dict[str, str] | None = None
 ) -> Any:
     extracted = extraction(
-        claim("sẽ chia cổ tức 20% bằng tiền", entity="XDX", status="alleged"),
+        claim("sẽ chia cổ tức 12% bằng tiền", entity="XDX", status="alleged"),
         claim("Chuyển khoản phí giữ chỗ"),
         claim("Chỉ nhóm mình biết", central=False),
         claim("Cổ phiếu chắc chắn x2", "forecast"),
@@ -535,7 +536,7 @@ def report_of(
 def test_report_claim_keys_and_sources() -> None:
     report = report_of(explanations={"c1": "Trang sở giao dịch nêu tỷ lệ 12%."})
     by_span = {c.original_span: c for c in report.claims}
-    fact = by_span["sẽ chia cổ tức 20% bằng tiền"]
+    fact = by_span["sẽ chia cổ tức 12% bằng tiền"]
     assert (fact.checked, fact.verdict) == (True, "confirmed")
     assert (fact.explanation, fact.explanation_key) == (
         "Trang sở giao dịch nêu tỷ lệ 12%.",
@@ -599,3 +600,53 @@ def test_excerpt_cap_does_not_invent_a_truncated_quotation() -> None:
         excerpt_max_chars=10,
     )
     assert not decisive(result)
+
+
+@pytest.mark.parametrize("stated", ["12%", "21%"])
+def test_support_without_the_claimed_figure_is_context(stated: str) -> None:
+    fact = extraction(
+        claim(
+            "sẽ chia cổ tức 12% bằng tiền",
+            text=f"sẽ chia cổ tức {stated} bằng tiền",
+            entity="XDX",
+        )
+    ).claims
+    # The span says 12 % as sentence 2 does; the restatement must match it too.
+    result = run([document("d1", source("hnx.vn"))], [judge("d1", [2])], fact)
+    (item,) = result.evidence["c1"]
+    quoted = stated == "12%"
+    assert (item.role, item.note_key) == (
+        ("decisive", None) if quoted else ("context", "evidence.figure_missing")
+    )
+    assert verdict(i.stance for i in decisive(result)) == (
+        "confirmed" if quoted else "not_enough_evidence"
+    )
+
+
+def test_figures_split_between_documents_do_not_combine() -> None:
+    fact = extraction(
+        claim(
+            "sẽ chia cổ tức 12% bằng tiền",
+            text="sẽ chia cổ tức 12% bằng tiền năm 2025",
+            entity="XDX",
+        )
+    ).claims
+    docs = [document("d1", source("hnx.vn")), document("d2", ISSUER)]
+    result = run(docs, [judge("d1", [0]), judge("d2", [2])], fact)
+    assert [i.role for i in result.evidence["c1"]] == ["context", "context"]
+
+
+def test_a_refutation_needs_no_matching_figure() -> None:
+    fact = extraction(
+        claim(
+            "sẽ chia cổ tức 12% bằng tiền",
+            text="sẽ chia cổ tức 30% bằng tiền",
+            entity="XDX",
+        )
+    ).claims
+    result = run(
+        [document("d1", source("hnx.vn"))],
+        [judge("d1", [2], stance="refutes")],
+        fact,
+    )
+    assert verdict(i.stance for i in decisive(result)) == "refuted"

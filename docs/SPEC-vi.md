@@ -110,6 +110,8 @@ Chỉ lưu trích đoạn ngắn, URL công khai, nguồn, ngày công bố/sự
 | 3 | Chỉ có ủng hộ trực tiếp | Confirmed / Đã xác nhận |
 | 4 | Còn lại | Not enough evidence / Chưa đủ bằng chứng |
 
+Bằng chứng ủng hộ trực tiếp chỉ được tính khi mọi con số và ngày tháng trong Fact đều có trong đoạn trích của chính nguồn đó; code kiểm tra điều này, nếu thiếu thì nguồn chỉ được hiện làm ngữ cảnh.
+
 Opinion/Forecast không có verdict đúng/sai. Trang lỗi/timeout không có stance. Verdict chỉ cho phát biểu cụ thể, không cho toàn tin hoặc mức an toàn của hành động.
 
 ### 4.4 Phạm vi tách khỏi verdict
