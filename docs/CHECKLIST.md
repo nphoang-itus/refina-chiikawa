@@ -210,7 +210,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 ## P9 — Deployment (ARCHITECTURE §10)
 
 - [ ] **P9.1 Instance.** Lightsail 2 GB in `ap-southeast-1`, static IP, firewall (80/443, 22 limited), 2 GB swap, Docker with Compose.
-- [ ] **P9.2 Image.** Multi-stage `backend/Dockerfile` (Node build → Python runtime, non-root, one uvicorn worker, proxy headers).
+- [x] **P9.2 Image.** Multi-stage `backend/Dockerfile` (Node build → Python runtime, non-root, one uvicorn worker, proxy headers).
 - [ ] **P9.3 Compose and Caddy.** `infra/docker-compose.yml`, Caddyfile with `encode` and `reverse_proxy`, volumes `caddy_data`, `caddy_config`, `app_data`; log rotation; `restart: unless-stopped`.
 - [ ] **P9.4 Secrets.** `infra/.env` on the server (mode 600) from `.env.example`; nothing committed.
 - [ ] **P9.5 First deploy and certificate.** `<ip>.sslip.io` gets a certificate; `/healthz` is `ok` over HTTPS. (§13 row 6)
