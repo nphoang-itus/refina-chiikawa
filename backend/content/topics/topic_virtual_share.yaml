@@ -1,0 +1,61 @@
+# Topic for lesson I (F9). Authored content; must pass the recommendation filter.
+id: topic_virtual_share
+title: Một lệnh chiếm bao nhiêu trong ngân sách
+key_points:
+- id: k1
+  text: Tỷ trọng của một lệnh là số tiền dùng cho lệnh so với toàn bộ ngân sách ảo.
+- id: k2
+  text: Cùng một mức giá giảm, lệnh chiếm tỷ trọng lớn hơn làm tổng ngân sách giảm nhiều hơn.
+- id: k3
+  text: Phần tiền chưa dùng cho lệnh không thay đổi theo giá cổ phiếu.
+- id: k4
+  text: Số cổ phiếu mua được tính theo lô, nên số tiền thật sự đặt có thể ít hơn số bạn định đặt.
+- id: k5
+  text: 'Trước khi đặt, có thể tính thử: nếu giá giảm 20%, ngân sách ảo còn lại bao nhiêu.'
+lesson:
+- heading: Tính tỷ trọng
+  body: Ngân sách ảo 50 triệu đồng, đặt một lệnh 20 triệu đồng thì tỷ trọng là 40%. Nếu giá giảm 20%,
+    lệnh mất khoảng 4 triệu đồng, tức 8% toàn bộ ngân sách, chưa tính phí và thuế. Đặt cả 50 triệu
+    thì cùng mức giảm đó làm mất khoảng 10 triệu đồng.
+- heading: Tính thử trước
+  body: Bạn không biết giá sẽ đi đâu, nhưng biết trước số tiền mình đặt. Tính thử một trường hợp giá
+    giảm cho bạn thấy con số cụ thể mình đang đặt cược bằng tiền ảo.
+questions:
+- id: q1
+  text: Ngân sách ảo 50 triệu đồng, lệnh 10 triệu đồng. Tỷ trọng của lệnh là bao nhiêu?
+  options:
+  - {id: a, text: 10%, correct: false, explanation: 10% của 50 triệu là 5 triệu đồng.}
+  - {id: b, text: 20%, correct: true, explanation: 10 triệu chia 50 triệu là 20%.}
+  - {id: c, text: 50%, correct: false, explanation: 50% của ngân sách là 25 triệu đồng.}
+- id: q2
+  text: Giá giảm 20%. Lệnh nào làm tổng ngân sách ảo giảm nhiều nhất?
+  options:
+  - {id: a, text: Lệnh chiếm 10% ngân sách, correct: false, explanation: Mức giảm tổng khoảng 2%.}
+  - {id: b, text: Lệnh chiếm 80% ngân sách, correct: true, explanation: Mức giảm tổng khoảng 16%.}
+  - {id: c, text: Mọi lệnh làm giảm như nhau, correct: false, explanation: Mức ảnh hưởng tùy số tiền
+      dùng cho lệnh.}
+- id: q3
+  text: Ngân sách 50 triệu, đặt 25 triệu, giá giảm 20%. Chưa tính phí và thuế, tổng còn khoảng bao
+    nhiêu?
+  options:
+  - {id: a, text: 45 triệu đồng, correct: true, explanation: Lệnh 25 triệu giảm 5 triệu; phần còn
+      lại giữ nguyên.}
+  - {id: b, text: 40 triệu đồng, correct: false, explanation: Đó là khi cả 50 triệu cùng giảm 20%.}
+  - {id: c, text: 20 triệu đồng, correct: false, explanation: 'Đó chỉ là giá trị còn lại của lệnh,
+      chưa cộng tiền chưa đặt.'}
+- id: q4
+  text: Phần tiền chưa dùng cho lệnh thay đổi thế nào khi giá cổ phiếu giảm?
+  options:
+  - {id: a, text: Không đổi, correct: true, explanation: Giá cổ phiếu chỉ làm thay đổi phần đã mua
+      cổ phiếu.}
+  - {id: b, text: Giảm cùng tỷ lệ, correct: false, explanation: Tiền chưa đặt không nằm trong cổ phiếu.}
+  - {id: c, text: Tăng bù lại, correct: false, explanation: Không có khoản nào tự cộng thêm.}
+- id: q5
+  text: Bạn định đặt 10 triệu đồng, một lô giá 4 triệu đồng. Bỏ qua phí, bạn đặt được nhiều nhất bao
+    nhiêu tiền?
+  options:
+  - {id: a, text: 10 triệu đồng, correct: false, explanation: 'Lệnh phải theo lô, nên không dùng hết
+      được.'}
+  - {id: b, text: 8 triệu đồng, correct: true, explanation: Hai lô là 8 triệu đồng; ba lô vượt số
+      định đặt.}
+  - {id: c, text: 12 triệu đồng, correct: false, explanation: Ba lô vượt số tiền bạn định đặt.}

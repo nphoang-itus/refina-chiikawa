@@ -1,0 +1,70 @@
+# Topic for lesson C (F9). Authored content; must pass the recommendation filter.
+id: topic_source_origin
+title: Thông tin đến từ đâu và đăng ngày nào
+key_points:
+- id: k1
+  text: Nguồn gốc là văn bản do bên chịu trách nhiệm công bố, như doanh nghiệp, sở giao dịch hoặc
+    cơ quan quản lý.
+- id: k2
+  text: Bài báo và bài đăng kể lại nguồn gốc; khi kể lại, người viết có thể rút gọn hoặc thêm chi
+    tiết.
+- id: k3
+  text: Chi tiết chỉ có trong bài kể lại mà không có trong văn bản gốc là chi tiết chưa được xác nhận.
+- id: k4
+  text: Ngày đăng cho biết thông tin mới hay cũ; tin cũ được chia sẻ lại dễ bị hiểu là tin mới.
+- id: k5
+  text: Nhiều bài cùng chép một nguồn vẫn chỉ là một nguồn.
+lesson:
+- heading: Văn bản gốc và bài kể lại
+  body: Khi doanh nghiệp ký một thỏa thuận, văn bản họ công bố là nguồn gốc. Bài báo viết lại văn
+    bản đó giúp bạn biết tin nhanh hơn, nhưng có thể thêm con số hoặc dự đoán mà văn bản không có.
+    Hãy đặt hai bản cạnh nhau và đánh dấu phần chỉ xuất hiện ở bài kể lại.
+- heading: Xem ngày đăng
+  body: Cùng một thông báo có thể được chia sẻ lại sau nhiều tháng. Ngày đăng của văn bản gốc cho
+    biết sự việc xảy ra khi nào, và từ đó đến nay có thể đã có thông tin mới.
+questions:
+- id: q1
+  text: Trong các tài liệu sau, đâu là nguồn gốc của tin doanh nghiệp ký hợp đồng?
+  options:
+  - {id: a, text: Thông báo do chính doanh nghiệp công bố, correct: true, explanation: Doanh nghiệp
+      là bên chịu trách nhiệm với thông tin về hợp đồng của mình.}
+  - {id: b, text: Bài đăng được chia sẻ nhiều nhất, correct: false, explanation: Số lượt chia sẻ không
+      cho biết ai chịu trách nhiệm với thông tin.}
+  - {id: c, text: Bình luận của một thành viên trong nhóm, correct: false, explanation: Bình luận
+      là ý kiến hoặc lời kể lại của một người.}
+- id: q2
+  text: Bài báo nêu giá trị hợp đồng, còn thông báo gốc không nêu con số nào. Con số đó nên được hiểu
+    thế nào?
+  options:
+  - {id: a, text: Đã được xác nhận vì báo có đăng, correct: false, explanation: Báo đăng chưa phải
+      là bên ký hợp đồng xác nhận.}
+  - {id: b, text: Chưa được xác nhận bởi văn bản gốc, correct: true, explanation: Chi tiết không có
+      trong văn bản gốc thì chưa được bên công bố xác nhận.}
+  - {id: c, text: Chắc chắn là sai, correct: false, explanation: Chưa được xác nhận không có nghĩa
+      là sai; chỉ là chưa đủ bằng chứng.}
+- id: q3
+  text: Năm bài đăng cùng chép lại một bài viết. Bạn đang có bao nhiêu nguồn độc lập?
+  options:
+  - {id: a, text: Năm nguồn, correct: false, explanation: Các bản chép không bổ sung bằng chứng mới.}
+  - {id: b, text: Một nguồn, correct: true, explanation: Tất cả đều dựa vào cùng một bài viết.}
+  - {id: c, text: 'Sáu nguồn, tính cả bài gốc', correct: false, explanation: Bản chép không làm tăng
+      số nguồn.}
+- id: q4
+  text: Một thông báo được chia sẻ lại với lời “mới hôm nay”. Việc nào giúp kiểm tra?
+  options:
+  - {id: a, text: Xem ngày đăng ghi trên văn bản gốc, correct: true, explanation: Ngày đăng của văn
+      bản gốc cho biết thông tin mới hay cũ.}
+  - {id: b, text: Xem bài chia sẻ có bao nhiêu lượt thích, correct: false, explanation: Lượt thích
+      không cho biết văn bản đăng ngày nào.}
+  - {id: c, text: Hỏi người chia sẻ xem có chắc không, correct: false, explanation: Lời trả lời của
+      người chia sẻ không thay được ngày ghi trên văn bản gốc.}
+- id: q5
+  text: Bài kể lại thêm câu “doanh nghiệp lãi đậm nhờ hợp đồng này”. Câu đó là gì nếu văn bản gốc
+    không nói tới lợi nhuận?
+  options:
+  - {id: a, text: Điều doanh nghiệp đã công bố, correct: false, explanation: Văn bản gốc không nói
+      tới lợi nhuận.}
+  - {id: b, text: Điều người viết thêm vào, correct: true, explanation: 'Đây là suy diễn của bài kể
+      lại, chưa có trong nguồn gốc.'}
+  - {id: c, text: Điều sở giao dịch đã xác nhận, correct: false, explanation: Không có văn bản nào
+      của sở giao dịch trong ví dụ này.}
