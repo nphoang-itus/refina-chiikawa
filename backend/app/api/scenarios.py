@@ -1,5 +1,7 @@
 """GET /api/scenarios (F2 “API”): scenarios in path order without ``curated``, budget rules."""
 
+from typing import Self
+
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 
@@ -29,7 +31,7 @@ class ScenarioOut(BaseModel):
     transfer: Transfer | None
 
     @classmethod
-    def of(cls, scenario: Scenario) -> "ScenarioOut":
+    def of(cls, scenario: Scenario) -> Self:
         return cls(
             id=scenario.id,
             order=scenario.order,

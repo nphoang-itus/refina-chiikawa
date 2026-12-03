@@ -14,6 +14,7 @@ from ..prompts import Prompt
 from ..providers.llm_bedrock import LanguageModel, LlmInvalidOutput, LlmUnavailable
 from ..quotas import QuotaCharge
 from ..text.spans import locate
+from .habits import HabitId, HabitNote
 from .mastery import Level
 from .topics import Topic
 
@@ -21,20 +22,22 @@ type LessonMode = Literal["ai", "authored"]
 type FallbackReason = Literal["no_consent", "ai_unavailable", "invalid_output"]
 
 TICKER = re.compile(r"\b[A-Z][A-Z0-9]{2}\b")
-EXCHANGE_NAMES = frozenset({"HNX", "HOSE", "UPCOM"})
+# Exchange and order terms that look like codes but name no company (F9 check 5, F11 rule 4).
+MARKET_TERMS = frozenset({"HNX", "HOSE", "UPCOM", "UPCoM", "ATO", "ATC", "LO", "VND"})
 WORDS = re.compile(r"[^\W_]+|[^\w\s]")
 
 
-def _capitalised_runs(text: str, *, ignore_exchanges: bool = False) -> list[list[str]]:
+def codes(text: str) -> list[str]:
+    """Ticker-like tokens in ``text`` other than market terms."""
+    return [token for token in TICKER.findall(text) if token not in MARKET_TERMS]
+
+
+def _capitalised_runs(text: str) -> list[list[str]]:
     """Runs of two or more consecutive words that start with a capital letter."""
     runs: list[list[str]] = []
     current: list[str] = []
     for token in [*WORDS.findall(text), "."]:
-        if (
-            token[0].isalpha()
-            and token[0].isupper()
-            and not (ignore_exchanges and token in EXCHANGE_NAMES)
-        ):
+        if token[0].isalpha() and token[0].isupper() and token not in MARKET_TERMS:
             current.append(token)
             continue
         if len(current) >= 2:
@@ -58,6 +61,13 @@ class PersonalOutput(BaseModel):
     text: str
 
 
+class HabitOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    habit_id: HabitId
+    text: str
+
+
 class LessonOutput(BaseModel):
     """The forced tool's input schema for the ``lesson`` task."""
 
@@ -65,6 +75,7 @@ class LessonOutput(BaseModel):
 
     sections: list[LessonSectionOutput]
     personal: PersonalOutput | None = None
+    habit: HabitOutput | None = None
 
 
 @dataclass(frozen=True)
@@ -86,6 +97,7 @@ class LessonResult:
     personal: Personal | None
     mode: LessonMode
     fallback_reason: FallbackReason | None
+    habit: HabitOutput | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +112,9 @@ class LessonInput:
     mastery: Level
     context: list[str] = field(default_factory=list)
     event_company: tuple[str, str] | None = None
+    generated_names: tuple[str, str, str, str] | None = None
+    habit_notes: dict[str, HabitNote] = field(default_factory=dict)
+    reason_is_custom: bool = False
 
     def text(self, topic: Topic) -> str:
         return "\n".join(
@@ -113,16 +128,14 @@ class LessonInput:
         )
 
 
-def _names_outside(text: str, allowed: str, ticker: str | None = None) -> bool:
+def names_outside(text: str, allowed: str, ticker: str | None = None) -> bool:
     folded = allowed.casefold()
-    tickers = TICKER.findall(text)
+    tickers = codes(text)
     if ticker is None and any(token not in allowed for token in tickers):
         return True
-    if ticker is not None and any(
-        token != ticker and token not in EXCHANGE_NAMES for token in tickers
-    ):
+    if ticker is not None and any(token != ticker for token in tickers):
         return True
-    for words in _capitalised_runs(text, ignore_exchanges=ticker is not None):
+    for words in _capitalised_runs(text):
         # The first word may only be capitalised because it starts a sentence.
         if " ".join(words).casefold() in folded:
             continue
@@ -138,7 +151,7 @@ def check_lesson(
     data: LessonInput,
     recommendation_filter: RecommendationFilter,
     limits: LessonLimits,
-) -> tuple[tuple[LessonSection, ...], Personal | None] | None:
+) -> tuple[tuple[LessonSection, ...], Personal | None, HabitOutput | None] | None:
     """F9 checks 1–5 in order; ``None`` means ``invalid_output``."""
     sections = output.sections
     if not limits.min_sections <= len(sections) <= limits.max_sections:
@@ -166,19 +179,42 @@ def check_lesson(
         if span is None or not text or len(text) > limits.personal_max_chars:
             return None
         personal = Personal(span, text)
+    habit = None
+    if output.habit is not None:
+        text = output.habit.text.strip()
+        if (
+            output.habit.habit_id not in data.habit_notes
+            or not text
+            or len(text) > limits.habit_max_chars
+        ):
+            return None
+        habit = HabitOutput(habit_id=output.habit.habit_id, text=text)
     texts = [s.heading for s in sections] + [s.body for s in sections]
     if personal is not None:
         texts.append(personal.text)
+    if habit is not None:
+        texts.append(habit.text)
+    if data.reason_is_custom and data.reason:
+        # The response may display the cited span, but saved prose must not copy it.
+        quotes = [data.reason]
+        if personal is not None and personal.span:
+            quotes.append(personal.span)
+        if any(locate(text, quote) is not None for quote in quotes for text in texts):
+            return None
     if any(recommendation_filter.rejects(text) for text in texts):
         return None
     allowed = data.text(topic)
     ticker = None
-    if data.event_company is None:
+    if data.generated_names is not None:
+        allowed = "\n".join(data.generated_names)
+        if any(codes(text) for text in texts):
+            return None
+    elif data.event_company is None:
         allowed += "\n" + (data.reason or "")
     else:
         company, ticker = data.event_company
         allowed += "\n" + company
-    if any(_names_outside(text, allowed, ticker) for text in texts):
+    if any(names_outside(text, allowed, ticker) for text in texts):
         return None
     return (
         tuple(
@@ -186,6 +222,7 @@ def check_lesson(
             for s in sections
         ),
         personal,
+        habit,
     )
 
 
@@ -221,6 +258,11 @@ async def write_lesson(
         allocation_pct=data.allocation_pct,
         mastery=data.mastery,
         reason=data.reason or "",
+        habit_notes="\n".join(
+            f"{key}: {'; '.join(note.points)}" for key, note in data.habit_notes.items()
+        )
+        or "-",
+        habit_max_chars=limits.habit_max_chars,
     )
     try:
         generation = await llm.generate(
@@ -237,5 +279,5 @@ async def write_lesson(
     checked = check_lesson(generation.value, topic, data, recommendation_filter, limits)
     if checked is None:
         return authored(topic, "invalid_output")
-    sections, personal = checked
-    return LessonResult(sections, personal, "ai", None)
+    sections, personal, habit = checked
+    return LessonResult(sections, personal, "ai", None, habit)

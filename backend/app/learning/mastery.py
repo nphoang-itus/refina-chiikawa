@@ -1,13 +1,23 @@
 """Mastery levels and the path suggestion (F9 “Mastery”, “Suggestion”)."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from ..config import LearningConfig
+from ..config import LearningConfig, OrderLevels
 from .progress import Answer
 
 type Level = Literal["new", "learning", "understood"]
+
+
+type OrderLevel = Literal["simple", "limit", "full"]
+
+
+def order_level(mastery: dict[str, Level], config: OrderLevels) -> OrderLevel:
+    understood = {topic for topic, state in mastery.items() if state == "understood"}
+    if understood.issuperset(config.full):
+        return "full"
+    return "limit" if understood.issuperset(config.limit) else "simple"
 
 
 def level(results: Sequence[bool], config: LearningConfig) -> Level:
@@ -39,11 +49,12 @@ class PathEvent:
     id: str
     topics: tuple[str, ...]
     level: Literal["basic", "advanced"]
+    habits: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Suggestion:
-    kind: Literal["lesson", "event", "review"]
+    kind: Literal["lesson", "event", "generated", "review"]
     id: str
 
 
@@ -54,6 +65,10 @@ def suggest(
     done: set[str],
     mastery: dict[str, Level],
     last_answers: dict[str, str],
+    current_order_level: OrderLevel = "simple",
+    habits: Iterable[str] = (),
+    can_generate: bool = False,
+    generated_topics: Collection[str] | None = None,
 ) -> Suggestion | None:
     """The four rules, in order. ``lessons`` and ``events`` are in path order."""
     for scenario_id in lessons:
@@ -61,21 +76,28 @@ def suggest(
             return Suggestion("lesson", scenario_id)
     learning = {topic for topic, value in mastery.items() if value == "learning"}
     open_events = [event for event in events if event.id not in done]
-    if learning and open_events:
-        ranked = sorted(
-            enumerate(open_events),
-            key=lambda item: (
-                -len(learning.intersection(item[1].topics)),
-                item[1].level != "basic",
-                item[0],
-            ),
+    active = set(habits)
+    candidates = []
+    for event in open_events:
+        if current_order_level != "full" and event.level != "basic":
+            continue
+        tagged = bool(active.intersection(event.habits))
+        coverage = len(learning.intersection(event.topics))
+        if tagged or coverage:
+            candidates.append((event, tagged, coverage))
+    if candidates:
+        best, _, _ = min(
+            candidates,
+            key=lambda item: (not item[1], -item[2], item[0].level != "basic"),
         )
-        best = ranked[0][1]
-        if learning.intersection(best.topics):
-            return Suggestion("event", best.id)
+        return Suggestion("event", best.id)
     if learning:
         oldest = min(learning, key=lambda topic: (last_answers.get(topic, ""), topic))
-        return Suggestion("review", oldest)
+        # Generated practice exists only for topics of the authored lessons (F11).
+        generate = can_generate and (
+            generated_topics is None or oldest in generated_topics
+        )
+        return Suggestion("generated" if generate else "review", oldest)
     if open_events:
         return Suggestion("event", open_events[0].id)
     return None

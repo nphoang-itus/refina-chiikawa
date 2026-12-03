@@ -43,6 +43,22 @@ class EventOrder(BaseModel):
     sell: SellOrder | None = None
 
 
+def simple_order(
+    amount: int, lot: int, ceiling: int, broker_bp: int, last_date: CalendarDate
+) -> EventOrder | None:
+    if amount < 0 or min(lot, ceiling) <= 0 or broker_bp < 0:
+        raise ValueError("invalid simple order inputs")
+    # Invert value + roundHalfUp(value * broker_bp / 10_000) <= amount.
+    lots = (amount * 10_000 + 4_999) // (lot * ceiling * (10_000 + broker_bp))
+    if lots == 0:
+        return None
+    return EventOrder(
+        shares=lots * lot,
+        buy=BuyOrder(type="ATO"),
+        sell=SellOrder(type="ATC", date=last_date),
+    )
+
+
 class OrderError(ValueError):
     pass
 

@@ -9,8 +9,10 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
 from ..config import Config
+from ..db.store import Database
 from ..errors import ApiError, ErrorEnvelope, field_errors
 from ..idempotency import Body, Claim, Idempotency, Replay
+from ..learning.progress import owned_generated
 from ..practice.events import Event, EventChoice
 from ..practice.maths import Consequences, Outcome, consequences
 from ..practice.orders import (
@@ -27,6 +29,7 @@ from ..practice.reflect import (
     reflect,
 )
 from ..practice.scenarios import Choice, Scenario
+from ..session import require_owner
 
 router = APIRouter(prefix="/api")
 
@@ -125,11 +128,18 @@ def _invalid(code: str) -> ApiError:
     return ApiError(422, code, f"error.{code}")
 
 
-def _checked(body: PracticeRequest, request: Request) -> CheckedPractice:
+async def _checked(body: PracticeRequest, request: Request) -> CheckedPractice:
     """Validate both practice flows and compute the authoritative outcome."""
     scenarios: dict[str, Scenario] = request.state.scenarios
     events: dict[str, Event] = request.state.events
     scenario = scenarios.get(body.scenario_id) or events.get(body.scenario_id)
+    if scenario is None and body.scenario_id.startswith("gen_"):
+        owner = await require_owner(request)
+        db: Database = request.state.db
+        async with db.read() as connection:
+            scenario = owned_generated(connection, owner, body.scenario_id)
+        if scenario is None:
+            raise ApiError(404, "unknown_scenario", "error.unknown_scenario")
     config: Config = request.state.config
     if scenario is None:
         raise _invalid("unknown_scenario")
@@ -253,6 +263,7 @@ async def _work(
         400: {"model": ErrorEnvelope},
         401: {"model": ErrorEnvelope},
         403: {"model": ErrorEnvelope},
+        404: {"model": ErrorEnvelope},
         409: {"model": ErrorEnvelope},
         422: {"model": ErrorEnvelope},
     },
@@ -263,7 +274,7 @@ async def practice(
     body: PracticeRequest,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
-    checked = _checked(body, request)  # 422 before any record
+    checked = await _checked(body, request)  # 422 before any record
     idempotency: Idempotency = request.state.idempotency
     claim = await idempotency.begin(
         request.state.session_id,

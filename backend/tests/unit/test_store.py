@@ -110,13 +110,13 @@ def test_database_reopens_and_rejects_unknown_schema(tmp_path: Path) -> None:
     with closing(sqlite3.connect(path)) as connection, connection:
         assert connection.execute(
             "SELECT value FROM meta WHERE key = 'schema_version'"
-        ).fetchone() == ("2",)
+        ).fetchone() == ("3",)
         connection.execute("UPDATE meta SET value = '99' WHERE key = 'schema_version'")
     with pytest.raises(RuntimeError, match="Unsupported SQLite schema_version"):
         Database(path, RETENTION, 24)
 
 
-def test_version_1_database_migrates_to_version_2(tmp_path: Path) -> None:
+def test_version_1_database_migrates_to_version_3(tmp_path: Path) -> None:
     path = tmp_path / "v1.db"
     with closing(sqlite3.connect(path)) as connection, connection:
         v1 = (
@@ -140,7 +140,7 @@ def test_version_1_database_migrates_to_version_2(tmp_path: Path) -> None:
     with closing(sqlite3.connect(path)) as connection, connection:
         assert connection.execute(
             "SELECT value FROM meta WHERE key = 'schema_version'"
-        ).fetchone() == ("2",)
+        ).fetchone() == ("3",)
         assert connection.execute("SELECT COUNT(*) FROM quota_charges").fetchone() == (
             1,
         )

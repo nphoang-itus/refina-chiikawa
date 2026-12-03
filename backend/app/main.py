@@ -17,6 +17,7 @@ from .accounts import Google
 from .api import (
     auth,
     events,
+    generated,
     health,
     lessons,
     me,
@@ -31,10 +32,17 @@ from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
 from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
+from .learning.generate import NamesPool, event_issuer_names, load_names
+from .learning.habits import HabitNote, load_habits
 from .learning.topics import Topic, check_topics, load_topics
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .practice.events import Event, load_events
-from .practice.scenarios import Scenario, check_filtered_texts, load_scenarios
+from .practice.scenarios import (
+    ContentError,
+    Scenario,
+    check_filtered_texts,
+    load_scenarios,
+)
 from .prompts import Prompt, load_prompt
 from .providers.fetcher import SafeFetcher
 from .providers.llm_bedrock import Bedrock, ClientFactory, LanguageModel
@@ -60,6 +68,9 @@ class AppState(TypedDict):
     db: Database
     scenarios: dict[str, Scenario]
     topics: dict[str, Topic]
+    habit_notes: dict[str, HabitNote]
+    fictional_names: NamesPool
+    real_names: tuple[str, ...]
     events: dict[str, Event]
     allowed_origins: frozenset[str]
     idempotency: Idempotency
@@ -113,10 +124,35 @@ def create_app(
             topics=set(topics),
             rejects=recommendation_filter.rejects,
         )
+        habit_notes = load_habits(
+            BACKEND_DIR / "content" / "habits", recommendation_filter.rejects
+        )
+        for event in practice_events.values():
+            if set(event.habits) - habit_notes.keys():
+                raise ContentError(f"{event.id}: unknown habit tags")
+        real_names = tuple(
+            name
+            for source in config.sources.sources
+            if source.entity is not None
+            for name in (
+                source.entity.name,
+                *source.entity.aliases,
+                source.entity.ticker,
+            )
+        ) + tuple(
+            name
+            for event in practice_events.values()
+            for name in event_issuer_names(event.company.name, event.company.ticker)
+        )
+        fictional_names = load_names(
+            BACKEND_DIR / "content" / "fictional_names.yaml", real_names
+        )
         prompts = {
             task: load_prompt(task)
-            for task in ("extract", "evidence", "explain", "reflect", "lesson")
+            for task in ("extract", "evidence", "explain", "reflect")
         }
+        prompts["scenario"] = load_prompt("scenario")
+        prompts["lesson"] = load_prompt("lesson", version=2)
         prompts["reflect_event"] = load_prompt("reflect", version=2)
         origins = (
             set(config.app.origins_dev)
@@ -190,6 +226,9 @@ def create_app(
                 "config": config,
                 "scenarios": practice_scenarios,
                 "topics": topics,
+                "habit_notes": habit_notes,
+                "fictional_names": fictional_names,
+                "real_names": real_names,
                 "events": practice_events,
                 "prompts": prompts,
                 "db": db,
@@ -232,6 +271,7 @@ def create_app(
     app.include_router(health.router)
     app.include_router(practice.router)
     app.include_router(scenarios.router)
+    app.include_router(generated.router)
     app.include_router(events.router)
     app.include_router(session_api.router)
     app.include_router(reviews.router)
