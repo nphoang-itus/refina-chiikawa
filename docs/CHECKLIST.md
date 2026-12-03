@@ -155,7 +155,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P6.10 Signals and leaks (F5).** Six types, span check, `endorsed`, dedupe, max 6; leak rules and consequence question flag.
 - [x] **P6.11 Report model.** Summary from counts and copy keys only; claim and evidence fields as in F3.
 - [x] **P6.12 Run registry (`runs.py`).** Start run as a server-owned task, stage updates, semaphore(4) with 10 s wait, one running per session, deadline 90 s, interrupted-run recovery on startup and on read.
-- [ ] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
+- [x] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
   Done when: F3, F4 and F5 acceptance tests pass with mocked providers and fixture documents.
 
 ## P7 — Frontend (F1, F2, F3, F5, F8–F11, ARCHITECTURE §8)
