@@ -4,7 +4,7 @@ Each file details one part of the release defined in [SPEC-en.md](../SPEC-en.md)
 
 | ID | File | Covers | SPEC sections |
 | --- | --- | --- | --- |
-| F1 | [F1-home-and-session.md](F1-home-and-session.md) | Home screen, anonymous session, consent, reset, copy, layout | §3.1, §5, §6, §7 |
+| F1 | [F1-home-and-session.md](F1-home-and-session.md) | Home screen, anonymous session, consent, reset, copy, layout, beginner glossary and walkthrough | §3.1, §5, §6, §7 |
 | F2 | [F2-practice.md](F2-practice.md) | Fictional lesson scenarios, virtual budget maths, reason and reflection | §3.2, §5 |
 | F3 | [F3-text-check.md](F3-text-check.md) | Text check screen, review/recheck API, report display, error states | §3.3, §4.4, §5 |
 | F4 | [F4-verification-pipeline.md](F4-verification-pipeline.md) | Extraction, search, fetch, sentence selection, verdict, coverage | §4.1–§4.4 |
@@ -13,7 +13,7 @@ Each file details one part of the release defined in [SPEC-en.md](../SPEC-en.md)
 | F7 | [F7-evaluation.md](F7-evaluation.md) | Mocked tests, live smoke, held-out evaluation, user testing report | §8, §9 |
 | F8 | [F8-accounts-and-progress.md](F8-accounts-and-progress.md) | Guest and Google sign-in, stored progress, reason-storage consent, export, deletion, retention | §1, §2, §3.1, §5, §6, §7 |
 | F9 | [F9-lessons-quiz-and-mastery.md](F9-lessons-quiz-and-mastery.md) | Learning path, topics, AI lesson, authored quiz, mastery and suggestion | §1, §3.2, §5, §7, §8 |
-| F10 | [F10-real-event-library.md](F10-real-event-library.md) | Reviewed real events with cited sources and official session prices, order simulation and order levels, event tool, event screen | §1, §2, §3.2, §5, §7, §8, §9 |
+| F10 | [F10-real-event-library.md](F10-real-event-library.md) | Reviewed real events with cited sources and official session prices, fictional events of the path, order simulation and order levels, event tool, event screen | §1, §2, §3.2, §5, §7, §8, §9 |
 | F11 | [F11-generated-scenarios.md](F11-generated-scenarios.md) | AI-written fictional practice scenarios for topics still being learned, with code checks | §1, §2, §3.2, §5, §7, §8 |
 
 ## Shared conventions

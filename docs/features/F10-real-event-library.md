@@ -63,7 +63,7 @@ reviewed: false                  # true only after the owner's review
 
 Prices are the exchange's own end-of-day statistics, not adjusted for later dividends or splits, so every stored session can be compared with the exchange page as it is. The return of the user's order is correct as long as no corporate action falls inside the window, which is why `corporate_actions` must be empty.
 
-**Build-time rules** (the event tool enforces them; the loader re-checks those that need no network):
+**Build-time rules** (for real events; the event tool enforces them; the loader re-checks those that need no network):
 
 | Rule | Check |
 | --- | --- |
@@ -78,6 +78,35 @@ Prices are the exchange's own end-of-day statistics, not adjusted for later divi
 | Only `reviewed: true` events load in production | Loader |
 
 Primary sources (regulator, exchange, depository, issuer) and press sources may both be cited; each source shows its kind. This library is separate from the text check (F3/F4), where press alone never decides a verdict.
+
+## Fictional events
+
+A beginner lesson can be a **fictional event**: the same file shape, screen, order simulation and API as a real event, on invented data. It lives in `content/events/` with these differences:
+
+```yaml
+fictional: true
+order: 4                 # position in the learning path, shared with scenarios (F2)
+stage: 2                 # F9 stages
+form: simple             # watch | simple | limit | full: the order form this lesson opens with
+label: "Sự kiện hư cấu"
+company: { name: "... (hư cấu)", ticker: "HCAT", exchange: HOSE }   # exchange = whose rules are imitated
+sources:                 # invented; no url, no retrieved_at
+  - { id: s1, publisher: "... (hư cấu)", kind: primary, published_at: "YYYY-MM-DD", excerpt: "..." }
+prices:                  # authored; `source`, `source_url` and `retrieved_at` absent
+  sessions: [...]
+index: { name: "Chỉ số giả định", closes: [...] }   # optional, authored
+rules: { lot: 100, ticks: [...], settlement_sessions: 2, band_bp: 700 }
+```
+
+| Rule | Check (loader) |
+| --- | --- |
+| Invented only | Company and publisher names carry the fictional label and are not in the issuer list or the real-event library; the ticker has four letters, so it cannot be a listed stock; no source or index has a URL |
+| Same writing rules | Sentences cite a source, no hindsight, recommendation filter |
+| Valid prices | As for real events, and every price is on its tick, every `reference` equals the previous `close`, and `ceiling`/`floor` are the reference ± `band_bp` rounded inward to the tick |
+| Path | `order` and `stage` as F2; `topic` is the first of `topics` |
+| Never mistaken for real | Not returned by `GET /api/events`; `GET /api/events/{id}` returns `fictional: true`, and the screen shows `event.fictional_label` and `event.fictional_note` (SPEC §7) in place of the real-event label, note and historical line |
+
+**Forms.** `watch` offers only `wait` and `decline`; the screen shows the context and chart and says buying comes in a later lesson (`event.watch_note`), and the server rejects `buy` with `422 choice_unavailable`. `simple`, `limit` and `full` are the order levels below: the lesson opens at its `form` whatever the user's level, and `event.order_more` raises it. Concept cards are shown as for real events. A source chip of a fictional event shows the excerpt without a link.
 
 ## Event tool
 
@@ -162,7 +191,7 @@ Neither the screen nor any generated text says whether the decision was right, o
 
 ## API
 
-`GET /api/events` → list: id, title, level, topics, company, decision date, state (F9).
+`GET /api/events` → list of real events only: id, title, level, topics, company, decision date, state (F9). Fictional events are listed by `GET /api/path` as beginner lessons.
 
 `GET /api/events/{id}` → the event without `curated` and `reviewed`, plus the event budget rules and `concepts`: for each concept above, `{ "id", "topic_id", "check" }`, where `check` is the topic's check question with each option's `correct` flag and explanation (it is answered in the browser and never graded or counted, so the answer may be sent).
 
@@ -180,6 +209,7 @@ Neither the screen nor any generated text says whether the decision was right, o
 
 - [ ] The loader rejects an event with an uncited sentence, a context source published after the decision date, a gap or out-of-order session, a session outside its own band, or a HOSE/HNX reference that differs from the previous close.
 - [ ] Production loads only reviewed events.
+- [ ] The loader rejects a fictional event with a source URL, a three-letter ticker, a real issuer name, a price off its tick or band or a broken reference chain; a `watch` event rejects `buy`; fictional events never appear in `GET /api/events`.
 - [ ] The event tool fails on an excerpt that is not on its page (fixture page) and on an exchange page without the ticker for a date (fixture).
 - [ ] Order validation rejects a non-lot quantity, a price outside the band or off the tick, a sell before settlement and an order above the cash.
 - [ ] Fill rules for LO and ATO buys and LO and ATC sells, including ceiling- and floor-locked sessions, fees, tax and rounding match a shared table in backend and browser (`shared/maths_cases.json`).

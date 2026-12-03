@@ -190,6 +190,10 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
   Done when (P7.22–P7.23): the frontend items of F9, F10 and F11 pass against the local backend and the UI-DESIGN.md rules hold.
 - [x] **P7.24 Home content for the learning path (F1).** Guide steps and illustrations for the path, practice, lesson and quiz, and real events; help questions on the path, lessons, quiz, mastery, real events and Google sign-in (what is stored, how to delete); footer links to the path and, when signed in, the account. Run after P7.16–P7.17.
   Done when: the F1 home acceptance items hold, every guide and help statement matches the SPEC and feature files, and screenshots of home exist at 1280 px and 360 px.
+- [ ] **P7.25 Path stages (F9).** Beginner lessons grouped by stage with title and goal; scenarios and fictional events in one ordered list.
+- [ ] **P7.26 Glossary (F1).** Terms found in plain text and opened by tap or keyboard on path, scenario, event, lesson, quiz and report screens; the full list from `help.glossary`.
+- [ ] **P7.27 Walkthrough (F1).** Offer card, step panels with drawings including the order process, reopen at the current screen and step.
+- [ ] **P7.28 Fictional event screen (F10).** Fictional label and note, source cards without links, `watch` form, lesson form as the opening level; scenario source cards for lesson C (F2).
 
 ## P8 — Content and configuration
 
@@ -198,8 +202,8 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, `read_via` (with body markers for `search_text`), issuer entities (name, aliases, ticker). Every domain, including each new issuer, must pass `eval/probe_sources.py` and be added to the ARCHITECTURE §13 per-domain table before it enters the list (ARCHITECTURE §13 per-domain table: `vsdc.vn` not `vsd.vn`; ssc.gov.vn `read_via: search_text`; hsx.vn left out). `extra-ca.pem` with the hnx.vn intermediate.
 - [x] **P8.4 Filter phrases.** `filter.yaml` positive and negative lists (F6).
 - [x] **P8.5 Prompts v1.** `extract`, `evidence`, `explain`, `reflect` with the current date passed in; source text wrapped as data.
-- [ ] **P8.7 Topics.** One file per topic for the ten beginner lessons: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
-- [ ] **P8.8 Beginner lessons C onwards.** Fictional scenarios after A and B up to about ten in total, one new topic each, with reasons and curated reflections; passes P4.7.
+- [ ] **P8.7 Topics.** One file per topic for the ten beginner lessons (F9 stages), including `topic_source_origin`, `topic_reading_prices`, `topic_order_types`, `topic_virtual_share` and `topic_whole_event`: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
+- [ ] **P8.8 Beginner lessons C onwards.** Scenario C with source cards and fictional events D–J as the F9 stage table, with reasons and curated reflections; `stage` added to A and B; passes the F2 and F10 content checks. Needs P15.9.
 - [x] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building. Approved list: `tools/events/candidates.yaml`.
 - [x] **P8.12 Order topics.** Topic files `topic_lot_and_tick`, `topic_price_band` and `topic_fees_tax_settlement` (F9 content checks) with key points citing a rules source and a `check` question for the concept card (F10); tagged on events.
 - [x] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
@@ -208,6 +212,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P8.14 Concept and term copy.** `concept.<id>.body` cards and `glossary.<term>` explanations, `event.order_more`, `event.auto_buy`, `event.auto_sell`, `event.amount_too_small`, `habit.*`, `path.order_level_*`, `path.generate`, `generated.*` copy (F9, F10, F11, SPEC §7 verbatim).
 - [x] **P8.15 Prompt `scenario` v1 and names pool.** Topic key points, habit note and names as data; only the given names; no ticker-like code, link, contact detail or real company; no advice or person labels; `content/fictional_names.yaml` with invented names checked against the issuer list and the event library (F11).
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
+- [ ] **P8.16 Beginner help copy.** `glossary.<term>.{title, body, match}`, `tour.*`, `path.stage_*` and `event.fictional_*`, `event.watch_note` copy (F1, F9, F10, SPEC §7 verbatim).
 
 ## P9 — Deployment (ARCHITECTURE §10)
 
@@ -291,6 +296,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [x] **P15.6 Order simulation.** Buy and sell fill rules, fees, tax and rounding (F10 “Order simulation”); order rows in `shared/maths_cases.json`.
 - [x] **P15.7 Market index.** Find whether the exchanges publish VN-Index and HNX-Index closes per date; if so the tool writes `index`, otherwise record the result and leave `index` out.
 - [x] **P15.8 Locked sessions.** No buy fill in a ceiling-locked session and no sell fill in a floor-locked session (F10 “Locked sessions”); rows in `shared/maths_cases.json`.
+- [ ] **P15.9 Fictional events (F10).** Loader checks, `stage`/`order` shared with scenarios, `GET /api/events/{id}` and `GET /api/path`, `watch` rejection, fictional names check.
   Done when: F10 acceptance tests pass; P1.11 and P1.12 are recorded.
 
 ## P16 — Progressive practice (F9, F10, F11)

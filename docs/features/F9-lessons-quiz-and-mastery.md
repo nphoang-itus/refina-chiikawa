@@ -49,17 +49,34 @@ Content checks (unit test): every scenario's `topic` exists; source ids are uniq
 
 | Part | Content |
 | --- | --- |
-| Beginner lessons | About ten authored fictional scenarios in a fixed order (F2), each with one main topic. Scenarios A and B are the first two |
+| Beginner lessons | About ten authored fictional lessons in a fixed order, each with one main topic and a stage: scenarios (F2) and fictional events (F10). Scenarios A and B are the first two |
 | Real events | The reviewed library from F10, each event tagged with one or more topics, a level (`basic`, `advanced`) and optionally the habits it speaks to |
 | Generated practice | Fictional scenarios written by the AI for a topic in `learning` (F11), offered once the beginner lessons are done |
 
-Nothing is locked. The path screen (`#/path`) lists the beginner lessons with their state (`path.state_new`, `path.state_done`), then the real events under `path.events_title` with the note `path.events_note` (“Dành cho bạn đã học xong các bài cơ bản”), then the generated scenarios already practised and `path.generate` (F11). It also shows the current order level (`path.order_level_*`, F10) and the active habits (below). One item is marked as the suggestion.
+**Stages.** Each lesson adds one thing a real event uses.
+
+| Stage | Lesson | Topic | Kind (order form) | New for the user |
+| --- | --- | --- | --- | --- |
+| 1 Reading information | A | `topic_exclusive_tip` | Scenario | An exclusive tip is not evidence |
+| | B | `topic_event_vs_price` | Scenario | A real event does not set a price |
+| | C | `topic_source_origin` | Scenario with source cards | Primary source, press, publication date |
+| 2 Prices and orders | D | `topic_reading_prices` | Fictional event (`watch`) | Share, ticker, session, closing price, the price chart |
+| | E | `topic_lot_and_tick` | Fictional event (`simple`) | Lot and price step; amount to shares |
+| | F | `topic_price_band` | Fictional event (`simple`), with a ceiling-locked session | Reference, ceiling, floor |
+| 3 A complete round | G | `topic_fees_tax_settlement` | Fictional event (`simple`) | Fees, tax, settlement, reading the bar chart of the result |
+| | H | `topic_order_types` | Fictional event (`limit`) | Opening-price order against limit order |
+| | I | `topic_virtual_share` | Fictional event (`simple`) | How much of the budget one order takes |
+| | J | `topic_whole_event` | Fictional event (`full`), with an index | A whole event from sources to result |
+
+`path.stage_<n>_title` names each stage and `path.stage_<n>_goal` says what the user will learn in it.
+
+Nothing is locked. The path screen (`#/path`) lists the beginner lessons grouped by stage with their state (`path.state_new`, `path.state_done`), then the real events under `path.events_title` with the note `path.events_note` (“Dành cho bạn đã học xong các bài cơ bản”), then the generated scenarios already practised and `path.generate` (F11). It also shows the current order level (`path.order_level_*`, F10) and the active habits (below). One item is marked as the suggestion.
 
 **Suggestion (code, in order):**
 
 1. The first beginner lesson not yet done.
 2. Otherwise a real event not yet done, among the `basic` events while the order level is below `full` and among all events after: first one tagged with an active habit, then the one whose topics include the most topics in `learning`; ties by `basic` before `advanced`, then library order.
-3. Otherwise, for the topic in `learning` with the oldest last answer: a generated scenario (F11) when it is a topic of the authored lessons, the page has AI consent (`ai_consent=true` on `GET /api/path`) and AI and the scenario quota are available; otherwise a review of that topic.
+3. Otherwise, for the topic in `learning` with the oldest last answer: a generated scenario (F11) when it is a topic of the authored scenarios, the page has AI consent (`ai_consent=true` on `GET /api/path`) and AI and the scenario quota are available; otherwise a review of that topic.
 4. Otherwise the first real event not yet done; when everything is done, no suggestion and `path.all_done`.
 
 ## Habits
@@ -80,7 +97,7 @@ Each habit has an authored note in `content/habits/<id>.yaml` (2–4 short point
 
 After the consequences of a scenario (and the optional reflection), the user taps `lesson.open` (“Xem bài học”). The browser sends `POST /api/lessons`. If AI consent has not been given in this page session, the consent sheet (F1) opens first; declining gives the authored lesson.
 
-**LLM task `lesson`** (eligible provider only; timeout 20 s *(config)*; one retry on schema failure). Input: the topic title and key points, the scenario title and summary, the choice and allocation percentage, the reason text if any, the user's mastery level for the topic and the authored notes of the user's active habits. For a real event (F10) the input also has the event's context and outcome sentences, never anything else about the company.
+**LLM task `lesson`** (eligible provider only; timeout 20 s *(config)*; one retry on schema failure). Input: the topic title and key points, the scenario title and summary, the choice and allocation percentage, the reason text if any, the user's mastery level for the topic and the authored notes of the user's active habits. For a real or fictional event (F10) the input also has the event's context and outcome sentences, never anything else about the company.
 
 ```json
 {
@@ -139,7 +156,7 @@ The path screen shows the label per topic with `mastery.note` (SPEC §7). Master
 
 | Method | Path | Request | Response |
 | --- | --- | --- | --- |
-| GET | `/api/path` | Optional query `ai_consent` (default `false`): whether the page session has AI consent, used only for suggestion rule 3 | Beginner lessons, real events and generated scenarios with state, topic mastery, `order_level` (F10), active `habits`, suggestion (id and kind) |
+| GET | `/api/path` | Optional query `ai_consent` (default `false`): whether the page session has AI consent, used only for suggestion rule 3 | Beginner lessons (each with kind `scenario` or `event` and its stage), real events and generated scenarios with state, topic mastery, `order_level` (F10), active `habits`, suggestion (id and kind) |
 | POST | `/api/lessons` | `scenario_id`, `choice`, `allocation_vnd`, `virtual_budget_vnd`, `reason` (as F2), `ai_consent`; `Idempotency-Key` | `lesson_id`, `sections`, `personal`, `lesson_mode`, `fallback_reason`, `questions` (id, text, options with id and text) |
 | GET | `/api/lessons` | – | Saved lessons: id, scenario id and title, time |
 | GET | `/api/lessons/{id}` | – | The saved lesson with its questions and any answers; `404` for another session or account |
@@ -159,6 +176,7 @@ The path screen shows the label per topic with `mastery.note` (SPEC §7). Master
 ## Acceptance tests
 
 - [ ] Topic content checks pass.
+- [ ] The path lists the beginner lessons in order and by stage, scenarios and fictional events together; the first unfinished one is suggested whichever its kind.
 - [ ] Mocked `lesson` output citing an unknown key point, citing one key point only, with a span not in the reason, with “nên mua”, or naming a ticker outside the scenario → authored lesson with `invalid_output`.
 - [ ] `ai_consent = false` → no LLM call; authored lesson with `no_consent`.
 - [ ] Kill switch and quota → authored lesson with `ai_unavailable`.
