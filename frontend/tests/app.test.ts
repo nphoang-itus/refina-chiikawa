@@ -22,10 +22,10 @@ test("home shows both actions, the virtual money line, reset and disclaimer", ()
   // Equal prominence: both actions share one element style.
   const cards = [
     ...html.matchAll(
-      /<a href="#\/(practice|check)" data-home-action="true" class="([^"]+)"/g,
+      /<a href="#\/(path|check)" data-home-action="true" class="([^"]+)"/g,
     ),
   ];
-  expect(cards.map((c) => c[1])).toEqual(["practice", "check"]);
+  expect(cards.map((c) => c[1])).toEqual(["path", "check"]);
   expect(cards[0][2]).toBe(cards[1][2]);
 });
 
@@ -45,7 +45,9 @@ test("hash routes", () => {
     name: "practice",
     id: "scenario_a",
   });
-  expect(parseHash("#/practice")).toEqual({ name: "practice", id: null });
+  expect(parseHash("#/practice")).toEqual({ name: "path" });
+  expect(parseHash("#/path")).toEqual({ name: "path" });
+  expect(parseHash("#/lessons/ls_1")).toEqual({ name: "lesson", id: "ls_1" });
   expect(parseHash("#/check")).toEqual({ name: "check" });
   expect(parseHash("#/report/rv_abc")).toEqual({
     name: "report",

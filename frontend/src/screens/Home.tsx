@@ -180,7 +180,7 @@ export function Home({
             </h2>
             <div className="grid gap-3">
               <Action
-                to={href({ name: "practice", id: null })}
+                to={href({ name: "path" })}
                 art={<PracticeArt />}
                 title={t("home.practice")}
                 description={t("home.practice_desc")}

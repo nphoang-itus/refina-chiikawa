@@ -7,6 +7,18 @@ export type ScenariosResponse = Schemas["ScenariosResponse"];
 export type Scenario = Schemas["ScenarioOut"];
 export type PracticeRequest = Schemas["PracticeRequest"];
 export type PracticeResponse = Schemas["PracticeResponse"];
+export type PathResponse = Schemas["PathResponse"];
+export type PathTopic = Schemas["PathTopic"];
+export type MasteryLevel = PathTopic["mastery"];
+export type EventSummary = Schemas["EventSummary"];
+export type LessonRequest = Schemas["LessonRequest"];
+export type LessonResponse = Schemas["LessonResponse"];
+export type EventLessonResponse = Schemas["EventLessonResponse"];
+export type SavedLesson = Schemas["SavedLesson"];
+export type LessonSummary = Schemas["LessonSummary"];
+export type QuizRequest = Schemas["QuizRequest"];
+export type QuizResponse = Schemas["QuizResponse"];
+export type AnswerResult = Schemas["AnswerResult"];
 
 /** An API failure mapped to a copy key (F1–F3 error envelopes). */
 export class ApiFailure extends Error {
@@ -120,6 +132,14 @@ export const api = {
   scenarios: () => getJson<ScenariosResponse>("/api/scenarios"),
   practice: (body: PracticeRequest) =>
     post<PracticeResponse>("/api/practice", body),
+  path: () => getJson<PathResponse>("/api/path"),
+  createLesson: (body: LessonRequest) =>
+    post<LessonResponse | EventLessonResponse>("/api/lessons", body),
+  lessons: () => getJson<Schemas["LessonsResponse"]>("/api/lessons"),
+  lesson: (id: string) =>
+    getJson<SavedLesson>(`/api/lessons/${encodeURIComponent(id)}`),
+  answerQuiz: (body: QuizRequest) =>
+    post<QuizResponse>("/api/quiz-answers", body),
   startReview: (text: string, aiConsent: boolean) =>
     post<StartResponse>("/api/reviews", { text, ai_consent: aiConsent }),
   recheck: (id: string, text: string, aiConsent: boolean) =>

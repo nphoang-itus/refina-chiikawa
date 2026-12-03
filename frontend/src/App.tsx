@@ -1,6 +1,8 @@
 import { Home } from "@/screens/Home";
 import { Check } from "@/screens/Check";
 import { Practice } from "@/screens/Practice";
+import { Path } from "@/screens/Path";
+import { Lesson } from "@/screens/Lesson";
 import { ReportScreen } from "@/screens/Report";
 import { useRoute, type Route } from "@/lib/router";
 
@@ -8,8 +10,12 @@ export function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case "home":
       return <Home section={route.section} />;
+    case "path":
+      return <Path />;
     case "practice":
-      return <Practice key={route.id ?? "list"} id={route.id} />;
+      return <Practice key={route.id} id={route.id} />;
+    case "lesson":
+      return <Lesson key={route.id} id={route.id} />;
     case "check":
       return <Check />;
     case "report":

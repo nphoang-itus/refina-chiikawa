@@ -503,10 +503,7 @@ export function ReportView({
           </Section>
 
           <div className="mt-8">
-            <ButtonLink
-              variant="outline"
-              href={href({ name: "practice", id: null })}
-            >
+            <ButtonLink variant="outline" href={href({ name: "path" })}>
               <Split aria-hidden />
               {t("check.try_practice")}
             </ButtonLink>

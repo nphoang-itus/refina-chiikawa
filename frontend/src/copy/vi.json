@@ -40,9 +40,6 @@
     "open": "Xem lại điều khoản gửi cho AI"
   },
   "practice": {
-    "list_title": "Chọn một tình huống",
-    "list_intro": "Mỗi tình huống là hư cấu: công ty, người và mã trong đó đều được đặt ra để luyện tập.",
-    "open": "Mở tình huống",
     "setup_title": "Bạn nhận được",
     "evidence_title": "Tài liệu đi kèm",
     "budget_title": "Ngân sách ảo",
@@ -75,7 +72,6 @@
     "curated": "Phản hồi từ tình huống có sẵn.",
     "curated_ai_down": "Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.",
     "change_hint": "Bạn có thể đổi lựa chọn hoặc lý do để xem lại.",
-    "other_scenario": "Sang tình huống khác",
     "not_found": "Không tìm thấy tình huống này.",
     "progress": "Tiến độ bài thực hành",
     "step_read": "Đọc tình huống",
@@ -91,13 +87,11 @@
     "decision_allocated": "Đặt vào: {amount}",
     "your_reason": "Lý do của bạn",
     "edit_decision": "Đổi quyết định",
-    "edit_reason": "Đổi lý do"
-  },
-  "transfer": {
-    "title": "Áp dụng vào tình huống mới",
-    "skip": "Bỏ qua",
-    "unknowns_title": "Những điều vẫn chưa được xác nhận",
-    "not_scored": "Không có điểm số; đây chỉ là gợi ý để bạn tự nghĩ."
+    "edit_reason": "Đổi lý do",
+    "lesson_hint": "Lý do không bắt buộc. Bạn có thể xem bài học ngay.",
+    "next_title": "Tiếp theo",
+    "back_path": "Về lộ trình",
+    "lesson_failed": "Chưa mở được bài học. Hãy thử lại."
   },
   "check": {
     "title": "Kiểm tra thông tin",
@@ -415,6 +409,26 @@
     "credits": "Hình minh hoạ: Open Peeps của Pablo Stanley (CC0)"
   },
   "path": {
+    "title": "Lộ trình học",
+    "lead": "Các bài cơ bản dùng tình huống hư cấu, sau đó là sự kiện có thật. Không bài nào bị khoá; bạn có thể bắt đầu ở bất kỳ đâu.",
+    "suggested": "Gợi ý tiếp theo",
+    "suggested_review": "Ôn lại chủ đề “{topic}”",
+    "lessons_title": "Bài cơ bản",
+    "lesson_n": "Bài {n}",
+    "state_new": "Chưa làm",
+    "state_done": "Đã làm",
+    "start": "Bắt đầu",
+    "redo": "Làm lại",
+    "events_title": "Sự kiện có thật",
+    "events_note": "Dành cho bạn đã học xong các bài cơ bản",
+    "events_soon": "Màn thực hành với sự kiện có thật sẽ có trong bản tới.",
+    "level_basic": "Cơ bản",
+    "level_advanced": "Nâng cao",
+    "decision_date": "Quyết định sau phiên {date}",
+    "topics_title": "Mức nắm bài theo chủ đề",
+    "saved_title": "Bài học đã lưu",
+    "saved_empty": "Bài học được lưu sau khi bạn làm xong một tình huống.",
+    "all_done": "Bạn đã làm hết các bài và sự kiện hiện có.",
     "order_level_title": "Mức đặt lệnh của bạn",
     "order_level_simple": "Đơn giản: bạn nhập số tiền, app chọn số cổ phiếu và lúc bán.",
     "order_level_limit": "Lệnh giới hạn: bạn chọn số cổ phiếu và giá mua.",
@@ -481,5 +495,37 @@
     "generating": "Đang viết tình huống mới…",
     "unavailable": "Chưa tạo được tình huống mới lúc này. Bạn có thể ôn lại bài của chủ đề này.",
     "review": "Ôn lại bài"
+  },
+  "mastery": {
+    "new": "Chưa học",
+    "learning": "Đang học",
+    "understood": "Đã nắm",
+    "note": "Mức nắm bài chỉ phản ánh câu trả lời của bạn trong refina, không cho biết bạn đã sẵn sàng đầu tư."
+  },
+  "lesson": {
+    "open": "Xem bài học",
+    "eyebrow": "Bài học",
+    "from": "Từ tình huống: {title}",
+    "ai_label": "Nội dung do AI viết từ ghi chú bài học có sẵn.",
+    "authored": "Bài học có sẵn của chủ đề này.",
+    "authored_ai_down": "Bài học có sẵn; AI tạm thời không khả dụng.",
+    "personal_title": "Về lý do của bạn",
+    "check_real": "Tự kiểm tra một tin thật",
+    "check_real_hint": "Dán một tin nhắn về đầu tư bạn nhận được để xem dữ kiện nào có nguồn công khai.",
+    "not_found": "Không tìm thấy bài học này. Bài học chỉ mở được trong phiên hoặc tài khoản đã tạo ra nó.",
+    "created_at": "Lưu lúc {time}"
+  },
+  "quiz": {
+    "title": "Tự kiểm tra",
+    "lead": "Ba câu hỏi ngắn. Mỗi câu cho biết đúng hay chưa đúng kèm giải thích; không có tổng điểm.",
+    "question_n": "Câu {n}",
+    "submit": "Xem đáp án",
+    "pick_one": "Chọn đáp án cho ít nhất một câu.",
+    "correct": "Đúng",
+    "incorrect": "Chưa đúng",
+    "your_answer": "Bạn chọn",
+    "correct_answer": "Đáp án đúng",
+    "skipped": "Bạn chưa trả lời câu này.",
+    "mastery_title": "Mức nắm bài sau khi trả lời"
   }
 }

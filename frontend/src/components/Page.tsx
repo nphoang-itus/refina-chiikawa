@@ -82,10 +82,7 @@ function AppBar({ back, flow }: { back: boolean; flow?: Flow }) {
           {/* The two flows share one style; neither is primary (F1). */}
           <ul className="flex gap-1">
             <li>
-              <NavLink
-                to={href({ name: "practice", id: null })}
-                on={flow === "practice"}
-              >
+              <NavLink to={href({ name: "path" })} on={flow === "practice"}>
                 {t("home.practice")}
               </NavLink>
             </li>
@@ -179,7 +176,7 @@ function SiteFooter({ extra }: { extra?: ReactNode }) {
             <p className="mt-3 text-muted-foreground">{t("footer.tagline")}</p>
           </div>
           <FooterColumn title={t("footer.product")}>
-            <FooterLink to={href({ name: "practice", id: null })}>
+            <FooterLink to={href({ name: "path" })}>
               {t("home.practice")}
             </FooterLink>
             <FooterLink to={href({ name: "check" })}>
