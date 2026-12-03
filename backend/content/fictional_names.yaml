@@ -1,0 +1,39 @@
+# Invented names for generated practice scenarios (F11). Code draws one company, one
+# group or channel and two people per scenario. None may match a real issuer in
+# config/sources.yaml or a company in the real-event library (checked by a unit test).
+# No ticker or stock code is ever given to the model.
+companies:
+  - "Công ty Cổ phần Gạch Men Sao Mai Xanh"
+  - "Công ty Cổ phần Nông Sản Đồng Lúa Vàng"
+  - "Công ty Cổ phần Vận Tải Cầu Mây"
+  - "Công ty Cổ phần Năng Lượng Gió Đồi Cát"
+  - "Công ty Cổ phần Dược Phẩm Lá Bàng"
+  - "Công ty Cổ phần Thực Phẩm Bếp Nhà Lam"
+  - "Công ty Cổ phần Bao Bì Hạt Nắng"
+  - "Công ty Cổ phần Phần Mềm Mây Tím"
+  - "Công ty Cổ phần Thủy Sản Vịnh Ngọc Lam"
+  - "Công ty Cổ phần Địa Ốc Đồi Thông Mới"
+  - "Công ty Cổ phần Dệt May Chỉ Hồng"
+  - "Công ty Cổ phần Cảng Biển Sóng Bạc"
+groups:
+  - "Nhóm chat “Cùng Nhau Tìm Cơ Hội”"
+  - "Kênh “Góc Đầu Tư Tối Thứ Năm”"
+  - "Diễn đàn “Chợ Tin Mã Hay”"
+  - "Nhóm “Hội Bạn Tập Đầu Tư”"
+  - "Kênh video “Bàn Tròn Cuối Tuần”"
+  - "Nhóm “Tin Nóng Sàn Đêm”"
+  - "Trang “Nhật Ký Người Mới”"
+  - "Nhóm “Cà Phê Sáng Bàn Cổ Phiếu”"
+people:
+  - "Anh Tư Lúa Mới"
+  - "Chị Mây Chiều"
+  - "Cô Hạnh Sổ Tay"
+  - "Anh Bảo Cánh Diều"
+  - "Chú Năm Bến Đò"
+  - "Bạn Khoa Mắt Kính"
+  - "Chị Thảo Ghi Chép"
+  - "Anh Duy Đồng Hồ"
+  - "Cô Ngân Hoa Giấy"
+  - "Bạn Quân Áo Xanh"
+  - "Anh Phong Sổ Đỏ"
+  - "Chị Linh Nắng Sớm"
