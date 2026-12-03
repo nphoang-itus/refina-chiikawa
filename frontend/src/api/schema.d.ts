@@ -471,6 +471,17 @@ export interface components {
             ticker: string;
             exchange: components["schemas"]["Exchange"];
         };
+        /**
+         * Concept
+         * @description A concept card's check question; answered in the browser, never graded.
+         */
+        Concept: {
+            /** Id */
+            id: string;
+            /** Topic Id */
+            topic_id: string;
+            check: components["schemas"]["QuizQuestion"];
+        };
         /** ConsequencesOut */
         ConsequencesOut: {
             /** Allocation Pct */
@@ -537,6 +548,8 @@ export interface components {
             budget: components["schemas"]["BudgetRules"];
             /** Reasons */
             reasons: components["schemas"]["Reason"][];
+            /** Concepts */
+            concepts: components["schemas"]["Concept"][];
         };
         /** EventLessonResponse */
         EventLessonResponse: {
@@ -913,6 +926,17 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
+        /** Option */
+        Option: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Correct */
+            correct: boolean;
+            /** Explanation */
+            explanation: string;
+        };
         /** OptionOut */
         OptionOut: {
             /** Id */
@@ -1033,6 +1057,15 @@ export interface components {
             text: string;
             /** Options */
             options: components["schemas"]["OptionOut"][];
+        };
+        /** QuizQuestion */
+        QuizQuestion: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Options */
+            options: components["schemas"]["Option"][];
         };
         /** QuizRequest */
         QuizRequest: {

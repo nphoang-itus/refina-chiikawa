@@ -134,6 +134,16 @@ def load_topics(directory: Path, config: LearningConfig) -> dict[str, Topic]:
     return topics
 
 
+def check_concepts(topics: dict[str, Topic], concepts: dict[str, str]) -> None:
+    """Every concept card's topic exists and has a check question (F10)."""
+    for concept, topic_id in concepts.items():
+        topic = topics.get(topic_id)
+        if topic is None:
+            raise ContentError(f"concept {concept}: unknown topic {topic_id!r}")
+        if topic.check is None:
+            raise ContentError(f"concept {concept}: {topic_id} has no check question")
+
+
 def check_topics(
     topics: dict[str, Topic],
     scenarios: dict[str, Scenario],

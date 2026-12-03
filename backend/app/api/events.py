@@ -10,6 +10,7 @@ from ..config import Config
 from ..db.store import Database
 from ..errors import ApiError, ErrorEnvelope
 from ..learning.progress import done_items
+from ..learning.topics import QuizQuestion, Topic
 from ..practice.events import (
     Company,
     Event,
@@ -50,6 +51,14 @@ class EventSummary(EventHeader):
         )
 
 
+class Concept(BaseModel):
+    """A concept card's check question; answered in the browser, never graded."""
+
+    id: str
+    topic_id: str
+    check: QuizQuestion
+
+
 class EventDetail(EventHeader):
     context: list[Sentence]
     outcome: list[Sentence]
@@ -60,6 +69,7 @@ class EventDetail(EventHeader):
     fees: Fees
     budget: BudgetRules
     reasons: list[Reason]
+    concepts: list[Concept]
 
 
 @router.get("/events")
@@ -84,6 +94,13 @@ async def get_event(request: Request, response: Response, event_id: str) -> Even
     await ensure_session(request, response)
     config: Config = request.state.config
     budget = config.app.events
+    topics: dict[str, Topic] = request.state.topics
+    # Startup checks that every concept topic exists and has a check question.
+    concepts = [
+        Concept(id=concept, topic_id=topic_id, check=check)
+        for concept, topic_id in config.app.learning.concepts.items()
+        if (check := topics[topic_id].check) is not None
+    ]
     return EventDetail.model_validate(
         {
             **event.model_dump(exclude={"curated", "reviewed"}),
@@ -93,5 +110,6 @@ async def get_event(request: Request, response: Response, event_id: str) -> Even
                 min_vnd=budget.budget_min,
                 max_vnd=budget.budget_max,
             ),
+            "concepts": concepts,
         }
     )

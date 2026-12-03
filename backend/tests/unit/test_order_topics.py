@@ -9,7 +9,7 @@ import yaml  # type: ignore[import-untyped]
 
 from app.config import load_config
 from app.guardrails.recommendation_filter import RecommendationFilter
-from app.learning.topics import Topic, load_topics
+from app.learning.topics import Topic, check_concepts, load_topics
 from app.main import DEFAULT_CONFIG_DIR, DEFAULT_TOPIC_DIR
 from app.practice.events import load_events
 from app.practice.scenarios import ContentError
@@ -74,3 +74,20 @@ def test_loader_reports_bad_topic_file(tmp_path: Path) -> None:
     )
     with pytest.raises(ContentError, match="unknown sources"):
         load_topics(tmp_path, CONFIG.app.learning)
+
+
+def test_concepts_map_to_topics_with_a_check_question() -> None:
+    topics = load_topics(DEFAULT_TOPIC_DIR, CONFIG.app.learning)
+    concepts = CONFIG.app.learning.concepts
+    assert set(concepts) == {
+        "lot_and_tick",
+        "price_band",
+        "settlement",
+        "fees_tax",
+        "locked_session",
+    }
+    check_concepts(topics, concepts)
+    with pytest.raises(ContentError, match="unknown topic"):
+        check_concepts(topics, {"lot_and_tick": "topic_missing"})
+    with pytest.raises(ContentError, match="no check question"):
+        check_concepts(topics, {"x": "topic_exclusive_tip"})

@@ -471,6 +471,11 @@ def test_event_api_and_progress(client: TestClient) -> None:
     }
     assert detail["prices"]["sessions"][2]["open"] == 20100
     assert detail["rules"]["lot"] == 100
+    concepts = {c["id"]: c for c in detail["concepts"]}
+    assert concepts["fees_tax"]["topic_id"] == "topic_fees_tax_settlement"
+    check = concepts["lot_and_tick"]["check"]
+    assert sum(option["correct"] for option in check["options"]) == 1
+    assert all(option["explanation"] for option in check["options"])
     assert all(source["url"].startswith("https:") for source in detail["sources"])
     assert client.get("/api/events/event_unknown").status_code == 404
 

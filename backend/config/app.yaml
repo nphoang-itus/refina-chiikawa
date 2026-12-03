@@ -61,6 +61,12 @@ learning:
   order_levels:
     limit: [topic_lot_and_tick, topic_price_band]
     full: [topic_lot_and_tick, topic_price_band, topic_fees_tax_settlement]
+  concepts:
+    lot_and_tick: topic_lot_and_tick
+    price_band: topic_price_band
+    settlement: topic_fees_tax_settlement
+    fees_tax: topic_fees_tax_settlement
+    locked_session: topic_price_band
   habits:
     window: 5
     price_move_pct: 3
