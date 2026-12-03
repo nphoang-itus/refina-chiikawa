@@ -20,10 +20,19 @@ router = APIRouter(prefix="/api")
 NOT_SIGNED_IN: dict[int | str, dict[str, Any]] = {401: {"model": ErrorEnvelope}}
 
 
+class Retention(BaseModel):
+    """How long sign-in data is kept, for the sign-in notice (F8)."""
+
+    signed_in_session_days: int
+    inactive_account_days: int
+
+
 class MeResponse(BaseModel):
     signed_in: bool
     signin_available: bool
+    retention: Retention
     store_reasons: bool | None = None
+    store_reasons_answered: bool | None = None
     created_at: str | None = None
 
 
@@ -46,22 +55,34 @@ async def _signed_in(request: Request) -> tuple[Owner, str]:
 @router.get("/me")
 async def me(request: Request) -> MeResponse:
     settings: Settings = request.state.settings
+    config: Config = request.state.config
     available = settings.google_configured
+    retention = Retention(
+        signed_in_session_days=config.app.accounts.signed_in_session_days,
+        inactive_account_days=config.app.accounts.inactive_account_days,
+    )
     owner = await optional_owner(request)
     if owner is None or owner.account_id is None:
-        return MeResponse(signed_in=False, signin_available=available)
+        return MeResponse(
+            signed_in=False, signin_available=available, retention=retention
+        )
     db: Database = request.state.db
     async with db.read() as connection:
         row = connection.execute(
-            "SELECT store_reasons, created_at FROM accounts WHERE id = ?",
+            "SELECT store_reasons, store_reasons_at, created_at FROM accounts "
+            "WHERE id = ?",
             (owner.account_id,),
         ).fetchone()
     if row is None:
-        return MeResponse(signed_in=False, signin_available=available)
+        return MeResponse(
+            signed_in=False, signin_available=available, retention=retention
+        )
     return MeResponse(
         signed_in=True,
         signin_available=available,
+        retention=retention,
         store_reasons=bool(row["store_reasons"]),
+        store_reasons_answered=row["store_reasons_at"] is not None,
         created_at=row["created_at"],
     )
 

@@ -113,13 +113,19 @@ const SCREENS = {
     act: async (page) => {
       await decide(page, true);
       await step("open lesson", () =>
-        page.getByRole("button", { name: /Xem bài học/ }).first().click(),
+        page
+          .getByRole("button", { name: /Xem bài học/ })
+          .first()
+          .click(),
       );
       await step("decline consent", () =>
         page.getByRole("button", { name: /Không đồng ý/ }).click(),
       );
       await step("wait lesson", () =>
-        page.getByText(/Tự kiểm tra$/).first().waitFor({ timeout: 5000 }),
+        page
+          .getByText(/Tự kiểm tra$/)
+          .first()
+          .waitFor({ timeout: 5000 }),
       );
     },
   },
@@ -128,7 +134,10 @@ const SCREENS = {
     act: async (page) => {
       await decide(page, true);
       await step("open lesson", () =>
-        page.getByRole("button", { name: /Xem bài học/ }).first().click(),
+        page
+          .getByRole("button", { name: /Xem bài học/ })
+          .first()
+          .click(),
       );
       await step("decline consent", () =>
         page.getByRole("button", { name: /Không đồng ý/ }).click(),
@@ -142,7 +151,9 @@ const SCREENS = {
         page.getByRole("button", { name: /Xem đáp án/ }).click(),
       );
       await step("wait grade", () =>
-        page.getByText(/Mức nắm bài sau khi trả lời/).waitFor({ timeout: 5000 }),
+        page
+          .getByText(/Mức nắm bài sau khi trả lời/)
+          .waitFor({ timeout: 5000 }),
       );
     },
   },
@@ -175,22 +186,35 @@ const SCREENS = {
   },
   "signin-notice": {
     hash: "#/path",
-    me: { signed_in: false, signin_available: true },
+    me: {
+      signed_in: false,
+      signin_available: true,
+      retention: { signed_in_session_days: 30, inactive_account_days: 90 },
+    },
     act: (page) =>
       step("open notice", () =>
-        page.getByRole("button", { name: /Đăng nhập bằng Google/ }).first().click(),
+        page
+          .getByRole("button", { name: /Đăng nhập bằng Google/ })
+          .first()
+          .click(),
       ),
   },
   "signin-failed": {
     hash: "#/path?signin=failed",
-    me: { signed_in: false, signin_available: true },
+    me: {
+      signed_in: false,
+      signin_available: true,
+      retention: { signed_in_session_days: 30, inactive_account_days: 90 },
+    },
   },
   "store-reasons": {
     hash: "#/path",
     me: {
       signed_in: true,
       signin_available: true,
+      retention: { signed_in_session_days: 30, inactive_account_days: 90 },
       store_reasons: false,
+      store_reasons_answered: false,
       created_at: new Date().toISOString(),
     },
     act: (page) => page.waitForTimeout(300),
@@ -200,12 +224,17 @@ const SCREENS = {
     me: {
       signed_in: true,
       signin_available: true,
+      retention: { signed_in_session_days: 30, inactive_account_days: 90 },
       store_reasons: true,
+      store_reasons_answered: true,
       created_at: "2026-11-30T03:00:00Z",
     },
     act: async (page) => {
       await step("open account", () =>
-        page.getByRole("button", { name: /Tài khoản/ }).first().click(),
+        page
+          .getByRole("button", { name: /Tài khoản/ })
+          .first()
+          .click(),
       );
       await step("ask delete", () =>
         page.getByRole("button", { name: /^Xoá tài khoản$/ }).click(),

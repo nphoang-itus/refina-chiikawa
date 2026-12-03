@@ -13,10 +13,8 @@ import { clearPageState } from "@/state/session";
 
 const START = "/api/auth/google/start";
 
-/** The storage-consent question is asked once after the first sign-in (F8).
- *  An account created moments ago means the user has just signed in for the
- *  first time; the flag keeps it to one question per page session. */
-const JUST_CREATED_MS = 10 * 60 * 1000;
+/** The storage-consent question is asked after sign-in until it is answered
+ *  (F8); the flag keeps it to one showing per page session. */
 let storeAsked = false;
 
 /** Sign-in notice (F8): what is stored, why, how long, control, demo. */
@@ -27,6 +25,7 @@ export function SignInNotice({
   open: boolean;
   onClose: () => void;
 }) {
+  const retention = useMe()?.retention;
   return (
     <Sheet open={open} title={t("account.notice_title")} onClose={onClose}>
       <div className="space-y-3">
@@ -37,7 +36,14 @@ export function SignInNotice({
             <li key={item}>{t(`account.notice_item_${item}`)}</li>
           ))}
         </ul>
-        <p>{t("account.notice_how_long")}</p>
+        {retention && (
+          <p>
+            {t("account.notice_how_long", {
+              session_days: retention.signed_in_session_days,
+              inactive_days: retention.inactive_account_days,
+            })}
+          </p>
+        )}
         <p>{t("account.notice_control")}</p>
         <p className="text-muted-foreground">{t("account.notice_demo")}</p>
       </div>
@@ -63,13 +69,7 @@ export function AccountEntry() {
   const [askStore, setAskStore] = useState(false);
 
   useEffect(() => {
-    if (
-      me?.signed_in &&
-      me.store_reasons === false &&
-      me.created_at &&
-      !storeAsked &&
-      Date.now() - new Date(me.created_at).getTime() < JUST_CREATED_MS
-    ) {
+    if (me?.signed_in && me.store_reasons_answered === false && !storeAsked) {
       storeAsked = true;
       setAskStore(true);
     }
@@ -140,8 +140,8 @@ function StoreReasonsSheet({
 }) {
   const [error, setError] = useState<string | null>(null);
   const answer = (store: boolean) => {
-    if (!store) return onClose(); // default is off: nothing to change
-    api.setStoreReasons(true).then(
+    // Both answers are saved, so the question is not asked again (F8).
+    api.setStoreReasons(store).then(
       () => refreshMe().then(onClose),
       (e: unknown) =>
         setError(

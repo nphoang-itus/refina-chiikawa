@@ -905,8 +905,11 @@ export interface components {
             signed_in: boolean;
             /** Signin Available */
             signin_available: boolean;
+            retention: components["schemas"]["Retention"];
             /** Store Reasons */
             store_reasons?: boolean | null;
+            /** Store Reasons Answered */
+            store_reasons_answered?: boolean | null;
             /** Created At */
             created_at?: string | null;
         };
@@ -1109,6 +1112,16 @@ export interface components {
             persuasion_signals: components["schemas"]["SignalOut"][];
             /** Consequence Question */
             consequence_question: boolean;
+        };
+        /**
+         * Retention
+         * @description How long sign-in data is kept, for the sign-in notice (F8).
+         */
+        Retention: {
+            /** Signed In Session Days */
+            signed_in_session_days: number;
+            /** Inactive Account Days */
+            inactive_account_days: number;
         };
         /** ReturnsOut */
         ReturnsOut: {

@@ -657,7 +657,7 @@
     "notice_item_progress": "Các tình huống bạn đã làm, lựa chọn, bài học, câu trả lời quiz và mức nắm bài.",
     "notice_item_reasons": "Lý do bạn chọn hoặc tự viết chỉ được lưu nếu sau đó bạn bật “Lưu lý do”.",
     "notice_item_consent": "Thời điểm bạn đồng ý với thông báo này.",
-    "notice_how_long": "Dữ liệu được giữ đến khi bạn xoá tài khoản, hoặc tự xoá khi bạn lâu không đăng nhập.",
+    "notice_how_long": "Phiên đăng nhập kéo dài {session_days} ngày. Dữ liệu được giữ đến khi bạn xoá tài khoản, và tự xoá nếu bạn không đăng nhập trong {inactive_days} ngày.",
     "notice_control": "Trong mục Tài khoản, bạn có thể tải dữ liệu của mình về hoặc xoá tài khoản bất cứ lúc nào.",
     "notice_demo": "Đây là bản demo: toàn bộ dữ liệu tài khoản sẽ bị xoá khi bản demo kết thúc.",
     "continue_google": "Tiếp tục với Google",
