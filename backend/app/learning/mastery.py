@@ -1,6 +1,6 @@
 """Mastery levels and the path suggestion (F9 “Mastery”, “Suggestion”)."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -68,6 +68,7 @@ def suggest(
     current_order_level: OrderLevel = "simple",
     habits: Iterable[str] = (),
     can_generate: bool = False,
+    generated_topics: Collection[str] | None = None,
 ) -> Suggestion | None:
     """The four rules, in order. ``lessons`` and ``events`` are in path order."""
     for scenario_id in lessons:
@@ -92,7 +93,11 @@ def suggest(
         return Suggestion("event", best.id)
     if learning:
         oldest = min(learning, key=lambda topic: (last_answers.get(topic, ""), topic))
-        return Suggestion("generated" if can_generate else "review", oldest)
+        # Generated practice exists only for topics of the authored lessons (F11).
+        generate = can_generate and (
+            generated_topics is None or oldest in generated_topics
+        )
+        return Suggestion("generated" if generate else "review", oldest)
     if open_events:
         return Suggestion("event", open_events[0].id)
     return None

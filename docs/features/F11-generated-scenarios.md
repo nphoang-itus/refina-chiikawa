@@ -4,19 +4,19 @@
 
 ## Purpose
 
-After the authored beginner lessons, give the user more practice on what they are still learning. The AI writes a new **fictional** scenario for one topic in `learning` and, when the user has a recent decision habit (F9 “Habits”), sets the situation so that the habit matters. Code chooses the topic, the habit and every name in the scenario; code checks the output; the practice maths, quiz and mastery stay as F2 and F9. Nothing about a real company is written or searched.
+After the authored beginner lessons, give the user more practice on what they are still learning. The AI writes a new **fictional** scenario for one topic of the authored lessons that is in `learning` and, when the user has a recent decision habit (F9 “Habits”), sets the situation so that the habit matters. Code chooses the topic, the habit and every name in the scenario; code checks the output; the practice maths, quiz and mastery stay as F2 and F9. Nothing about a real company is written or searched.
 
 ## When it is offered
 
 - The path screen (F9) shows `path.generate` (“Tạo tình huống luyện thêm”) once every authored beginner lesson is done. Nothing is locked: the button is shown, not required.
-- Suggestion rule 3 (F9) suggests a generated scenario for the topic in `learning` with the oldest last answer.
+- Suggestion rule 3 (F9) suggests a generated scenario for the topic in `learning` with the oldest last answer when it is a topic of the authored lessons. The order topics (F10) are practised on real events, because a fictional scenario has no order.
 - AI consent is needed (F1 consent sheet). Without it, or when generation fails, the path offers the authored review of that topic (`generated.unavailable`), never a half-checked scenario.
 
 ## Input chosen by code
 
 | Field | Rule |
 | --- | --- |
-| Topic | Requested topic if it is in `learning`; otherwise the topic in `learning` with the oldest last answer; otherwise the topic with the oldest last answer |
+| Topic | Only topics of the authored lessons (F2). Requested topic if it is one of them and in `learning`; otherwise the one of them in `learning` with the oldest last answer; otherwise the one of them with the oldest last answer |
 | Habit | The first active habit of the user (F9), or none |
 | Names | One invented company name, one invented group or channel name and two invented person display names, drawn at random from `content/fictional_names.yaml`; no ticker or stock code |
 | Level | `basic` until every topic of the authored lessons is `understood`, then `advanced` |
@@ -48,7 +48,7 @@ Code checks, in order; any failure discards the output (one retry for a schema f
 1. Shape and limits *(config)*: title ≤ 80 characters; 2–4 `setup` items, each `kind` in `message | post | note` and `text` ≤ 400; 0–2 `evidence` items, `text` ≤ 400; exactly 3 reasons `r1`–`r3`, each ≤ 120; each reflection ≤ 300 and each question ≤ 160 ending in “?”.
 2. Every `author` is one of the given person, group or channel names.
 3. `key_point_ids` names at least two key points of the topic.
-4. No field contains a ticker-like code (the F9 ticker pattern), a URL, an e-mail address or a phone number, or a company, issuer or person name from the issuer list (`sources.yaml`), the real-event library or the names pool other than the given ones.
+4. No field contains a ticker-like code (the F9 ticker pattern; the market terms HOSE, HNX, UPCoM, ATO, ATC, LO and VND are not codes), a URL, an e-mail address or a phone number, or a company, issuer or person name from the issuer list (`sources.yaml`), the real-event library or the names pool other than the given ones.
 5. `title`, `reasons` and `curated` pass the recommendation filter and contain no person label (F6). `setup` and `evidence` are exempt from the recommendation phrases, as authored scenarios are (F2), so that a scenario can show scam wording; they are still checked by rule 4.
 
 A valid output gets an id `gen_<random>`, the label `generated.label`, the returns of the input and the topic. It is stored as progress (below) and opened at `#/practice/<id>`.
@@ -75,6 +75,7 @@ A generated scenario belongs to its guest session or account like other progress
 | Case | Behaviour |
 | --- | --- |
 | No topic in `learning` and none answered | The first topic of the authored lessons |
+| Only order topics in `learning` | A topic of the authored lessons by the same rule; the path suggests a review of the order topic, not a generated scenario |
 | The user asks twice with the same key | The stored scenario is returned (idempotency, F6) |
 | Kill switch on | `503 generation_unavailable`, no model call |
 | Output names an allowed person inside a message text | Allowed; only names outside the given set fail rule 4 |
@@ -82,6 +83,7 @@ A generated scenario belongs to its guest session or account like other progress
 ## Acceptance tests
 
 - [ ] Mocked output with an unknown author, a three-letter upper-case code, a URL, a phone number, a real issuer name, one key point only, “nên mua” in a reflection, or a question without “?” → `503 generation_unavailable`, nothing stored.
+- [ ] Output that uses only the market terms HOSE, HNX, UPCoM, ATO, ATC, LO and VND passes rule 4; an order topic is never chosen.
 - [ ] The model input contains no reason text, no check text and no real company, and the names come from the pool.
 - [ ] Returns in the stored scenario are the configured defaults whatever the model returns.
 - [ ] `ai_consent = false` → `422 consent_required`, no model call; kill switch and quota → `503 generation_unavailable`.

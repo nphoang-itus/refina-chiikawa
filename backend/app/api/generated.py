@@ -98,6 +98,7 @@ async def _generate(
         mastery,
         last_answer_at(answers),
         next(iter(authored.values())).topic,
+        allowed={scenario.topic for scenario in authored.values()},
     )
     habits = active_habits(recent, events, learning.habits)
     habit = notes[habits[0].id] if habits else None

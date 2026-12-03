@@ -1,7 +1,7 @@
 """Check fictional scenario output against its authored inputs (F11)."""
 
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
 from random import SystemRandom
 from secrets import token_hex
@@ -28,7 +28,7 @@ from ..providers.llm_bedrock import LanguageModel
 from ..quotas import QuotaCharge
 from ..text.spans import fold
 from .habits import HabitNote
-from .lesson import TICKER, names_outside
+from .lesson import TICKER, codes, names_outside
 from .mastery import Level
 from .topics import Topic
 
@@ -116,11 +116,27 @@ def select_topic(
     mastery: Mapping[str, Level],
     last_answers: Mapping[str, str],
     first: str,
+    allowed: Collection[str] | None = None,
 ) -> str:
-    if requested is not None and mastery.get(requested) == "learning":
+    """F11 “Input chosen by code”: only topics of the authored lessons."""
+
+    def eligible(topic: str) -> bool:
+        return allowed is None or topic in allowed
+
+    if (
+        requested is not None
+        and eligible(requested)
+        and mastery.get(requested) == "learning"
+    ):
         return requested
-    learning = [topic for topic, value in mastery.items() if value == "learning"]
-    candidates = learning or [topic for topic in last_answers if topic in mastery]
+    learning = [
+        topic
+        for topic, value in mastery.items()
+        if value == "learning" and eligible(topic)
+    ]
+    candidates = learning or [
+        topic for topic in last_answers if topic in mastery and eligible(topic)
+    ]
     return min(
         candidates,
         key=lambda topic: (last_answers.get(topic, ""), topic),
@@ -170,7 +186,7 @@ def check_output(
         *(text for item in reflections for text in (item.reflection, item.question)),
     ]
     texts = [*protected, *descriptions, *titles, *authors]
-    if any(TICKER.search(text) or CONTACT.search(text) for text in texts):
+    if any(codes(text) or CONTACT.search(text) for text in texts):
         return False
     if any(contains_name(texts, pattern) for pattern in blocked_names):
         return False

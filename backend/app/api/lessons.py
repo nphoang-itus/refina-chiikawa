@@ -586,6 +586,7 @@ async def path(
         current_order_level=current_order_level,
         habits=(habit.id for habit in habits),
         can_generate=ai_consent and await can_generate(request, owner),
+        generated_topics={scenario.topic for scenario in scenarios.values()},
     )
     return PathResponse(
         order_level=current_order_level,
