@@ -140,6 +140,15 @@ function LessonView({
                 <p className="mt-3">{lesson.personal.text}</p>
               </section>
             )}
+            {lesson.habit && (
+              <section className="rounded-card bg-tint-sky/70 p-5 sm:p-6">
+                <h2 className="font-semibold">{t("habit.lesson_title")}</h2>
+                <p className="mt-3">{lesson.habit.text}</p>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {t("habit.note")}
+                </p>
+              </section>
+            )}
           </article>
 
           <Quiz lesson={lesson} onGraded={setMastery} onConflict={onConflict} />

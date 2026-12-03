@@ -5,6 +5,9 @@ import {
   Check,
   Compass,
   Landmark,
+  Repeat,
+  SlidersHorizontal,
+  Sparkles,
 } from "lucide-react";
 import {
   api,
@@ -13,6 +16,8 @@ import {
   type LessonSummary,
 } from "@/api/client";
 import { SignInCard } from "@/components/Account";
+import { GenerateButton } from "@/components/Generate";
+import { useConsent } from "@/state/session";
 import { MasteryList } from "@/components/Mastery";
 import { Page, Section } from "@/components/Page";
 import { Peep } from "@/components/Peep";
@@ -31,7 +36,12 @@ type PathLesson = PathResponse["lessons"][number];
 /** F9 learning path: lessons in order, real events, mastery and saved lessons.
  *  Nothing is locked; code marks one suggested item. */
 export function Path({ signinFailed = false }: { signinFailed?: boolean }) {
-  const [path] = useLoad(() => withSession(api.path), "path");
+  // AI consent only changes suggestion rule 3 (F9), so it is part of the key.
+  const consent = useConsent();
+  const [path] = useLoad(
+    () => withSession(() => api.path(consent === "accepted")),
+    `path:${consent}`,
+  );
   const [saved] = useLoad(() => withSession(api.lessons), "lessons");
 
   return (
@@ -63,11 +73,21 @@ function topicTitle(path: PathResponse, id: string): string {
 }
 
 /** Where the suggestion points: a lesson, an event, or a lesson of the topic to review. */
-function suggestionTarget(
-  path: PathResponse,
-): { title: string; detail: string; to: string | null } | null {
+function suggestionTarget(path: PathResponse): {
+  title: string;
+  detail: string;
+  to: string | null;
+  generateTopic?: string;
+} | null {
   const s = path.suggestion;
   if (!s) return null;
+  if (s.kind === "generated")
+    return {
+      title: t("path.suggested_generate", { topic: topicTitle(path, s.id) }),
+      detail: t("path.generate_note"),
+      to: null,
+      generateTopic: s.id,
+    };
   if (s.kind === "lesson") {
     const lesson = path.lessons.find((l) => l.id === s.id);
     if (!lesson) return null;
@@ -107,7 +127,7 @@ function PathView({
     <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10">
       <div>
         {suggestion ? (
-          <SuggestionCard {...suggestion} />
+          <SuggestionCard {...suggestion} path={path} />
         ) : (
           <Alert>{t("path.all_done")}</Alert>
         )}
@@ -150,10 +170,69 @@ function PathView({
             ))}
           </ul>
         </Section>
+
+        <Section
+          title={t("path.generated_title")}
+          icon={<Sparkles />}
+          description={t("path.generate_note")}
+          className="mt-10"
+        >
+          {path.generated.length > 0 && (
+            <ol className="mb-4 space-y-3">
+              {path.generated.map((lesson) => (
+                <LessonRow
+                  key={lesson.id}
+                  lesson={lesson}
+                  topic={topicTitle(path, lesson.topic_id)}
+                  suggested={false}
+                  numbered={false}
+                />
+              ))}
+            </ol>
+          )}
+          {/* Shown once every beginner lesson is done; never required (F11). */}
+          {path.lessons.every((l) => l.state === "done") ? (
+            <GenerateButton path={path} topicId={null} />
+          ) : (
+            <p className="text-muted-foreground">{t("path.generated_empty")}</p>
+          )}
+        </Section>
       </div>
 
       <aside className="mt-10 space-y-5 lg:sticky lg:top-24 lg:mt-0 lg:self-start">
         <SignInCard />
+        <Card>
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <SlidersHorizontal aria-hidden className="size-5" />
+            {t("path.order_level_title")}
+          </h2>
+          <p className="mt-2">{t(`path.order_level_${path.order_level}`)}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t("path.order_level_note")}
+          </p>
+        </Card>
+        {path.habits.length > 0 && (
+          <Card>
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Repeat aria-hidden className="size-5" />
+              {t("habit.title")}
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {path.habits.map((habit) => (
+                <li key={habit.id}>
+                  {t(`habit.${habit.id}`, {
+                    count: habit.count,
+                    window: habit.window ?? "",
+                    last: habit.last ?? "",
+                  })}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {t("habit.note")}
+            </p>
+          </Card>
+        )}
         <Card>
           <h2 className="text-lg font-semibold">{t("path.topics_title")}</h2>
           <div className="mt-4">
@@ -195,10 +274,14 @@ function SuggestionCard({
   title,
   detail,
   to,
+  generateTopic,
+  path,
 }: {
   title: string;
   detail: string;
   to: string | null;
+  generateTopic?: string;
+  path: PathResponse;
 }) {
   return (
     <div className="relative overflow-hidden rounded-[2rem] bg-pop-sky p-6 sm:p-8">
@@ -220,6 +303,11 @@ function SuggestionCard({
           <ArrowRight aria-hidden />
         </ButtonLink>
       )}
+      {generateTopic && (
+        <div className="mt-5 max-w-md">
+          <GenerateButton path={path} topicId={generateTopic} size="lg" />
+        </div>
+      )}
     </div>
   );
 }
@@ -228,10 +316,12 @@ function LessonRow({
   lesson,
   topic,
   suggested,
+  numbered = true,
 }: {
   lesson: PathLesson;
   topic: string;
   suggested: boolean;
+  numbered?: boolean;
 }) {
   const done = lesson.state === "done";
   return (
@@ -250,11 +340,19 @@ function LessonRow({
             done ? "bg-accent text-accent-foreground" : "bg-sunken",
           )}
         >
-          {done ? <Check className="size-5" /> : lesson.order}
+          {done ? (
+            <Check className="size-5" />
+          ) : numbered ? (
+            lesson.order
+          ) : (
+            <Sparkles className="size-5" />
+          )}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm text-muted-foreground">
-            {t("path.lesson_n", { n: lesson.order })} · {topic}
+            {numbered
+              ? `${t("path.lesson_n", { n: lesson.order })} · ${topic}`
+              : topic}
           </span>
           <span className="mt-0.5 block font-semibold">{lesson.title}</span>
         </span>

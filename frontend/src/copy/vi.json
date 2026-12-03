@@ -473,7 +473,10 @@
     "order_level_note": "Mức này tăng khi bạn trả lời đúng các câu hỏi về lệnh. Bạn luôn có thể mở thêm tuỳ chọn lệnh.",
     "generate": "Tạo tình huống luyện thêm",
     "generate_note": "AI viết một tình huống hư cấu mới cho chủ đề bạn còn đang học.",
-    "open_event": "Mở sự kiện"
+    "open_event": "Mở sự kiện",
+    "generated_title": "Tình huống luyện thêm",
+    "generated_empty": "Học xong các bài cơ bản, bạn có thể tạo thêm tình huống hư cấu cho chủ đề còn đang học.",
+    "suggested_generate": "Luyện thêm chủ đề “{topic}”"
   },
   "event": {
     "real_label": "Sự kiện có thật",

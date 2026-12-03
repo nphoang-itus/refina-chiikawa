@@ -37,6 +37,7 @@ import { cn } from "@/lib/cn";
 import { formatPct, formatRate, formatVnd, parseVnd } from "@/lib/format";
 import { consequences, presetAllocation, type Consequences } from "@/lib/maths";
 import { href, navigate } from "@/lib/router";
+import { useLoad, withSession } from "@/lib/useLoad";
 import { getConsent } from "@/state/session";
 
 type Choice = Exclude<PracticeRequest["choice"], "buy">;
@@ -65,6 +66,8 @@ export function Practice({ id }: { id: string }) {
     );
   }
   const scenario = data.scenarios.find((s) => s.id === id);
+  if (!scenario && id.startsWith("gen_"))
+    return <GeneratedPractice id={id} data={data} />;
   if (!scenario) {
     return (
       <Page title={t("home.practice")} flow="practice">
@@ -74,6 +77,36 @@ export function Practice({ id }: { id: string }) {
   }
   return <ScenarioView scenario={scenario} data={data} />;
 }
+
+/** A scenario written by the AI for this session or account (F11). */
+function GeneratedPractice({
+  id,
+  data,
+}: {
+  id: string;
+  data: ScenariosResponse;
+}) {
+  const [load] = useLoad(() => withSession(() => api.generated(id)), id);
+  if (load.state === "loading")
+    return (
+      <Page title={t("home.practice")} flow="practice">
+        <p>{t("common.loading")}</p>
+      </Page>
+    );
+  if (load.state === "error")
+    return (
+      <Page title={t("home.practice")} flow="practice">
+        <Alert tone="warning">
+          {load.status === 404 ? t("practice.not_found") : load.message}
+        </Alert>
+      </Page>
+    );
+  return <ScenarioView scenario={load.data} data={data} />;
+}
+
+/** Generated scenarios carry copy keys as labels (F11); authored ones carry text. */
+const labelText = (label: string) =>
+  label.startsWith("generated.") ? t(label) : label;
 
 /** Scenario materials: setup as chat bubbles, authored evidence as documents. */
 function Materials({ scenario }: { scenario: Scenario }) {
@@ -113,7 +146,7 @@ function Materials({ scenario }: { scenario: Scenario }) {
                 key={index}
                 className="rounded-2xl border border-border bg-surface/70 p-4"
               >
-                <Badge>{item.label}</Badge>
+                <Badge>{labelText(item.label)}</Badge>
                 <p className="mt-2 font-semibold">{item.title}</p>
                 <p className="mt-1 whitespace-pre-line text-muted-foreground">
                   {item.text}
@@ -334,7 +367,7 @@ function ScenarioView({
     <Page
       width="wide"
       flow="practice"
-      eyebrow={<Badge>{scenario.label}</Badge>}
+      eyebrow={<Badge>{labelText(scenario.label)}</Badge>}
       title={scenario.title}
     >
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">

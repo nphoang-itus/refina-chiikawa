@@ -43,7 +43,50 @@ async function decide(page, confirm) {
 }
 
 // Real event: buy 200 FPT with an LO at 113.500 (fills at the price), sell ATC.
+/** Real /api/path with habits, a practised generated scenario, every lesson
+ *  done and a generated-scenario suggestion (fixture state for the screens). */
+async function fakePath(page) {
+  await page.route(/\/api\/path(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const path = await response.json();
+    for (const lesson of path.lessons) lesson.state = "done";
+    const topic = path.lessons[0].topic_id;
+    path.order_level = "limit";
+    path.habits = [{ id: "buy_after_rise", count: 2, window: 5 }];
+    path.generated = [
+      { ...path.lessons[0], id: "gen_demo", order: 1, state: "done" },
+    ];
+    path.suggestion = { kind: "generated", id: topic };
+    await route.fulfill({ response, json: path });
+  });
+}
+/** A generated scenario built from authored scenario A, with generated labels. */
+async function fakeGenerated(page) {
+  await page.route(/\/api\/generated-scenarios\/gen_demo$/, async (route) => {
+    const scenarios = await (
+      await page.request.get(`${base}/api/scenarios`)
+    ).json();
+    const authored = scenarios.scenarios[0];
+    await route.fulfill({
+      json: {
+        ...authored,
+        id: "gen_demo",
+        label: "generated.label",
+        evidence: authored.evidence.map((e) => ({
+          ...e,
+          label: "generated.evidence_label",
+        })),
+        generated: true,
+      },
+    });
+  });
+}
 const EVENT = "#/event/event_fpt_nvidia_ai_factory";
+async function passConcepts(page) {
+  const next = page.getByRole("button", { name: /Đã hiểu, tiếp tục/ });
+  while (await next.isVisible().catch(() => false))
+    await step("concept", () => next.click());
+}
 async function eventBuy(page) {
   await step("start order", () =>
     page.getByRole("button", { name: /Bắt đầu đặt lệnh/ }).click(),
@@ -51,11 +94,14 @@ async function eventBuy(page) {
   await step("choose buy", () =>
     page.locator("label", { hasText: "Đặt lệnh mua bằng tiền ảo" }).click(),
   );
-  // A fresh session starts at the `simple` level: open the full order form.
-  for (let i = 0; i < 2; i++)
+  // A fresh session starts at the `simple` level: open the full order form,
+  // passing the concept cards each level introduces.
+  for (let i = 0; i < 2; i++) {
     await step("order more", () =>
       page.getByRole("button", { name: /Thêm tuỳ chọn lệnh/ }).click(),
     );
+    await passConcepts(page);
+  }
   await step("shares", () => page.locator("#shares").fill("200"));
   await step("LO", () =>
     page.locator("label", { hasText: "LO – lệnh giới hạn" }).click(),
@@ -99,6 +145,45 @@ const SCREENS = {
     },
   },
   path: { hash: "#/path" },
+  "path-progress": { hash: "#/path", routes: fakePath },
+  "path-generate-failed": {
+    hash: "#/path",
+    expectStatus: 503,
+    routes: async (page) => {
+      await fakePath(page);
+      await page.route(/\/api\/generated-scenarios$/, (route) =>
+        route.fulfill({
+          status: 503,
+          json: {
+            error: {
+              code: "generation_unavailable",
+              message_key: "generated.unavailable",
+              reason: "quota",
+              fallback_topic_id: "topic_exclusive_tip",
+            },
+          },
+        }),
+      );
+    },
+    act: async (page) => {
+      await step("generate", () =>
+        page
+          .getByRole("button", { name: /Tạo tình huống luyện thêm/ })
+          .last()
+          .click(),
+      );
+      await step("consent", () =>
+        page.getByRole("button", { name: /Đồng ý và tiếp tục/ }).click(),
+      );
+      await step("wait", () =>
+        page
+          .getByText(/Chưa tạo được tình huống mới/)
+          .first()
+          .waitFor(),
+      );
+    },
+  },
+  "practice-generated": { hash: "#/practice/gen_demo", routes: fakeGenerated },
   "practice-read": { hash: "#/practice/scenario_a" },
   "practice-decide": {
     hash: "#/practice/scenario_a",
@@ -152,6 +237,37 @@ const SCREENS = {
       );
     },
   },
+  "lesson-habit": {
+    hash: "#/practice/scenario_a",
+    routes: (page) =>
+      page.route(/\/api\/lessons\/[^/]+$/, async (route) => {
+        const response = await route.fetch();
+        const lesson = await response.json();
+        lesson.habit = {
+          habit_id: "large_share",
+          text: "Ở các lần gần đây, phần tiền ảo bạn đặt vào thường lớn so với ngân sách. Trong tình huống này, thử nghĩ xem nếu kịch bản bất lợi xảy ra thì phần còn lại của ngân sách ra sao.",
+        };
+        await route.fulfill({ response, json: lesson });
+      }),
+    act: async (page) => {
+      await decide(page, true);
+      await step("open lesson", () =>
+        page
+          .getByRole("button", { name: /Xem bài học/ })
+          .first()
+          .click(),
+      );
+      await step("decline consent", () =>
+        page.getByRole("button", { name: /Không đồng ý/ }).click(),
+      );
+      await step("wait lesson", () =>
+        page
+          .getByText(/Liên hệ với lựa chọn gần đây/)
+          .first()
+          .waitFor({ timeout: 5000 }),
+      );
+    },
+  },
   "lesson-graded": {
     hash: "#/practice/scenario_a",
     act: async (page) => {
@@ -181,6 +297,23 @@ const SCREENS = {
     },
   },
   "event-read": { hash: EVENT },
+  "event-concept": {
+    hash: EVENT,
+    act: async (page) => {
+      await step("start order", () =>
+        page.getByRole("button", { name: /Bắt đầu đặt lệnh/ }).click(),
+      );
+      await step("choose buy", () =>
+        page.locator("label", { hasText: "Đặt lệnh mua bằng tiền ảo" }).click(),
+      );
+      await step("order more", () =>
+        page.getByRole("button", { name: /Thêm tuỳ chọn lệnh/ }).click(),
+      );
+      await step("answer", () =>
+        page.locator("label", { hasText: "10 cổ phiếu" }).click(),
+      );
+    },
+  },
   "event-simple": {
     hash: EVENT,
     act: async (page) => {
@@ -345,11 +478,19 @@ for (const [name, screen] of Object.entries(SCREENS)) {
       (m) =>
         m.type() === "error" &&
         !/status of 404/.test(m.text()) &&
+        // A screen that fakes an error response expects the browser's log line.
+        !(
+          screen.expectStatus &&
+          m.text().includes(`status of ${screen.expectStatus}`)
+        ) &&
         errors.push(m.text()),
     );
     page.on("pageerror", (e) => errors.push(e.message));
     // Google sign-in is not configured locally: screens that show the
     // account UI fake `GET /api/me` (and the settings call) instead.
+    // Screens that need states the local backend cannot reach without AI
+    // (habits, generated scenarios) patch responses here; nothing calls a model.
+    if (screen.routes) await screen.routes(page);
     if (screen.me) {
       await page.route("**/api/me", (route) =>
         route.fulfill({

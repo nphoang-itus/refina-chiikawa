@@ -5,6 +5,7 @@ import type { ReviewState, StartResponse } from "@/api/reviews";
 type Schemas = components["schemas"];
 export type ScenariosResponse = Schemas["ScenariosResponse"];
 export type Scenario = Schemas["ScenarioOut"];
+export type GeneratedScenario = Schemas["GeneratedOut"];
 export type PracticeRequest = Schemas["PracticeRequest"];
 export type PracticeResponse = Schemas["PracticeResponse"];
 export type PathResponse = Schemas["PathResponse"];
@@ -31,6 +32,8 @@ export class ApiFailure extends Error {
     readonly code: string,
     readonly messageKey: string,
     readonly reason?: string,
+    /** `503 generation_unavailable`: the topic whose review is offered (F11). */
+    readonly fallbackTopicId?: string,
   ) {
     super(userText(code, messageKey)); // the user-facing text, from copy
   }
@@ -65,7 +68,12 @@ export function newKey(): string {
 async function failure(response: Response): Promise<ApiFailure> {
   try {
     const body = (await response.json()) as {
-      error?: { code?: string; message_key?: string; reason?: string };
+      error?: {
+        code?: string;
+        message_key?: string;
+        reason?: string;
+        fallback_topic_id?: string;
+      };
     };
     const error = body.error ?? {};
     const code = error.code ?? "request_failed";
@@ -74,6 +82,7 @@ async function failure(response: Response): Promise<ApiFailure> {
       code,
       error.message_key ?? `error.${code}`,
       error.reason,
+      error.fallback_topic_id,
     );
   } catch {
     return new ApiFailure(
@@ -152,7 +161,18 @@ export const api = {
   scenarios: () => getJson<ScenariosResponse>("/api/scenarios"),
   practice: (body: PracticeRequest) =>
     post<PracticeResponse>("/api/practice", body),
-  path: () => getJson<PathResponse>("/api/path"),
+  /** `aiConsent` is used only for suggestion rule 3 (F9). */
+  path: (aiConsent = false) =>
+    getJson<PathResponse>(`/api/path${aiConsent ? "?ai_consent=true" : ""}`),
+  generate: (topicId: string | null, aiConsent: boolean) =>
+    post<GeneratedScenario>("/api/generated-scenarios", {
+      topic_id: topicId,
+      ai_consent: aiConsent,
+    }),
+  generated: (id: string) =>
+    getJson<GeneratedScenario>(
+      `/api/generated-scenarios/${encodeURIComponent(id)}`,
+    ),
   event: (id: string) =>
     getJson<EventDetail>(`/api/events/${encodeURIComponent(id)}`),
   createLesson: (body: LessonRequest) =>
