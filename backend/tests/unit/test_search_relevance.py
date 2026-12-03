@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from html import escape
 
@@ -7,7 +8,7 @@ from app.main import DEFAULT_CONFIG_DIR
 from app.providers.search_tavily import SearchResult
 from app.text.html import PageText, extract_html
 from app.verification.extract import Claim
-from app.verification.search import SearchBatch, choose_candidates
+from app.verification.search import SearchBatch, build_query, choose_candidates
 
 
 def test_embedded_article_excludes_related_items_and_fails_closed() -> None:
@@ -87,3 +88,46 @@ def test_paired_public_search_replay() -> None:
             assert case["target"] not in [hit.url for hit in hits]
         else:
             assert picked[0].result.url == case["target"]
+
+
+def test_search_preserves_explicit_date_and_prefers_matching_dividend_tranche() -> None:
+    sources = load_config(DEFAULT_CONFIG_DIR).sources
+    fact = Claim(
+        "a",
+        "",
+        "",
+        0,
+        "fact",
+        "VNM",
+        "tạm ứng cổ tức",
+        "2024",
+        "none",
+        (),
+        True,
+        ("tạm ứng cổ tức", "đợt 1", "2024"),
+    )
+    dated = replace(fact, keywords=(*fact.keywords, "09/09/2024"))
+    assert (
+        build_query(dated, "Thông báo của VNM.")
+        == "VNM tạm ứng cổ tức đợt 1 2024 09/09/2024"
+    )
+    hits = [
+        SearchResult(
+            "https://vsdc.vn/vi/ad/177392",
+            "VNM: Tạm ứng cổ tức đợt 2 năm 2024; ngày 1",
+            None,
+        ),
+        SearchResult(
+            "https://vsdc.vn/vi/ad/174349",
+            "VNM: Thanh toán cổ tức đợt cuối năm 2023 và tạm ứng cổ tức đợt 1 năm 2024 bằng tiền mặt",
+            None,
+        ),
+    ]
+    candidates = choose_candidates(
+        {"a": SearchBatch(fact, hits, datetime.now(UTC))},
+        sources,
+        3,
+        include_press=False,
+        input_urls=frozenset(),
+    )
+    assert candidates[0].result.url == hits[1].url
