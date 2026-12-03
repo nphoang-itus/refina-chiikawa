@@ -16,6 +16,7 @@ title: "..."
 key_points:            # authored, short, checked by the filter
   - id: k1
     text: "..."
+    sources: [s1]      # optional; order topics cite the rules they teach
   - id: k2
     text: "..."
 lesson:                # authored fallback lesson, built from the key points
@@ -29,11 +30,20 @@ questions:             # authored bank, at least 4 per topic
       - { id: b, text: "...", correct: true,  explanation: "..." }
       - { id: c, text: "...", correct: false, explanation: "..." }
 check:                 # order topics only: one question for the concept card (F10), same shape, not in the bank
+  id: q0
   text: "...?"
   options: [...]
+sources:               # optional; same shape as event sources (F10), excerpts checked by check_sources.py
+  - id: s1
+    url: "https://..."
+    publisher: "..."
+    kind: primary      # primary | press
+    published_at: "YYYY-MM-DD"   # or null with published_at_note
+    excerpt: "..."
+    retrieved_at: "YYYY-MM-DDTHH:MM:SSZ"
 ```
 
-Content checks (unit test): every scenario's `topic` exists; every topic has 3–6 key points and at least 4 questions *(config)*; each question has 3–4 options and exactly one correct option; every question ends with “?”; key points, lessons, questions and explanations pass the recommendation filter (F6).
+Content checks (unit test): every scenario's `topic` exists; source ids are unique and every key point cites only known sources; the `check` question id is not in the bank; every topic has 3–6 key points and at least 4 questions *(config)*; each question has 3–4 options and exactly one correct option; every question ends with “?”; key points, lessons, questions and explanations pass the recommendation filter (F6).
 
 ## Learning path
 
