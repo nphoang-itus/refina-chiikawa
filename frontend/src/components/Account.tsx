@@ -7,7 +7,6 @@ import { Sheet } from "@/components/ui/sheet";
 import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
 import { formatVietnamTime } from "@/lib/format";
-import { navigate } from "@/lib/router";
 import {
   canSignIn,
   refreshMe,
@@ -222,11 +221,13 @@ function AccountSheet({
       .finally(() => setBusy(false));
   };
   // Signing out or deleting ends the session: clear page memory, go home.
+  // A full page load is needed: the old cookie is gone, and only the page
+  // request issues a new guest session (F8 "Sign out"); without it the next
+  // sign-in start fails with no_session.
   const leave = () => {
     clearPageState();
     onClose();
-    void refreshMe();
-    navigate({ name: "home" });
+    window.location.assign("/");
   };
 
   return (
