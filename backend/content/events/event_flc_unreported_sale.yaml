@@ -103,6 +103,16 @@ sources:
   excerpt: Cổ phiếu FLC bị loại khỏi HoSE bởi theo cơ quan này, FLC đã vi phạm nghiêm
     trọng nghĩa vụ công bố thông tin
   retrieved_at: '2026-12-03T00:00:00Z'
+- id: s9
+  url: https://vnbusiness.vn/tu-hom-nay-nha-dau-tu-mua-co-phieu-se-duoc-ban-trong-chieu-ngay-t2.html
+  publisher: VnBusiness
+  kind: press
+  published_at: null
+  published_at_note: 'Bài ngày 25/8/2022 mô tả quy định áp dụng vào ngày quyết định:
+    cổ phiếu mua ngày T bán được từ ngày T+3'
+  excerpt: nhà đầu tư mua cổ phiếu bắt đầu hôm nay (ngày 25/8) sẽ được bán trong chiều
+    ngày T+2 thay vì chờ đến ngày T+3 như trước đây.
+  retrieved_at: '2026-12-03T00:00:00Z'
 prices:
   source: HOSE – Thống kê cuối ngày
   source_url: https://www1.hsx.vn/vi/du-lieu-giao-dich/thong-ke/du-lieu-cuoi-ngay
@@ -369,7 +379,7 @@ rules:
     tick_vnd: 50
   - from_vnd: 50000
     tick_vnd: 100
-  settlement_sessions: 2
+  settlement_sessions: 3
   source: s4
 fees:
   broker_bp: 15
