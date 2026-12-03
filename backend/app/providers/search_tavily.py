@@ -1,5 +1,6 @@
 import asyncio
 from dataclasses import dataclass
+from datetime import date
 
 import httpx
 from pydantic import BaseModel, Field, SecretStr, ValidationError
@@ -52,7 +53,11 @@ class Tavily:
         self.transport = transport
 
     async def search(
-        self, query: str, *, allowed_domains: frozenset[str] | None = None
+        self,
+        query: str,
+        *,
+        allowed_domains: frozenset[str] | None = None,
+        published_between: tuple[date, date] | None = None,
     ) -> list[SearchResult]:
         domains = [
             source
@@ -70,6 +75,10 @@ class Tavily:
             "max_results": self.app.review.results_per_query,
             "search_depth": self.config.depth,
         }
+        if published_between is not None:  # event discovery tool only (F10)
+            start, end = published_between
+            payload["start_date"] = start.isoformat()
+            payload["end_date"] = end.isoformat()
         if any(source.read_via == "search_text" for source in domains):
             payload["include_raw_content"] = "text"
 

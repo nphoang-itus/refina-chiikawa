@@ -17,6 +17,7 @@ from app.config import AppConfig, load_config
 from app.main import DEFAULT_CONFIG_DIR
 from app.practice.events import (
     Company,
+    MarketIndex,
     Prices,
     SessionPrices,
     Window,
@@ -62,15 +63,15 @@ async def _neighbours(
     raise ValueError("exchange data does not cover the requested window")
 
 
-async def populate_sessions(
-    path: Path, client: httpx.AsyncClient, config: AppConfig
-) -> None:
-    draft = read_draft(path)
-    require_unreviewed(draft)
-    company = Company.model_validate(draft.get("company"))
-    decision = date.fromisoformat(str(draft.get("decision_date")))
-    previous = draft.get("prices", {})
-    window = Window.model_validate(previous["window"])
+async def build_window(
+    client: httpx.AsyncClient,
+    company: Company,
+    decision: date,
+    window: Window,
+    config: AppConfig,
+    corporate_actions: list[str] | None = None,
+) -> tuple[Prices, MarketIndex | None]:
+    """The checked official sessions around ``decision``, and the index if complete."""
     if decision >= today_vietnam() or decision.weekday() >= 5:
         raise ValueError("decision_date must be a past trading date")
     center = await exchange_session(client, company, decision, config)
@@ -87,14 +88,29 @@ async def populate_sessions(
             "retrieved_at": datetime.now(UTC),
             "window": window,
             "sessions": sessions,
-            "corporate_actions": previous.get("corporate_actions", []),
+            "corporate_actions": corporate_actions or [],
         }
     )
-    draft["prices"] = prices.model_dump(mode="json")
-    draft.pop("return_bp", None)
     index = await read_market_index(
         client, company.exchange, [session.date for session in sessions], config
     )
+    return prices, index
+
+
+async def populate_sessions(
+    path: Path, client: httpx.AsyncClient, config: AppConfig
+) -> None:
+    draft = read_draft(path)
+    require_unreviewed(draft)
+    company = Company.model_validate(draft.get("company"))
+    decision = date.fromisoformat(str(draft.get("decision_date")))
+    previous = draft.get("prices", {})
+    window = Window.model_validate(previous["window"])
+    prices, index = await build_window(
+        client, company, decision, window, config, previous.get("corporate_actions", [])
+    )
+    draft["prices"] = prices.model_dump(mode="json")
+    draft.pop("return_bp", None)
     if index is None:
         draft.pop("index", None)
     else:

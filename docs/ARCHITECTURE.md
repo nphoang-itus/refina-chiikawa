@@ -161,7 +161,7 @@ frontend/
 shared/
   maths_cases.json       one maths table used by pytest and Vitest (F2, F10)
 tools/
-  events/                event tool: fetch_sessions.py, check_sources.py (development only, F10)
+  events/                event tool: fetch_sessions.py, check_sources.py, discover.py (development only, F10)
 eval/
   cases.yaml             held-out cases (F7), labelled before tuning
   smoke.py               1–2 live reviews through the public URL
@@ -190,7 +190,7 @@ README.md, AGENTS.md
 
 `POST /api/lessons` → validate as practice → record the scenario as done → if consent: kill switch, lesson quota (per account when signed in), reservation → `lesson` (timeout 20 s) → key-point, span, entity and filter checks → store the lesson and its chosen questions → response, or the authored lesson (F9 table). `POST /api/quiz-answers` grades against the authored bank and recomputes the topic's mastery in the same transaction.
 
-`POST /api/generated-scenarios` → consent → kill switch, scenario quota (per account when signed in), reservation → code picks topic, habit and names → `scenario` (timeout 30 s, one retry on schema failure) → shape, author, key-point, name, contact and filter checks → code sets returns and label → store in `generated_scenarios` → `201`, or `503 generation_unavailable` with the topic for the authored review (F11).
+`POST /api/generated-scenarios` answers `503 generation_unavailable` while `learning.scenario.enabled` is `false` (F11, retired). The real-event library grows offline instead: `app.ops demand` (counts only) → `tools/events/discover.py` (search, safe fetch, verbatim sentence selection, exchange sessions, automatic filters) → unreviewed draft → owner approval → commit and deploy (F10).
 
 ### 4.4 Sign-in
 

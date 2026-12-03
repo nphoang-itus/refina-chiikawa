@@ -213,6 +213,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P8.15 Prompt `scenario` v1 and names pool.** Topic key points, habit note and names as data; only the given names; no ticker-like code, link, contact detail or real company; no advice or person labels; `content/fictional_names.yaml` with invented names checked against the issuer list and the event library (F11).
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
 - [ ] **P8.16 Beginner help copy.** `glossary.<term>.{title, body, match}`, `tour.*`, `path.stage_*` and `event.fictional_*`, `event.watch_note` copy (F1, F9, F10, SPEC §7 verbatim).
+- [ ] **P8.17 More events.** Discovery runs within caps until enough drafts pass; the owner reads, edits and approves each one; the yield and the share the owner accepts are recorded.
 
 ## P9 — Deployment (ARCHITECTURE §10)
 
@@ -307,3 +308,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [x] **P16.4 Progress.** Generated scenarios in export, sign-in merge, session reset and account deletion (F8).
 - [x] **P16.5 Concept checks.** `learning.concepts` maps each concept to its order topic *(config)*; every mapped topic exists and has a `check` question; `concepts` with the check questions in `GET /api/events/{id}` (F10 “Concept introductions”).
   Done when: the F9 habit, suggestion and lesson items, the F10 order-level items and the F11 acceptance tests pass with the fake adapter.
+- [x] **P16.6 Practise reviewed events.** F9 suggestion rules without generation, `practice_next` in `GET /api/path`, runtime generation off by configuration (F11).
+- [x] **P16.7 “More practice” screen.** The path button opens the chosen real event; locked and all-done states; tour and copy updated.
+  Done when: checked in a browser against the local backend.
+- [x] **P16.8 Event discovery.** `app.ops demand`; `tools/events/discover.py` with targets, verbatim selection, automatic filters, pending drafts and owner approval (F10 step 0); tests with fake providers.

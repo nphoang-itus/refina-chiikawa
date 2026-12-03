@@ -112,6 +112,7 @@ rules: { lot: 100, ticks: [...], settlement_sessions: 2, band_bp: 700 }
 
 `tools/events/` (development only, never imported by the app):
 
+0. **Discovery (optional, spends credit):** `discover.py run` grows the library ahead of time. It targets the level and habit cells learners are short of (F9 “Library demand”), then the thinnest ones. The model writes search queries, picks sentence numbers and judges the result; every context and outcome sentence is copied verbatim from a read page; titles name only the ticker and date; reasons and reflections are the neutral templates of `discover.yaml`. Code and the judge reject a candidate without a concrete event, without a related later development, with a sentence that does not stand alone, with a corporate action or gap in the price window, or duplicating an event; surviving excerpts are re-verified. Companies are HOSE issuers of the allowlist; press domains are read by this tool only. Survivors are `reviewed: false` drafts in `tools/events/pending/` (not committed). `discover.py show <id>` prints one for reading; `approve <id>`, run only after the owner has read it, re-checks it and moves it into `content/events/` as reviewed. Search and model calls are capped per run.
 1. **Sessions:** `fetch_sessions.py <event>` reads each session of the window from the exchange's end-of-day statistics (HOSE “Thống kê cuối ngày”, HNX and UPCOM daily statistics) and writes `prices.sessions`, `source_url` and `retrieved_at`. Days without trading are skipped. No third-party price library is used.
 2. **Index (optional):** the same tool writes `index` when the exchange publishes the index closes for those dates; otherwise `index` is left out.
 3. **Excerpts:** `check_sources.py <event>` fetches every source and verifies each excerpt.
@@ -209,6 +210,7 @@ Neither the screen nor any generated text says whether the decision was right, o
 
 - [ ] The loader rejects an event with an uncited sentence, a context source published after the decision date, a gap or out-of-order session, a session outside its own band, or a HOSE/HNX reference that differs from the previous close.
 - [ ] Production loads only reviewed events.
+- [ ] With fake providers, discovery keeps a passing candidate as an unreviewed verbatim draft, filters each failing one with its code, follows demand when choosing targets, and only `approve` adds a draft to the library.
 - [ ] The loader rejects a fictional event with a source URL, a three-letter ticker, a real issuer name, a price off its tick or band or a broken reference chain; a `watch` event rejects `buy`; fictional events never appear in `GET /api/events`.
 - [ ] The event tool fails on an excerpt that is not on its page (fixture page) and on an exchange page without the ticker for a date (fixture).
 - [ ] Order validation rejects a non-lot quantity, a price outside the band or off the tick, a sell before settlement and an order above the cash.
