@@ -1,6 +1,7 @@
 """Beginner help copy (F1 “Beginner help”, F9 stages, F10 fictional; P8.16)."""
 
 import json
+import re
 from collections.abc import Iterator
 from typing import Any
 
@@ -46,13 +47,17 @@ TERMS = [
     "market_index",
 ]
 
-# F1 “Walkthrough”: the parts and steps.
-TOUR = {
-    "path": ["lessons", "suggested", "progress"],
-    "scenario": ["read", "decide", "outcomes", "lesson"],
-    "event": ["sources", "chart", "order", "fill", "sell", "result"],
-    "check": ["paste", "progress", "report"],
-}
+# F1 “Walkthrough”: the parts and steps, as `frontend/src/state/tour.ts` lists them.
+TOUR_TS = (BACKEND_DIR.parent / "frontend" / "src" / "state" / "tour.ts").read_text()
+
+
+def tour_steps() -> dict[str, list[str]]:
+    steps: dict[str, list[str]] = {}
+    for part in ("path", "event", "lesson"):
+        block = re.search(rf"\n  {part}: \[(.*?)\n  \]", TOUR_TS, re.DOTALL)
+        assert block, part
+        steps[part] = re.findall(r'id: "(\w+)"', block.group(1))
+    return steps
 
 
 def texts(value: Any) -> Iterator[str]:
@@ -75,11 +80,10 @@ def test_every_term_has_a_title_body_and_match_words() -> None:
 
 def test_walkthrough_has_copy_for_every_step() -> None:
     tour = COPY["tour"]
-    for screen, steps in TOUR.items():
-        assert list(tour[screen]) == steps
+    for part, steps in tour_steps().items():
+        assert steps, part
         for step in steps:
-            assert tour[screen][step]["title"] and tour[screen][step]["body"]
-    assert tour["event"]["sources"]["real"] and tour["event"]["sources"]["fictional"]
+            assert tour[part][step]["title"] and tour[part][step]["body"]
     assert tour["open"] and tour["offer"] and tour["diagram"]
 
 

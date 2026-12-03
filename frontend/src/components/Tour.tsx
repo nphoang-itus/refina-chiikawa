@@ -177,9 +177,12 @@ export function TourCoach({
   part,
   stage,
   startEvent,
+  skip,
 }: {
   part: TourPart;
   stage?: string;
+  /** Step ids that do not apply to this screen (a watch-only lesson). */
+  skip?: readonly string[];
   /** Path part: the event the last step opens. */
   startEvent?: { id: string; title: string } | null;
 }) {
@@ -215,6 +218,7 @@ export function TourCoach({
   // Optional steps are left out while their target is not on screen.
   const inStage = allInStage.filter((index) => {
     const step = steps[index];
+    if (skip?.includes(step.id)) return false;
     return !step.optional || (step.target && present.has(step.target));
   });
   const step = on ? steps[state.index] : undefined;

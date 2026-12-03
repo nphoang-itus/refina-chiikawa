@@ -8,6 +8,7 @@ import {
   Hourglass,
   Info,
   Landmark,
+  Shapes,
   PenLine,
   ShoppingCart,
   SlidersHorizontal,
@@ -49,6 +50,7 @@ import { Card } from "@/components/ui/card";
 import { ChoiceCard, ChoiceChip } from "@/components/ui/choice";
 import { HorizontalStepper, type StepStatus } from "@/components/ui/stepper";
 import { t } from "@/copy/t";
+import { eventChoices, isWatch, openingLevel } from "@/lib/eventForm";
 import { cn } from "@/lib/cn";
 import {
   buySessionIndex,
@@ -109,7 +111,10 @@ export function EventScreen({ id }: { id: string }) {
   return (
     <EventView
       event={event.data}
-      initialLevel={path.state === "ready" ? path.data.order_level : "simple"}
+      initialLevel={openingLevel(
+        event.data,
+        path.state === "ready" ? path.data.order_level : "simple",
+      )}
       mastery={
         path.state === "ready"
           ? Object.fromEntries(path.data.topics.map((t) => [t.id, t.mastery]))
@@ -138,6 +143,7 @@ const bpText = (bp: number) => (bp / 100).toString().replace(".", ",");
 
 type OrderLevel = components["schemas"]["OrderLevel"];
 const LEVELS: OrderLevel[] = ["simple", "limit", "full"];
+
 /** Concepts a level's order form shows (F10 “Concept introductions”). */
 const ORDER_CONCEPTS: Record<OrderLevel, string[]> = {
   simple: [],
@@ -161,6 +167,11 @@ function EventView({
   const buySession = sessions[buyIndex];
   const decision = sessions[market.before];
   const rules = event.budget;
+  // Fictional lessons carry their own label and notes (F10, SPEC §7); a
+  // watch-only lesson offers waiting or declining, never a buy.
+  const fictional = event.fictional;
+  const watch = isWatch(event);
+  const CHOICES = eventChoices(event);
 
   const [stage, setStage] = useState<Stage>("read");
   useTourScreen("event", stage);
@@ -512,9 +523,13 @@ function EventView({
       tour
       eyebrow={
         <div className="flex flex-wrap gap-2">
-          <Badge tone="accent" icon={<Landmark />}>
-            {t("event.real_label")}
-          </Badge>
+          {fictional ? (
+            <Badge icon={<Shapes />}>{t("event.fictional_label")}</Badge>
+          ) : (
+            <Badge tone="accent" icon={<Landmark />}>
+              {t("event.real_label")}
+            </Badge>
+          )}
           <Badge icon={<Building2 />}>
             {event.company.ticker} · {event.company.exchange}
           </Badge>
@@ -527,12 +542,18 @@ function EventView({
             {event.company.name}
           </span>
           <span className="mt-1 block">
-            <GlossaryText text={t("event.note")} />
+            <GlossaryText
+              text={t(fictional ? "event.fictional_note" : "event.note")}
+            />
           </span>
         </>
       }
     >
-      <TourCoach part="event" stage={stage} />
+      <TourCoach
+        part="event"
+        stage={stage}
+        skip={watch ? ["order", "process", "more"] : undefined}
+      />
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
         <aside
           className={cn(
@@ -652,8 +673,13 @@ function EventView({
                   <h2 className="text-lg font-semibold">
                     {t("practice.choice_title")}
                   </h2>
+                  {watch && (
+                    <p className="mt-2 text-muted-foreground">
+                      <GlossaryText text={t("event.watch_note")} />
+                    </p>
+                  )}
                   <div className="mt-3 grid gap-2">
-                    {(["wait", "decline", "buy"] as const).map((value) => (
+                    {CHOICES.map((value) => (
                       <ChoiceCard
                         key={value}
                         name="choice"
@@ -1430,7 +1456,13 @@ function Result({
           <p className="mt-4 flex gap-2 rounded-control bg-sunken p-3 text-sm">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
-              <GlossaryText text={t("event.sim_note")} />
+              <GlossaryText
+                text={t(
+                  event.fictional
+                    ? "event.fictional_sim_note"
+                    : "event.sim_note",
+                )}
+              />
             </span>
           </p>
         </Card>
@@ -1442,7 +1474,11 @@ function Result({
           <p className="mt-5 flex gap-2 rounded-control bg-sunken p-3 text-sm">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
-              <GlossaryText text={t("event.historical")} />
+              <GlossaryText
+                text={t(
+                  event.fictional ? "event.fictional_note" : "event.historical",
+                )}
+              />
             </span>
           </p>
         </Card>
