@@ -219,6 +219,7 @@ async def _run(
             "reflect_event" if isinstance(scenario, Event) else "reflect"
         ],
         recommendation_filter=request.state.recommendation_filter,
+        choice_leads=request.state.config.app.choice_leads.model_dump(),
     )
     text = reflection.reflection
     return PracticeResponse(

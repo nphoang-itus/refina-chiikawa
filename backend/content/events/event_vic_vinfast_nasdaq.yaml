@@ -407,6 +407,14 @@ curated:
       thương vụ và giá thị trường sau đó có thể rất khác nhau.
     question: Nếu VFS giảm mạnh sau vài tuần, bạn sẽ nhìn lại quyết định này thế nào?
   by_reason:
+    r1:
+      reflection: Lý do của bạn gắn việc công ty con lên sàn với giá trị khoản sở hữu của công
+        ty mẹ. Giá trị đó tùy vào giá thị trường sau khi giao dịch, lúc đó chưa biết.
+      question: Giá nào, ở thị trường nào, sẽ cho bạn biết giá trị khoản sở hữu?
+    r2:
+      reflection: Bạn để ý rằng giá đã tăng trước tin. Mức tăng đã qua không cho biết thị trường
+        đã tính đến tin này bao nhiêu.
+      question: Bạn so sánh mức tăng đó với điều gì?
     r3:
       reflection: Bạn nhận ra định giá 23 tỷ USD là con số của thương vụ, không phải
         giá thị trường. Đây là sự khác biệt quan trọng.

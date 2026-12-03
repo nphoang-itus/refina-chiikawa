@@ -1,0 +1,65 @@
+# Topic for lesson J (F9). Authored content; must pass the recommendation filter.
+id: topic_whole_event
+title: Đọc trọn một sự kiện từ nguồn đến kết quả
+key_points:
+- id: k1
+  text: Trước khi quyết định, tách điều đã được công bố khỏi điều còn chưa biết.
+- id: k2
+  text: Biểu đồ trước ngày quyết định cho biết giá đã phản ứng thế nào đến lúc đó.
+- id: k3
+  text: Kết quả của lệnh gồm giá khớp, phí, thuế và thời điểm bán được.
+- id: k4
+  text: Chỉ số thị trường cho biết cả thị trường đi thế nào trong cùng các phiên.
+- id: k5
+  text: Một kết quả lãi hay lỗ không tự cho biết cách quyết định đúng hay sai.
+lesson:
+- heading: Từ nguồn đến lệnh
+  body: Đọc từng câu bối cảnh và mở nguồn của nó. Ghi ra điều đã công bố và điều chưa có ai xác nhận.
+    Sau đó nhìn giá trước ngày quyết định, rồi mới chọn có đặt lệnh hay không và đặt bao nhiêu.
+- heading: Đọc kết quả
+  body: Xem lệnh có khớp không, phí và thuế bao nhiêu, bán được từ phiên nào. So với chỉ số thị trường
+    để biết phần nào là diễn biến chung. Một lần lãi có thể đến từ may mắn, một lần lỗ có thể xảy
+    ra dù bạn đã đọc kỹ.
+questions:
+- id: q1
+  text: Cổ phiếu tăng 5% trong khi chỉ số thị trường tăng 5% cùng các phiên. Nhận xét nào có cơ sở?
+  options:
+  - {id: a, text: Cổ phiếu đi cùng nhịp với thị trường trong các phiên đó, correct: true, explanation: Hai
+      mức thay đổi bằng nhau.}
+  - {id: b, text: Tin của doanh nghiệp chắc chắn làm giá tăng 5%, correct: false, explanation: 'Cả
+      thị trường cũng tăng, nên không tách được tác động của tin.'}
+  - {id: c, text: Cổ phiếu tốt hơn thị trường, correct: false, explanation: Mức tăng không cao hơn
+      chỉ số.}
+- id: q2
+  text: Lệnh của bạn có lãi. Điều đó có cho biết cách quyết định là đúng không?
+  options:
+  - {id: a, text: 'Có, lãi nghĩa là quyết định đúng', correct: false, explanation: Lãi có thể đến
+      từ yếu tố bạn không biết trước.}
+  - {id: b, text: 'Không, cần xem lại bạn đã dựa vào thông tin nào', correct: true, explanation: Cách
+      quyết định được xét theo thông tin có lúc đó.}
+  - {id: c, text: 'Có, nếu lãi lớn hơn phí', correct: false, explanation: Lớn hơn phí vẫn không nói
+      gì về cơ sở của quyết định.}
+- id: q3
+  text: Việc nào nên làm trước khi chọn đặt lệnh trong bài?
+  options:
+  - {id: a, text: Tách điều đã công bố khỏi điều chưa biết, correct: true, explanation: Đây là cơ
+      sở để chọn đặt hay không.}
+  - {id: b, text: Xem diễn biến sau ngày quyết định, correct: false, explanation: 'Lúc quyết định,
+      diễn biến đó chưa xảy ra.'}
+  - {id: c, text: Chọn số cổ phiếu lớn nhất mua được, correct: false, explanation: Số lượng đến sau
+      khi bạn đã hiểu thông tin.}
+- id: q4
+  text: Cổ phiếu mua ở phiên T. Kết quả bán phụ thuộc vào điều nào?
+  options:
+  - {id: a, text: Chỉ giá mua, correct: false, explanation: 'Còn có giá bán, phí và thuế.'}
+  - {id: b, text: 'Giá bán, phí, thuế và phiên bán được', correct: true, explanation: Tất cả cùng
+      quyết định số tiền ảo nhận lại.}
+  - {id: c, text: Chỉ chỉ số thị trường, correct: false, explanation: 'Chỉ số dùng để so sánh, không
+      quyết định giá khớp của bạn.'}
+- id: q5
+  text: Một câu trong bối cảnh không có nguồn nào xác nhận giá trị hợp đồng. Giá trị đó thuộc phần
+    nào?
+  options:
+  - {id: a, text: Điều đã công bố, correct: false, explanation: Chưa có nguồn nêu giá trị.}
+  - {id: b, text: Điều còn chưa biết, correct: true, explanation: Không có nguồn thì chưa biết.}
+  - {id: c, text: Điều chắc chắn sai, correct: false, explanation: Chưa biết không có nghĩa là sai.}

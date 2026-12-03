@@ -1,0 +1,65 @@
+# Topic for lesson H (F9). Authored content; must pass the recommendation filter.
+id: topic_order_types
+title: Lệnh giá mở cửa và lệnh giới hạn
+key_points:
+- id: k1
+  text: Lệnh ATO đặt mua ở giá mở cửa của phiên, dù giá đó cao hay thấp trong biên độ.
+- id: k2
+  text: Lệnh giới hạn (LO) mua chỉ khớp ở mức giá bạn đặt hoặc thấp hơn.
+- id: k3
+  text: Lệnh giới hạn có thể không khớp nếu giá trong phiên không xuống tới mức bạn đặt.
+- id: k4
+  text: Lệnh ATC bán ở giá đóng cửa của phiên.
+- id: k5
+  text: 'Mỗi loại lệnh đổi một điều lấy một điều: được khớp thì không chọn được giá, chọn giá thì
+    có thể không khớp.'
+lesson:
+- heading: Hai cách đặt mua
+  body: Với ATO, bạn chấp nhận giá mở cửa dù nó là bao nhiêu trong biên độ. Với lệnh giới hạn, bạn
+    nói trước mức cao nhất mình trả. Nếu giá mở cửa đã thấp hơn mức đó, lệnh khớp ở giá mở cửa; nếu
+    trong phiên giá xuống tới mức đó, lệnh khớp ở mức bạn đặt.
+- heading: Khi lệnh không khớp
+  body: Nếu cả phiên giá đều cao hơn mức bạn đặt, lệnh hết hiệu lực và tiền vẫn nguyên. Bạn không
+    mua được, nhưng cũng không trả giá cao hơn mức mình đã chọn. Bán bằng ATC thì nhận giá đóng cửa
+    của phiên đó.
+questions:
+- id: q1
+  text: Bạn đặt lệnh ATO. Bạn mua ở giá nào nếu lệnh khớp?
+  options:
+  - {id: a, text: Giá mở cửa của phiên, correct: true, explanation: ATO khớp ở giá mở cửa.}
+  - {id: b, text: Giá thấp nhất của phiên, correct: false, explanation: ATO không chờ giá thấp nhất.}
+  - {id: c, text: Giá đóng cửa của phiên trước, correct: false, explanation: Giá phiên mới có thể
+      mở cửa khác mức đó.}
+- id: q2
+  text: Bạn đặt lệnh giới hạn mua 20.000 đồng. Cả phiên giá thấp nhất là 20.300 đồng. Điều gì xảy
+    ra?
+  options:
+  - {id: a, text: Khớp ở 20.300 đồng, correct: false, explanation: Lệnh giới hạn không mua cao hơn
+      mức đã đặt.}
+  - {id: b, text: 'Không khớp, tiền ảo giữ nguyên', correct: true, explanation: Giá không xuống tới
+      20.000 đồng nên lệnh không khớp.}
+  - {id: c, text: Khớp ở 20.000 đồng, correct: false, explanation: Không có giao dịch nào ở mức đó
+      trong phiên.}
+- id: q3
+  text: Giá mở cửa 19.800 đồng, bạn đặt lệnh giới hạn mua 20.000 đồng. Lệnh khớp ở giá nào?
+  options:
+  - {id: a, text: 20.000 đồng, correct: false, explanation: Giá mở cửa đã thấp hơn mức bạn đặt.}
+  - {id: b, text: 19.800 đồng, correct: true, explanation: Giá mở cửa thấp hơn mức đặt nên lệnh khớp
+      ở giá mở cửa.}
+  - {id: c, text: Không khớp, correct: false, explanation: Giá mở cửa nằm dưới mức bạn chấp nhận trả.}
+- id: q4
+  text: Lệnh ATC dùng giá nào của phiên?
+  options:
+  - {id: a, text: Giá mở cửa, correct: false, explanation: Giá mở cửa là của lệnh ATO.}
+  - {id: b, text: Giá đóng cửa, correct: true, explanation: ATC khớp ở giá đóng cửa.}
+  - {id: c, text: Giá tham chiếu, correct: false, explanation: 'Giá tham chiếu là mốc của phiên, không
+      phải giá khớp của ATC.'}
+- id: q5
+  text: So với ATO, lệnh giới hạn khác ở điểm nào?
+  options:
+  - {id: a, text: Chọn được mức giá nhưng có thể không khớp, correct: true, explanation: Đó là sự
+      đánh đổi của lệnh giới hạn.}
+  - {id: b, text: Luôn khớp và luôn được giá thấp nhất, correct: false, explanation: Không lệnh nào
+      bảo đảm cả hai điều.}
+  - {id: c, text: Không mất phí khi khớp, correct: false, explanation: Lệnh nào khớp cũng chịu phí
+      môi giới.}

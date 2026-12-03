@@ -1,0 +1,144 @@
+# Lesson H (F9 stage 3, F10 “Fictional events”). Every company, source and price here is invented.
+id: event_lesson_h
+fictional: true
+order: 8
+stage: 3
+form: limit
+label: Sự kiện hư cấu
+title: Cơ Khí Bờ Đê công bố đơn hàng mới
+level: basic
+topics:
+- topic_order_types
+company: {name: Công ty CP Cơ Khí Bờ Đê (hư cấu), ticker: CKBD, exchange: HOSE}
+decision_date: '2025-08-13'
+context:
+- text: Công ty cho biết đã ký một đơn hàng chế tạo thiết bị cho khách hàng trong nước.
+  sources:
+  - s1
+- text: Thông báo nêu thời gian giao hàng kéo dài sang năm sau và không nêu lợi nhuận dự kiến.
+  sources:
+  - s1
+- text: Một bài viết tối cùng ngày đoán rằng giá mở cửa phiên sau cao hơn giá đóng cửa.
+  sources:
+  - s2
+outcome:
+- text: Phiên liền sau, một trang tin ghi nhận giá mở cửa cao rồi lùi về gần giá tham chiếu trong
+    ngày.
+  sources:
+  - s3
+- text: Công ty sau đó cho biết đơn hàng đang được thực hiện theo kế hoạch.
+  sources:
+  - s4
+sources:
+- id: s1
+  publisher: Công bố thông tin của Cơ Khí Bờ Đê (hư cấu)
+  kind: primary
+  published_at: '2025-08-13'
+  excerpt: Công ty đã ký một đơn hàng chế tạo thiết bị cho khách hàng trong nước. Thời gian giao hàng
+    kéo dài sang năm sau. Thông báo không nêu lợi nhuận dự kiến.
+- id: s2
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-08-13'
+  excerpt: Người viết đoán rằng giá mở cửa phiên sau cao hơn giá đóng cửa hôm nay.
+- id: s3
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-08-14'
+  excerpt: Giá cổ phiếu CKBD mở cửa cao rồi lùi về gần giá tham chiếu trong ngày.
+- id: s4
+  publisher: Công bố thông tin của Cơ Khí Bờ Đê (hư cấu)
+  kind: primary
+  published_at: '2025-08-27'
+  excerpt: Đơn hàng đang được thực hiện theo kế hoạch.
+prices:
+  window: {before: 10, after: 12}
+  sessions:
+  - {date: '2025-07-30', reference: 31000, ceiling: 33150, floor: 28850, open: 31050, high: 31300,
+    low: 30850, close: 31100}
+  - {date: '2025-07-31', reference: 31100, ceiling: 33250, floor: 28950, open: 31050, high: 31250,
+    low: 30750, close: 30950}
+  - {date: '2025-08-01', reference: 30950, ceiling: 33100, floor: 28800, open: 30950, high: 31200,
+    low: 30750, close: 31000}
+  - {date: '2025-08-04', reference: 31000, ceiling: 33150, floor: 28850, open: 31050, high: 31400,
+    low: 30850, close: 31200}
+  - {date: '2025-08-05', reference: 31200, ceiling: 33350, floor: 29050, open: 31150, high: 31350,
+    low: 30900, close: 31100}
+  - {date: '2025-08-06', reference: 31100, ceiling: 33250, floor: 28950, open: 31100, high: 31350,
+    low: 30900, close: 31150}
+  - {date: '2025-08-07', reference: 31150, ceiling: 33300, floor: 29000, open: 31100, high: 31300,
+    low: 30750, close: 30950}
+  - {date: '2025-08-08', reference: 30950, ceiling: 33100, floor: 28800, open: 31000, high: 31300,
+    low: 30800, close: 31100}
+  - {date: '2025-08-11', reference: 31100, ceiling: 33250, floor: 28950, open: 31150, high: 31400,
+    low: 30950, close: 31200}
+  - {date: '2025-08-12', reference: 31200, ceiling: 33350, floor: 29050, open: 31200, high: 31400,
+    low: 30950, close: 31150}
+  - {date: '2025-08-13', reference: 31150, ceiling: 33300, floor: 29000, open: 31400, high: 32150,
+    low: 31200, close: 31950}
+  - {date: '2025-08-14', reference: 31950, ceiling: 34150, floor: 29750, open: 33250, high: 33400,
+    low: 30800, close: 32250}
+  - {date: '2025-08-15', reference: 32250, ceiling: 34500, floor: 30000, open: 32400, high: 32950,
+    low: 32150, close: 32700}
+  - {date: '2025-08-18', reference: 32700, ceiling: 34950, floor: 30450, open: 32950, high: 33150,
+    low: 32200, close: 32500}
+  - {date: '2025-08-19', reference: 32500, ceiling: 34750, floor: 30250, open: 32350, high: 32500,
+    low: 31850, close: 32100}
+  - {date: '2025-08-20', reference: 32100, ceiling: 34300, floor: 29900, open: 31900, high: 32550,
+    low: 31750, close: 32300}
+  - {date: '2025-08-21', reference: 32300, ceiling: 34550, floor: 30050, open: 32450, high: 33150,
+    low: 32300, close: 32900}
+  - {date: '2025-08-22', reference: 32900, ceiling: 35200, floor: 30600, open: 33250, high: 33500,
+    low: 32800, close: 33050}
+  - {date: '2025-08-25', reference: 33050, ceiling: 35350, floor: 30750, open: 33100, high: 33250,
+    low: 32550, close: 32800}
+  - {date: '2025-08-26', reference: 32800, ceiling: 35050, floor: 30550, open: 32650, high: 33250,
+    low: 32500, close: 33000}
+  - {date: '2025-08-27', reference: 33000, ceiling: 35300, floor: 30700, open: 33150, high: 33550,
+    low: 33000, close: 33350}
+  - {date: '2025-08-28', reference: 33350, ceiling: 35650, floor: 31050, open: 33550, high: 33700,
+    low: 32950, close: 33200}
+  - {date: '2025-08-29', reference: 33200, ceiling: 35500, floor: 30900, open: 33150, high: 33550,
+    low: 33000, close: 33350}
+rules:
+  lot: 100
+  ticks:
+  - {from_vnd: 0, tick_vnd: 10}
+  - {from_vnd: 10000, tick_vnd: 50}
+  - {from_vnd: 50000, tick_vnd: 100}
+  settlement_sessions: 2
+  band_bp: 700
+fees: {broker_bp: 15, sell_tax_bp: 10}
+reasons:
+- {id: r1, text: Công ty đã ký đơn hàng}
+- {id: r2, text: Chưa biết đơn hàng lãi bao nhiêu}
+- {id: r3, text: Tôi muốn chọn mức giá mình trả}
+- {id: r4, text: Tôi muốn lệnh được khớp ngay từ đầu phiên}
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm. Đơn hàng đã được công bố, còn lợi nhuận từ đơn hàng thì chưa.
+    question: Thông tin nào về đơn hàng bạn còn muốn biết?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo.
+    question: Nếu đã đặt lệnh, bạn sẽ chọn lệnh giá mở cửa hay lệnh giới hạn, và vì sao?
+  allocate:
+    reflection: Bạn đặt một lệnh mua bằng tiền ảo. Lệnh giá mở cửa nhận giá đầu phiên; lệnh giới hạn
+      chỉ khớp ở mức bạn đặt hoặc thấp hơn.
+    question: Với cách đặt còn lại, lệnh của bạn có khớp không và ở giá nào?
+  by_reason:
+    r1:
+      reflection: Lý do của bạn là công ty đã ký đơn hàng. Thông báo cho biết đơn hàng và thời
+        gian giao, không nêu lợi nhuận.
+      question: Điều gì về đơn hàng còn cần thời gian mới biết?
+    r2:
+      reflection: Lý do của bạn là chưa biết đơn hàng lãi bao nhiêu. Đúng là thông báo không
+        nêu lợi nhuận dự kiến.
+      question: Bạn sẽ tìm thông tin đó ở báo cáo nào của công ty?
+    r3:
+      reflection: Lý do của bạn là muốn chọn mức giá. Đổi lại, nếu giá trong phiên không xuống tới
+        mức đó thì lệnh không khớp.
+      question: Bạn chấp nhận việc không mua được ở mức nào?
+    r4:
+      reflection: Lý do của bạn là muốn khớp ngay đầu phiên. Khi đó bạn nhận giá mở cửa, kể cả khi
+        nó cao hơn giá bạn nghĩ.
+      question: Giá mở cửa có thể cao nhất là bao nhiêu trong phiên đó?

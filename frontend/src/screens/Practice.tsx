@@ -300,7 +300,9 @@ function ScenarioView({
   const getReflection = () => {
     if (reflection) return go("reflect");
     const consent = getConsent();
-    if (consent === "unknown") setConsentFor("reflect");
+    // An authored scenario answers a preset reason itself (F2): nothing goes to the AI.
+    if (consent === "unknown" && (presetId === null || "generated" in scenario))
+      setConsentFor("reflect");
     else request(consent === "accepted");
   };
 

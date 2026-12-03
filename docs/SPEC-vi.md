@@ -52,7 +52,7 @@ Hai hành động trên, mô tả ngắn và dòng “Trải nghiệm học tậ
 3. Chọn một: **chờ** (“Chờ thêm thông tin”), **không tham gia** (“Không tham gia”) hoặc **phân bổ**. Preset 25%/100% ngân sách; tự nhập VND nguyên từ 1 đến ngân sách. Chờ và không tham gia nghĩa là phân bổ 0. Không tạo lệnh thật.
 4. Hiện ngay cả hệ quả thuận lợi và bất lợi. Mỗi tình huống tự định nghĩa biến động giả định; mặc định +10%/-20%, chỉ áp trên phần phân bổ. Không gắn xác suất hoặc coi là dự báo. Tiền chưa phân bổ giữ nguyên trong bài tập.
 5. Hỏi tùy chọn “Điều gì khiến bạn chọn vậy?” bằng lý do có sẵn hoặc tự viết tối đa 1.000 ký tự. Chọn preset là đủ; không bắt gõ hoặc chấm tự tin. Hệ quả hữu ích xuất hiện trước bước này.
-6. Xin đồng ý xử lý AI một lần mỗi phiên trang, ngay trước yêu cầu AI đầu tiên. Có đồng ý thì trả một phản chiếu ngắn và một câu hỏi gắn với một đoạn trong lý do đã chọn hoặc tự viết; LLM trả đoạn đó và code chỉ nhận khi nó là chuỗi con nguyên văn của lý do. Nếu không, hoặc không đồng ý, hiện phản chiếu soạn sẵn cho tình huống và lựa chọn đó. Không bịa động cơ, gắn nhãn “bạn FOMO”, khuyên mua/bán hoặc tán thành. Không tìm web về doanh nghiệp hư cấu.
+6. Lý do có sẵn được chọn trong tình huống hoặc sự kiện soạn sẵn được trả lời bằng phản chiếu soạn riêng cho lý do đó, sau một câu cố định về lựa chọn, không dùng AI. Xin đồng ý xử lý AI một lần mỗi phiên trang, ngay trước yêu cầu AI đầu tiên. Có đồng ý thì, với lý do tự viết (hoặc lý do của tình huống do AI viết), trả một phản chiếu ngắn và một câu hỏi gắn với một đoạn trong lý do đó; LLM trả đoạn đó và code chỉ nhận khi nó là chuỗi con nguyên văn của lý do. Nếu không, hoặc không đồng ý, hiện phản chiếu soạn sẵn cho tình huống và lựa chọn đó. Không bịa động cơ, gắn nhãn “bạn FOMO”, khuyên mua/bán hoặc tán thành. Không tìm web về doanh nghiệp hư cấu.
 7. Mở bài học và quiz (bên dưới), đổi phân bổ, quay lại lộ trình hoặc về trang chủ.
 
 **Sự kiện hư cấu** theo đúng các bước của sự kiện thật bên dưới trên dữ liệu bịa đặt: bối cảnh dẫn nguồn bịa đặt, đánh dấu nguồn gốc hoặc báo chí, không có liên kết; chuỗi giá được soạn sẵn và tuân cùng quy tắc phiên; mọi màn hình mang nhãn hư cấu (§7) thay cho nhãn sự kiện thật. Mỗi sự kiện hư cấu mở với form lệnh mà bài đó dạy (chỉ quan sát, đơn giản, giới hạn hoặc đầy đủ), người dùng nâng lên được (F10).
@@ -182,6 +182,7 @@ Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. L
 - Consent: nêu processor cấu hình thực tế và nơi xử lý ngoài nếu biết; giải thích text/lý do tới AI đủ điều kiện, từ khóa chọn lọc tới search. Không hứa điều khoản chưa xác minh.
 - Kết cục lịch sử: “Đây là diễn biến giá đã xảy ra của sự kiện này, không phải dự báo cho tương lai.”
 - Lệnh mô phỏng: “Khớp lệnh mô phỏng đơn giản theo giá thật của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.”
+- Lệnh mô phỏng, sự kiện hư cấu: “Khớp lệnh mô phỏng đơn giản theo giá hư cấu của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.”
 - Sự kiện thật: “Sự kiện có thật, tóm tắt từ các nguồn được dẫn. Đây không phải đánh giá hay khuyến nghị về doanh nghiệp.”
 - Sự kiện hư cấu: “Sự kiện hư cấu để luyện tập. Công ty, mã cổ phiếu, nguồn và giá đều không có thật.”
 - Bài học AI: “Nội dung do AI viết từ ghi chú bài học có sẵn.”

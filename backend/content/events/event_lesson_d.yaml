@@ -1,0 +1,144 @@
+# Lesson D (F9 stage 2, F10 “Fictional events”). Every company, source and price here is invented.
+id: event_lesson_d
+fictional: true
+order: 4
+stage: 2
+form: watch
+label: Sự kiện hư cấu
+title: Gốm Sứ Suối Lam thông báo thêm một dây chuyền nung
+level: basic
+topics:
+- topic_reading_prices
+company: {name: Công ty CP Gốm Sứ Suối Lam (hư cấu), ticker: GSSL, exchange: HOSE}
+decision_date: '2025-04-15'
+context:
+- text: Công ty cho biết Hội đồng quản trị thông qua kế hoạch lắp thêm một dây chuyền nung gốm.
+  sources:
+  - s1
+- text: Thông báo cho biết dây chuyền cần khoảng mười tám tháng để lắp đặt và chạy thử.
+  sources:
+  - s1
+- text: Một trang tin ghi nhận cổ phiếu GSSL được nhắc nhiều trong ngày công ty ra thông báo.
+  sources:
+  - s2
+outcome:
+- text: Trong những ngày sau thông báo, một bài viết cho biết công ty chưa công bố nhà cung cấp thiết
+    bị.
+  sources:
+  - s3
+- text: Công ty sau đó cho biết vẫn đang chọn nhà cung cấp và chưa đổi thời gian dự kiến.
+  sources:
+  - s4
+sources:
+- id: s1
+  publisher: Công bố thông tin của Gốm Sứ Suối Lam (hư cấu)
+  kind: primary
+  published_at: '2025-04-15'
+  excerpt: Hội đồng quản trị thông qua kế hoạch lắp thêm một dây chuyền nung gốm. Dây chuyền cần khoảng
+    mười tám tháng để lắp đặt và chạy thử.
+- id: s2
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-04-15'
+  excerpt: Cổ phiếu GSSL được nhắc nhiều trong ngày công ty ra thông báo.
+- id: s3
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-04-22'
+  excerpt: Đến nay công ty chưa công bố nhà cung cấp thiết bị cho dây chuyền mới.
+- id: s4
+  publisher: Công bố thông tin của Gốm Sứ Suối Lam (hư cấu)
+  kind: primary
+  published_at: '2025-04-29'
+  excerpt: Công ty vẫn đang chọn nhà cung cấp và chưa thay đổi thời gian dự kiến.
+prices:
+  window: {before: 10, after: 12}
+  sessions:
+  - {date: '2025-04-01', reference: 20000, ceiling: 21400, floor: 18600, open: 20050, high: 20250,
+    low: 19900, close: 20100}
+  - {date: '2025-04-02', reference: 20100, ceiling: 21500, floor: 18700, open: 20050, high: 20200,
+    low: 19850, close: 20000}
+  - {date: '2025-04-03', reference: 20000, ceiling: 21400, floor: 18600, open: 20000, high: 20200,
+    low: 19850, close: 20050}
+  - {date: '2025-04-04', reference: 20050, ceiling: 21450, floor: 18650, open: 20100, high: 20400,
+    low: 19950, close: 20250}
+  - {date: '2025-04-07', reference: 20250, ceiling: 21650, floor: 18850, open: 20200, high: 20350,
+    low: 19950, close: 20100}
+  - {date: '2025-04-08', reference: 20100, ceiling: 21500, floor: 18700, open: 20100, high: 20300,
+    low: 19950, close: 20150}
+  - {date: '2025-04-09', reference: 20150, ceiling: 21550, floor: 18750, open: 20200, high: 20400,
+    low: 20050, close: 20250}
+  - {date: '2025-04-10', reference: 20250, ceiling: 21650, floor: 18850, open: 20250, high: 20400,
+    low: 20000, close: 20150}
+  - {date: '2025-04-11', reference: 20150, ceiling: 21550, floor: 18750, open: 20150, high: 20350,
+    low: 20000, close: 20200}
+  - {date: '2025-04-14', reference: 20200, ceiling: 21600, floor: 18800, open: 20250, high: 20500,
+    low: 20100, close: 20350}
+  - {date: '2025-04-15', reference: 20350, ceiling: 21750, floor: 18950, open: 20550, high: 21100,
+    low: 20400, close: 20950}
+  - {date: '2025-04-16', reference: 20950, ceiling: 22400, floor: 19500, open: 21050, high: 21400,
+    low: 20900, close: 21250}
+  - {date: '2025-04-17', reference: 21250, ceiling: 22700, floor: 19800, open: 21100, high: 21250,
+    low: 20650, close: 20800}
+  - {date: '2025-04-18', reference: 20800, ceiling: 22250, floor: 19350, open: 20750, high: 20900,
+    low: 20450, close: 20600}
+  - {date: '2025-04-21', reference: 20600, ceiling: 22000, floor: 19200, open: 20650, high: 20850,
+    low: 20500, close: 20700}
+  - {date: '2025-04-22', reference: 20700, ceiling: 22100, floor: 19300, open: 20750, high: 21000,
+    low: 20600, close: 20850}
+  - {date: '2025-04-23', reference: 20850, ceiling: 22300, floor: 19400, open: 20800, high: 20950,
+    low: 20550, close: 20700}
+  - {date: '2025-04-24', reference: 20700, ceiling: 22100, floor: 19300, open: 20750, high: 21100,
+    low: 20600, close: 20950}
+  - {date: '2025-04-25', reference: 20950, ceiling: 22400, floor: 19500, open: 21000, high: 21200,
+    low: 20850, close: 21050}
+  - {date: '2025-04-28', reference: 21050, ceiling: 22500, floor: 19600, open: 20950, high: 21100,
+    low: 20600, close: 20750}
+  - {date: '2025-04-29', reference: 20750, ceiling: 22200, floor: 19300, open: 20750, high: 20950,
+    low: 20600, close: 20800}
+  - {date: '2025-04-30', reference: 20800, ceiling: 22250, floor: 19350, open: 20850, high: 21100,
+    low: 20700, close: 20950}
+  - {date: '2025-05-01', reference: 20950, ceiling: 22400, floor: 19500, open: 20900, high: 21050,
+    low: 20700, close: 20850}
+rules:
+  lot: 100
+  ticks:
+  - {from_vnd: 0, tick_vnd: 10}
+  - {from_vnd: 10000, tick_vnd: 50}
+  - {from_vnd: 50000, tick_vnd: 100}
+  settlement_sessions: 2
+  band_bp: 700
+fees: {broker_bp: 15, sell_tax_bp: 10}
+reasons:
+- {id: r1, text: Công ty đã công bố kế hoạch thêm dây chuyền}
+- {id: r2, text: Giá phiên hôm đó tăng}
+- {id: r3, text: Dây chuyền mất nhiều tháng mới chạy}
+- {id: r4, text: Tôi muốn xem thêm vài phiên}
+curated:
+  wait:
+    reflection: Bạn chọn chờ xem thêm. Thông báo nêu kế hoạch và thời gian lắp đặt, còn kết quả của
+      dây chuyền chưa ai biết.
+    question: Bạn muốn thấy thêm điều gì trên biểu đồ hoặc trong thông báo?
+  decline:
+    reflection: Bạn chọn không tham gia. Bài này chỉ tập đọc giá nên tiền ảo của bạn giữ nguyên.
+    question: Giá đóng cửa ngày công ty ra thông báo khác ngày trước đó bao nhiêu?
+  allocate:
+    reflection: Bài này chỉ tập đọc giá, chưa tập đặt lệnh mua.
+    question: Bạn đọc được gì từ giá đóng cửa của các phiên đã qua?
+  by_reason:
+    r1:
+      reflection: Lý do của bạn là công ty đã công bố kế hoạch. Thông báo nói về dây chuyền
+        sẽ lắp, chưa nói gì về kết quả kinh doanh.
+      question: Phần nào của kế hoạch đã xảy ra và phần nào còn ở phía trước?
+    r3:
+      reflection: Lý do của bạn là dây chuyền mất nhiều tháng mới chạy. Thông báo nêu khoảng
+        mười tám tháng để lắp đặt và chạy thử.
+      question: Trong thời gian đó, bạn chờ công ty công bố thêm điều gì?
+    r4:
+      reflection: Lý do của bạn là muốn xem thêm vài phiên. Các phiên mới cho thêm thông tin
+        về giá đã đi thế nào, không cho biết phiên sau nữa.
+      question: Bạn muốn so giá đóng cửa các phiên mới với mốc nào?
+    r2:
+      reflection: Lý do của bạn là giá phiên hôm đó tăng. Đó là điều đã xảy ra trong một phiên, chưa
+        nói gì về phiên sau.
+      question: So với các phiên trước, mức thay đổi hôm đó lớn hay nhỏ?

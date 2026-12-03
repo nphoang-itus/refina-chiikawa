@@ -5,6 +5,12 @@ practice:
   budget_min: 100000
   budget_max: 100000000
 
+# First sentence of the authored reflection for a preset reason, by choice (F2).
+choice_leads:
+  wait: "Bạn chọn chờ thêm thông tin."
+  decline: "Bạn chọn không tham gia."
+  allocate: "Bạn chọn dùng một phần tiền ảo."
+  buy: "Bạn chọn đặt lệnh mua bằng tiền ảo."
 events:
   budget_presets: [20000000, 50000000, 100000000]
   budget_default: 50000000

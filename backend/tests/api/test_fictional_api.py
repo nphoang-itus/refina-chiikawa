@@ -88,10 +88,11 @@ def test_path_lists_beginner_lessons_of_both_kinds_in_order(
     assert [(item["id"], item["kind"], item["stage"]) for item in path["lessons"]] == [
         ("scenario_a", "scenario", 1),
         ("scenario_b", "scenario", 1),
+        ("scenario_c", "scenario", 1),
         ("event_fiction", "event", 2),
     ]
     assert [event["id"] for event in path["events"]] == ["event_fixture"]
-    for scenario in ("scenario_a", "scenario_b"):
+    for scenario in ("scenario_a", "scenario_b", "scenario_c"):
         done = post(
             watching,
             "/api/lessons",

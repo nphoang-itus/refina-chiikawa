@@ -389,6 +389,14 @@ curated:
       thể giảm nhiều phiên và lệnh bán sau đó có thể khó khớp.
     question: Bạn đã nghĩ tới trường hợp muốn bán mà không có người mua chưa?
   by_reason:
+    r1:
+      reflection: Bạn cho rằng phần còn lại của công ty có thể không bị ảnh hưởng. Bối cảnh
+        nêu vụ án gắn với một dự án, chưa cho biết ảnh hưởng đến các phần khác.
+      question: Tài liệu nào cho biết dự án đó chiếm bao nhiêu trong hoạt động của công ty?
+    r2:
+      reflection: Lý do của bạn là lo công ty khó điều hành. Việc khởi tố là điều đã công bố,
+        còn việc ai điều hành tiếp theo thì cần thông tin thêm.
+      question: Bạn chờ công ty công bố điều gì về người điều hành?
     r3:
       reflection: Bạn cho rằng giá thấp thì khó giảm thêm. Một mức giá thấp vẫn có
         thể giảm tiếp theo tỷ lệ phần trăm.

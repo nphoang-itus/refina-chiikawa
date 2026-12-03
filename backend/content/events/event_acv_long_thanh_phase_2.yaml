@@ -390,6 +390,14 @@ curated:
     question: Bạn đã nghĩ tới những tin nào khác có thể tác động tới doanh nghiệp
       này chưa?
   by_reason:
+    r1:
+      reflection: Lý do của bạn gắn quyết định giao dự án với hoạt động dài hạn. Được giao làm
+        chủ đầu tư là điều đã công bố, còn kết quả hoạt động sau này thì lúc đó chưa biết.
+      question: Điều gì phải xảy ra thì dự án mới ảnh hưởng đến hoạt động của doanh nghiệp?
+    r3:
+      reflection: Bạn tách thời gian của dự án khỏi lợi nhuận trong thời gian gần. Bối cảnh
+        được dẫn không nêu con số lợi nhuận nào.
+      question: Bạn sẽ tìm thông tin nào về giai đoạn trước khi dự án đi vào hoạt động?
     r2:
       reflection: Bạn để ý tới nhu cầu vốn của dự án. Được giao dự án cũng đi kèm
         nghĩa vụ bố trí vốn.

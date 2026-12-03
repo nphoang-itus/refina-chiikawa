@@ -397,7 +397,7 @@
       "q_2": "Hai kịch bản có phải dự báo không?",
       "a_2": "Không. Đó là hai kết quả giả định để bạn thấy hệ quả của lựa chọn, không phải dự báo hay xác suất thị trường.",
       "q_3": "Phản hồi về lý do đến từ đâu?",
-      "a_3": "Nếu bạn đồng ý, AI viết một phản hồi ngắn và một câu hỏi dựa trên đúng lý do bạn chọn. Nếu không, bạn nhận phản hồi soạn sẵn cho tình huống đó.",
+      "a_3": "Với lý do có sẵn, bạn nhận phản hồi soạn sẵn cho đúng lý do và lựa chọn đó. Nếu bạn tự viết lý do và đồng ý cho AI xử lý, AI viết một phản hồi ngắn và một câu hỏi dựa trên lời bạn viết.",
       "q_4": "Lộ trình học gồm những gì?",
       "a_4": "Các bài cơ bản dùng tình huống hư cấu, sau đó là các sự kiện có thật đã được duyệt. Học xong các bài cơ bản, bạn có thể tạo thêm tình huống hư cấu do AI viết cho chủ đề còn đang học. Không bài nào bị khoá.",
       "q_5": "Sự kiện có thật lấy từ đâu?",
@@ -596,7 +596,11 @@
     "auto_buy": "App đặt lệnh mua ATO, tức mua ở giá mở cửa của phiên {date}.",
     "auto_sell": "App đặt lệnh bán ATC, tức bán ở giá đóng cửa của phiên cuối {date}.",
     "auto_title": "App đã đặt giúp bạn",
-    "term_settlement": "Vì sao chưa bán được ngay?"
+    "term_settlement": "Vì sao chưa bán được ngay?",
+    "fictional_label": "Sự kiện hư cấu",
+    "fictional_note": "Sự kiện hư cấu để luyện tập. Công ty, mã cổ phiếu, nguồn và giá đều không có thật.",
+    "fictional_sim_note": "Khớp lệnh mô phỏng đơn giản theo giá hư cấu của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.",
+    "watch_note": "Bài này tập đọc thông tin và giá. Cách đặt lệnh mua có ở các bài sau."
   },
   "concept": {
     "lot_and_tick": {
@@ -881,7 +885,8 @@
       "title": "Lần đầu dùng refina?",
       "body": "Xem nhanh bố cục màn lộ trình, rồi thực hành một sự kiện có thật cùng hướng dẫn từng bước. Bạn đóng hướng dẫn được bất cứ lúc nào.",
       "start": "Bắt đầu hướng dẫn",
-      "later": "Để sau"
+      "later": "Để sau",
+      "dismiss": "Để sau"
     },
     "diagram_label": "Quy trình một lệnh",
     "diagram": {
@@ -891,7 +896,15 @@
       "4": "Cổ phiếu về sau T+2",
       "5": "Bán",
       "6": "Trừ phí và thuế",
-      "7": "Kết quả"
+      "7": "Kết quả",
+      "title": "Một vòng đặt lệnh",
+      "decide": "Quyết định sau khi một phiên đóng cửa",
+      "order": "Đặt lệnh cho phiên tiếp theo",
+      "fill": "Lệnh khớp hoặc không khớp",
+      "settle": "Cổ phiếu về tài khoản",
+      "sell": "Bán",
+      "costs": "Trừ phí và thuế",
+      "result": "Xem kết quả"
     },
     "path": {
       "intro": {
@@ -944,7 +957,15 @@
         "body": "Giờ bạn làm thử sự kiện “{title}” từ đầu tới cuối, có hướng dẫn ở từng bước.",
         "how": "Bấm “Thực hành có hướng dẫn”. Mọi thao tác là của bạn; hướng dẫn chỉ giải thích từng phần."
       },
-      "start_button": "Thực hành có hướng dẫn"
+      "start_button": "Thực hành có hướng dẫn",
+      "suggested": {
+        "title": "Gợi ý tiếp theo",
+        "body": "Thẻ gợi ý chỉ ra bài nên mở khi bạn chưa biết bắt đầu từ đâu. Bạn vẫn chọn bài khác được."
+      },
+      "progress": {
+        "title": "Sự kiện và mức nắm bài",
+        "body": "Sau các bài cơ bản là sự kiện có thật. Mức nắm bài từng chủ đề chỉ tính từ câu trả lời quiz của bạn."
+      }
     },
     "event": {
       "intro": {
@@ -960,7 +981,9 @@
       "sources": {
         "title": "Những gì đã công khai",
         "body": "Đây là bằng chứng để bạn quyết định: những gì đã được công bố trước ngày quyết định, mỗi câu kèm nguồn.",
-        "how": "Đọc từng câu và xem nguồn bên dưới câu đó. Nguồn chính thức (doanh nghiệp, sở giao dịch, cơ quan quản lý) đáng tin hơn báo chí. Bấm thẻ nguồn để mở trang gốc; với sự kiện hư cấu, nguồn được đặt ra và không có đường dẫn."
+        "how": "Đọc từng câu và xem nguồn bên dưới câu đó. Nguồn chính thức (doanh nghiệp, sở giao dịch, cơ quan quản lý) đáng tin hơn báo chí. Bấm thẻ nguồn để mở trang gốc; với sự kiện hư cấu, nguồn được đặt ra và không có đường dẫn.",
+        "real": "Sự kiện này có thật, và mỗi nguồn có đường dẫn để bạn đọc trang gốc.",
+        "fictional": "Sự kiện này hư cấu: nguồn được đặt ra để luyện tập nên không có đường dẫn."
       },
       "chart": {
         "title": "Biểu đồ giá trước quyết định",
@@ -1070,6 +1093,48 @@
         "how": "Về lộ trình để chọn bài tiếp theo. Mở lại hướng dẫn bất cứ lúc nào bằng nút “Xem hướng dẫn”."
       },
       "done_button": "Về lộ trình"
+    },
+    "title": "Hướng dẫn dùng refina",
+    "back": "Quay lại",
+    "step_of": "Bước {n} / {total}",
+    "sections": "Chọn phần khác",
+    "screen": {
+      "path": "Lộ trình học",
+      "scenario": "Tình huống",
+      "event": "Sự kiện",
+      "check": "Kiểm tra thông tin"
+    },
+    "scenario": {
+      "read": {
+        "title": "Đọc tình huống",
+        "body": "Đọc tin nhắn, bài đăng và tài liệu. Mọi tên người và công ty đều hư cấu. Chú ý ai nói, nói khi nào và có tài liệu nào đi kèm."
+      },
+      "decide": {
+        "title": "Chọn bằng tiền ảo",
+        "body": "Đặt ngân sách ảo, rồi chọn chờ thêm thông tin, không tham gia, hoặc dùng một phần tiền ảo."
+      },
+      "outcomes": {
+        "title": "Hai kịch bản và lý do",
+        "body": "Bạn thấy hai kết quả giả định, không phải dự báo. Sau đó có thể ghi điều khiến bạn chọn vậy và nhận một phản hồi."
+      },
+      "lesson": {
+        "title": "Bài học và quiz",
+        "body": "Mở bài học về chủ đề của tình huống, rồi trả lời vài câu hỏi. Bạn có thể bỏ qua quiz."
+      }
+    },
+    "check": {
+      "paste": {
+        "title": "Dán tin cần kiểm tra",
+        "body": "Dán đoạn tin tiếng Việt về đầu tư. Bạn được hỏi đồng ý trước khi nội dung được gửi cho AI xử lý."
+      },
+      "progress": {
+        "title": "Theo dõi tiến độ",
+        "body": "refina tách các nhận định, tìm nguồn chính thức rồi đọc nguồn. Mỗi lần chỉ kiểm tra một số ít dữ kiện."
+      },
+      "report": {
+        "title": "Đọc báo cáo",
+        "body": "Mỗi dữ kiện có kết luận và trích đoạn nguồn. “Chưa đủ bằng chứng” không có nghĩa là tin sai hay đúng."
+      }
     }
   }
 }

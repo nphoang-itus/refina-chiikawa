@@ -7,6 +7,7 @@ topic. ``transfer`` is optional and only kept until the frontend drops it (P7.18
 """
 
 from collections.abc import Callable
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Literal, Self
@@ -47,6 +48,9 @@ class EvidenceItem(ContentModel):
     label: Labelled | Literal["generated.evidence_label"]
     title: Text
     text: Text
+    # Shown as a source card like a real event's (F2); the date is invented.
+    kind: Literal["primary", "press"] | None = None
+    published_at: date | None = None
 
 
 class Returns(ContentModel):
