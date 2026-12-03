@@ -26,10 +26,31 @@ Give an anonymous visitor two equally visible entry points, an anonymous private
 Rules:
 
 - The two actions have the same size, weight and colour; neither is visually primary.
-- No onboarding, quiz, required login or personal data before either action.
+- No required onboarding, quiz, login or personal data before either action; the walkthrough below is optional.
 - The two actions and the virtual money line are in the first screen at 1280 × 800 and at 360 px wide. The introduction, guide, how-it-works and help sections follow below and never block an action.
 - `#/guide` and `#/help` open home scrolled to that section.
 - No MoMo name, logo or brand assets anywhere.
+
+## Beginner help
+
+Optional help for someone new to the stock market. All of it is authored copy: it explains what a word means or how a screen works, never what to buy, sell or choose, and passes the recommendation filter (F6). Nothing here calls the API beyond `GET /api/path`, and nothing is stored on the server or in browser storage.
+
+**Glossary.** One list in the copy file, `glossary.<term>.{title, body, match}`: a title, one to three sentences, and the exact words that stand for the term. Terms at least: `stock`, `ticker`, `exchange`, `session`, `reference`, `ceiling`, `floor`, `open`, `close`, `high`, `low`, `lot`, `tick`, `lo`, `ato`, `atc`, `order_fill`, `settlement`, `broker_fee`, `sale_tax`, `virtual_money`, `allocation`, `primary_source`, `press`, `disclosure`, `price_chart`, `candle`, `market_index`. Rules stated about the market agree with the key points of the order topics (F9).
+
+| Where | Behaviour |
+| --- | --- |
+| Text on path, scenario, fictional and real event, lesson, quiz, report | The first occurrence of each term in a block is a button; code finds it with the `match` words in the plain text and builds elements, never HTML. This applies to authored and AI-written text alike |
+| Opening a term | An in-page popover or sheet with title and body, by tap, click or keyboard; closes with Escape or outside |
+| `help.glossary` | A button on those screens opens the whole list, grouped (stocks and prices, orders, fees and settlement, sources) |
+
+**Walkthrough.** An in-page panel of short steps, each with fixed copy (`tour.<screen>.<step>`) and a drawing made in code: `path`; `scenario` (read, decide, scenarios and reason, lesson and quiz); `event` (sources, price chart, order, fill, sell, result with fees and tax); `check` (paste, progress, report). The order steps include one diagram of the process: decide after a session, order for the next session, fill or not, shares arrive after settlement, sell, fees and tax, result.
+
+| Rule | Behaviour |
+| --- | --- |
+| Offer | While `GET /api/path` shows no finished lesson, a card on the path, scenario and event screens offers it (`tour.offer`). Dismissing hides it for the page session (memory only) |
+| Never blocks | It never opens by itself over a screen, never disables a control, and closes at any step |
+| Reopen | `tour.open` (“Xem hướng dẫn”) is always on the path, scenario, event and check screens and opens at the part for the user's current screen and step; any other part can be chosen from it |
+| Fictional and real | The same steps serve both; the sources step says whether the sources are real or invented |
 
 ## Layout
 
@@ -105,3 +126,5 @@ Usage counters for quotas are kept (they hold no user content) so a reset is not
 - [ ] Declining consent still lets the user finish a practice scenario.
 - [ ] Reset deletes the session's snapshots (a saved report ID returns `404`) and clears browser state.
 - [ ] `/healthz` makes no outbound network call (asserted with mocked providers).
+- [ ] Every glossary term has a title, body and match words and passes the recommendation filter; a term in a scenario, lesson or event sentence opens its explanation by tap and keyboard, built without HTML from data.
+- [ ] The walkthrough is offered only without a finished lesson, never covers a screen unasked, closes at any step and reopens at the current screen's step; no browser storage is written.

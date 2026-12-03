@@ -4,22 +4,22 @@
 
 ## Purpose
 
-After the authored beginner lessons, give the user more practice on what they are still learning. The AI writes a new **fictional** scenario for one topic of the authored lessons that is in `learning` and, when the user has a recent decision habit (F9 “Habits”), sets the situation so that the habit matters. Code chooses the topic, the habit and every name in the scenario; code checks the output; the practice maths, quiz and mastery stay as F2 and F9. Nothing about a real company is written or searched.
+After the authored beginner lessons, give the user more practice on what they are still learning. The AI writes a new **fictional** scenario for one topic of the authored scenarios that is in `learning` and, when the user has a recent decision habit (F9 “Habits”), sets the situation so that the habit matters. Code chooses the topic, the habit and every name in the scenario; code checks the output; the practice maths, quiz and mastery stay as F2 and F9. Nothing about a real company is written or searched.
 
 ## When it is offered
 
 - The path screen (F9) shows `path.generate` (“Tạo tình huống luyện thêm”) once every authored beginner lesson is done. Nothing is locked: the button is shown, not required.
-- Suggestion rule 3 (F9) suggests a generated scenario for the topic in `learning` with the oldest last answer when it is a topic of the authored lessons. The order topics (F10) are practised on real events, because a fictional scenario has no order.
+- Suggestion rule 3 (F9) suggests a generated scenario for the topic in `learning` with the oldest last answer when it is a topic of the authored scenarios. Topics taught by events (F9 stages D–J) are practised on events, because a generated scenario has no prices or order.
 - AI consent is needed (F1 consent sheet). Without it, or when generation fails, the path offers the authored review of that topic (`generated.unavailable`), never a half-checked scenario.
 
 ## Input chosen by code
 
 | Field | Rule |
 | --- | --- |
-| Topic | Only topics of the authored lessons (F2). Requested topic if it is one of them and in `learning`; otherwise the one of them in `learning` with the oldest last answer; otherwise the one of them with the oldest last answer |
+| Topic | Only topics of the authored scenarios (F2). Requested topic if it is one of them and in `learning`; otherwise the one of them in `learning` with the oldest last answer; otherwise the one of them with the oldest last answer |
 | Habit | The first active habit of the user (F9), or none |
 | Names | One invented company name, one invented group or channel name and two invented person display names, drawn at random from `content/fictional_names.yaml`; no ticker or stock code |
-| Level | `basic` until every topic of the authored lessons is `understood`, then `advanced` |
+| Level | `basic` until every topic of the authored scenarios is `understood`, then `advanced` |
 | Returns | The defaults of F2 (+10 % and −20 %) *(config)*, set by code, never by the model |
 
 The input to the model is only: the topic title and key points, the habit's authored note (F9), the names, the level and the output limits. It never contains the user's reasons, any check text or anything about a real company.
@@ -74,8 +74,8 @@ A generated scenario belongs to its guest session or account like other progress
 
 | Case | Behaviour |
 | --- | --- |
-| No topic in `learning` and none answered | The first topic of the authored lessons |
-| Only order topics in `learning` | A topic of the authored lessons by the same rule; the path suggests a review of the order topic, not a generated scenario |
+| No topic in `learning` and none answered | The first topic of the authored scenarios |
+| Only event topics in `learning` | A topic of the authored scenarios by the same rule; the path suggests a review of the event topic, not a generated scenario |
 | The user asks twice with the same key | The stored scenario is returned (idempotency, F6) |
 | Kill switch on | `503 generation_unavailable`, no model call |
 | Output names an allowed person inside a message text | Allowed; only names outside the given set fail rule 4 |

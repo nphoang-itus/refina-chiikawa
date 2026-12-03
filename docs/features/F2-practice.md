@@ -8,11 +8,12 @@ Let a beginner make a decision with virtual money in an authored fictional situa
 
 ## Scenario content
 
-About ten scenarios live in content files, one per scenario, in path order. Every company, group, person and ticker in them is invented and labelled. Scenarios written by the AI for a topic still being learned follow the same shape and practice rules (F11).
+The path has about ten authored lessons (F9): scenarios, which live in content files, one per scenario, and fictional events (F10). Every company, group, person and ticker in them is invented and labelled. Scenarios written by the AI for a topic still being learned follow the same shape and practice rules (F11).
 
 ```yaml
 id: scenario_a
 order: 1              # position in the learning path
+stage: 1              # 1 reading information | 2 prices and orders | 3 a complete round (F9)
 topic: topic_exclusive_tip   # main topic (F9)
 title: "..."
 label: "Tình huống hư cấu"
@@ -22,6 +23,8 @@ setup:                 # what the user reads first: messages, posts, context
     text: "..."
 evidence:              # authored, never presented as retrieved news
   - label: "Tài liệu hư cấu"
+    kind: primary        # optional: primary | press, shown as a source card like a real event's
+    published_at: "YYYY-MM-DD"   # optional, invented
     title: "..."
     text: "..."
 returns:
@@ -42,9 +45,10 @@ curated:               # authored reflections, one per choice, optional per reas
 | --- | --- | --- |
 | A | A fictional group claims an undisclosed corporate event, privileged access and a certain return | Exclusive access is not evidence; a certain return is a promise, not a fact |
 | B | A different fictional company has an attributed event (an authored notice) but an unsupported price forecast | A real event does not establish a price outcome; new context, not a repeat of A |
+| C | A notice from an invented issuer beside an article that retells it with extra claims | Where information comes from: primary source against press, and the publication date, read on source cards |
 | Later lessons | One new topic each (F9 topics), in a different fictional context | Listed in the content files; the topic list and order are content, not code |
 
-Content checks (unit test): every scenario loads; `order` values are unique and consecutive from 1; `topic` exists (F9); returns are whole basis points (e.g. `0.10`, `-0.20`) with `favourable > 0 > adverse`; every choice has a curated reflection; every `by_reason` key is an existing reason id; every question ends with “?”; the `curated` and `reasons` text contains no forbidden phrase from the recommendation filter (F6). `setup` and `evidence` are exempt, because scenario A must show scam wording.
+Content checks (unit test): every scenario loads; `order` values of scenarios and fictional events together are unique and consecutive from 1; `stage` is 1–3 and never decreases along the order; `topic` exists (F9); returns are whole basis points (e.g. `0.10`, `-0.20`) with `favourable > 0 > adverse`; every choice has a curated reflection; every `by_reason` key is an existing reason id; every question ends with “?”; the `curated` and `reasons` text contains no forbidden phrase from the recommendation filter (F6). `setup` and `evidence` are exempt, because scenario A must show scam wording.
 
 ## Budget and allocation
 
