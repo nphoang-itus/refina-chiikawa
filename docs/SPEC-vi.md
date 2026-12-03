@@ -182,6 +182,7 @@ Không có monitor nền. Mất AI/search vẫn dùng thực hành cục bộ. L
 - Consent: nêu processor cấu hình thực tế và nơi xử lý ngoài nếu biết; giải thích text/lý do tới AI đủ điều kiện, từ khóa chọn lọc tới search. Không hứa điều khoản chưa xác minh.
 - Kết cục lịch sử: “Đây là diễn biến giá đã xảy ra của sự kiện này, không phải dự báo cho tương lai.”
 - Lệnh mô phỏng: “Khớp lệnh mô phỏng đơn giản theo giá thật của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.”
+- Lệnh mô phỏng, sự kiện hư cấu: “Khớp lệnh mô phỏng đơn giản theo giá hư cấu của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.”
 - Sự kiện thật: “Sự kiện có thật, tóm tắt từ các nguồn được dẫn. Đây không phải đánh giá hay khuyến nghị về doanh nghiệp.”
 - Sự kiện hư cấu: “Sự kiện hư cấu để luyện tập. Công ty, mã cổ phiếu, nguồn và giá đều không có thật.”
 - Bài học AI: “Nội dung do AI viết từ ghi chú bài học có sẵn.”

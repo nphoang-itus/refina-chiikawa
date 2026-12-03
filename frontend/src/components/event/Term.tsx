@@ -3,14 +3,14 @@ import { CircleHelp } from "lucide-react";
 import { t } from "@/copy/t";
 
 /**
- * A trading term with its short explanation (`glossary.<id>`, F10): the
+ * A trading term with its short explanation (`glossary.<id>.body`, F10): the
  * pointer shows it as a title on hover, a tap or Enter shows it in place.
  * Shown in the flow, not floating, so it never covers the form or overflows.
  */
 export function Term({ id, children }: { id: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const textId = useId();
-  const text = t(`glossary.${id}`);
+  const text = t(`glossary.${id}.body`);
   return (
     <>
       <button

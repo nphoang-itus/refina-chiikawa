@@ -182,6 +182,7 @@ No background monitor. Keep local curated practice usable during AI/search outag
 - Consent: name the actual configured processors and external processing locations when known; explain that pasted text/reasons go to the eligible AI provider and selected keywords go to search. Never promise unverified provider terms.
 - Historical outcome: “Đây là diễn biến giá đã xảy ra của sự kiện này, không phải dự báo cho tương lai.”
 - Simulated order: “Khớp lệnh mô phỏng đơn giản theo giá thật của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.”
+- Simulated order, fictional event: “Khớp lệnh mô phỏng đơn giản theo giá hư cấu của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.”
 - Real event: “Sự kiện có thật, tóm tắt từ các nguồn được dẫn. Đây không phải đánh giá hay khuyến nghị về doanh nghiệp.”
 - Fictional event: “Sự kiện hư cấu để luyện tập. Công ty, mã cổ phiếu, nguồn và giá đều không có thật.”
 - AI lesson: “Nội dung do AI viết từ ghi chú bài học có sẵn.”

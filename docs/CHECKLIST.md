@@ -193,7 +193,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P7.25 Path stages (F9).** Beginner lessons grouped by stage with title and goal; scenarios and fictional events in one ordered list.
 - [ ] **P7.26 Glossary (F1).** Terms found in plain text and opened by tap or keyboard on path, scenario, event, lesson, quiz and report screens; the full list from `help.glossary`.
 - [ ] **P7.27 Walkthrough (F1).** Offer card, step panels with drawings including the order process, reopen at the current screen and step.
-- [ ] **P7.28 Fictional event screen (F10).** Fictional label and note, source cards without links, `watch` form, lesson form as the opening level; scenario source cards for lesson C (F2).
+- [ ] **P7.28 Fictional event screen (F10).** Fictional label, note and simulation note, source cards without links, `watch` form, lesson form as the opening level; scenario source cards for lesson C (F2).
 
 ## P8 — Content and configuration
 
@@ -212,7 +212,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P8.14 Concept and term copy.** `concept.<id>.body` cards and `glossary.<term>` explanations, `event.order_more`, `event.auto_buy`, `event.auto_sell`, `event.amount_too_small`, `habit.*`, `path.order_level_*`, `path.generate`, `generated.*` copy (F9, F10, F11, SPEC §7 verbatim).
 - [x] **P8.15 Prompt `scenario` v1 and names pool.** Topic key points, habit note and names as data; only the given names; no ticker-like code, link, contact detail or real company; no advice or person labels; `content/fictional_names.yaml` with invented names checked against the issuer list and the event library (F11).
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
-- [ ] **P8.16 Beginner help copy.** `glossary.<term>.{title, body, match}`, `tour.*`, `path.stage_*` and `event.fictional_*`, `event.watch_note` copy (F1, F9, F10, SPEC §7 verbatim).
+- [x] **P8.16 Beginner help copy.** `glossary.<term>.{title, body, match}`, `tour.*`, `path.stage_*` and `event.fictional_*` (including `event.fictional_sim_note`), `event.watch_note` copy (F1, F9, F10, SPEC §7 verbatim).
 
 ## P9 — Deployment (ARCHITECTURE §10)
 

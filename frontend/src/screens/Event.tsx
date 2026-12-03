@@ -735,7 +735,7 @@ function EventView({
                                 name="buy-type"
                                 checked={buyType === type}
                                 onChange={() => editOrder(setBuyType)(type)}
-                                hint={t(`glossary.${type.toLowerCase()}`)}
+                                hint={t(`glossary.${type.toLowerCase()}.body`)}
                               >
                                 {t(`event.type_${type}`)}
                               </ChoiceCard>
@@ -891,7 +891,7 @@ function EventView({
                                   name="sell-type"
                                   checked={sellType === type}
                                   onChange={() => editSell(setSellType)(type)}
-                                  hint={t(`glossary.${type.toLowerCase()}`)}
+                                  hint={t(`glossary.${type.toLowerCase()}.body`)}
                                 >
                                   {t(`event.type_${type}`)}
                                 </ChoiceCard>

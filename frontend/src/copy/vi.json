@@ -434,7 +434,12 @@
       "a_1": "Không lưu văn bản gốc. Máy chủ chỉ giữ kết quả kiểm tra riêng cho phiên của bạn trong thời gian ngắn.",
       "q_2": "Làm sao xoá dữ liệu của tôi?",
       "a_2": "Nếu chưa đăng nhập, bấm “Xoá dữ liệu phiên này” ở cuối trang chủ; kết quả và dữ liệu của phiên bị xoá ngay. Nếu đã đăng nhập, chọn “Xoá tài khoản” trong mục Tài khoản."
-    }
+    },
+    "glossary": "Giải thích thuật ngữ",
+    "glossary_prices": "Cổ phiếu và giá",
+    "glossary_orders": "Lệnh",
+    "glossary_fees": "Phí và ngày cổ phiếu về",
+    "glossary_sources": "Nguồn thông tin"
   },
   "footer": {
     "label": "Chân trang",
@@ -453,6 +458,12 @@
     "suggested": "Gợi ý tiếp theo",
     "suggested_review": "Ôn lại chủ đề “{topic}”",
     "lessons_title": "Bài cơ bản",
+    "stage_1_title": "Chặng 1: Đọc thông tin",
+    "stage_1_goal": "Phân biệt tin đồn độc quyền, dự đoán giá và sự kiện có nguồn; biết đọc nguồn gốc, báo chí và ngày công bố.",
+    "stage_2_title": "Chặng 2: Giá và lệnh",
+    "stage_2_goal": "Làm quen với mã cổ phiếu, phiên, giá tham chiếu, trần, sàn, lô, bước giá và biểu đồ giá.",
+    "stage_3_title": "Chặng 3: Một lượt trọn vẹn",
+    "stage_3_goal": "Thực hành trọn một lượt từ đọc nguồn, chọn loại lệnh và tỷ trọng tiền ảo đến phí, thuế, ngày cổ phiếu về tài khoản và kết quả.",
     "lesson_n": "Bài {n}",
     "state_new": "Chưa làm",
     "state_done": "Đã làm",
@@ -585,7 +596,11 @@
     "auto_buy": "App đặt lệnh mua ATO, tức mua ở giá mở cửa của phiên {date}.",
     "auto_sell": "App đặt lệnh bán ATC, tức bán ở giá đóng cửa của phiên cuối {date}.",
     "auto_title": "App đã đặt giúp bạn",
-    "term_settlement": "Vì sao chưa bán được ngay?"
+    "term_settlement": "Vì sao chưa bán được ngay?",
+    "fictional_label": "Sự kiện hư cấu",
+    "fictional_note": "Sự kiện hư cấu để luyện tập. Công ty, mã cổ phiếu, nguồn và giá đều không có thật.",
+    "fictional_sim_note": "Khớp lệnh mô phỏng đơn giản theo giá hư cấu của phiên, chưa tính khối lượng và thứ tự lệnh. Phí môi giới là mức minh hoạ.",
+    "watch_note": "Bài này tập đọc thông tin và giá. Cách đặt lệnh mua có ở các bài sau."
   },
   "concept": {
     "lot_and_tick": {
@@ -613,15 +628,220 @@
     "continue": "Đã hiểu, tiếp tục"
   },
   "glossary": {
-    "lot": "Lô: 100 cổ phiếu. Số cổ phiếu trong một lệnh khớp thường là bội số của 100.",
-    "tick": "Bước giá: khoảng cách nhỏ nhất giữa hai mức giá được đặt.",
-    "reference": "Giá tham chiếu: mốc của phiên; trên HOSE và HNX là giá đóng cửa phiên trước.",
-    "ceiling": "Giá trần: mức giá cao nhất được đặt trong phiên.",
-    "floor": "Giá sàn: mức giá thấp nhất được đặt trong phiên.",
-    "lo": "LO (lệnh giới hạn): mua hoặc bán ở một mức giá bạn chọn, hoặc tốt hơn.",
-    "ato": "ATO: lệnh khớp ở giá mở cửa của phiên.",
-    "atc": "ATC: lệnh khớp ở giá đóng cửa của phiên.",
-    "settlement": "T+2: cổ phiếu mua ở phiên T bán được từ chiều phiên T+2 (trước cuối tháng 8/2022 là phiên T+3)."
+    "stock": {
+      "title": "Cổ phiếu",
+      "body": "Phần vốn góp trong một công ty. Người mua cổ phiếu có lãi hoặc lỗ theo giá và các quyền đi kèm.",
+      "match": [
+        "cổ phiếu"
+      ]
+    },
+    "ticker": {
+      "title": "Mã cổ phiếu",
+      "body": "Tên viết tắt dùng để gọi cổ phiếu của một công ty trên sàn.",
+      "match": [
+        "mã cổ phiếu"
+      ]
+    },
+    "exchange": {
+      "title": "Sàn giao dịch",
+      "body": "Nơi cổ phiếu được mua bán. Ở Việt Nam có HOSE, HNX và UPCoM, mỗi nơi có quy định riêng về biên độ và bước giá.",
+      "match": [
+        "sàn giao dịch",
+        "sở giao dịch",
+        "HOSE",
+        "HNX",
+        "UPCoM"
+      ]
+    },
+    "session": {
+      "title": "Phiên giao dịch",
+      "body": "Một ngày sàn mở cửa giao dịch. Mỗi phiên có giá mở cửa, cao nhất, thấp nhất và đóng cửa.",
+      "match": [
+        "phiên giao dịch",
+        "phiên"
+      ]
+    },
+    "reference": {
+      "title": "Giá tham chiếu",
+      "body": "Mốc giá của phiên. Trên HOSE và HNX là giá đóng cửa phiên trước; trên UPCoM là giá bình quân của phiên trước.",
+      "match": [
+        "giá tham chiếu"
+      ]
+    },
+    "ceiling": {
+      "title": "Giá trần",
+      "body": "Mức giá cao nhất được đặt trong phiên: trên giá tham chiếu 7% ở HOSE, 10% ở HNX và 15% ở UPCoM.",
+      "match": [
+        "giá trần"
+      ]
+    },
+    "floor": {
+      "title": "Giá sàn",
+      "body": "Mức giá thấp nhất được đặt trong phiên: dưới giá tham chiếu 7% ở HOSE, 10% ở HNX và 15% ở UPCoM.",
+      "match": [
+        "giá sàn"
+      ]
+    },
+    "open": {
+      "title": "Giá mở cửa",
+      "body": "Giá khớp đầu tiên của phiên.",
+      "match": [
+        "giá mở cửa"
+      ]
+    },
+    "close": {
+      "title": "Giá đóng cửa",
+      "body": "Giá khớp cuối của phiên.",
+      "match": [
+        "giá đóng cửa"
+      ]
+    },
+    "high": {
+      "title": "Giá cao nhất",
+      "body": "Mức giá khớp cao nhất trong phiên.",
+      "match": [
+        "giá cao nhất"
+      ]
+    },
+    "low": {
+      "title": "Giá thấp nhất",
+      "body": "Mức giá khớp thấp nhất trong phiên.",
+      "match": [
+        "giá thấp nhất"
+      ]
+    },
+    "lot": {
+      "title": "Lô",
+      "body": "Đơn vị đặt lệnh. Số cổ phiếu trong một lệnh khớp thường là bội số của 100.",
+      "match": [
+        "lô"
+      ]
+    },
+    "tick": {
+      "title": "Bước giá",
+      "body": "Khoảng cách nhỏ nhất giữa hai mức giá được đặt. Trên HOSE là 10, 50 hoặc 100 đồng tuỳ mức giá; trên HNX và UPCoM là 100 đồng.",
+      "match": [
+        "bước giá"
+      ]
+    },
+    "lo": {
+      "title": "Lệnh giới hạn (LO)",
+      "body": "Mua hoặc bán ở mức giá bạn chọn, hoặc tốt hơn. Lệnh có thể không khớp.",
+      "match": [
+        "lệnh giới hạn",
+        "LO"
+      ]
+    },
+    "ato": {
+      "title": "ATO",
+      "body": "Lệnh khớp ở giá mở cửa của phiên.",
+      "match": [
+        "ATO"
+      ]
+    },
+    "atc": {
+      "title": "ATC",
+      "body": "Lệnh khớp ở giá đóng cửa của phiên.",
+      "match": [
+        "ATC"
+      ]
+    },
+    "order_fill": {
+      "title": "Khớp lệnh",
+      "body": "Lệnh mua gặp được bên bán, hoặc ngược lại, và giao dịch xảy ra. Lệnh không khớp thì tiền và cổ phiếu giữ nguyên.",
+      "match": [
+        "khớp lệnh",
+        "lệnh khớp",
+        "không khớp"
+      ]
+    },
+    "settlement": {
+      "title": "Ngày cổ phiếu về (T+2)",
+      "body": "Cổ phiếu mua ở phiên T bán được từ chiều phiên T+2; trước cuối tháng 8/2022 là từ phiên T+3.",
+      "match": [
+        "T+2",
+        "T+3",
+        "về tài khoản"
+      ]
+    },
+    "broker_fee": {
+      "title": "Phí môi giới",
+      "body": "Khoản trả cho công ty chứng khoán mỗi lần mua và mỗi lần bán. refina dùng mức minh hoạ 0,15% giá trị lệnh.",
+      "match": [
+        "phí môi giới"
+      ]
+    },
+    "sale_tax": {
+      "title": "Thuế bán",
+      "body": "Khi bán cổ phiếu, nhà đầu tư cá nhân nộp 0,1% trên giá bán, kể cả khi bán lỗ.",
+      "match": [
+        "thuế bán"
+      ]
+    },
+    "virtual_money": {
+      "title": "Tiền ảo",
+      "body": "Tiền chỉ dùng để thực hành trong refina. Không có giao dịch thật và không đổi ra tiền được.",
+      "match": [
+        "tiền ảo"
+      ]
+    },
+    "allocation": {
+      "title": "Tỷ trọng",
+      "body": "Số tiền dùng cho một lệnh so với toàn bộ ngân sách ảo.",
+      "match": [
+        "tỷ trọng"
+      ]
+    },
+    "primary_source": {
+      "title": "Nguồn gốc",
+      "body": "Văn bản do chính bên chịu trách nhiệm công bố, như doanh nghiệp, sở giao dịch hoặc cơ quan quản lý.",
+      "match": [
+        "nguồn gốc",
+        "văn bản gốc",
+        "nguồn chính thức"
+      ]
+    },
+    "press": {
+      "title": "Báo chí",
+      "body": "Bài viết kể lại hoặc phân tích sự việc. Bài viết có thể rút gọn hoặc thêm chi tiết so với nguồn gốc.",
+      "match": [
+        "báo chí",
+        "bài báo"
+      ]
+    },
+    "disclosure": {
+      "title": "Công bố thông tin",
+      "body": "Việc công ty niêm yết đăng thông tin quan trọng theo quy định, trên trang của công ty và của sở giao dịch.",
+      "match": [
+        "công bố thông tin"
+      ]
+    },
+    "price_chart": {
+      "title": "Biểu đồ giá",
+      "body": "Hình vẽ giá của các phiên đã qua theo thời gian. Nó không cho biết giá ở các phiên sau.",
+      "match": [
+        "biểu đồ giá",
+        "biểu đồ"
+      ]
+    },
+    "candle": {
+      "title": "Thanh giá của một phiên",
+      "body": "Thân thanh đi từ giá mở cửa đến giá đóng cửa: rỗng khi đóng cửa từ giá mở cửa trở lên, đặc khi thấp hơn. Râu đi từ giá thấp nhất đến cao nhất.",
+      "match": [
+        "thanh giá",
+        "mỗi thanh"
+      ]
+    },
+    "market_index": {
+      "title": "Chỉ số thị trường",
+      "body": "Con số tổng hợp giá của nhiều cổ phiếu, ví dụ VN-Index, cho biết cả thị trường đi thế nào trong cùng thời gian.",
+      "match": [
+        "chỉ số thị trường",
+        "chỉ số giả định",
+        "VN-Index",
+        "HNX-Index"
+      ]
+    }
   },
   "habit": {
     "title": "Thói quen gần đây",
@@ -722,5 +942,110 @@
     "signin_failed": "Chưa đăng nhập được. Tiến độ của phiên hiện tại vẫn giữ nguyên; bạn có thể thử lại.",
     "path_title": "Giữ tiến độ học",
     "path_body": "Đăng nhập bằng Google nếu bạn muốn giữ tiến độ qua các lần truy cập. Không bắt buộc."
+  },
+  "tour": {
+    "open": "Xem hướng dẫn",
+    "title": "Hướng dẫn dùng refina",
+    "offer": {
+      "title": "Mới làm quen?",
+      "body": "Xem hướng dẫn ngắn về màn hình và cách đặt lệnh bằng tiền ảo. Bạn mở lại được bất cứ lúc nào.",
+      "start": "Xem hướng dẫn",
+      "dismiss": "Để sau"
+    },
+    "next": "Tiếp theo",
+    "back": "Quay lại",
+    "close": "Đóng hướng dẫn",
+    "step_of": "Bước {n} / {total}",
+    "sections": "Chọn phần khác",
+    "screen": {
+      "path": "Lộ trình học",
+      "scenario": "Tình huống",
+      "event": "Sự kiện",
+      "check": "Kiểm tra thông tin"
+    },
+    "path": {
+      "lessons": {
+        "title": "Bài cơ bản theo chặng",
+        "body": "Mười bài chia thành ba chặng: đọc thông tin, giá và lệnh, một vòng đầy đủ. Không bài nào bị khoá."
+      },
+      "suggested": {
+        "title": "Gợi ý tiếp theo",
+        "body": "Thẻ gợi ý chỉ ra bài nên mở khi bạn chưa biết bắt đầu từ đâu. Bạn vẫn chọn bài khác được."
+      },
+      "progress": {
+        "title": "Sự kiện và mức nắm bài",
+        "body": "Sau các bài cơ bản là sự kiện có thật. Mức nắm bài từng chủ đề chỉ tính từ câu trả lời quiz của bạn."
+      }
+    },
+    "scenario": {
+      "read": {
+        "title": "Đọc tình huống",
+        "body": "Đọc tin nhắn, bài đăng và tài liệu. Mọi tên người và công ty đều hư cấu. Chú ý ai nói, nói khi nào và có tài liệu nào đi kèm."
+      },
+      "decide": {
+        "title": "Chọn bằng tiền ảo",
+        "body": "Đặt ngân sách ảo, rồi chọn chờ thêm thông tin, không tham gia, hoặc dùng một phần tiền ảo."
+      },
+      "outcomes": {
+        "title": "Hai kịch bản và lý do",
+        "body": "Bạn thấy hai kết quả giả định, không phải dự báo. Sau đó có thể ghi điều khiến bạn chọn vậy và nhận một phản hồi."
+      },
+      "lesson": {
+        "title": "Bài học và quiz",
+        "body": "Mở bài học về chủ đề của tình huống, rồi trả lời vài câu hỏi. Bạn có thể bỏ qua quiz."
+      }
+    },
+    "event": {
+      "sources": {
+        "title": "Đọc nguồn",
+        "body": "Mỗi câu có nút nguồn. Mở ra để xem trích đoạn, loại nguồn và ngày đăng.",
+        "real": "Sự kiện này có thật, và mỗi nguồn có đường dẫn để bạn đọc trang gốc.",
+        "fictional": "Sự kiện này hư cấu: nguồn được đặt ra để luyện tập nên không có đường dẫn."
+      },
+      "chart": {
+        "title": "Biểu đồ trước quyết định",
+        "body": "Đường giá chỉ gồm các phiên đến ngày quyết định. Chạm hoặc dùng phím mũi tên để xem từng phiên."
+      },
+      "order": {
+        "title": "Đặt lệnh",
+        "body": "Bạn đặt lệnh cho phiên ngay sau ngày quyết định. Ở mức đơn giản chỉ cần nhập số tiền ảo; mức cao hơn cho chọn số cổ phiếu, loại lệnh và giá."
+      },
+      "fill": {
+        "title": "Khớp hay không",
+        "body": "Lệnh ATO khớp ở giá mở cửa. Lệnh giới hạn chỉ khớp khi giá trong phiên đạt mức bạn đặt. Phiên nằm ở giá trần suốt ngày thì lệnh mua không khớp."
+      },
+      "sell": {
+        "title": "Bán",
+        "body": "Cổ phiếu cần vài phiên mới về tài khoản rồi mới bán được. Ở mức đơn giản, app bán ở giá đóng cửa phiên cuối."
+      },
+      "result": {
+        "title": "Kết quả, phí và thuế",
+        "body": "Bảng tiền ghi giá mua, giá bán, phí môi giới và thuế bán. Một kết quả lãi hay lỗ không tự cho biết cách quyết định đúng hay sai."
+      }
+    },
+    "check": {
+      "paste": {
+        "title": "Dán tin cần kiểm tra",
+        "body": "Dán đoạn tin tiếng Việt về đầu tư. Bạn được hỏi đồng ý trước khi nội dung được gửi cho AI xử lý."
+      },
+      "progress": {
+        "title": "Theo dõi tiến độ",
+        "body": "refina tách các nhận định, tìm nguồn chính thức rồi đọc nguồn. Mỗi lần chỉ kiểm tra một số ít dữ kiện."
+      },
+      "report": {
+        "title": "Đọc báo cáo",
+        "body": "Mỗi dữ kiện có kết luận và trích đoạn nguồn. “Chưa đủ bằng chứng” không có nghĩa là tin sai hay đúng."
+      }
+    },
+    "diagram": {
+      "title": "Một vòng đặt lệnh",
+      "decide": "Quyết định sau khi một phiên đóng cửa",
+      "order": "Đặt lệnh cho phiên tiếp theo",
+      "fill": "Lệnh khớp hoặc không khớp",
+      "settle": "Cổ phiếu về tài khoản",
+      "sell": "Bán",
+      "costs": "Trừ phí và thuế",
+      "result": "Xem kết quả"
+    }
   }
 }
