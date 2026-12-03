@@ -44,7 +44,7 @@ async function decide(page, confirm) {
 
 const SCREENS = {
   home: { hash: "#/" },
-  "practice-list": { hash: "#/practice" },
+  path: { hash: "#/path" },
   "practice-read": { hash: "#/practice/scenario_a" },
   "practice-decide": {
     hash: "#/practice/scenario_a",
@@ -73,6 +73,45 @@ const SCREENS = {
           .getByText(/Phản hồi từ tình huống có sẵn/)
           .first()
           .waitFor({ timeout: 5000 }),
+      );
+    },
+  },
+  // Lesson without consent: the authored lesson, no AI call, no credit spent.
+  lesson: {
+    hash: "#/practice/scenario_a",
+    act: async (page) => {
+      await decide(page, true);
+      await step("open lesson", () =>
+        page.getByRole("button", { name: /Xem bài học/ }).first().click(),
+      );
+      await step("decline consent", () =>
+        page.getByRole("button", { name: /Không đồng ý/ }).click(),
+      );
+      await step("wait lesson", () =>
+        page.getByText(/Tự kiểm tra$/).first().waitFor({ timeout: 5000 }),
+      );
+    },
+  },
+  "lesson-graded": {
+    hash: "#/practice/scenario_a",
+    act: async (page) => {
+      await decide(page, true);
+      await step("open lesson", () =>
+        page.getByRole("button", { name: /Xem bài học/ }).first().click(),
+      );
+      await step("decline consent", () =>
+        page.getByRole("button", { name: /Không đồng ý/ }).click(),
+      );
+      await step("answer", async () => {
+        await page.locator("fieldset").first().waitFor({ timeout: 5000 });
+        for (const set of await page.locator("fieldset").all())
+          await set.locator("label").first().click();
+      });
+      await step("grade", () =>
+        page.getByRole("button", { name: /Xem đáp án/ }).click(),
+      );
+      await step("wait grade", () =>
+        page.getByText(/Mức nắm bài sau khi trả lời/).waitFor({ timeout: 5000 }),
       );
     },
   },
