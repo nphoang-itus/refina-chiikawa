@@ -762,3 +762,36 @@ def test_no_active_habit_rejects_a_habit_in_model_output(
         lesson_output(habit={"habit_id": "large_share", "text": "Xem lại lựa chọn."}),
     )
     assert (result["habit"], result["fallback_reason"]) == (None, "invalid_output")
+
+
+@pytest.mark.parametrize("partial", [False, True], ids=["reason", "cited_span"])
+def test_habit_cannot_store_a_guest_reason(
+    client: TestClient, runtime: FakeRuntime, partial: bool
+) -> None:
+    for _ in range(3):
+        assert (
+            post(
+                client,
+                "/api/lessons",
+                {**BASE, "allocation_vnd": 1_000_000, "ai_consent": False},
+            ).status_code
+            == 200
+        )
+
+    reason = "Tôi đã nghe một chi tiết riêng tư hôm qua."
+    span = "chi tiết riêng tư"
+    quote = span if partial else reason
+    result = lesson(
+        client,
+        runtime,
+        lesson_output(
+            personal={"span": span, "text": "Bạn dựa vào thông tin nghe được."},
+            habit={"habit_id": "large_share", "text": f"Bạn đã viết: {quote}"},
+        ),
+        reason={"text": reason},
+    )
+    assert (result["habit"], result["fallback_reason"]) == (None, "invalid_output")
+    saved = client.get(f"/api/lessons/{result['lesson_id']}")
+    assert saved.status_code == 200
+    assert saved.json()["habit"] is None
+    assert quote not in saved.text

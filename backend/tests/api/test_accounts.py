@@ -1,12 +1,15 @@
 """F8 acceptance tests with a mocked Google (no network)."""
 
+import asyncio
 import json
 import sqlite3
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Event
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
@@ -18,8 +21,10 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app.accounts import Google
+from app.api import lessons
 from app.config import load_config
 from app.db.store import Database
+from app.learning.lesson import LessonResult, write_lesson
 from app.main import DEFAULT_CONFIG_DIR, create_app
 from app.session import COOKIE_NAME
 from app.settings import Settings
@@ -430,6 +435,51 @@ def test_generated_scenario_is_deleted_with_guest_session(
         assert client.delete("/api/session", headers=HEADERS).status_code == 204
     assert db_rows(client, "SELECT id FROM generated_scenarios") == []
     assert client.get(f"/api/generated-scenarios/{generated['id']}").status_code == 404
+
+
+@pytest.mark.parametrize("remove", ["/api/session", "/api/me"])
+def test_late_lesson_cannot_restore_deleted_progress(
+    client: TestClient,
+    fake: FakeGoogle,
+    monkeypatch: pytest.MonkeyPatch,
+    remove: str,
+) -> None:
+    guest(client)
+    generated = add_guest_generated(client)
+    if remove == "/api/me":
+        assert sign_in(client, fake).status_code == 302
+
+    entered, resume = Event(), Event()
+
+    async def pause_lesson(**kwargs: Any) -> LessonResult:
+        entered.set()
+        assert await asyncio.to_thread(resume.wait, 5)
+        return await write_lesson(**kwargs)
+
+    monkeypatch.setattr(lessons, "write_lesson", pause_lesson)
+    body = {
+        "scenario_id": generated["id"],
+        "choice": "wait",
+        "virtual_budget_vnd": 2_000_000,
+        "allocation_vnd": 0,
+    }
+    with ThreadPoolExecutor() as pool:
+        pending = pool.submit(
+            client.post,
+            "/api/lessons",
+            json=body,
+            headers={**HEADERS, "Idempotency-Key": "late-lesson-after-delete"},
+        )
+        try:
+            assert entered.wait(5)
+            assert client.delete(remove, headers=HEADERS).status_code == 204
+        finally:
+            resume.set()
+        rejected = pending.result(timeout=5)
+    assert rejected.status_code == 401
+    assert rejected.json()["error"]["code"] == "no_session"
+    for table in ("generated_scenarios", "completions", "lessons"):
+        assert db_rows(client, f"SELECT COUNT(*) FROM {table}") == [(0,)]
 
 
 def test_delete_removes_account_rows_but_keeps_quota_counters(

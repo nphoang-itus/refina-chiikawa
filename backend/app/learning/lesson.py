@@ -112,6 +112,7 @@ class LessonInput:
     event_company: tuple[str, str] | None = None
     generated_names: tuple[str, str, str, str] | None = None
     habit_notes: dict[str, HabitNote] = field(default_factory=dict)
+    reason_is_custom: bool = False
 
     def text(self, topic: Topic) -> str:
         return "\n".join(
@@ -193,6 +194,13 @@ def check_lesson(
         texts.append(personal.text)
     if habit is not None:
         texts.append(habit.text)
+    if data.reason_is_custom and data.reason:
+        # The response may display the cited span, but saved prose must not copy it.
+        quotes = [data.reason]
+        if personal is not None and personal.span:
+            quotes.append(personal.span)
+        if any(locate(text, quote) is not None for quote in quotes for text in texts):
+            return None
     if any(recommendation_filter.rejects(text) for text in texts):
         return None
     allowed = data.text(topic)

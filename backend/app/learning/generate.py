@@ -38,6 +38,15 @@ CONTACT = re.compile(
     r"(?<!\w)\+?\d(?:[ .()-]*\d){8,}(?!\w))",
     re.IGNORECASE | re.ASCII,
 )
+ISSUER_PREFIX = re.compile(r"^(?:tong )?cong ty (?:(?:co phan|cp) )?(?:tap doan )?")
+ISSUER_SUFFIX = re.compile(r" +(?:- *)?(?:ctcp|cong ty (?:co phan|cp))$")
+
+
+def event_issuer_names(name: str, ticker: str) -> tuple[str, ...]:
+    """Block the reviewed legal name, its short form and the issuer's code."""
+    short = ISSUER_PREFIX.sub("", fold(name))
+    short = ISSUER_SUFFIX.sub("", short)
+    return (name, short, ticker)
 
 
 class NamesPool(ContentModel):

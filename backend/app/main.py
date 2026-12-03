@@ -32,7 +32,7 @@ from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
 from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
-from .learning.generate import NamesPool, load_names
+from .learning.generate import NamesPool, event_issuer_names, load_names
 from .learning.habits import HabitNote, load_habits
 from .learning.topics import Topic, check_topics, load_topics
 from .middleware import REQUEST_LOG, RequestMiddleware
@@ -134,8 +134,16 @@ def create_app(
             name
             for source in config.sources.sources
             if source.entity is not None
-            for name in (source.entity.name, *source.entity.aliases)
-        ) + tuple(event.company.name for event in practice_events.values())
+            for name in (
+                source.entity.name,
+                *source.entity.aliases,
+                source.entity.ticker,
+            )
+        ) + tuple(
+            name
+            for event in practice_events.values()
+            for name in event_issuer_names(event.company.name, event.company.ticker)
+        )
         fictional_names = load_names(
             BACKEND_DIR / "content" / "fictional_names.yaml", real_names
         )

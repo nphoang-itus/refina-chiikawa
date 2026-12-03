@@ -71,15 +71,18 @@ class Runtime:
         }
         if self.break_field == "author":
             model["setup"][0]["author"] = "Người ngoài"
-        if self.break_field in {"ticker", "url", "phone", "email", "issuer", "name"}:
-            model["evidence"][0]["text"] = {
-                "ticker": "Mã ABC",
-                "url": "Xem https://example.com",
-                "phone": "Gọi 090 123 4567",
-                "email": "Gửi a@example.com",
-                "issuer": "Thông báo của vinamilk",
-                "name": "Bản tin của Công Ty Bịa Thêm",
-            }[self.break_field]
+        invalid_evidence = {
+            "ticker": "Mã ABC",
+            "url": "Xem https://example.com",
+            "phone": "Gọi 090 123 4567",
+            "email": "Gửi a@example.com",
+            "issuer": "Thông báo của vinamilk",
+            "event_issuer": "Báo cáo nhắc tới louis land.",
+            "event_code": "Cổ phiếu bii được nhắc trong tin.",
+            "name": "Bản tin của Công Ty Bịa Thêm",
+        }
+        if self.break_field is not None and self.break_field in invalid_evidence:
+            model["evidence"][0]["text"] = invalid_evidence[self.break_field]
         if self.break_field == "key_point":
             model["key_point_ids"] = ["k1", "k1"]
         if self.break_field == "advice":
@@ -142,6 +145,8 @@ def post(
         "phone",
         "email",
         "issuer",
+        "event_issuer",
+        "event_code",
         "name",
         "key_point",
         "advice",

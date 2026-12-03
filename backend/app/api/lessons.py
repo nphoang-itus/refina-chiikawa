@@ -40,7 +40,14 @@ from ..practice.events import Event
 from ..practice.orders import Simulation
 from ..practice.scenarios import GeneratedScenario, Scenario
 from ..quotas import LESSON, QuotaCharge
-from ..session import Owner, ensure_session, optional_owner, require_owner
+from ..session import (
+    Owner,
+    ensure_session,
+    no_session,
+    optional_owner,
+    owner_at,
+    require_owner,
+)
 from .events import EventSummary
 from .generated import can_generate
 from .practice import (
@@ -332,6 +339,7 @@ async def _create(
             reason=checked.reason,
             mastery=mastery[topic.id],
             habit_notes={habit.id: habit_notes[habit.id] for habit in habits},
+            reason_is_custom=checked.reason is not None and checked.preset_id is None,
         ),
         ai_consent=body.ai_consent,
         quota=QuotaCharge(LESSON, owner.session_id, owner.subject),
@@ -362,6 +370,8 @@ async def _create(
     completion_share = Decimal(invested * 100) / Decimal(body.virtual_budget_vnd)
     async with db.transaction() as connection:
         now = datetime.now(UTC)
+        if owner_at(connection, owner.session_id, now) != owner:
+            raise no_session()
         progress.record_completion(
             connection,
             owner,
