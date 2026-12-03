@@ -1,0 +1,126 @@
+# Order topic (F9, F10). Authored content; must pass the recommendation filter.
+# Key points cite the trading rules they teach; check_sources verifies the excerpts.
+id: topic_price_band
+title: "Giá tham chiếu, giá trần và giá sàn"
+key_points:
+  - id: k1
+    text: "Trên HOSE và HNX, giá tham chiếu của một phiên là giá đóng cửa của phiên giao dịch liền trước."
+    sources: [s1, s2]
+  - id: k2
+    text: "Trên UPCoM, giá tham chiếu là bình quân gia quyền các giá khớp lệnh liên tục của phiên liền trước."
+    sources: [s3]
+  - id: k3
+    text: "Trong một phiên, giá chỉ được đi trong biên độ quanh giá tham chiếu: 7% trên HOSE, 10% trên HNX và 15% trên UPCoM. Mức cao nhất là giá trần, mức thấp nhất là giá sàn."
+    sources: [s4, s5, s6]
+  - id: k4
+    text: "Lệnh giới hạn phải đặt giá trong khoảng từ giá sàn đến giá trần của phiên."
+  - id: k5
+    text: "Khi cả phiên nằm ở giá sàn, bên bán rất đông mà gần như không có người mua, nên lệnh bán có thể không khớp; khi cả phiên nằm ở giá trần, lệnh mua có thể không khớp."
+    sources: [s7]
+  - id: k6
+    text: "Giá trần và giá sàn chỉ là giới hạn của một phiên; chúng không cho biết giá ở các phiên sau."
+lesson:
+  - heading: "Mỗi phiên có một khoảng giá"
+    body: >-
+      Mỗi phiên bắt đầu từ giá tham chiếu. Trên HOSE, nếu giá tham chiếu là 20.000 đồng,
+      giá chỉ được đi trong khoảng 7% quanh mức đó: giá trần khoảng 21.400 và giá sàn khoảng
+      18.600 đồng. Lệnh giới hạn đặt ngoài khoảng này không được nhận.
+  - heading: "Khi cả phiên nằm ở trần hoặc sàn"
+    body: >-
+      Có phiên mà giá nằm ở giá sàn từ đầu đến cuối vì rất nhiều người muốn bán. Khi đó bạn
+      có thể đặt lệnh bán nhưng không có ai mua. Biên độ giới hạn mức giảm trong một phiên,
+      nhưng không giới hạn việc giá giảm tiếp ở các phiên sau.
+questions:
+  - id: q1
+    text: "Trên HOSE, giá tham chiếu của phiên hôm nay được xác định thế nào?"
+    options:
+      - { id: a, text: "Là giá đóng cửa của phiên liền trước", correct: true, explanation: "Quy chế HOSE lấy giá đóng cửa của ngày giao dịch gần nhất trước đó." }
+      - { id: b, text: "Là giá cao nhất của tuần trước", correct: false, explanation: "Giá tham chiếu chỉ dựa trên phiên liền trước." }
+      - { id: c, text: "Do công ty niêm yết tự chọn", correct: false, explanation: "Giá tham chiếu theo quy chế của sàn, không do công ty chọn." }
+  - id: q2
+    text: "Giá tham chiếu trên HOSE là 30.000 đồng. Giá trần của phiên vào khoảng bao nhiêu?"
+    options:
+      - { id: a, text: "33.000 đồng", correct: false, explanation: "Đó là mức tăng 10%, biên độ của HNX." }
+      - { id: b, text: "32.100 đồng", correct: true, explanation: "Biên độ trên HOSE là 7%: 30.000 cộng 2.100 đồng." }
+      - { id: c, text: "34.500 đồng", correct: false, explanation: "Đó là mức tăng 15%, biên độ của UPCoM." }
+  - id: q3
+    text: "Cả phiên giá nằm ở giá sàn và gần như không có người mua. Điều gì có thể xảy ra với lệnh bán của bạn?"
+    options:
+      - { id: a, text: "Lệnh luôn khớp ngay ở giá sàn", correct: false, explanation: "Cần có người mua; khi bên mua gần như không có, lệnh bán có thể không khớp." }
+      - { id: b, text: "Lệnh có thể không khớp", correct: true, explanation: "Khi bên bán áp đảo, nhiều lệnh bán phải chờ mà không khớp." }
+      - { id: c, text: "Sàn sẽ mua lại cổ phiếu của bạn", correct: false, explanation: "Sàn không mua cổ phiếu của nhà đầu tư." }
+  - id: q4
+    text: "Một cổ phiếu giảm sàn hôm nay. Điều đó cho biết gì về phiên ngày mai?"
+    options:
+      - { id: a, text: "Phiên sau có giá tham chiếu cao hơn hôm nay", correct: false, explanation: "Trên HOSE, giá tham chiếu phiên sau là giá đóng cửa hôm nay, tức chính giá sàn." }
+      - { id: b, text: "Ngày mai giá không thể giảm nữa", correct: false, explanation: "Phiên sau có giá tham chiếu mới và có thể giảm tiếp trong biên độ mới." }
+      - { id: c, text: "Không cho biết giá ngày mai sẽ đi về đâu", correct: true, explanation: "Biên độ chỉ giới hạn mức thay đổi trong từng phiên." }
+  - id: q5
+    text: "Biên độ dao động giá của cổ phiếu trên UPCoM là bao nhiêu?"
+    options:
+      - { id: a, text: "7%", correct: false, explanation: "7% là biên độ của HOSE." }
+      - { id: b, text: "10%", correct: false, explanation: "10% là biên độ của HNX." }
+      - { id: c, text: "15%", correct: true, explanation: "Cổ phiếu trên UPCoM có biên độ 15% quanh giá tham chiếu." }
+check:
+  id: q0
+  text: "Giá trần của một phiên là gì?"
+  options:
+    - { id: a, text: "Mức giá cao nhất được phép đặt trong phiên đó", correct: true, explanation: "Đúng, giá trần là giới hạn trên của biên độ trong phiên." }
+    - { id: b, text: "Mức giá cổ phiếu sẽ đạt được", correct: false, explanation: "Giá trần chỉ là giới hạn, không phải dự báo." }
+    - { id: c, text: "Giá đóng cửa của phiên trước", correct: false, explanation: "Đó là giá tham chiếu trên HOSE và HNX." }
+sources:
+  - id: s1
+    url: "https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf"
+    publisher: "Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM), bản đăng trên trang FPTS"
+    kind: press
+    published_at: null
+    published_at_note: "Quy chế ban hành ngày 30/6/2021"
+    excerpt: "Giá tham chiếu của cổ phiếu, chứng chỉ quỹ đóng, chứng chỉ quỹ ETF, chứng quyền đang giao dịch là giá đóng cửa của ngày giao dịch gần nhất trước đó."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s2
+    url: "https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_hnx_1690121531.pdf"
+    publisher: "Hướng dẫn giao dịch tại HNX của Chứng khoán VNCS"
+    kind: press
+    published_at: null
+    published_at_note: "Tài liệu hướng dẫn quy định giao dịch của HNX, đăng năm 2023"
+    excerpt: "Giá tham chiếu được xác định bằng giá đóng cửa của ngày giao dịch liền kề trước đó."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s3
+    url: "https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_upcom_1690121567.pdf"
+    publisher: "Hướng dẫn giao dịch tại UPCoM của Chứng khoán VNCS"
+    kind: press
+    published_at: null
+    published_at_note: "Tài liệu hướng dẫn quy định giao dịch UPCoM, đăng năm 2023"
+    excerpt: "Giá tham chiếu là bình quân gia quyền của các giá giao dịch thực hiện theo phương thức khớp lệnh liên tục của ngày giao dịch gần nhất trước đó."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s4
+    url: "https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf"
+    publisher: "Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM), bản đăng trên trang FPTS"
+    kind: press
+    published_at: null
+    published_at_note: "Quy chế ban hành ngày 30/6/2021"
+    excerpt: "Biên độ dao động giá (bao gồm biên độ dao động giá trần và biên độ dao động giá sàn) trong ngày giao dịch tại khoản 2 Điều này đối với cổ phiếu, chứng chỉ quỹ đóng, chứng chỉ quỹ ETF được quy định là +7% so với giá tham chiếu."
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s5
+    url: "https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_hnx_1690121531.pdf"
+    publisher: "Hướng dẫn giao dịch tại HNX của Chứng khoán VNCS"
+    kind: press
+    published_at: null
+    published_at_note: "Tài liệu hướng dẫn quy định giao dịch của HNX, đăng năm 2023"
+    excerpt: "Đối với cổ phiếu: ± 10% so với giá tham chiếu"
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s6
+    url: "https://vncsi.com.vn/images/download_file/huong-dan-giao-dich-tai_upcom_1690121567.pdf"
+    publisher: "Hướng dẫn giao dịch tại UPCoM của Chứng khoán VNCS"
+    kind: press
+    published_at: null
+    published_at_note: "Tài liệu hướng dẫn quy định giao dịch UPCoM, đăng năm 2023"
+    excerpt: "Đối với cổ phiếu: ± 15%"
+    retrieved_at: "2026-12-03T00:00:00Z"
+  - id: s7
+    url: "https://vtcnews.vn/chu-tich-bi-bat-co-phieu-ldg-nam-san-la-liet-ar837768.html"
+    publisher: "VTC News"
+    kind: press
+    published_at: "2023-12-01"
+    excerpt: "Ngay khi phiên giao dịch 1/12 bắt đầu, cổ phiếu LDG lao dốc về giá sàn 3.450 đồng/đơn vị. Lệnh bán sàn ngày càng lớn trong khi cổ phiếu trắng bên mua, khớp lệnh nhỏ giọt."
+    retrieved_at: "2026-12-03T00:00:00Z"
