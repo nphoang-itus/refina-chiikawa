@@ -35,9 +35,8 @@ Open the local URL printed by Vite. Its development server proxies `/api` and
 `/healthz` to the FastAPI server on port 8000. The scaffold runs without external
 provider credentials.
 
-Existing installations can keep their SQLite file and credentials. Use
-`REFINA_DB_PATH` to select an existing database explicitly. Settings prefer the
-`REFINA_*` variables when present and still accept the previous variable names.
+The SQLite file defaults to `backend/refina.db`; set `REFINA_DB_PATH` to use
+another path.
 
 ## Checks and build
 
