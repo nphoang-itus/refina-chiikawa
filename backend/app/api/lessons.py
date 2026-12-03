@@ -5,6 +5,7 @@ import json
 import secrets
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Header, Request, Response
@@ -16,16 +17,39 @@ from ..db.store import Database
 from ..errors import ApiError, ErrorEnvelope, field_errors
 from ..idempotency import Body, Claim, Endpoint, Idempotency, Replay
 from ..learning import progress
-from ..learning.lesson import FallbackReason, LessonInput, LessonMode, write_lesson
-from ..learning.mastery import Level, PathEvent, last_answer_at, levels, suggest
+from ..learning.habits import Habit, HabitNote, active_habits
+from ..learning.lesson import (
+    FallbackReason,
+    HabitOutput,
+    LessonInput,
+    LessonMode,
+    write_lesson,
+)
+from ..learning.mastery import (
+    Level,
+    OrderLevel,
+    PathEvent,
+    last_answer_at,
+    levels,
+    order_level,
+    suggest,
+)
 from ..learning.quiz import choose
 from ..learning.topics import QuizQuestion, Topic
 from ..practice.events import Event
 from ..practice.orders import Simulation
-from ..practice.scenarios import Scenario
+from ..practice.scenarios import GeneratedScenario, Scenario
 from ..quotas import LESSON, QuotaCharge
-from ..session import Owner, ensure_session, optional_owner, require_owner
+from ..session import (
+    Owner,
+    ensure_session,
+    no_session,
+    optional_owner,
+    owner_at,
+    require_owner,
+)
 from .events import EventSummary
+from .generated import can_generate
 from .practice import (
     PRACTICE_ERRORS,
     CheckedPractice,
@@ -83,6 +107,7 @@ class LessonResponse(BaseModel):
     topic_id: str
     sections: list[SectionOut]
     personal: PersonalOut | None
+    habit: HabitOutput | None = None
     lesson_mode: LessonMode
     fallback_reason: FallbackReason | None
     questions: list[QuestionOut]
@@ -140,11 +165,14 @@ class PathTopic(BaseModel):
 
 
 class SuggestionOut(BaseModel):
-    kind: Literal["lesson", "event", "review"]
+    kind: Literal["lesson", "event", "generated", "review"]
     id: str
 
 
 class PathResponse(BaseModel):
+    order_level: OrderLevel
+    habits: list[Habit]
+    generated: list[PathLesson]
     lessons: list[PathLesson]
     events: list[EventSummary]
     topics: list[PathTopic]
@@ -246,7 +274,7 @@ async def create_lesson(
     body: LessonRequest,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
-    checked = _checked(body, request)  # 422 before any record
+    checked = await _checked(body, request)  # 422 before any record
     owner = await require_owner(request)
 
     async def work(_claim: Claim) -> LessonResponse:
@@ -281,6 +309,12 @@ async def _create(
     db: Database = request.state.db
     async with db.read() as connection:
         history = progress.answers(connection, owner)
+        recent = progress.recent_completions(
+            connection, owner, config.app.learning.habits.window
+        )
+    habit_notes: dict[str, HabitNote] = request.state.habit_notes
+    events: dict[str, Event] = request.state.events
+    habits = active_habits(recent, events, config.app.learning.habits)
     mastery = levels(topics, history, config.app.learning)
     lesson = await write_lesson(
         topic=topic,
@@ -294,6 +328,9 @@ async def _create(
             context=[]
             if event is None
             else [s.text for s in (*event.context, *event.outcome)],
+            generated_names=scenario.names
+            if isinstance(scenario, GeneratedScenario)
+            else None,
             event_company=None
             if event is None
             else (event.company.name, event.company.ticker),
@@ -301,6 +338,8 @@ async def _create(
             allocation_pct=allocation,
             reason=checked.reason,
             mastery=mastery[topic.id],
+            habit_notes={habit.id: habit_notes[habit.id] for habit in habits},
+            reason_is_custom=checked.reason is not None and checked.preset_id is None,
         ),
         ai_consent=body.ai_consent,
         quota=QuotaCharge(LESSON, owner.session_id, owner.subject),
@@ -320,14 +359,25 @@ async def _create(
         if lesson.personal is None
         else PersonalOut(span=lesson.personal.span, text=lesson.personal.text)
     )
+    # Use the exact invested share for habit thresholds, excluding broker fees.
+    invested = body.allocation_vnd or 0
+    if (
+        isinstance(result, Simulation)
+        and result.historical.buy is not None
+        and body.order is not None
+    ):
+        invested = (result.historical.buy.price_vnd or 0) * body.order.shares
+    completion_share = Decimal(invested * 100) / Decimal(body.virtual_budget_vnd)
     async with db.transaction() as connection:
         now = datetime.now(UTC)
+        if owner_at(connection, owner.session_id, now) != owner:
+            raise no_session()
         progress.record_completion(
             connection,
             owner,
             scenario_id=scenario.id,
             choice=body.choice,
-            allocation_pct=allocation,
+            allocation_pct=completion_share,
             preset_id=checked.preset_id,
             reason=checked.reason,
             now=now,
@@ -342,6 +392,7 @@ async def _create(
             fallback_reason=lesson.fallback_reason,
             lesson={
                 "sections": [s.model_dump() for s in sections],
+                "habit": None if lesson.habit is None else lesson.habit.model_dump(),
                 "personal": None
                 if personal is None
                 else {"text": personal.text},  # no span: reason words (F6)
@@ -355,6 +406,7 @@ async def _create(
         topic_id=topic.id,
         sections=sections,
         personal=personal,
+        habit=lesson.habit,
         lesson_mode=lesson.mode,
         fallback_reason=lesson.fallback_reason,
         questions=[_question_out(t, q) for t, q in chosen],
@@ -378,6 +430,12 @@ async def list_lessons(request: Request) -> LessonsResponse:
     db: Database = request.state.db
     async with db.read() as connection:
         rows = progress.lessons(connection, owner)
+        titles.update(
+            {
+                item.id: item.title
+                for item in progress.generated_scenarios(connection, owner)
+            }
+        )
     return LessonsResponse(
         lessons=[
             LessonSummary(
@@ -423,6 +481,7 @@ async def get_lesson(request: Request, lesson_id: str) -> SavedLesson:
         topic_id=row["topic_id"],
         sections=[SectionOut(**section) for section in stored["sections"]],
         personal=None if personal is None else PersonalOut(span=None, **personal),
+        habit=stored.get("habit"),
         lesson_mode=row["mode"],
         fallback_reason=row["fallback_reason"],
         questions=questions,
@@ -490,7 +549,9 @@ async def _grade(request: Request, body: QuizRequest, owner: Owner) -> QuizRespo
 
 
 @router.get("/path")
-async def path(request: Request, response: Response) -> PathResponse:
+async def path(
+    request: Request, response: Response, ai_consent: bool = False
+) -> PathResponse:
     await ensure_session(request, response)
     owner = await optional_owner(request)
     config: Config = request.state.config
@@ -499,20 +560,46 @@ async def path(request: Request, response: Response) -> PathResponse:
     events: dict[str, Event] = request.state.events
     done: set[str] = set()
     history: list[progress.Answer] = []
+    recent: list[progress.Completion] = []
+    generated: list[GeneratedScenario] = []
     if owner is not None:
         db: Database = request.state.db
         async with db.read() as connection:
             done = progress.done_items(connection, owner)
+            generated = progress.generated_scenarios(connection, owner)
             history = progress.answers(connection, owner)
+            recent = progress.recent_completions(
+                connection, owner, config.app.learning.habits.window
+            )
     mastery = levels(topics, history, config.app.learning)
+    current_order_level = order_level(mastery, config.app.learning.order_levels)
+    habits = active_habits(recent, events, config.app.learning.habits)
     suggestion = suggest(
         lessons=list(scenarios),
-        events=[PathEvent(e.id, tuple(e.topics), e.level) for e in events.values()],
+        events=[
+            PathEvent(e.id, tuple(e.topics), e.level, tuple(e.habits))
+            for e in events.values()
+        ],
         done=done,
         mastery=mastery,
         last_answers=last_answer_at(history),
+        current_order_level=current_order_level,
+        habits=(habit.id for habit in habits),
+        can_generate=ai_consent and await can_generate(request, owner),
     )
     return PathResponse(
+        order_level=current_order_level,
+        habits=habits,
+        generated=[
+            PathLesson(
+                id=s.id,
+                order=s.order,
+                title=s.title,
+                topic_id=s.topic,
+                state="done" if s.id in done else "new",
+            )
+            for s in generated
+        ],
         lessons=[
             PathLesson(
                 id=s.id,

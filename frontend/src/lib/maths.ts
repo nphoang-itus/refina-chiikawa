@@ -56,3 +56,37 @@ export function consequences(
     adverse: outcome(b, a, BigInt(adverseBp)),
   };
 }
+
+/** The F10 simple form sends the same order as the other forms. */
+export function simpleOrder(
+  amount: number,
+  lot: number,
+  ceiling: number,
+  brokerBp: number,
+  lastDate: string,
+): {
+  shares: number;
+  buy: { type: "ATO" };
+  sell: { type: "ATC"; date: string };
+} | null {
+  if (
+    ![amount, lot, ceiling, brokerBp].every(Number.isSafeInteger) ||
+    amount < 0 ||
+    lot <= 0 ||
+    ceiling <= 0 ||
+    brokerBp < 0
+  ) {
+    throw new RangeError("invalid simple order inputs");
+  }
+  // Invert the cash check, rounding the total fee once for the whole order.
+  const lots =
+    (BigInt(amount) * BP + BP / 2n - 1n) /
+    (BigInt(lot) * BigInt(ceiling) * (BP + BigInt(brokerBp)));
+  return lots === 0n
+    ? null
+    : {
+        shares: Number(lots * BigInt(lot)),
+        buy: { type: "ATO" },
+        sell: { type: "ATC", date: lastDate },
+      };
+}

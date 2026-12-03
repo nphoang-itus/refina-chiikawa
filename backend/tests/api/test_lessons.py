@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from app.config import load_config
 from app.guardrails.recommendation_filter import RecommendationFilter
 from app.learning.lesson import LessonInput, LessonOutput, check_lesson
-from app.learning.mastery import PathEvent, level, suggest
+from app.learning.mastery import Level, PathEvent, level, order_level, suggest
 from app.learning.progress import Answer
 from app.learning.quiz import choose
 from app.learning.topics import check_topics, load_topics
@@ -711,3 +711,87 @@ def test_event_order_validation(
     response = post(client, endpoint, {**EVENT_BODY, "order": order})
     assert response.status_code == 422, response.text
     assert response.json()["error"]["code"] == code
+
+
+def test_order_level_follows_configured_mastery(client: TestClient) -> None:
+    assert client.get("/api/path").json()["order_level"] == "simple"
+    config = LEARNING.order_levels
+    understood: dict[str, Level] = dict.fromkeys(config.limit, "understood")
+    assert order_level(understood, config) == "limit"
+    understood.update(dict.fromkeys(config.full, "understood"))
+    assert order_level(understood, config) == "full"
+
+
+def test_active_habit_is_sent_checked_and_persisted_in_lesson(
+    client: TestClient, runtime: FakeRuntime
+) -> None:
+    claim = {
+        **BASE,
+        "virtual_budget_vnd": 2_000_000,
+        "allocation_vnd": 1_000_000,
+        "ai_consent": False,
+    }
+    for _ in range(3):
+        assert post(client, "/api/lessons", claim).status_code == 200
+    assert client.get("/api/path").json()["habits"] == [
+        {"id": "large_share", "count": 3, "last": 3, "window": None}
+    ]
+
+    habit = {"habit_id": "large_share", "text": "Bạn có thể xem lại tỷ trọng đã chọn."}
+    result = lesson(client, runtime, lesson_output(habit=habit))
+    assert result["habit"] == habit
+    assert client.get(f"/api/lessons/{result['lesson_id']}").json()["habit"] == habit
+    assert "large_share" in str(runtime.calls[-1]["messages"])
+
+    wrong = lesson(
+        client,
+        runtime,
+        lesson_output(
+            habit={"habit_id": "buy_after_rise", "text": "Xem lại lựa chọn."}
+        ),
+    )
+    assert (wrong["habit"], wrong["fallback_reason"]) == (None, "invalid_output")
+
+
+def test_no_active_habit_rejects_a_habit_in_model_output(
+    client: TestClient, runtime: FakeRuntime
+) -> None:
+    result = lesson(
+        client,
+        runtime,
+        lesson_output(habit={"habit_id": "large_share", "text": "Xem lại lựa chọn."}),
+    )
+    assert (result["habit"], result["fallback_reason"]) == (None, "invalid_output")
+
+
+@pytest.mark.parametrize("partial", [False, True], ids=["reason", "cited_span"])
+def test_habit_cannot_store_a_guest_reason(
+    client: TestClient, runtime: FakeRuntime, partial: bool
+) -> None:
+    for _ in range(3):
+        assert (
+            post(
+                client,
+                "/api/lessons",
+                {**BASE, "allocation_vnd": 1_000_000, "ai_consent": False},
+            ).status_code
+            == 200
+        )
+
+    reason = "Tôi đã nghe một chi tiết riêng tư hôm qua."
+    span = "chi tiết riêng tư"
+    quote = span if partial else reason
+    result = lesson(
+        client,
+        runtime,
+        lesson_output(
+            personal={"span": span, "text": "Bạn dựa vào thông tin nghe được."},
+            habit={"habit_id": "large_share", "text": f"Bạn đã viết: {quote}"},
+        ),
+        reason={"text": reason},
+    )
+    assert (result["habit"], result["fallback_reason"]) == (None, "invalid_output")
+    saved = client.get(f"/api/lessons/{result['lesson_id']}")
+    assert saved.status_code == 200
+    assert saved.json()["habit"] is None
+    assert quote not in saved.text

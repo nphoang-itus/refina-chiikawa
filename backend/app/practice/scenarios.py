@@ -44,7 +44,7 @@ Labelled = Annotated[Text, Field(pattern=FICTIONAL)]
 
 
 class EvidenceItem(ContentModel):
-    label: Labelled
+    label: Labelled | Literal["generated.evidence_label"]
     title: Text
     text: Text
 
@@ -168,6 +168,12 @@ class Scenario(ContentModel):
         return texts
 
 
+class GeneratedScenario(Scenario):
+    id: Annotated[str, Field(pattern=r"^gen_[a-f0-9]{32}$")]
+    label: Literal["generated.label"] = "generated.label"
+    names: tuple[str, str, str, str]
+
+
 class ContentError(RuntimeError):
     pass
 
@@ -191,6 +197,12 @@ def load_scenarios(directory: Path) -> dict[str, Scenario]:
         try:
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
             scenario = Scenario.model_validate(data)
+            if any(
+                item.label == "generated.evidence_label" for item in scenario.evidence
+            ):
+                raise ContentError(
+                    f"{path.name}: authored evidence must use its own label"
+                )
         except (OSError, yaml.YAMLError) as error:
             raise ContentError(
                 f"{path.name}: cannot read ({type(error).__name__})"

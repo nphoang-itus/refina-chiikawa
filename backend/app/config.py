@@ -18,6 +18,7 @@ from pydantic import (
     model_validator,
 )
 
+from .practice.scenarios import Returns
 from .settings import validate_origin
 
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -84,6 +85,7 @@ class TimeoutsConfig(ConfigModel):
     explain: PositiveFloat
     reflect: PositiveFloat
     lesson: PositiveFloat
+    scenario: PositiveFloat
     search: PositiveFloat
     fetch_connect: PositiveFloat
     fetch_total: PositiveFloat
@@ -115,6 +117,7 @@ class QuotasConfig(ConfigModel):
     reviews_per_session: PositiveInt
     reflections_per_session: PositiveInt
     lessons_per_subject: PositiveInt
+    scenarios_per_subject: PositiveInt
     reviews_per_ip: PositiveInt
     concurrent_reviews: PositiveInt
     running_reviews_per_session: Literal[1]
@@ -141,6 +144,7 @@ class LessonLimits(ConfigModel):
     heading_max_chars: PositiveInt
     body_max_chars: PositiveInt
     personal_max_chars: PositiveInt
+    habit_max_chars: PositiveInt
 
     @model_validator(mode="after")
     def valid_sections(self) -> Self:
@@ -149,12 +153,82 @@ class LessonLimits(ConfigModel):
         return self
 
 
+class OrderLevels(ConfigModel):
+    limit: Annotated[list[NonEmpty], Field(min_length=1)]
+    full: Annotated[list[NonEmpty], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def progression(self) -> Self:
+        if not set(self.limit) < set(self.full):
+            raise ValueError("full order topics must extend limit order topics")
+        return self
+
+
+class LargeShareConfig(ConfigModel):
+    last: PositiveInt
+    min_count: PositiveInt
+    min_share: Annotated[float, Field(gt=0, le=1)]
+
+
+class HabitsConfig(ConfigModel):
+    window: PositiveInt
+    price_move_pct: PositiveFloat
+    min_buys: PositiveInt
+    large_share: LargeShareConfig
+
+    @model_validator(mode="after")
+    def valid_windows(self) -> Self:
+        if (
+            self.min_buys > self.window
+            or not self.large_share.min_count <= self.large_share.last <= self.window
+        ):
+            raise ValueError("habit thresholds must fit their observation windows")
+        return self
+
+
+ItemRange = Annotated[
+    list[Annotated[int, Field(ge=0)]], Field(min_length=2, max_length=2)
+]
+
+
+class ScenarioLimits(ConfigModel):
+    title_max_chars: PositiveInt
+    setup_items: ItemRange
+    evidence_items: ItemRange
+    item_max_chars: PositiveInt
+    reason_max_chars: PositiveInt
+    reflection_max_chars: PositiveInt
+    question_max_chars: PositiveInt
+    returns: Returns
+
+    @model_validator(mode="after")
+    def valid_counts(self) -> Self:
+        if self.setup_items[0] < 1 or any(
+            low > high for low, high in (self.setup_items, self.evidence_items)
+        ):
+            raise ValueError("invalid scenario item limits")
+        return self
+
+    def prompt_limits(self) -> str:
+        entries = self.model_dump(exclude={"returns", "setup_items", "evidence_items"})
+        entries.update(
+            setup_min=self.setup_items[0],
+            setup_max=self.setup_items[1],
+            evidence_min=self.evidence_items[0],
+            evidence_max=self.evidence_items[1],
+        )
+        return "\n".join(f"{name}: {value}" for name, value in entries.items())
+
+
 class LearningConfig(ConfigModel):
     quiz_questions: PositiveInt
     min_questions_per_topic: PositiveInt
     mastery_window: PositiveInt
     mastery_correct_needed: PositiveInt
     lesson: LessonLimits
+    order_levels: OrderLevels
+    habits: HabitsConfig
+    scenario: ScenarioLimits
 
     @model_validator(mode="after")
     def valid_mastery(self) -> Self:
@@ -202,6 +276,7 @@ class TasksConfig(ConfigModel):
     explain: TaskConfig
     reflect: TaskConfig
     lesson: TaskConfig
+    scenario: TaskConfig
 
 
 class TokenPrices(ConfigModel):

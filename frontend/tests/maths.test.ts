@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { consequences, presetAllocation } from "@/lib/maths";
+import { consequences, presetAllocation, simpleOrder } from "@/lib/maths";
 import {
   formatPct,
   formatRate,
@@ -27,7 +27,17 @@ const table = JSON.parse(
     new URL("../../shared/maths_cases.json", import.meta.url),
     "utf8",
   ),
-) as { cases: Case[] };
+) as {
+  cases: Case[];
+  simple_order_cases: {
+    amount: number;
+    lot: number;
+    ceiling: number;
+    broker_bp: number;
+    last_date: string;
+    shares: number;
+  }[];
+};
 
 test.each(table.cases)("shared maths row $budget / $allocation", (row) => {
   const allocation =
@@ -69,3 +79,25 @@ test("formats VND, rates, percentages and Vietnam time", () => {
   expect(parseVnd("2.000.000")).toBe(2000000);
   expect(parseVnd("2,5")).toBeNull();
 });
+
+test.each(table.simple_order_cases)(
+  "simple order within $amount VND",
+  (row) => {
+    const order = simpleOrder(
+      row.amount,
+      row.lot,
+      row.ceiling,
+      row.broker_bp,
+      row.last_date,
+    );
+    expect(order).toEqual(
+      row.shares === 0
+        ? null
+        : {
+            shares: row.shares,
+            buy: { type: "ATO" },
+            sell: { type: "ATC", date: row.last_date },
+          },
+    );
+  },
+);

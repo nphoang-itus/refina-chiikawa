@@ -293,8 +293,8 @@ Each row is checked on the public deployment from a fresh mobile session outside
 
 ## P16 — Progressive practice (F9, F10, F11)
 
-- [ ] **P16.1 Order level.** Level from mastery and `learning.order_levels`; `order_level` in `GET /api/path`; simple-order rows (amount → shares, `ATO`, `ATC` in the last session) in `shared/maths_cases.json`.
-- [ ] **P16.2 Habits.** Habit rules from completions and config; `habits` in `GET /api/path`; habit notes loader; the lesson's `habit` field and its checks; suggestion rules 2 and 3 with the habit tag, the order level and the generated scenario or review fallback.
-- [ ] **P16.3 Generated scenarios.** `generated_scenarios` table behind a `schema_version` step; `scenario` task with the F11 checks, code-set returns and labels; `POST /api/generated-scenarios`, `GET /api/generated-scenarios/{id}`; generated ids in `POST /api/practice` and `POST /api/lessons`; quota, kill switch and shielded call.
-- [ ] **P16.4 Progress.** Generated scenarios in export, sign-in merge, session reset and account deletion (F8).
+- [x] **P16.1 Order level.** Level from mastery and `learning.order_levels`; `order_level` in `GET /api/path`; simple-order rows (amount → shares, `ATO`, `ATC` in the last session) in `shared/maths_cases.json`.
+- [x] **P16.2 Habits.** Habit rules from completions and config; `habits` in `GET /api/path`; habit notes loader; the lesson's `habit` field and its checks; suggestion rules 2 and 3 with the habit tag, the order level and the generated scenario or review fallback.
+- [x] **P16.3 Generated scenarios.** `generated_scenarios` table behind a `schema_version` step; `scenario` task with the F11 checks, code-set returns and labels; `POST /api/generated-scenarios`, `GET /api/generated-scenarios/{id}`; generated ids in `POST /api/practice` and `POST /api/lessons`; quota, kill switch and shielded call.
+- [x] **P16.4 Progress.** Generated scenarios in export, sign-in merge, session reset and account deletion (F8).
   Done when: the F9 habit, suggestion and lesson items, the F10 order-level items and the F11 acceptance tests pass with the fake adapter.

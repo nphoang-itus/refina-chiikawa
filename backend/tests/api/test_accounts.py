@@ -1,12 +1,15 @@
 """F8 acceptance tests with a mocked Google (no network)."""
 
+import asyncio
 import json
 import sqlite3
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Event
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
@@ -18,8 +21,10 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app.accounts import Google
+from app.api import lessons
 from app.config import load_config
 from app.db.store import Database
+from app.learning.lesson import LessonResult, write_lesson
 from app.main import DEFAULT_CONFIG_DIR, create_app
 from app.session import COOKIE_NAME
 from app.settings import Settings
@@ -344,6 +349,137 @@ def test_export_has_only_this_accounts_data(
     data = json.loads(response.content)
     assert [c["scenario_id"] for c in data["completions"]] == ["scenario_a"]
     assert "key" not in data["account"]
+
+
+def add_guest_generated(client: TestClient) -> dict[str, Any]:
+    scenario_id = "gen_" + "1" * 32
+    topic_id = "topic_exclusive_tip"
+    reflection = {"reflection": "Compare the evidence.", "question": "What is missing?"}
+    scenario = {
+        "id": scenario_id,
+        "order": 9,
+        "topic": topic_id,
+        "title": "Fictional example",
+        "label": "generated.label",
+        "setup": [{"kind": "note", "author": "Lan", "text": "A fictional note."}],
+        "evidence": [],
+        "returns": {"favourable": "0.1", "adverse": "-0.2"},
+        "reasons": [{"id": "r1", "text": "Inspect the evidence."}],
+        "curated": dict.fromkeys(("wait", "decline", "allocate"), reflection),
+        "names": ["Fictional Company", "Fictional Group", "Lan", "Nam"],
+    }
+    session_id = db_rows(client, "SELECT id FROM sessions WHERE account_id IS NULL")[0][
+        0
+    ]
+    created_at = "2099-01-01T00:00:00+00:00"
+    habit_id = "large_share"
+    with closing(sqlite3.connect(DB_PATHS[id(client)])) as connection, connection:
+        connection.execute(
+            "INSERT INTO generated_scenarios "
+            "(id, session_id, topic_id, habit_id, scenario_json, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                scenario_id,
+                session_id,
+                topic_id,
+                habit_id,
+                json.dumps(scenario),
+                created_at,
+            ),
+        )
+    return {
+        "id": scenario_id,
+        "topic_id": topic_id,
+        "habit_id": habit_id,
+        "scenario_json": scenario,
+        "created_at": created_at,
+    }
+
+
+def test_generated_scenario_follows_account_through_merge_export_reset_and_delete(
+    client: TestClient, fake: FakeGoogle
+) -> None:
+    guest(client)
+    generated = add_guest_generated(client)
+    url = f"/api/generated-scenarios/{generated['id']}"
+    before_signin = client.get(url)
+    assert before_signin.status_code == 200
+    assert sign_in(client, fake).status_code == 302
+    assert client.get(url).json() == before_signin.json()
+    assert client.get("/api/me/export").json()["generated_scenarios"] == [generated]
+
+    assert client.delete("/api/session", headers=HEADERS).status_code == 204
+    assert client.get(url).status_code == 404
+    assert db_rows(
+        client, "SELECT session_id, account_id FROM generated_scenarios"
+    ) == [(None, db_rows(client, "SELECT id FROM accounts")[0][0])]
+    guest(client)
+    assert sign_in(client, fake).status_code == 302
+    assert client.get(url).json() == before_signin.json()
+    assert client.delete("/api/me", headers=HEADERS).status_code == 204
+    assert client.get(url).status_code == 404
+    assert db_rows(client, "SELECT id FROM generated_scenarios") == []
+
+
+@pytest.mark.parametrize("expire", [False, True], ids=["reset", "expiry"])
+def test_generated_scenario_is_deleted_with_guest_session(
+    client: TestClient, expire: bool
+) -> None:
+    guest(client)
+    generated = add_guest_generated(client)
+    if expire:
+        with closing(sqlite3.connect(DB_PATHS[id(client)])) as connection, connection:
+            connection.execute("UPDATE sessions SET expires_at = '2000-01-01'")
+        guest(client)
+    else:
+        assert client.delete("/api/session", headers=HEADERS).status_code == 204
+    assert db_rows(client, "SELECT id FROM generated_scenarios") == []
+    assert client.get(f"/api/generated-scenarios/{generated['id']}").status_code == 404
+
+
+@pytest.mark.parametrize("remove", ["/api/session", "/api/me"])
+def test_late_lesson_cannot_restore_deleted_progress(
+    client: TestClient,
+    fake: FakeGoogle,
+    monkeypatch: pytest.MonkeyPatch,
+    remove: str,
+) -> None:
+    guest(client)
+    generated = add_guest_generated(client)
+    if remove == "/api/me":
+        assert sign_in(client, fake).status_code == 302
+
+    entered, resume = Event(), Event()
+
+    async def pause_lesson(**kwargs: Any) -> LessonResult:
+        entered.set()
+        assert await asyncio.to_thread(resume.wait, 5)
+        return await write_lesson(**kwargs)
+
+    monkeypatch.setattr(lessons, "write_lesson", pause_lesson)
+    body = {
+        "scenario_id": generated["id"],
+        "choice": "wait",
+        "virtual_budget_vnd": 2_000_000,
+        "allocation_vnd": 0,
+    }
+    with ThreadPoolExecutor() as pool:
+        pending = pool.submit(
+            client.post,
+            "/api/lessons",
+            json=body,
+            headers={**HEADERS, "Idempotency-Key": "late-lesson-after-delete"},
+        )
+        try:
+            assert entered.wait(5)
+            assert client.delete(remove, headers=HEADERS).status_code == 204
+        finally:
+            resume.set()
+        rejected = pending.result(timeout=5)
+    assert rejected.status_code == 401
+    assert rejected.json()["error"]["code"] == "no_session"
+    for table in ("generated_scenarios", "completions", "lessons"):
+        assert db_rows(client, f"SELECT COUNT(*) FROM {table}") == [(0,)]
 
 
 def test_delete_removes_account_rows_but_keeps_quota_counters(

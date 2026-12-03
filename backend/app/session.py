@@ -53,7 +53,7 @@ class Owner:
         return self.account_id or self.session_id
 
 
-def _lookup_owner(
+def owner_at(
     connection: sqlite3.Connection, session_id: str, now: datetime
 ) -> Owner | None:
     row = connection.execute(
@@ -73,7 +73,7 @@ async def require_owner(request: Request) -> Owner:
         raise no_session()
     db: Database = request.state.db
     async with db.read() as connection:
-        owner = _lookup_owner(connection, session_id, datetime.now(UTC))
+        owner = owner_at(connection, session_id, datetime.now(UTC))
     if owner is None:
         raise no_session()
     return owner
