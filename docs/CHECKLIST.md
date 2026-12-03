@@ -192,7 +192,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
   Done when: the F1 home acceptance items hold, every guide and help statement matches the SPEC and feature files, and screenshots of home exist at 1280 px and 360 px.
 - [x] **P7.25 Path stages (F9).** Beginner lessons grouped by stage with title and goal; scenarios and fictional events in one ordered list.
 - [x] **P7.26 Glossary (F1).** Terms found in plain text and opened by tap or keyboard on path, scenario, event, lesson, quiz and report screens; the full list from `help.glossary`.
-- [ ] **P7.27 Walkthrough (F1).** Offer card, step panels with drawings including the order process, reopen at the current screen and step.
+- [x] **P7.27 Walkthrough (F1).** Guided tour of the path layout, then of one real event and its lesson while the user practises it: step cards next to the outlined part, the order process diagram, offer card, reopen at the current screen and stage.
 - [ ] **P7.28 Fictional event screen (F10).** Fictional label and note, source cards without links, `watch` form, lesson form as the opening level; scenario source cards for lesson C (F2).
 
 ## P8 — Content and configuration

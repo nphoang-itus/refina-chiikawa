@@ -24,6 +24,8 @@ import { useAppConfig } from "@/api/config";
 import { AmountInput } from "@/components/AmountInput";
 import { ConsentSheet } from "@/components/ConsentSheet";
 import { GlossaryText } from "@/components/Glossary";
+import { TourCoach } from "@/components/Tour";
+import { useTourScreen } from "@/state/tour";
 import {
   PriceChart,
   type Level,
@@ -161,6 +163,7 @@ function EventView({
   const rules = event.budget;
 
   const [stage, setStage] = useState<Stage>("read");
+  useTourScreen("event", stage);
   const [reached, setReached] = useState(0);
   const [budgetPreset, setBudgetPreset] = useState<number | "custom">(
     rules.default_vnd,
@@ -481,12 +484,14 @@ function EventView({
           date: formatDate(event.decision_date),
         })}
         icon={<Landmark />}
+        tour="event-sources"
       >
         <CitedSentences sentences={event.context} sources={event.sources} />
       </Section>
       <Section
         title={t("event.chart_before", { date: formatDate(decision.date) })}
         className="mt-8"
+        tour="event-chart"
       >
         <PriceChart
           sessions={before}
@@ -502,6 +507,7 @@ function EventView({
       width="wide"
       flow="practice"
       glossary
+      tour
       eyebrow={
         <div className="flex flex-wrap gap-2">
           <Badge tone="accent" icon={<Landmark />}>
@@ -524,6 +530,7 @@ function EventView({
         </>
       }
     >
+      <TourCoach part="event" stage={stage} />
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
         <aside
           className={cn(
@@ -541,7 +548,10 @@ function EventView({
         </aside>
 
         <div className="mt-8 lg:mt-0">
-          <Card className="sticky top-16 z-10 py-3 sm:py-3 lg:top-24">
+          <Card
+            data-tour="event-stepper"
+            className="sticky top-16 z-10 py-3 sm:py-3 lg:top-24"
+          >
             <HorizontalStepper steps={steps} label={t("event.progress")} />
           </Card>
 
@@ -581,7 +591,11 @@ function EventView({
                   />
                 </p>
                 <StickyActions>
-                  <Button size="lg" onClick={() => go("order")}>
+                  <Button
+                    size="lg"
+                    data-tour="event-start"
+                    onClick={() => go("order")}
+                  >
                     {t("event.start_order")}
                     <ArrowRight aria-hidden />
                   </Button>
@@ -591,7 +605,7 @@ function EventView({
 
             {stage === "order" && (
               <>
-                <Card>
+                <Card data-tour="event-budget">
                   <h2 className="text-lg font-semibold">
                     {t("practice.budget_title")}
                   </h2>
@@ -632,7 +646,7 @@ function EventView({
                   )}
                 </Card>
 
-                <Card>
+                <Card data-tour="event-choice">
                   <h2 className="text-lg font-semibold">
                     {t("practice.choice_title")}
                   </h2>
@@ -662,7 +676,7 @@ function EventView({
                 )}
 
                 {choice === "buy" && budgetValid && !pendingConcept && (
-                  <Card>
+                  <Card data-tour="event-order">
                     <h2 className="text-lg font-semibold">
                       {t("event.session_title", {
                         date: formatDate(buySession.date),
@@ -787,6 +801,7 @@ function EventView({
                       <Button
                         variant="outline"
                         className="mt-5"
+                        data-tour="event-more"
                         onClick={raiseLevel}
                       >
                         <SlidersHorizontal aria-hidden />
@@ -799,6 +814,7 @@ function EventView({
                 <StickyActions>
                   <Button
                     size="lg"
+                    data-tour="event-place"
                     disabled={!orderReady || !!pendingConcept}
                     onClick={placeBuy}
                   >
@@ -823,12 +839,14 @@ function EventView({
 
             {stage === "sell" && buyFill && buyOrder && (
               <>
-                <BuyFillNote
-                  order={buyOrder}
-                  session={buySession}
-                  fill={buyFill}
-                />
-                <Card>
+                <div data-tour="event-fill">
+                  <BuyFillNote
+                    order={buyOrder}
+                    session={buySession}
+                    fill={buyFill}
+                  />
+                </div>
+                <Card data-tour="event-sell">
                   <h2 className="text-lg font-semibold">
                     {t("event.sell_title")}
                   </h2>
@@ -966,22 +984,26 @@ function EventView({
                     </ul>
                   </Card>
                 )}
-                <Result
-                  event={event}
-                  market={market}
-                  order={finalOrder}
-                  budget={budget}
-                  historical={historical}
-                />
-                <ReasonForm
-                  reasons={event.reasons}
-                  presetId={presetId}
-                  setPresetId={editReason(setPresetId)}
-                  reasonText={reasonText}
-                  setReasonText={editReason(setReasonText)}
-                  tooLong={reasonTooLong}
-                  max={reasonMax}
-                />
+                <div data-tour="event-result">
+                  <Result
+                    event={event}
+                    market={market}
+                    order={finalOrder}
+                    budget={budget}
+                    historical={historical}
+                  />
+                </div>
+                <div data-tour="event-reason">
+                  <ReasonForm
+                    reasons={event.reasons}
+                    presetId={presetId}
+                    setPresetId={editReason(setPresetId)}
+                    reasonText={reasonText}
+                    setReasonText={editReason(setReasonText)}
+                    tooLong={reasonTooLong}
+                    max={reasonMax}
+                  />
+                </div>
                 {requestError && <Alert tone="warning">{requestError}</Alert>}
                 <StickyActions>
                   <Button
@@ -995,7 +1017,10 @@ function EventView({
                     {t("practice.get_reflection")}
                   </Button>
                 </StickyActions>
-                <div className="flex flex-col gap-3 rounded-card bg-sunken p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  data-tour="event-lesson"
+                  className="flex flex-col gap-3 rounded-card bg-sunken p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
                   <p className="text-muted-foreground">
                     {t("practice.lesson_hint")}
                   </p>
@@ -1036,8 +1061,14 @@ function EventView({
                     </div>
                   </Card>
                 )}
-                <ReflectionBlock response={reflection} />
-                <Section title={t("practice.next_title")} className="mt-8">
+                <div data-tour="event-reflection">
+                  <ReflectionBlock response={reflection} />
+                </div>
+                <Section
+                  title={t("practice.next_title")}
+                  className="mt-8"
+                  tour="event-next"
+                >
                   {requestError && (
                     <div className="mb-3">
                       <Alert tone="warning">{requestError}</Alert>

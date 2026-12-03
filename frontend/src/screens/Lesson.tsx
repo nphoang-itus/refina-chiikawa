@@ -16,6 +16,8 @@ import {
   type SavedLesson,
 } from "@/api/client";
 import { GlossaryText } from "@/components/Glossary";
+import { TourCoach } from "@/components/Tour";
+import { useTourScreen } from "@/state/tour";
 import { MasteryList } from "@/components/Mastery";
 import { Page, Section, StickyActions } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
@@ -94,19 +96,23 @@ function LessonView({
     path?.lessons.find((l) => l.id === lesson.scenario_id)?.title ??
     path?.events.find((e) => e.id === lesson.scenario_id)?.title;
   const [mastery, setMastery] = useState<QuizResponse["mastery"] | null>(null);
+  useTourScreen("lesson");
 
   return (
     <Page
       width="wide"
       flow="practice"
       glossary
+      tour
       eyebrow={
-        <Badge
-          tone={lesson.lesson_mode === "ai" ? "accent" : "neutral"}
-          icon={lesson.lesson_mode === "ai" ? <Sparkles /> : <BookOpen />}
-        >
-          {modeLabel(lesson)}
-        </Badge>
+        <span data-tour="lesson-label" className="inline-block">
+          <Badge
+            tone={lesson.lesson_mode === "ai" ? "accent" : "neutral"}
+            icon={lesson.lesson_mode === "ai" ? <Sparkles /> : <BookOpen />}
+          >
+            {modeLabel(lesson)}
+          </Badge>
+        </span>
       }
       title={topicTitle(lesson.topic_id) || t("lesson.eyebrow")}
       lead={
@@ -118,9 +124,10 @@ function LessonView({
         </>
       }
     >
+      <TourCoach part="lesson" />
       <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10">
         <div>
-          <article className="space-y-8">
+          <article data-tour="lesson-body" className="space-y-8">
             {lesson.sections.map((section, index) => (
               <section key={index}>
                 <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
@@ -181,7 +188,7 @@ function LessonView({
             </ButtonLink>
           </Card>
           {mastery && path && (
-            <Card aria-live="polite">
+            <Card aria-live="polite" data-tour="lesson-mastery">
               <h2 className="text-lg font-semibold">
                 {t("quiz.mastery_title")}
               </h2>
@@ -262,6 +269,7 @@ function Quiz({
     <Section
       title={t("quiz.title")}
       description={<GlossaryText text={t("quiz.lead")} />}
+      tour="lesson-quiz"
       className="mt-12 border-t border-border pt-10"
     >
       <ol className="space-y-5">

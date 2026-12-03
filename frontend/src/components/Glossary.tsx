@@ -94,7 +94,11 @@ export function GlossaryButton() {
   const ctx = useGlossary();
   if (!ctx) return null;
   return (
-    <Button variant="outline" onClick={ctx.openList}>
+    <Button
+      variant="outline"
+      data-tour="glossary-button"
+      onClick={ctx.openList}
+    >
       <BookOpen aria-hidden />
       {t("help.glossary")}
     </Button>
@@ -124,7 +128,7 @@ export function GlossaryText({ text }: { text: string }) {
             data-term={segment.id}
             title={t(`glossary.${segment.id}.body`)}
             onClick={() => ctx.openTerm(segment.id)}
-            className="inline cursor-pointer rounded-sm py-2.5 text-left font-medium text-foreground underline decoration-accent decoration-dotted underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline cursor-pointer rounded-sm -my-2.5 py-2.5 text-left font-medium text-foreground underline decoration-accent decoration-dotted underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-ring"
           >
             {segment.text}
           </button>

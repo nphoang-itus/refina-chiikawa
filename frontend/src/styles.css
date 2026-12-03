@@ -153,3 +153,17 @@
     }
   }
 }
+
+/* Guided tour (F1): the part a step explains is outlined, never covered. */
+[data-tour] {
+  scroll-margin-top: 7rem;
+  scroll-margin-bottom: 8rem;
+}
+[data-tour-active] {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 1rem;
+}
+:root {
+  --tour-dim: rgb(15 23 42 / 0.5);
+}

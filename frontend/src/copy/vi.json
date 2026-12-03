@@ -864,5 +864,212 @@
     "signin_failed": "Chưa đăng nhập được. Tiến độ của phiên hiện tại vẫn giữ nguyên; bạn có thể thử lại.",
     "path_title": "Giữ tiến độ học",
     "path_body": "Đăng nhập bằng Google nếu bạn muốn giữ tiến độ qua các lần truy cập. Không bắt buộc."
+  },
+  "tour": {
+    "open": "Xem hướng dẫn",
+    "label": "Hướng dẫn",
+    "step": "Bước {n}/{total}",
+    "next": "Tiếp",
+    "prev": "Trước",
+    "close": "Đóng hướng dẫn",
+    "fold": "Thu gọn hướng dẫn",
+    "expand": "Mở rộng hướng dẫn",
+    "drag": "Giữ và kéo để di chuyển thẻ hướng dẫn",
+    "how": "Cách dùng",
+    "do_action": "Làm bước này trên màn hình; hướng dẫn sẽ đi tiếp theo bạn.",
+    "offer": {
+      "title": "Lần đầu dùng refina?",
+      "body": "Xem nhanh bố cục màn lộ trình, rồi thực hành một sự kiện có thật cùng hướng dẫn từng bước. Bạn đóng hướng dẫn được bất cứ lúc nào.",
+      "start": "Bắt đầu hướng dẫn",
+      "later": "Để sau"
+    },
+    "diagram_label": "Quy trình một lệnh",
+    "diagram": {
+      "1": "Quyết định sau phiên T",
+      "2": "Đặt lệnh cho phiên sau",
+      "3": "Khớp hoặc không khớp",
+      "4": "Cổ phiếu về sau T+2",
+      "5": "Bán",
+      "6": "Trừ phí và thuế",
+      "7": "Kết quả"
+    },
+    "path": {
+      "intro": {
+        "title": "Đây là lộ trình học",
+        "body": "Đây là nơi bắt đầu mọi bài học: xem nên học gì tiếp, chọn bài và theo dõi mình đã nắm tới đâu.",
+        "how": "Bấm “Tiếp” để đi qua từng vùng. Nếu thẻ này che thứ bạn muốn xem, giữ dòng trên cùng của thẻ và kéo sang chỗ khác."
+      },
+      "suggestion": {
+        "title": "Gợi ý tiếp theo",
+        "body": "Giúp bạn khỏi phải tự chọn: refina chỉ ra bài hợp với chỗ bạn đang học, dựa trên bài đã làm và câu trả lời quiz.",
+        "how": "Bấm “Bắt đầu” để mở bài được gợi ý. Bạn vẫn chọn bài khác bên dưới được."
+      },
+      "lessons": {
+        "title": "Bài cơ bản theo chặng",
+        "body": "Đây là con đường học chính, đi từ dễ tới khó. Mỗi chặng có một mục tiêu, ví dụ phân biệt tin đồn với tin có nguồn.",
+        "how": "Làm lần lượt từ chặng 1. Bài đã làm có dấu tích và làm lại được. Công ty và người trong các bài này đều được đặt ra."
+      },
+      "events": {
+        "title": "Sự kiện có thật",
+        "body": "Để luyện với chuyện có thật: tin công khai đã xảy ra, có nguồn dẫn và giá lịch sử; nhờ đó bạn thấy quyết định của mình sẽ ra sao ngoài đời.",
+        "how": "Phù hợp sau các bài cơ bản. Bắt đầu với sự kiện có nhãn “Cơ bản”: mở sự kiện, đặt lệnh bằng tiền ảo rồi xem kết quả."
+      },
+      "generated": {
+        "title": "Tình huống luyện thêm",
+        "body": "Để luyện thêm đúng chủ đề bạn còn đang học, khi đã làm hết bài soạn sẵn.",
+        "how": "Học xong các bài cơ bản, bấm “Tạo tình huống luyện thêm”. AI viết một tình huống hư cấu mới; bạn cần đồng ý cho AI xử lý trước."
+      },
+      "order_level": {
+        "title": "Mức đặt lệnh của bạn",
+        "body": "Cho biết màn đặt lệnh sẽ hỏi bạn bao nhiêu chi tiết. Lúc đầu app lo phần kỹ thuật để bạn tập trung vào quyết định.",
+        "how": "Mức tăng khi bạn trả lời đúng câu hỏi về lô, bước giá, biên độ giá và phí. Trong lúc đặt lệnh, bấm “Thêm tuỳ chọn lệnh” để tự chọn nhiều hơn."
+      },
+      "mastery": {
+        "title": "Mức nắm bài theo chủ đề",
+        "body": "Cho thấy chủ đề nào đã nắm, chủ đề nào cần ôn, để biết học gì tiếp.",
+        "how": "Ba mức Chưa học, Đang học, Đã nắm đổi theo câu trả lời quiz. Chủ đề còn “Đang học” là chỗ đáng ôn lại."
+      },
+      "saved": {
+        "title": "Bài học đã lưu",
+        "body": "Nơi giữ bài học sau mỗi tình huống, để bạn đọc lại khi cần.",
+        "how": "Bấm tên bài để mở lại đúng nội dung đã đọc."
+      },
+      "glossary": {
+        "title": "Giải thích thuật ngữ",
+        "body": "Giải thích ngắn các từ của thị trường như phiên, lô, giá trần, T+2.",
+        "how": "Bấm nút này để xem cả danh sách. Trong bài, chữ có gạch chân chấm cũng bấm được để xem nghĩa ngay tại chỗ."
+      },
+      "start": {
+        "title": "Thực hành cùng hướng dẫn",
+        "body": "Giờ bạn làm thử sự kiện “{title}” từ đầu tới cuối, có hướng dẫn ở từng bước.",
+        "how": "Bấm “Thực hành có hướng dẫn”. Mọi thao tác là của bạn; hướng dẫn chỉ giải thích từng phần."
+      },
+      "start_button": "Thực hành có hướng dẫn"
+    },
+    "event": {
+      "intro": {
+        "title": "Màn sự kiện có thật",
+        "body": "Màn này đặt bạn vào đúng lúc phải quyết định: ngay sau một phiên giao dịch. Bạn chỉ thấy tin và giá có trước lúc đó, như người thật khi ấy.",
+        "how": "Đi theo thứ tự: đọc tiêu đề, đọc tin, xem biểu đồ, rồi mới đặt lệnh."
+      },
+      "title": {
+        "title": "Đọc tiêu đề trước",
+        "body": "Tiêu đề, tên công ty và mã cổ phiếu cho biết sự kiện nói về chuyện gì, để bạn đọc tin bên dưới có ngữ cảnh.",
+        "how": "Đọc tiêu đề và tên công ty trước. Tự hỏi: chuyện này là gì, và nó có thể ảnh hưởng tới công ty ra sao?"
+      },
+      "sources": {
+        "title": "Những gì đã công khai",
+        "body": "Đây là bằng chứng để bạn quyết định: những gì đã được công bố trước ngày quyết định, mỗi câu kèm nguồn.",
+        "how": "Đọc từng câu và xem nguồn bên dưới câu đó. Nguồn chính thức (doanh nghiệp, sở giao dịch, cơ quan quản lý) đáng tin hơn báo chí. Bấm thẻ nguồn để mở trang gốc; với sự kiện hư cấu, nguồn được đặt ra và không có đường dẫn."
+      },
+      "chart": {
+        "title": "Biểu đồ giá trước quyết định",
+        "body": "Biểu đồ cho bạn thấy giá đã đi thế nào trong các phiên trước quyết định: đang tăng, đang giảm hay đi ngang, và giá hiện tại so với trước đó.",
+        "how": "Rê chuột, chạm hoặc dùng phím mũi tên để xem giá đóng cửa từng phiên. Cột vàng ở cuối là phiên bạn sẽ đặt lệnh, kèm giá sàn và giá trần của phiên đó. Biểu đồ dừng ở phiên quyết định và không cho biết giá các phiên sau."
+      },
+      "stepper": {
+        "title": "Các bước của bài",
+        "body": "Cho biết bài có mấy bước và bạn đang ở bước nào.",
+        "how": "Các bước: đọc, đặt lệnh, bán, kết quả, phản hồi. Bấm vào bước đã qua để quay lại xem hoặc sửa."
+      },
+      "start": {
+        "title": "Bắt đầu đặt lệnh",
+        "body": "Đọc xong tin và biểu đồ thì chuyển sang đặt lệnh.",
+        "how": "Bấm “Bắt đầu đặt lệnh”. Tin và biểu đồ vẫn mở lại được trong lúc đặt lệnh, ở mục “Xem lại tình huống” trên điện thoại hoặc cột bên trái trên máy tính."
+      },
+      "budget": {
+        "title": "Ngân sách ảo",
+        "body": "Số tiền ảo bạn có trong bài, dùng để tính bạn mua được bao nhiêu và kết quả cuối.",
+        "how": "Chọn một mức có sẵn, hoặc “Số khác (đ)” để tự nhập. Đây không phải tiền thật."
+      },
+      "choice": {
+        "title": "Bạn sẽ làm gì?",
+        "body": "Đây là quyết định chính của bài. Chờ thêm, không tham gia hay mua đều là lựa chọn được tính như nhau.",
+        "how": "Chọn một trong ba. Không có đáp án đúng sẵn; cuối bài bạn so lý do của mình với chuyện đã xảy ra. Muốn xem phần đặt lệnh, chọn “Đặt lệnh mua bằng tiền ảo”."
+      },
+      "order": {
+        "title": "Đặt lệnh mua",
+        "body": "Phần này biến quyết định mua thành một lệnh cụ thể, cho phiên ngay sau phiên quyết định.",
+        "how": "Ở mức đơn giản, nhập số tiền muốn dùng; app tính số cổ phiếu theo lô 100 và mua bằng lệnh ATO ở giá mở cửa. Dòng nền xanh cho biết số cổ phiếu và số tiền cần."
+      },
+      "process": {
+        "title": "Quy trình một lệnh",
+        "body": "Một lệnh không khớp ngay lúc bạn bấm: nó đi qua các bước dưới đây, và bước nào cũng có thể làm kết quả khác đi.",
+        "how": "Nhớ ba điểm: lệnh có thể không khớp; cổ phiếu mua ở phiên T bán được từ chiều phiên T+2; phí môi giới tính cả lúc mua và lúc bán, thuế bán tính khi bán."
+      },
+      "more": {
+        "title": "Thêm tuỳ chọn lệnh",
+        "body": "Cho bạn tự quyết số cổ phiếu và loại lệnh, như khi đặt lệnh thật.",
+        "how": "Bấm nút này. Bạn sẽ thấy giá tham chiếu, giá trần, giá sàn, bước giá và lô trước khi nhập. Lệnh LO đặt ở giá bạn chọn và có thể không khớp; ATO khớp ở giá mở cửa."
+      },
+      "place": {
+        "title": "Gửi lệnh",
+        "body": "Gửi lệnh vào phiên lịch sử để xem lệnh có khớp không.",
+        "how": "Bấm nút này khi đã nhập đủ. Nếu bạn chọn chờ hay không tham gia, nút đưa bạn thẳng tới kết quả. Bạn vẫn quay lại sửa lệnh được."
+      },
+      "fill": {
+        "title": "Lệnh có khớp không?",
+        "body": "Cho biết lệnh mua có khớp trong phiên lịch sử không, và ở giá nào.",
+        "how": "Đọc giá khớp và số cổ phiếu. Nếu lệnh không khớp, tiền ảo giữ nguyên và không có cổ phiếu để bán."
+      },
+      "sell": {
+        "title": "Bán cổ phiếu",
+        "body": "Một khoản mua chỉ có kết quả khi bán ra; bước này chọn lúc bán.",
+        "how": "Cổ phiếu mua ở phiên T bán được từ chiều phiên T+2. Chọn phiên và loại lệnh bán, rồi bấm “Xem kết quả”."
+      },
+      "result": {
+        "title": "Kết quả",
+        "body": "Cho bạn thấy quyết định của mình sẽ ra sao trên giá lịch sử, sau mọi chi phí. Đây là mô phỏng, không phải kết quả thật.",
+        "how": "So tiền cuối với ngân sách ban đầu và xem phí môi giới, thuế bán đã trừ. Dòng chỉ số thị trường cho biết cả thị trường đi thế nào cùng lúc, để bạn tách phần do công ty và phần do thị trường chung."
+      },
+      "reason": {
+        "title": "Lý do của bạn",
+        "body": "Ghi lại vì sao bạn chọn như vậy, để so với chuyện đã xảy ra.",
+        "how": "Chọn một lý do có sẵn hoặc tự viết ngắn. Lý do tự viết chỉ gửi cho AI khi bạn đồng ý."
+      },
+      "lesson": {
+        "title": "Bài học từ sự kiện",
+        "body": "Bài học giải thích chủ đề đứng sau sự kiện này, kèm quiz ngắn.",
+        "how": "Bấm “Xem bài học”. Hướng dẫn sẽ đi tiếp ở màn bài học."
+      },
+      "reflection": {
+        "title": "Phản hồi",
+        "body": "Phản hồi đặt lý do của bạn cạnh những gì đã biết trước và sau ngày quyết định.",
+        "how": "Đọc điều đáng để ý trong lý do của bạn. Phản hồi không chấm đúng hay sai."
+      },
+      "next": {
+        "title": "Đi tiếp",
+        "body": "Bước cuối: học chủ đề của sự kiện.",
+        "how": "Bấm “Xem bài học” để đọc và làm quiz; hướng dẫn đi cùng bạn."
+      }
+    },
+    "lesson": {
+      "label": {
+        "title": "Bài học này từ đâu",
+        "body": "Cho biết bài do AI viết từ ghi chú soạn sẵn hay là bài soạn sẵn.",
+        "how": "Bài nào cũng chỉ giải thích cách mọi thứ hoạt động. Nếu bạn không đồng ý dùng AI, bạn nhận bài soạn sẵn."
+      },
+      "body": {
+        "title": "Nội dung bài học",
+        "body": "Các ý chính của chủ đề, gắn với sự kiện bạn vừa làm.",
+        "how": "Đọc từ trên xuống. Chữ có gạch chân chấm bấm được để xem nghĩa."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "body": "Kiểm tra nhanh bạn đã hiểu ý chính chưa, và cập nhật mức nắm bài.",
+        "how": "Chọn một đáp án cho mỗi câu. App chấm và giải thích ngay; không có điểm tổng. Mỗi câu chỉ trả lời một lần."
+      },
+      "mastery": {
+        "title": "Mức nắm bài thay đổi",
+        "body": "Cho thấy câu trả lời vừa rồi đổi mức nắm bài của chủ đề thế nào.",
+        "how": "Xem lại mức này trên lộ trình; chủ đề còn “Đang học” là chỗ đáng ôn."
+      },
+      "done": {
+        "title": "Xong phần hướng dẫn",
+        "body": "Bạn đã đi hết một sự kiện cùng hướng dẫn.",
+        "how": "Về lộ trình để chọn bài tiếp theo. Mở lại hướng dẫn bất cứ lúc nào bằng nút “Xem hướng dẫn”."
+      },
+      "done_button": "Về lộ trình"
+    }
   }
 }

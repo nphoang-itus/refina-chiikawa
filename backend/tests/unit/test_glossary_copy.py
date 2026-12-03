@@ -1,4 +1,4 @@
-"""The beginner glossary (F1) is fixed copy in the frontend; it must pass the
+"""The beginner glossary and tour (F1) are fixed copy in the frontend; they pass the
 recommendation filter (F6) like every other authored text."""
 
 import json
@@ -23,3 +23,19 @@ def test_glossary_term_passes_the_recommendation_filter(term: str) -> None:
         assert not REJECTS(text), (term, field, text)
     match = entry["match"]
     assert isinstance(match, list) and match, term
+
+
+def _texts(node: object, key: str = "tour") -> list[tuple[str, str]]:
+    if isinstance(node, str):
+        return [(key, node)]
+    if isinstance(node, dict):
+        return [item for k, v in node.items() for item in _texts(v, f"{key}.{k}")]
+    return []
+
+
+TOUR = _texts(json.loads(COPY.read_text("utf-8"))["tour"])
+
+
+@pytest.mark.parametrize(("key", "text"), TOUR, ids=[key for key, _ in TOUR])
+def test_tour_copy_passes_the_recommendation_filter(key: str, text: str) -> None:
+    assert not REJECTS(text), (key, text)

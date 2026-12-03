@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { AccountEntry, AccountLink } from "@/components/Account";
 import { Disclaimer } from "@/components/Disclaimer";
 import { GlossaryButton, GlossaryProvider } from "@/components/Glossary";
+import { TourButton } from "@/components/Tour";
 import { Logo } from "@/components/Logo";
 import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
@@ -249,6 +250,7 @@ export function Page({
   width = "narrow",
   flow,
   glossary = false,
+  tour = false,
   children,
   footer,
 }: {
@@ -261,6 +263,8 @@ export function Page({
   flow?: Flow;
   /** Show the `help.glossary` button at the top of the screen (F1). */
   glossary?: boolean;
+  /** Show “Xem hướng dẫn” next to it (F1 Walkthrough). */
+  tour?: boolean;
   children: ReactNode;
   footer?: ReactNode;
 }) {
@@ -278,7 +282,7 @@ export function Page({
           )}
         >
           {(title || eyebrow) && (
-            <div className="mb-6">
+            <div data-tour="page-title" className="mb-6">
               {eyebrow && <div className="mb-2">{eyebrow}</div>}
               {title && (
                 <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -286,9 +290,10 @@ export function Page({
                 </h1>
               )}
               {lead && <div className="mt-2 text-muted-foreground">{lead}</div>}
-              {glossary && (
+              {(glossary || tour) && (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <GlossaryButton />
+                  {glossary && <GlossaryButton />}
+                  {tour && <TourButton />}
                 </div>
               )}
             </div>
@@ -313,16 +318,23 @@ export function Section({
   description,
   children,
   className,
+  tour,
 }: {
   title: string;
   id?: string;
+  /** `data-tour` marker for the guided tour (F1). */
+  tour?: string;
   icon?: ReactNode;
   description?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section id={id} className={cn("mt-8 first:mt-0", className)}>
+    <section
+      id={id}
+      data-tour={tour}
+      className={cn("mt-8 first:mt-0", className)}
+    >
       <h2 className="flex items-center gap-2 text-lg font-semibold [&_svg]:size-5 [&_svg]:text-muted-foreground">
         {icon}
         {title}

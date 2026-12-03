@@ -18,6 +18,8 @@ import {
 import { SignInCard } from "@/components/Account";
 import { GenerateButton } from "@/components/Generate";
 import { GlossaryText } from "@/components/Glossary";
+import { TourCoach, TourOffer } from "@/components/Tour";
+import { useTourScreen } from "@/state/tour";
 import { useConsent } from "@/state/session";
 import { MasteryList } from "@/components/Mastery";
 import { Page, Section } from "@/components/Page";
@@ -44,12 +46,14 @@ export function Path({ signinFailed = false }: { signinFailed?: boolean }) {
     `path:${consent}`,
   );
   const [saved] = useLoad(() => withSession(api.lessons), "lessons");
+  useTourScreen("path");
 
   return (
     <Page
       width="wide"
       flow="practice"
       glossary
+      tour
       title={t("path.title")}
       lead={<GlossaryText text={t("path.lead")} />}
     >
@@ -148,11 +152,25 @@ export function PathView({
   const suggestion = suggestionTarget(path);
   const suggestedId = path.suggestion?.id;
   const stages = groupLessonsByStage(path.lessons);
+  // The tour is offered while nothing is finished; it guides the first basic
+  // real event of the list (F1 Walkthrough).
+  const fresh =
+    !path.lessons.some((l) => l.state === "done") &&
+    !path.events.some((e) => e.state === "done");
+  const guided =
+    path.events.find((e) => e.level === "basic") ?? path.events[0] ?? null;
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10">
+      <TourCoach
+        part="path"
+        startEvent={guided && { id: guided.id, title: guided.title }}
+      />
       <div>
+        {fresh && <TourOffer />}
         {suggestion ? (
-          <SuggestionCard {...suggestion} path={path} />
+          <div data-tour="path-suggestion">
+            <SuggestionCard {...suggestion} path={path} />
+          </div>
         ) : (
           <Alert>{t("path.all_done")}</Alert>
         )}
@@ -160,6 +178,7 @@ export function PathView({
         <Section
           title={t("path.lessons_title")}
           icon={<BookOpen />}
+          tour="path-lessons"
           className="mt-10"
         >
           <div className="space-y-8">
@@ -202,6 +221,7 @@ export function PathView({
         <Section
           title={t("path.events_title")}
           icon={<Landmark />}
+          tour="path-events"
           description={<GlossaryText text={t("path.events_note")} />}
           className="mt-10"
         >
@@ -221,6 +241,7 @@ export function PathView({
         <Section
           title={t("path.generated_title")}
           icon={<Sparkles />}
+          tour="path-generated"
           description={<GlossaryText text={t("path.generate_note")} />}
           className="mt-10"
         >
@@ -250,7 +271,7 @@ export function PathView({
 
       <aside className="mt-10 space-y-5 lg:sticky lg:top-24 lg:mt-0 lg:self-start">
         <SignInCard />
-        <Card>
+        <Card data-tour="path-order-level">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <SlidersHorizontal aria-hidden className="size-5" />
             {t("path.order_level_title")}
@@ -286,13 +307,13 @@ export function PathView({
             </p>
           </Card>
         )}
-        <Card>
+        <Card data-tour="path-mastery">
           <h2 className="text-lg font-semibold">{t("path.topics_title")}</h2>
           <div className="mt-4">
             <MasteryList topics={path.topics} />
           </div>
         </Card>
-        <Card>
+        <Card data-tour="path-saved">
           <h2 className="text-lg font-semibold">{t("path.saved_title")}</h2>
           {saved && saved.length > 0 ? (
             <ul className="mt-3 divide-y divide-border">

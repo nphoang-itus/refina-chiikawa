@@ -177,6 +177,37 @@ const SCREENS = {
       await page.locator("dialog[open]").waitFor({ timeout: 3000 });
     },
   },
+  // Guided tour (F1): the path layout, then the order process on an event.
+  "tour-path": {
+    hash: "#/path",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Bắt đầu hướng dẫn" }).click();
+      const card = page.getByRole("region", { name: "Hướng dẫn" });
+      await card.getByRole("button", { name: /^Tiếp/ }).click();
+      await page.waitForTimeout(600);
+    },
+  },
+  "tour-event": {
+    hash: "#/event/event_fpt_nvidia_ai_factory",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Xem hướng dẫn" }).click();
+      await page
+        .getByRole("button", { name: /Bắt đầu đặt lệnh/ })
+        .first()
+        .click();
+      const card = page.getByRole("region", { name: "Hướng dẫn" });
+      await card.getByRole("button", { name: /^Tiếp/ }).click();
+      await page
+        .locator("label", { hasText: "Đặt lệnh mua bằng tiền ảo" })
+        .click();
+      await page.locator("#amount").fill("20000000");
+      await card.getByRole("button", { name: /^Tiếp/ }).click();
+      await card.getByRole("button", { name: /^Tiếp/ }).click();
+      if (!(await card.innerText()).includes("Quy trình một lệnh"))
+        throw new Error("tour did not reach the order process step");
+      await page.waitForTimeout(600);
+    },
+  },
   "path-progress": { hash: "#/path", routes: fakePath },
   "path-generate-failed": {
     hash: "#/path",
