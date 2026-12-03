@@ -77,7 +77,7 @@ function suggestionTarget(
     return {
       title: event.title,
       detail: `${event.company.ticker} · ${t("path.events_title")}`,
-      to: null, // the event screen arrives with P7.16
+      to: href({ name: "event", id: event.id }),
     };
   }
   const lesson = path.lessons.find((l) => l.topic_id === s.id);
@@ -143,9 +143,6 @@ function PathView({
               />
             ))}
           </ul>
-          <p className="mt-3 text-sm text-muted-foreground">
-            {t("path.events_soon")}
-          </p>
         </Section>
       </div>
 
@@ -277,25 +274,32 @@ function EventCard({
   suggested: boolean;
 }) {
   return (
-    <li
-      className={cn(
-        "flex h-full flex-col rounded-card border bg-surface p-4",
-        suggested ? "border-accent ring-1 ring-accent" : "border-border",
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge icon={<Building2 />}>
-          {event.company.ticker} · {event.company.exchange}
-        </Badge>
-        <Badge>{t(`path.level_${event.level}`)}</Badge>
-        {suggested && <Badge tone="accent">{t("path.suggested")}</Badge>}
-      </div>
-      <p className="mt-3 flex-1 font-semibold">{event.title}</p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {t("path.decision_date", { date: formatDate(event.decision_date) })}
-        {" · "}
-        {t(`path.state_${event.state}`)}
-      </p>
+    <li>
+      <a
+        href={href({ name: "event", id: event.id })}
+        className={cn(
+          "group flex h-full flex-col rounded-card border bg-surface p-4 hover:shadow-card motion-safe:transition-shadow",
+          suggested ? "border-accent ring-1 ring-accent" : "border-border",
+        )}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge icon={<Building2 />}>
+            {event.company.ticker} · {event.company.exchange}
+          </Badge>
+          <Badge>{t(`path.level_${event.level}`)}</Badge>
+          {suggested && <Badge tone="accent">{t("path.suggested")}</Badge>}
+        </div>
+        <span className="mt-3 block flex-1 font-semibold">{event.title}</span>
+        <span className="mt-2 block text-sm text-muted-foreground">
+          {t("path.decision_date", { date: formatDate(event.decision_date) })}
+          {" · "}
+          {t(`path.state_${event.state}`)}
+        </span>
+        <span className="mt-3 inline-flex items-center gap-1.5 font-medium text-accent">
+          {t("path.open_event")}
+          <ArrowRight aria-hidden className="size-4" />
+        </span>
+      </a>
     </li>
   );
 }

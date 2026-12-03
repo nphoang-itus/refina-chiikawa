@@ -21,7 +21,9 @@ import {
   type ScenariosResponse,
 } from "@/api/client";
 import { useAppConfig } from "@/api/config";
+import { AmountInput } from "@/components/AmountInput";
 import { ConsentSheet } from "@/components/ConsentSheet";
+import { ReflectionBlock } from "@/components/Reflection";
 import { PeepAvatar, avatarFor } from "@/components/Peep";
 import { Page, Section, StickyActions } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
@@ -71,42 +73,6 @@ export function Practice({ id }: { id: string }) {
     );
   }
   return <ScenarioView scenario={scenario} data={data} />;
-}
-
-function AmountInput({
-  id,
-  label,
-  value,
-  onChange,
-  invalid,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  invalid: string | null;
-}) {
-  return (
-    <div className="mt-3">
-      <label htmlFor={id} className="block font-medium">
-        {label}
-      </label>
-      <input
-        id={id}
-        inputMode="numeric"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={invalid !== null}
-        aria-describedby={invalid ? `${id}-error` : undefined}
-        className="mt-1.5 min-h-12 w-full rounded-control border border-border-strong bg-surface px-4 text-base tabular-nums aria-invalid:border-danger"
-      />
-      {invalid && (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
-          {invalid}
-        </p>
-      )}
-    </div>
-  );
 }
 
 /** Scenario materials: setup as chat bubbles, authored evidence as documents. */
@@ -831,40 +797,5 @@ function DecisionRecap({
         </Button>
       </div>
     </Card>
-  );
-}
-
-function ReflectionBlock({ response }: { response: PracticeResponse }) {
-  const reflection = response.reflection;
-  if (!reflection) return null;
-  const label =
-    response.reflection_mode === "curated"
-      ? response.fallback_reason === "ai_unavailable"
-        ? t("practice.curated_ai_down")
-        : t("practice.curated")
-      : null;
-  return (
-    <div
-      className="mt-4 rounded-card bg-tint-butter/70 p-5 sm:p-6"
-      aria-live="polite"
-    >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Sparkles aria-hidden className="size-5" />
-        {t("practice.reflection_title")}
-      </h3>
-      {label && <p className="mt-1 text-sm text-muted-foreground">{label}</p>}
-      {reflection.span && (
-        <p className="mt-3">
-          <mark className="rounded bg-surface px-1.5 py-0.5 text-foreground">
-            {t("common.quote", { text: reflection.span })}
-          </mark>
-        </p>
-      )}
-      <p className="mt-3">{reflection.text}</p>
-      <p className="mt-3 text-lg font-semibold">{reflection.question}</p>
-      <p className="mt-4 text-sm text-muted-foreground">
-        {t("practice.change_hint")}
-      </p>
-    </div>
   );
 }

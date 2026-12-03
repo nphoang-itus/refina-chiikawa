@@ -3,6 +3,7 @@ import { Check } from "@/screens/Check";
 import { Practice } from "@/screens/Practice";
 import { Path } from "@/screens/Path";
 import { Lesson } from "@/screens/Lesson";
+import { EventScreen } from "@/screens/Event";
 import { ReportScreen } from "@/screens/Report";
 import { useRoute, type Route } from "@/lib/router";
 
@@ -16,6 +17,8 @@ export function Screen({ route }: { route: Route }) {
       return <Practice key={route.id} id={route.id} />;
     case "lesson":
       return <Lesson key={route.id} id={route.id} />;
+    case "event":
+      return <EventScreen key={route.id} id={route.id} />;
     case "check":
       return <Check />;
     case "report":

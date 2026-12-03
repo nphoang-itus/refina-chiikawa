@@ -42,6 +42,37 @@ async function decide(page, confirm) {
     );
 }
 
+// Real event: buy 200 FPT with an LO at 113.500 (fills at the price), sell ATC.
+const EVENT = "#/event/event_fpt_nvidia_ai_factory";
+async function eventBuy(page) {
+  await step("start order", () =>
+    page.getByRole("button", { name: /Bắt đầu đặt lệnh/ }).click(),
+  );
+  await step("choose buy", () =>
+    page.locator("label", { hasText: "Đặt lệnh mua bằng tiền ảo" }).click(),
+  );
+  await step("shares", () => page.locator("#shares").fill("200"));
+  await step("LO", () =>
+    page.locator("label", { hasText: "LO – lệnh giới hạn" }).click(),
+  );
+  await step("price", () => page.locator("#buy-price").fill("113500"));
+}
+async function eventSell(page) {
+  await eventBuy(page);
+  await step("place buy", () =>
+    page.getByRole("button", { name: /^Đặt lệnh mua/ }).click(),
+  );
+  await step("sell in a session", () =>
+    page.locator("label:has(input[name=sell-mode])").first().click(),
+  );
+  await step("sell date", () =>
+    page.locator("label", { hasText: "26/04/2024" }).click(),
+  );
+  await step("ATC", () =>
+    page.locator("label", { hasText: "ATC – giá đóng cửa" }).click(),
+  );
+}
+
 const SCREENS = {
   home: { hash: "#/" },
   path: { hash: "#/path" },
@@ -113,6 +144,33 @@ const SCREENS = {
       await step("wait grade", () =>
         page.getByText(/Mức nắm bài sau khi trả lời/).waitFor({ timeout: 5000 }),
       );
+    },
+  },
+  "event-read": { hash: EVENT },
+  "event-order": { hash: EVENT, act: eventBuy },
+  "event-sell": { hash: EVENT, act: eventSell },
+  "event-result": {
+    hash: EVENT,
+    act: async (page) => {
+      await eventSell(page);
+      await step("see result", () =>
+        page.getByRole("button", { name: /Xem kết quả/ }).click(),
+      );
+    },
+  },
+  "event-chart-hover": {
+    hash: EVENT,
+    act: async (page) => {
+      await eventSell(page);
+      await step("see result", () =>
+        page.getByRole("button", { name: /Xem kết quả/ }).click(),
+      );
+      await step("hover chart", async () => {
+        const chart = page.locator("figure [role=group]").last();
+        await chart.scrollIntoViewIfNeeded();
+        const box = await chart.boundingBox();
+        await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+      });
     },
   },
   check: {

@@ -11,6 +11,9 @@ export type PathResponse = Schemas["PathResponse"];
 export type PathTopic = Schemas["PathTopic"];
 export type MasteryLevel = PathTopic["mastery"];
 export type EventSummary = Schemas["EventSummary"];
+export type EventDetail = Schemas["EventDetail"];
+export type EventOrder = Schemas["EventOrder"];
+export type HistoricalOut = Schemas["HistoricalOut"];
 export type LessonRequest = Schemas["LessonRequest"];
 export type LessonResponse = Schemas["LessonResponse"];
 export type EventLessonResponse = Schemas["EventLessonResponse"];
@@ -133,6 +136,8 @@ export const api = {
   practice: (body: PracticeRequest) =>
     post<PracticeResponse>("/api/practice", body),
   path: () => getJson<PathResponse>("/api/path"),
+  event: (id: string) =>
+    getJson<EventDetail>(`/api/events/${encodeURIComponent(id)}`),
   createLesson: (body: LessonRequest) =>
     post<LessonResponse | EventLessonResponse>("/api/lessons", body),
   lessons: () => getJson<Schemas["LessonsResponse"]>("/api/lessons"),

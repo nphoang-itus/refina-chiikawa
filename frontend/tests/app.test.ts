@@ -48,6 +48,7 @@ test("hash routes", () => {
   expect(parseHash("#/practice")).toEqual({ name: "path" });
   expect(parseHash("#/path")).toEqual({ name: "path" });
   expect(parseHash("#/lessons/ls_1")).toEqual({ name: "lesson", id: "ls_1" });
+  expect(parseHash("#/event/event_x")).toEqual({ name: "event", id: "event_x" });
   expect(parseHash("#/check")).toEqual({ name: "check" });
   expect(parseHash("#/report/rv_abc")).toEqual({
     name: "report",
