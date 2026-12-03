@@ -1,0 +1,7 @@
+# Habit note (F9 “Habits”): used by the lesson, the suggestion and generated scenarios.
+# Authored; describes the situation, never the person; must pass the recommendation filter.
+id: buy_after_fall
+points:
+  - "Giá thấp hơn hôm trước chưa cho biết giá đã hợp lý; nó chỉ cho biết nhiều người muốn bán."
+  - "Sau một tin xấu, giá có thể giảm thêm nhiều phiên, và khi bên bán áp đảo, lệnh bán có thể khó khớp."
+  - "Câu hỏi hữu ích là: tin xấu này đã được giải quyết chưa, hay còn nhiều điều chưa biết?"

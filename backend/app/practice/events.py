@@ -186,6 +186,11 @@ class Event(ContentModel):
     topics: Annotated[
         list[Annotated[str, Field(pattern=r"^topic_[a-z0-9_]+$")]], Field(min_length=1)
     ]
+    # F9 habits this event speaks to (optional, checked against content/habits).
+    habits: Annotated[
+        list[Annotated[str, Field(pattern=r"^[a-z][a-z_]*$")]],
+        Field(default_factory=list),
+    ]
     company: Company
     decision_date: date
     context: Annotated[list[Sentence], Field(min_length=1)]
