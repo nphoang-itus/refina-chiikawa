@@ -72,6 +72,12 @@ function topicTitle(path: PathResponse, id: string): string {
   return path.topics.find((topic) => topic.id === id)?.title ?? id;
 }
 
+/** A beginner lesson is a scenario or a fictional event (F9). */
+function lessonHref(lesson: PathLesson): string {
+  const name = lesson.kind === "event" ? "event" : "practice";
+  return href({ name, id: lesson.id });
+}
+
 /** Where the suggestion points: a lesson, an event, or a lesson of the topic to review. */
 function suggestionTarget(path: PathResponse): {
   title: string;
@@ -94,7 +100,7 @@ function suggestionTarget(path: PathResponse): {
     return {
       title: lesson.title,
       detail: t("path.lesson_n", { n: lesson.order }),
-      to: href({ name: "practice", id: lesson.id }),
+      to: lessonHref(lesson),
     };
   }
   if (s.kind === "event") {
@@ -110,7 +116,7 @@ function suggestionTarget(path: PathResponse): {
   return {
     title: t("path.suggested_review", { topic: topicTitle(path, s.id) }),
     detail: lesson ? lesson.title : "",
-    to: lesson ? href({ name: "practice", id: lesson.id }) : null,
+    to: lesson ? lessonHref(lesson) : null,
   };
 }
 
@@ -327,7 +333,7 @@ function LessonRow({
   return (
     <li>
       <a
-        href={href({ name: "practice", id: lesson.id })}
+        href={lessonHref(lesson)}
         className={cn(
           "group flex items-center gap-4 rounded-card border bg-surface p-4 hover:shadow-card motion-safe:transition-shadow",
           suggested ? "border-accent ring-1 ring-accent" : "border-border",

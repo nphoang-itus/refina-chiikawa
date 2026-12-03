@@ -296,7 +296,7 @@ Each row is checked on the public deployment from a fresh mobile session outside
 - [x] **P15.6 Order simulation.** Buy and sell fill rules, fees, tax and rounding (F10 “Order simulation”); order rows in `shared/maths_cases.json`.
 - [x] **P15.7 Market index.** Find whether the exchanges publish VN-Index and HNX-Index closes per date; if so the tool writes `index`, otherwise record the result and leave `index` out.
 - [x] **P15.8 Locked sessions.** No buy fill in a ceiling-locked session and no sell fill in a floor-locked session (F10 “Locked sessions”); rows in `shared/maths_cases.json`.
-- [ ] **P15.9 Fictional events (F10).** Loader checks, `stage`/`order` shared with scenarios, `GET /api/events/{id}` and `GET /api/path`, `watch` rejection, fictional names check.
+- [x] **P15.9 Fictional events (F10).** Loader checks, `stage`/`order` shared with scenarios, `GET /api/events/{id}` and `GET /api/path`, `watch` rejection, fictional names check.
   Done when: F10 acceptance tests pass; P1.11 and P1.12 are recorded.
 
 ## P16 — Progressive practice (F9, F10, F11)

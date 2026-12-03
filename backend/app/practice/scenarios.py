@@ -115,6 +115,8 @@ class Transfer(ContentModel):
 class Scenario(ContentModel):
     id: Annotated[str, Field(pattern=r"^scenario_[a-z]$")]
     order: Annotated[int, Field(ge=1)]
+    # F9 stage; the default keeps generated scenarios stored without it readable.
+    stage: Annotated[int, Field(ge=1, le=3)] = 1
     topic: Annotated[str, Field(pattern=r"^topic_[a-z0-9_]+$")]
     title: Text
     label: Labelled
@@ -190,7 +192,8 @@ def check_filtered_texts(
 def load_scenarios(directory: Path) -> dict[str, Scenario]:
     """Load every ``*.yaml`` scenario in path order.
 
-    Ids must match file names; ``order`` values run 1, 2, … without gaps.
+    Ids must match file names. ``order`` is checked with the fictional events by
+    ``app.learning.path.check_path``.
     """
     scenarios: dict[str, Scenario] = {}
     for path in sorted(directory.glob("*.yaml")):
@@ -220,7 +223,4 @@ def load_scenarios(directory: Path) -> dict[str, Scenario]:
         scenarios[scenario.id] = scenario
     if len(scenarios) < 2:
         raise ContentError(f"expected at least two scenarios, found {len(scenarios)}")
-    orders = sorted(scenario.order for scenario in scenarios.values())
-    if orders != list(range(1, len(scenarios) + 1)):
-        raise ContentError("scenario order values must run 1, 2, … without gaps")
     return dict(sorted(scenarios.items(), key=lambda item: item[1].order))

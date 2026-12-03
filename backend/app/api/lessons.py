@@ -34,9 +34,10 @@ from ..learning.mastery import (
     order_level,
     suggest,
 )
+from ..learning.path import BeginnerLesson
 from ..learning.quiz import choose
 from ..learning.topics import QuizQuestion, Topic
-from ..practice.events import Event
+from ..practice.events import BaseEvent, Event, FictionalEvent
 from ..practice.orders import Simulation
 from ..practice.scenarios import GeneratedScenario, Scenario
 from ..quotas import LESSON, QuotaCharge
@@ -152,6 +153,8 @@ class QuizResponse(BaseModel):
 
 class PathLesson(BaseModel):
     id: str
+    kind: Literal["scenario", "event"] = "scenario"
+    stage: int
     order: int
     title: str
     topic_id: str
@@ -305,7 +308,7 @@ async def _create(
     topics: dict[str, Topic] = request.state.topics
     topic = topics[scenario.topic]
     allocation = result.allocation_pct
-    event = scenario if isinstance(scenario, Event) else None
+    event = scenario if isinstance(scenario, BaseEvent) else None
     db: Database = request.state.db
     async with db.read() as connection:
         history = progress.answers(connection, owner)
@@ -322,7 +325,7 @@ async def _create(
             title=scenario.title,
             summary=(
                 f"{scenario.company.name} ({scenario.company.ticker})"
-                if isinstance(scenario, Event)
+                if isinstance(scenario, BaseEvent)
                 else _summary(scenario)
             ),
             context=[]
@@ -427,6 +430,8 @@ async def list_lessons(request: Request) -> LessonsResponse:
     events: dict[str, Event] = request.state.events
     titles = {item.id: item.title for item in scenarios.values()}
     titles.update({event.id: event.title for event in events.values()})
+    fictional: dict[str, FictionalEvent] = request.state.fictional_events
+    titles.update({event.id: event.title for event in fictional.values()})
     db: Database = request.state.db
     async with db.read() as connection:
         rows = progress.lessons(connection, owner)
@@ -548,6 +553,18 @@ async def _grade(request: Request, body: QuizRequest, owner: Owner) -> QuizRespo
     return QuizResponse(results=results, mastery=mastery)
 
 
+def _path_lesson(lesson: BeginnerLesson, done: set[str]) -> PathLesson:
+    return PathLesson(
+        id=lesson.id,
+        kind="event" if isinstance(lesson, FictionalEvent) else "scenario",
+        stage=lesson.stage,
+        order=lesson.order,
+        title=lesson.title,
+        topic_id=lesson.topic,
+        state="done" if lesson.id in done else "new",
+    )
+
+
 @router.get("/path")
 async def path(
     request: Request, response: Response, ai_consent: bool = False
@@ -558,6 +575,7 @@ async def path(
     scenarios: dict[str, Scenario] = request.state.scenarios
     topics: dict[str, Topic] = request.state.topics
     events: dict[str, Event] = request.state.events
+    lesson_path: list[BeginnerLesson] = request.state.lesson_path
     done: set[str] = set()
     history: list[progress.Answer] = []
     recent: list[progress.Completion] = []
@@ -575,7 +593,7 @@ async def path(
     current_order_level = order_level(mastery, config.app.learning.order_levels)
     habits = active_habits(recent, events, config.app.learning.habits)
     suggestion = suggest(
-        lessons=list(scenarios),
+        lessons=[lesson.id for lesson in lesson_path],
         events=[
             PathEvent(e.id, tuple(e.topics), e.level, tuple(e.habits))
             for e in events.values()
@@ -591,26 +609,8 @@ async def path(
     return PathResponse(
         order_level=current_order_level,
         habits=habits,
-        generated=[
-            PathLesson(
-                id=s.id,
-                order=s.order,
-                title=s.title,
-                topic_id=s.topic,
-                state="done" if s.id in done else "new",
-            )
-            for s in generated
-        ],
-        lessons=[
-            PathLesson(
-                id=s.id,
-                order=s.order,
-                title=s.title,
-                topic_id=s.topic,
-                state="done" if s.id in done else "new",
-            )
-            for s in scenarios.values()
-        ],
+        generated=[_path_lesson(s, done) for s in generated],
+        lessons=[_path_lesson(lesson, done) for lesson in lesson_path],
         events=[EventSummary.of(event, done) for event in events.values()],
         topics=[
             PathTopic(id=t.id, title=t.title, mastery=mastery[t.id])

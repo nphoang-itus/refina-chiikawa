@@ -4,7 +4,7 @@ Events are built and reviewed before release; nothing about a real company is
 generated at runtime. The loader re-checks every rule that needs no network.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import date
 from itertools import pairwise
 from pathlib import Path
@@ -28,6 +28,7 @@ from .scenarios import (
     ContentError,
     ContentModel,
     Curated,
+    Labelled,
     Reason,
     Reflection,
     Text,
@@ -40,10 +41,20 @@ type Exchange = Literal["HOSE", "HNX", "UPCOM"]
 type EventChoice = Literal["wait", "decline", "buy"]
 
 
-class Company(ContentModel):
+class CompanyBase(ContentModel):
     name: Text
-    ticker: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9]{2}$")]
+    ticker: Text
     exchange: Exchange
+
+
+class Company(CompanyBase):
+    ticker: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9]{2}$")]
+
+
+class FictionalCompany(CompanyBase):
+    # Four letters: it cannot be a listed Vietnamese stock (F10).
+    name: Labelled
+    ticker: Annotated[str, Field(pattern=r"^[A-Z]{4}$")]
 
 
 class Sentence(ContentModel):
@@ -51,14 +62,21 @@ class Sentence(ContentModel):
     sources: Annotated[list[str], Field(min_length=1)]
 
 
-class Source(ContentModel):
-    id: Annotated[str, Field(pattern=r"^s\d+$")]
-    url: HttpUrl
+SourceId = Annotated[str, Field(pattern=r"^s\d+$")]
+Excerpt = Annotated[Text, Field(max_length=EXCERPT_MAX_CHARS)]
+
+
+class SourceBase(ContentModel):
+    id: SourceId
     publisher: Text
     kind: Literal["primary", "press"]
     published_at: date | None
     published_at_note: Text | None = None
-    excerpt: Annotated[Text, Field(max_length=EXCERPT_MAX_CHARS)]
+    excerpt: Excerpt
+
+
+class Source(SourceBase):
+    url: HttpUrl
     retrieved_at: AwareDatetime
 
     @model_validator(mode="after")
@@ -68,6 +86,13 @@ class Source(ContentModel):
         if self.published_at is None and self.published_at_note is None:
             raise ValueError("published_at or published_at_note is required")
         return self
+
+
+class FictionalSource(SourceBase):
+    """Invented, so it has no URL to open (F10)."""
+
+    publisher: Labelled
+    published_at: date
 
 
 def _https_url(url: HttpUrl) -> HttpUrl:
@@ -106,12 +131,15 @@ class Window(ContentModel):
     after: Annotated[StrictInt, Field(ge=1)]
 
 
-class Prices(ContentModel):
+class PriceSeries(ContentModel):
+    window: Window
+    sessions: list[SessionPrices]
+
+
+class Prices(PriceSeries):
     source: Text
     source_url: HttpsUrl
     retrieved_at: AwareDatetime
-    window: Window
-    sessions: list[SessionPrices]
     corporate_actions: Annotated[list[Text], Field(max_length=0)]
 
 
@@ -120,10 +148,18 @@ class IndexClose(ContentModel):
     close: Annotated[FiniteFloat, Field(gt=0)]
 
 
-class MarketIndex(ContentModel):
+class IndexSeries(ContentModel):
+    name: Text
+    closes: list[IndexClose]
+
+
+class MarketIndex(IndexSeries):
     name: Literal["VN-Index", "HNX-Index"]
     source_url: HttpsUrl
-    closes: list[IndexClose]
+
+
+class FictionalIndex(IndexSeries):
+    name: Labelled | Literal["Chỉ số giả định"]
 
 
 class Tick(ContentModel):
@@ -131,11 +167,11 @@ class Tick(ContentModel):
     tick_vnd: PositiveVnd
 
 
-class TradingRules(ContentModel):
+class OrderRules(ContentModel):
     lot: PositiveVnd
     ticks: Annotated[list[Tick], Field(min_length=1)]
     settlement_sessions: Annotated[StrictInt, Field(ge=0)]
-    source: str
+    source: str | None = None
 
     @model_validator(mode="after")
     def valid_ticks(self) -> Self:
@@ -148,6 +184,20 @@ class TradingRules(ContentModel):
         return next(
             tick.tick_vnd for tick in reversed(self.ticks) if tick.from_vnd <= price
         )
+
+
+class TradingRules(OrderRules):
+    source: str
+
+
+class FictionalRules(OrderRules):
+    band_bp: Annotated[StrictInt, Field(gt=0, lt=10_000)]
+
+    def band(self, reference: int) -> tuple[int, int]:
+        """Ceiling and floor: the reference ± the band, rounded inward to the tick."""
+        up = reference * (10_000 + self.band_bp) // 10_000
+        down = -(-reference * (10_000 - self.band_bp) // 10_000)
+        return up - up % self.tick_at(up), down + -down % self.tick_at(down)
 
 
 class Fees(ContentModel):
@@ -179,7 +229,9 @@ def validate_sessions(
                 )
 
 
-class Event(ContentModel):
+class BaseEvent(ContentModel):
+    """What real and fictional events share: the screen and order simulation."""
+
     id: Annotated[str, Field(pattern=r"^event_[a-z0-9_]+$")]
     title: Text
     level: Literal["basic", "advanced"]
@@ -191,18 +243,17 @@ class Event(ContentModel):
         list[Annotated[str, Field(pattern=r"^[a-z][a-z_]*$")]],
         Field(default_factory=list),
     ]
-    company: Company
+    company: CompanyBase
     decision_date: date
     context: Annotated[list[Sentence], Field(min_length=1)]
     outcome: Annotated[list[Sentence], Field(min_length=1)]
-    sources: Annotated[list[Source], Field(min_length=1)]
-    prices: Prices
-    index: MarketIndex | None = None
-    rules: TradingRules
+    sources: Annotated[Sequence[SourceBase], Field(min_length=1)]
+    prices: PriceSeries
+    index: IndexSeries | None = None
+    rules: OrderRules
     fees: Fees
     reasons: Annotated[list[Reason], Field(min_length=1)]
     curated: Curated
-    reviewed: StrictBool
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
@@ -228,7 +279,7 @@ class Event(ContentModel):
             self.prices.window,
             self.company.exchange,
         )
-        if self.rules.source not in sources:
+        if self.rules.source is not None and self.rules.source not in sources:
             raise ValueError("rules.source must cite a known source")
         if self.prices.window.after <= self.rules.settlement_sessions:
             raise ValueError("window.after must extend past settlement")
@@ -273,6 +324,50 @@ class Event(ContentModel):
         ]
 
 
+class Event(BaseEvent):
+    """A reviewed real event with cited sources and official prices."""
+
+    company: Company
+    sources: Annotated[list[Source], Field(min_length=1)]
+    prices: Prices
+    index: MarketIndex | None = None
+    rules: TradingRules
+    reviewed: StrictBool
+
+
+type Form = Literal["watch", "simple", "limit", "full"]
+
+
+class FictionalEvent(BaseEvent):
+    """A beginner lesson on invented data, with the real-event screen (F10)."""
+
+    fictional: Literal[True]
+    order: Annotated[StrictInt, Field(ge=1)]
+    stage: Annotated[StrictInt, Field(ge=1, le=3)]
+    form: Form
+    label: Labelled
+    company: FictionalCompany
+    sources: Annotated[list[FictionalSource], Field(min_length=1)]
+    index: FictionalIndex | None = None
+    rules: FictionalRules
+
+    @model_validator(mode="after")
+    def valid_prices(self) -> Self:
+        previous: SessionPrices | None = None
+        for session in self.prices.sessions:
+            values = session.model_dump(exclude={"date"})
+            if any(price % self.rules.tick_at(price) for price in values.values()):
+                raise ValueError(f"a price is off its tick on {session.date}")
+            if (session.ceiling, session.floor) != self.rules.band(session.reference):
+                raise ValueError(f"ceiling or floor is wrong on {session.date}")
+            if previous is not None and session.reference != previous.close:
+                raise ValueError(
+                    f"reference differs from previous close on {session.date}"
+                )
+            previous = session
+        return self
+
+
 def _read_event(path: Path) -> object:
     try:
         return yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -282,11 +377,15 @@ def _read_event(path: Path) -> object:
         ) from None
 
 
-def _validate_event(
-    path: Path, raw: object, topics: set[str], rejects: Callable[[str], bool]
-) -> Event:
+def _validate_event[E: BaseEvent](
+    model: type[E],
+    path: Path,
+    raw: object,
+    topics: set[str],
+    rejects: Callable[[str], bool],
+) -> E:
     try:
-        event = Event.model_validate(raw)
+        event = model.model_validate(raw)
     except ValidationError as error:
         problems = "; ".join(
             f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in error.errors()
@@ -302,10 +401,14 @@ def _validate_event(
     return event
 
 
+def _is_fictional(raw: object) -> bool:
+    return isinstance(raw, dict) and "fictional" in raw
+
+
 def load_event(
     path: Path, *, topics: set[str], rejects: Callable[[str], bool]
 ) -> Event:
-    return _validate_event(path, _read_event(path), topics, rejects)
+    return _validate_event(Event, path, _read_event(path), topics, rejects)
 
 
 def load_events(
@@ -315,12 +418,27 @@ def load_events(
     topics: set[str],
     rejects: Callable[[str], bool],
 ) -> dict[str, Event]:
-    """Every event file in library order (file name). Production keeps reviewed only."""
+    """Every real event file in library order (file name). Production keeps
+    reviewed only."""
     events: dict[str, Event] = {}
     for path in sorted(directory.glob("*.yaml")):
         raw = _read_event(path)
+        if _is_fictional(raw):
+            continue
         if production and isinstance(raw, dict) and raw.get("reviewed") is False:
             continue
-        event = _validate_event(path, raw, topics, rejects)
+        event = _validate_event(Event, path, raw, topics, rejects)
         events[event.id] = event
     return events
+
+
+def load_fictional_events(
+    directory: Path, *, topics: set[str], rejects: Callable[[str], bool]
+) -> dict[str, FictionalEvent]:
+    """The fictional lessons of the learning path, in path order."""
+    events: list[FictionalEvent] = []
+    for path in sorted(directory.glob("*.yaml")):
+        raw = _read_event(path)
+        if _is_fictional(raw):
+            events.append(_validate_event(FictionalEvent, path, raw, topics, rejects))
+    return {event.id: event for event in sorted(events, key=lambda e: e.order)}

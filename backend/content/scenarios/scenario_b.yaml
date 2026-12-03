@@ -4,6 +4,7 @@
 
 id: scenario_b
 order: 2
+stage: 1
 topic: topic_event_vs_price
 title: "Dự án điện gió của Năng lượng Đồi Cát và lời dự đoán “x2”"
 label: "Tình huống hư cấu"

@@ -11,7 +11,7 @@ from ..guardrails.recommendation_filter import RecommendationFilter
 from ..prompts import Prompt
 from ..providers.llm_bedrock import LanguageModel, LlmInvalidOutput, LlmUnavailable
 from ..text.spans import locate
-from .events import Event, EventChoice
+from .events import BaseEvent, EventChoice
 from .scenarios import Choice, Scenario
 
 MAX_REASON_CHARS = 1000
@@ -68,20 +68,20 @@ def check_reflection(
     return ReflectionText(reflection, question, span)
 
 
-def story(item: Scenario | Event) -> str:
+def story(item: Scenario | BaseEvent) -> str:
     """The situation as the user read it before deciding (no outcome for events)."""
-    if isinstance(item, Event):
+    if isinstance(item, BaseEvent):
         return "\n".join(sentence.text for sentence in item.context)
     return "\n".join(entry.text for entry in item.setup)
 
 
 def _curated(
-    scenario: Scenario | Event,
+    scenario: Scenario | BaseEvent,
     choice: Choice | EventChoice,
     preset_id: str | None,
     why: FallbackReason,
 ) -> ReflectionResult:
-    if isinstance(scenario, Event):
+    if isinstance(scenario, BaseEvent):
         entry = scenario.curated_reflection(choice, preset_id)
     else:
         assert choice != "buy"
@@ -93,7 +93,7 @@ def _curated(
 
 async def reflect(
     *,
-    scenario: Scenario | Event,
+    scenario: Scenario | BaseEvent,
     choice: Choice | EventChoice,
     allocation_pct: Decimal,
     preset_id: str | None,

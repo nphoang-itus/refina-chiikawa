@@ -9,6 +9,7 @@ import yaml  # type: ignore[import-untyped]
 
 from app.config import load_config
 from app.guardrails.recommendation_filter import RecommendationFilter
+from app.learning.path import check_path
 from app.practice.maths import consequences, preset_allocation
 from app.practice.scenarios import (
     BASIS_POINT,
@@ -140,7 +141,7 @@ def test_loader_requires_consecutive_order(tmp_path: Path) -> None:
     write(tmp_path, "scenario_a", raw("scenario_a"))
     write(tmp_path, "scenario_b", {**raw("scenario_b"), "order": 3})
     with pytest.raises(ContentError, match="order"):
-        load_scenarios(tmp_path)
+        check_path(load_scenarios(tmp_path), {})
 
 
 def test_loader_reports_the_file_and_field(tmp_path: Path) -> None:

@@ -1,0 +1,55 @@
+id: event_fiction
+fictional: true
+order: 3
+stage: 2
+form: watch
+label: "Sự kiện hư cấu"
+title: "Bài tập đọc giá (hư cấu)"
+level: basic
+topics: [topic_event_vs_price]
+company: {name: "Công ty CP Bến Mơ (hư cấu)", ticker: BEMO, exchange: HOSE}
+decision_date: 2024-01-03
+context:
+  - text: "Doanh nghiệp công bố kế hoạch mới."
+    sources: [s1]
+  - text: "Sở Giao dịch Chứng khoán đã công bố lịch giao dịch."
+    sources: [s1]
+outcome:
+  - text: "Doanh nghiệp công bố tiến độ sau đó."
+    sources: [s2]
+  - text: "Trung tâm Lưu ký cập nhật thông tin."
+    sources: [s2]
+sources:
+  - {id: s1, publisher: "Trang công bố (hư cấu)", kind: primary, published_at: 2024-01-02, excerpt: "Doanh nghiệp công bố kế hoạch mới."}
+  - {id: s2, publisher: "Báo Chợ Phiên (hư cấu)", kind: press, published_at: 2024-01-04, excerpt: "Doanh nghiệp công bố tiến độ sau đó."}
+prices:
+  window: {before: 1, after: 4}
+  sessions:
+    - {date: 2024-01-02, reference: 19000, ceiling: 20300, floor: 17700, open: 19000, high: 19500, low: 18800, close: 19000}
+    - {date: 2024-01-03, reference: 19000, ceiling: 20300, floor: 17700, open: 19500, high: 20200, low: 19300, close: 20000}
+    - {date: 2024-01-04, reference: 20000, ceiling: 21400, floor: 18600, open: 20100, high: 20700, low: 19600, close: 20500}
+    - {date: 2024-01-05, reference: 20500, ceiling: 21900, floor: 19100, open: 20200, high: 21000, low: 20000, close: 20400}
+    - {date: 2024-01-08, reference: 20400, ceiling: 21800, floor: 19000, open: 20600, high: 21300, low: 20500, close: 21000}
+    - {date: 2024-01-09, reference: 21000, ceiling: 22400, floor: 19600, open: 20900, high: 21100, low: 20000, close: 20500}
+index:
+  name: "Chỉ số giả định"
+  closes:
+    - {date: 2024-01-02, close: 1000}
+    - {date: 2024-01-03, close: 1005}
+    - {date: 2024-01-04, close: 1010}
+    - {date: 2024-01-05, close: 1000}
+    - {date: 2024-01-08, close: 1012}
+    - {date: 2024-01-09, close: 1000}
+rules:
+  lot: 100
+  ticks: [{from_vnd: 0, tick_vnd: 100}]
+  settlement_sessions: 2
+  band_bp: 700
+fees: {broker_bp: 15, sell_tax_bp: 10}
+reasons:
+  - {id: r1, text: "Tôi dựa vào kế hoạch đã công bố."}
+curated:
+  wait: {reflection: "Bạn muốn thêm thông tin.", question: "Bạn còn cần biết gì?"}
+  decline: {reflection: "Bạn giữ nguyên ngân sách ảo.", question: "Bạn dựa vào thông tin nào?"}
+  allocate: {reflection: "Bạn chọn một tỷ trọng.", question: "Thông tin nào ảnh hưởng đến lựa chọn?"}
+  by_reason: {}

@@ -125,7 +125,7 @@ async def _generate(
             else "basic",
             limits=learning.scenario,
             recommendation_filter=request.state.recommendation_filter,
-            order=len(authored) + 1,
+            order=len(request.state.lesson_path) + 1,
         )
         failure = "invalid_output"
     except LlmInvalidOutput:

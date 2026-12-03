@@ -13,7 +13,7 @@ from ..db.store import Database
 from ..errors import ApiError, ErrorEnvelope, field_errors
 from ..idempotency import Body, Claim, Idempotency, Replay
 from ..learning.progress import owned_generated
-from ..practice.events import Event, EventChoice
+from ..practice.events import BaseEvent, Event, EventChoice, FictionalEvent
 from ..practice.maths import Consequences, Outcome, consequences
 from ..practice.orders import (
     EventOrder,
@@ -52,8 +52,8 @@ class PracticeRequest(Strict):
     reason: ReasonIn | None = None
     ai_consent: StrictBool = False
 
-    def idempotency_body(self, scenario: Scenario | Event) -> Body:
-        unused = "allocation_vnd" if isinstance(scenario, Event) else "order"
+    def idempotency_body(self, scenario: Scenario | BaseEvent) -> Body:
+        unused = "allocation_vnd" if isinstance(scenario, BaseEvent) else "order"
         return self.model_dump(mode="json", exclude={unused})
 
 
@@ -71,7 +71,7 @@ PRACTICE_ERRORS = {
 
 @dataclass(frozen=True)
 class CheckedPractice:
-    scenario: Scenario | Event
+    scenario: Scenario | BaseEvent
     result: Consequences | Simulation
     preset_id: str | None
     reason: str | None
@@ -132,7 +132,12 @@ async def _checked(body: PracticeRequest, request: Request) -> CheckedPractice:
     """Validate both practice flows and compute the authoritative outcome."""
     scenarios: dict[str, Scenario] = request.state.scenarios
     events: dict[str, Event] = request.state.events
-    scenario = scenarios.get(body.scenario_id) or events.get(body.scenario_id)
+    fictional: dict[str, FictionalEvent] = request.state.fictional_events
+    scenario: Scenario | BaseEvent | None = (
+        scenarios.get(body.scenario_id)
+        or events.get(body.scenario_id)
+        or fictional.get(body.scenario_id)
+    )
     if scenario is None and body.scenario_id.startswith("gen_"):
         owner = await require_owner(request)
         db: Database = request.state.db
@@ -143,12 +148,20 @@ async def _checked(body: PracticeRequest, request: Request) -> CheckedPractice:
     config: Config = request.state.config
     if scenario is None:
         raise _invalid("unknown_scenario")
-    rules = config.app.events if isinstance(scenario, Event) else config.app.practice
+    rules = (
+        config.app.events if isinstance(scenario, BaseEvent) else config.app.practice
+    )
     budget = body.virtual_budget_vnd
     if not rules.budget_min <= budget <= rules.budget_max:
         raise _invalid("invalid_budget")
     result: Consequences | Simulation
-    if isinstance(scenario, Event):
+    if isinstance(scenario, BaseEvent):
+        if (
+            isinstance(scenario, FictionalEvent)
+            and scenario.form == "watch"
+            and body.choice == "buy"
+        ):
+            raise _invalid("choice_unavailable")
         if body.choice == "allocate" or (
             body.choice != "buy" and body.order is not None
         ):

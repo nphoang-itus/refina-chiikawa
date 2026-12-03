@@ -471,6 +471,14 @@ export interface components {
             ticker: string;
             exchange: components["schemas"]["Exchange"];
         };
+        /** CompanyBase */
+        CompanyBase: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+            exchange: components["schemas"]["Exchange"];
+        };
         /**
          * Concept
          * @description A concept card's check question; answered in the browser, never graded.
@@ -529,21 +537,33 @@ export interface components {
             level: "basic" | "advanced";
             /** Topics */
             topics: string[];
-            company: components["schemas"]["Company"];
+            company: components["schemas"]["CompanyBase"];
             /**
              * Decision Date
              * Format: date
              */
             decision_date: string;
+            /**
+             * Fictional
+             * @default false
+             */
+            fictional: boolean;
+            /** Label */
+            label?: string | null;
+            /** Stage */
+            stage?: number | null;
+            /** Order */
+            order?: number | null;
+            form?: components["schemas"]["Form"] | null;
             /** Context */
             context: components["schemas"]["Sentence"][];
             /** Outcome */
             outcome: components["schemas"]["Sentence"][];
             /** Sources */
-            sources: components["schemas"]["Source"][];
-            prices: components["schemas"]["Prices"];
-            index?: components["schemas"]["MarketIndex"] | null;
-            rules: components["schemas"]["TradingRules"];
+            sources: components["schemas"]["SourceOut"][];
+            prices: components["schemas"]["PricesOut"];
+            index?: components["schemas"]["IndexOut"] | null;
+            rules: components["schemas"]["RulesOut"];
             fees: components["schemas"]["Fees"];
             budget: components["schemas"]["BudgetRules"];
             /** Reasons */
@@ -680,6 +700,8 @@ export interface components {
             /** Price Vnd */
             price_vnd: number | null;
         };
+        /** @enum {string} */
+        Form: "watch" | "simple" | "limit" | "full";
         /** GenerateRequest */
         GenerateRequest: {
             /** Topic Id */
@@ -822,6 +844,15 @@ export interface components {
             /** Close */
             close: number;
         };
+        /** IndexOut */
+        IndexOut: {
+            /** Name */
+            name: string;
+            /** Closes */
+            closes: components["schemas"]["IndexClose"][];
+            /** Source Url */
+            source_url?: string | null;
+        };
         /** @enum {string} */
         LessonMode: "ai" | "authored";
         /** LessonRequest */
@@ -897,21 +928,6 @@ export interface components {
             /** Price Vnd */
             price_vnd: number;
         };
-        /** MarketIndex */
-        MarketIndex: {
-            /**
-             * Name
-             * @enum {string}
-             */
-            name: "VN-Index" | "HNX-Index";
-            /**
-             * Source Url
-             * Format: uri
-             */
-            source_url: string;
-            /** Closes */
-            closes: components["schemas"]["IndexClose"][];
-        };
         /** MeResponse */
         MeResponse: {
             /** Signed In */
@@ -959,6 +975,14 @@ export interface components {
         PathLesson: {
             /** Id */
             id: string;
+            /**
+             * Kind
+             * @default scenario
+             * @enum {string}
+             */
+            kind: "scenario" | "event";
+            /** Stage */
+            stage: number;
             /** Order */
             order: number;
             /** Title */
@@ -1027,25 +1051,20 @@ export interface components {
             reflection_mode: components["schemas"]["ReflectionMode"];
             fallback_reason: components["schemas"]["FallbackReason"] | null;
         };
-        /** Prices */
-        Prices: {
-            /** Source */
-            source: string;
-            /**
-             * Source Url
-             * Format: uri
-             */
-            source_url: string;
-            /**
-             * Retrieved At
-             * Format: date-time
-             */
-            retrieved_at: string;
+        /**
+         * PricesOut
+         * @description ``source`` fields are absent for a fictional, authored series.
+         */
+        PricesOut: {
             window: components["schemas"]["Window"];
             /** Sessions */
             sessions: components["schemas"]["SessionPrices"][];
-            /** Corporate Actions */
-            corporate_actions: string[];
+            /** Source */
+            source?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+            /** Retrieved At */
+            retrieved_at?: string | null;
         };
         /** QuestionOut */
         QuestionOut: {
@@ -1185,6 +1204,17 @@ export interface components {
             text: string;
             /** Ai Consent */
             ai_consent: boolean;
+        };
+        /** RulesOut */
+        RulesOut: {
+            /** Lot */
+            lot: number;
+            /** Ticks */
+            ticks: components["schemas"]["Tick"][];
+            /** Settlement Sessions */
+            settlement_sessions: number;
+            /** Source */
+            source?: string | null;
         };
         /** Running */
         Running: {
@@ -1339,15 +1369,13 @@ export interface components {
             /** Explanation Key */
             explanation_key: string;
         };
-        /** Source */
-        Source: {
+        /**
+         * SourceOut
+         * @description A cited source. A fictional one has no ``url`` and no ``retrieved_at``.
+         */
+        SourceOut: {
             /** Id */
             id: string;
-            /**
-             * Url
-             * Format: uri
-             */
-            url: string;
             /** Publisher */
             publisher: string;
             /**
@@ -1361,11 +1389,10 @@ export interface components {
             published_at_note?: string | null;
             /** Excerpt */
             excerpt: string;
-            /**
-             * Retrieved At
-             * Format: date-time
-             */
-            retrieved_at: string;
+            /** Url */
+            url?: string | null;
+            /** Retrieved At */
+            retrieved_at?: string | null;
         };
         /** @enum {string} */
         Stage: "analysing" | "searching" | "reading" | "preparing";
@@ -1420,17 +1447,6 @@ export interface components {
             from_vnd: number;
             /** Tick Vnd */
             tick_vnd: number;
-        };
-        /** TradingRules */
-        TradingRules: {
-            /** Lot */
-            lot: number;
-            /** Ticks */
-            ticks: components["schemas"]["Tick"][];
-            /** Settlement Sessions */
-            settlement_sessions: number;
-            /** Source */
-            source: string;
         };
         /** Transfer */
         Transfer: {
