@@ -125,6 +125,18 @@ curated:
       dùng có thể ít hơn số bạn nhập.
     question: Số tiền bạn nhập đủ cho mấy lô, và còn lại bao nhiêu?
   by_reason:
+    r1:
+      reflection: Lý do của bạn là công ty có kênh bán hàng mới. Thông báo nói về nơi sản phẩm
+        được bán, chưa nói bán được bao nhiêu.
+      question: Con số nào sẽ cho biết kênh mới hoạt động ra sao?
+    r2:
+      reflection: Lý do của bạn là chưa biết doanh thu từ kênh mới. Đúng là thông báo không
+        nêu doanh thu dự kiến.
+      question: Bạn sẽ tìm con số đó ở văn bản nào của công ty?
+    r3:
+      reflection: Lý do của bạn là giá tăng trong ngày công bố. Một phiên tăng cho biết điều
+        đã xảy ra hôm đó, không cho biết phiên sau.
+      question: Mức tăng hôm đó khác các phiên trước thế nào?
     r4:
       reflection: Lý do của bạn là muốn biết một lô tốn bao nhiêu. Một lô là 100 cổ phiếu nên số tiền
         nhỏ nhất bằng giá nhân 100, cộng phí.

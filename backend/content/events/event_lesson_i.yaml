@@ -124,6 +124,18 @@ curated:
       dùng cho lệnh này.
     question: Phần trăm thay đổi của lệnh và của tổng ngân sách khác nhau thế nào?
   by_reason:
+    r1:
+      reflection: Lý do của bạn là mùa cuối năm thường đông khách. Đó là nhận xét chung, chưa
+        cho biết mùa này công ty bán được bao nhiêu.
+      question: Thông tin nào cho biết riêng mùa này của công ty?
+    r2:
+      reflection: Lý do của bạn là giá đã tăng nhiều phiên. Các phiên đã qua không quyết định
+        giá ở phiên sau.
+      question: Ngoài đà tăng, bạn đang dựa vào thông tin nào?
+    r3:
+      reflection: Lý do của bạn là chưa biết bán được bao nhiêu chỗ. Đúng là thông báo mở bán
+        không nêu con số đó.
+      question: Khi nào và ở đâu con số này có thể được công bố?
     r4:
       reflection: Lý do của bạn là muốn đặt phần lớn ngân sách ảo. Khi đó một lần giá giảm làm thay
         đổi nhiều tổng số tiền.

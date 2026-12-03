@@ -126,6 +126,14 @@ curated:
       chỉ khớp ở mức bạn đặt hoặc thấp hơn.
     question: Với cách đặt còn lại, lệnh của bạn có khớp không và ở giá nào?
   by_reason:
+    r1:
+      reflection: Lý do của bạn là công ty đã ký đơn hàng. Thông báo cho biết đơn hàng và thời
+        gian giao, không nêu lợi nhuận.
+      question: Điều gì về đơn hàng còn cần thời gian mới biết?
+    r2:
+      reflection: Lý do của bạn là chưa biết đơn hàng lãi bao nhiêu. Đúng là thông báo không
+        nêu lợi nhuận dự kiến.
+      question: Bạn sẽ tìm thông tin đó ở báo cáo nào của công ty?
     r3:
       reflection: Lý do của bạn là muốn chọn mức giá. Đổi lại, nếu giá trong phiên không xuống tới
         mức đó thì lệnh không khớp.

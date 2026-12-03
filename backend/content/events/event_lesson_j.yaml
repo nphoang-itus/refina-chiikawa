@@ -163,6 +163,18 @@ curated:
       chỉ số cho biết thị trường đi thế nào cùng lúc.
     question: Phần nào của kết quả đi cùng thị trường, và phần nào bạn chưa giải thích được?
   by_reason:
+    r1:
+      reflection: Lý do của bạn là việc được giao thêm bến là thông tin chính thức. Phần chính
+        thức là việc được giao; vốn và kết quả khai thác chưa được nêu.
+      question: Điều gì trong thông báo đã chắc về nguồn và điều gì còn để trống?
+    r3:
+      reflection: Lý do của bạn là giá tăng trong ngày công bố. Một phiên tăng không tách được
+        phần do tin và phần do cả thị trường.
+      question: Chỉ số trong cùng ngày giúp bạn so sánh điều gì?
+    r4:
+      reflection: Lý do của bạn là bến mới đầu năm sau mới khai thác. Từ nay đến đó công ty
+        còn việc phải làm, như mua thiết bị.
+      question: Bạn muốn thấy công ty công bố tiến độ nào trước thời điểm đó?
     r2:
       reflection: Lý do của bạn là chưa biết vốn mua thiết bị. Đó đúng là điều thông báo để trống.
-      question: Điều chưa biết này ảnh hưởng thế nào đến số tiền ảo bạn chọn đặt?
+      question: Điều chưa biết này ảnh hưởng thế nào đến cách bạn nhìn sự kiện?

@@ -667,7 +667,7 @@ def test_fictional_reflection_still_uses_v1(
             "question": "Bạn còn thiếu thông tin gì?",
         }
     )
-    response = post(client, "/api/practice", BASE)
+    response = post(client, "/api/practice", {**BASE, "reason": {"text": REASON}})
     assert response.status_code == 200, response.text
     assert response.json()["reflection_mode"] == "ai"
     assert runtime.calls[-1]["system"] == [{"text": load_prompt("reflect").system}]

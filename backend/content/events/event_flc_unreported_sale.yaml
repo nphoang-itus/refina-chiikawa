@@ -407,6 +407,10 @@ curated:
       có nghĩa là giá đã hợp lý.
     question: Bạn dựa vào điều gì để đánh giá một mức giá là rẻ?
   by_reason:
+    r3:
+      reflection: 'Bạn nêu một điều lúc đó chưa biết: cơ quan quản lý còn làm gì tiếp. Đây là
+        phần mà bối cảnh chưa trả lời.'
+      question: Thông báo nào của cơ quan quản lý hoặc của sàn sẽ giúp bạn trả lời câu hỏi này?
     r1:
       reflection: Bạn so giá hôm nay với giá hôm trước. Một mức giá thấp hơn chưa
         cho biết giá trị của doanh nghiệp.

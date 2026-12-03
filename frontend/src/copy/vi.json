@@ -397,7 +397,7 @@
       "q_2": "Hai kịch bản có phải dự báo không?",
       "a_2": "Không. Đó là hai kết quả giả định để bạn thấy hệ quả của lựa chọn, không phải dự báo hay xác suất thị trường.",
       "q_3": "Phản hồi về lý do đến từ đâu?",
-      "a_3": "Nếu bạn đồng ý, AI viết một phản hồi ngắn và một câu hỏi dựa trên đúng lý do bạn chọn. Nếu không, bạn nhận phản hồi soạn sẵn cho tình huống đó.",
+      "a_3": "Với lý do có sẵn, bạn nhận phản hồi soạn sẵn cho đúng lý do và lựa chọn đó. Nếu bạn tự viết lý do và đồng ý cho AI xử lý, AI viết một phản hồi ngắn và một câu hỏi dựa trên lời bạn viết.",
       "q_4": "Lộ trình học gồm những gì?",
       "a_4": "Các bài cơ bản dùng tình huống hư cấu, sau đó là các sự kiện có thật đã được duyệt. Học xong các bài cơ bản, bạn có thể tạo thêm tình huống hư cấu do AI viết cho chủ đề còn đang học. Không bài nào bị khoá.",
       "q_5": "Sự kiện có thật lấy từ đâu?",

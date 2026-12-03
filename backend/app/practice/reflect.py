@@ -1,5 +1,6 @@
 """Practice reflection (F2 “Reflection”): one AI reflection or a curated fallback."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Literal
@@ -12,14 +13,16 @@ from ..prompts import Prompt
 from ..providers.llm_bedrock import LanguageModel, LlmInvalidOutput, LlmUnavailable
 from ..text.spans import locate
 from .events import BaseEvent, EventChoice
-from .scenarios import Choice, Scenario
+from .scenarios import Choice, Reflection, Scenario
 
 MAX_REASON_CHARS = 1000
 MAX_REFLECTION_CHARS = 300
 MAX_QUESTION_CHARS = 200
 
 type ReflectionMode = Literal["none", "ai", "curated"]
-type FallbackReason = Literal["no_consent", "ai_unavailable", "invalid_output"]
+type FallbackReason = Literal[
+    "preset_reason", "no_consent", "ai_unavailable", "invalid_output"
+]
 
 
 class ReflectOutput(BaseModel):
@@ -91,6 +94,13 @@ def _curated(
     )
 
 
+def _preset(entry: Reflection, lead: str) -> ReflectionResult:
+    """A preset reason with an authored reflection needs no AI (F2): a fixed lead
+    for the choice, then the reflection written for that reason."""
+    text = ReflectionText(f"{lead} {entry.reflection}", entry.question, None)
+    return ReflectionResult(text, "curated", "preset_reason")
+
+
 async def reflect(
     *,
     scenario: Scenario | BaseEvent,
@@ -103,10 +113,13 @@ async def reflect(
     llm: LanguageModel,
     prompt: Prompt,
     recommendation_filter: RecommendationFilter,
+    choice_leads: Mapping[str, str],
 ) -> ReflectionResult:
     """``reason`` is the preset text or the trimmed custom text, or ``None``."""
     if reason is None:
         return ReflectionResult(None, "none", None)
+    if preset_id is not None and preset_id in scenario.curated.by_reason:
+        return _preset(scenario.curated.by_reason[preset_id], choice_leads[choice])
     if not ai_consent:
         return _curated(scenario, choice, preset_id, "no_consent")
     user = prompt.render(

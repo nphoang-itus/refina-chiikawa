@@ -55,7 +55,7 @@ A valid output gets an id `gen_<random>`, the label `generated.label`, the retur
 
 ## Practice, reflection, lesson and quiz
 
-The generated scenario is practised exactly as a fictional lesson (F2): budget, choice, consequences, optional reason and reflection, then the lesson and quiz (F9). The curated reflections from the output are the fallback for `reflect`. The lesson's entity check (F9 check 5) uses the given names. The `evidence` items are shown with `generated.evidence_label` (“Tài liệu hư cấu”), never as retrieved news.
+The generated scenario is practised exactly as a fictional lesson (F2): budget, choice, consequences, optional reason and reflection, then the lesson and quiz (F9). The curated reflections from the output are the fallback for `reflect`; they are per choice only, so a preset reason of a generated scenario goes to the AI like a typed one (F2). The lesson's entity check (F9 check 5) uses the given names. The `evidence` items are shown with `generated.evidence_label` (“Tài liệu hư cấu”), never as retrieved news.
 
 ## Storage
 

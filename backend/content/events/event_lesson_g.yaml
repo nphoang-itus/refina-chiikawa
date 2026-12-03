@@ -118,6 +118,18 @@ curated:
       khác với mức thay đổi giá.
     question: Trong bảng kết quả, phí và thuế chiếm bao nhiêu so với phần chênh lệch giá?
   by_reason:
+    r1:
+      reflection: Lý do của bạn là việc sửa chữa đã được báo trước. Thông báo cho biết thời
+        gian tạm dừng và cách giao đơn hàng.
+      question: Điều gì trong thông báo vẫn cần thời gian mới kiểm chứng được?
+    r2:
+      reflection: Lý do của bạn là chưa biết việc sửa chữa có đúng hạn không. Lúc quyết định
+        chưa có tài liệu nào trả lời câu đó.
+      question: Thông báo nào sẽ cho bạn biết nhà máy đã chạy lại?
+    r4:
+      reflection: Lý do của bạn là muốn xem phí và thuế ảnh hưởng thế nào. Phí tính cả khi mua
+        và khi bán, thuế tính khi bán, kể cả khi giá không đổi.
+      question: Một lệnh mua rồi bán ở cùng giá mất bao nhiêu tiền ảo?
     r3:
       reflection: Lý do của bạn là giá gần đây ít thay đổi. Khi chênh lệch giá nhỏ, phí và thuế có
         thể lớn hơn phần chênh lệch đó.

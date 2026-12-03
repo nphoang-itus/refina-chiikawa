@@ -249,10 +249,20 @@ class AccountsConfig(ConfigModel):
     store_reasons_version: PositiveInt
 
 
+class ChoiceLeads(ConfigModel):
+    """First sentence of a preset-reason reflection, by choice (F2)."""
+
+    wait: NonEmpty
+    decline: NonEmpty
+    allocate: NonEmpty
+    buy: NonEmpty
+
+
 class AppConfig(ConfigModel):
     origins_dev: list[Origin]
     practice: PracticeConfig
     events: PracticeConfig
+    choice_leads: ChoiceLeads
     review: ReviewConfig
     timeouts_s: TimeoutsConfig
     html: HtmlConfig

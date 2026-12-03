@@ -406,7 +406,9 @@ function EventView({
 
   const ask = (what: "reflect" | "lesson") => {
     const consent = getConsent();
-    if (consent === "unknown") return setConsentFor(what);
+    // An event answers a preset reason itself (F2): nothing goes to the AI.
+    const sends = what === "lesson" || presetId === null;
+    if (consent === "unknown" && sends) return setConsentFor(what);
     const accepted = consent === "accepted";
     if (what === "lesson") createLesson(accepted);
     else requestReflection(accepted);

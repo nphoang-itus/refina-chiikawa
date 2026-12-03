@@ -33,7 +33,7 @@ returns:
 reasons:               # preset reasons for “Điều gì khiến bạn chọn vậy?”
   - id: r1
     text: "..."
-curated:               # authored reflections, one per choice, optional per reason
+curated:               # authored reflections, one per choice and one per preset reason
   wait:     { reflection: "...", question: "...?" }
   decline:  { reflection: "...", question: "...?" }
   allocate: { reflection: "...", question: "...?" }
@@ -48,7 +48,7 @@ curated:               # authored reflections, one per choice, optional per reas
 | C | A notice from an invented issuer beside an article that retells it with extra claims | Where information comes from: primary source against press, and the publication date, read on source cards |
 | Later lessons | One new topic each (F9 topics), in a different fictional context | Listed in the content files; the topic list and order are content, not code |
 
-Content checks (unit test): every scenario loads; `order` values of scenarios and fictional events together are unique and consecutive from 1; `stage` is 1–3 and never decreases along the order; `topic` exists (F9); returns are whole basis points (e.g. `0.10`, `-0.20`) with `favourable > 0 > adverse`; every choice has a curated reflection; every `by_reason` key is an existing reason id; every question ends with “?”; the `curated` and `reasons` text contains no forbidden phrase from the recommendation filter (F6). `setup` and `evidence` are exempt, because scenario A must show scam wording.
+Content checks (unit test): every scenario loads; `order` values of scenarios and fictional events together are unique and consecutive from 1; `stage` is 1–3 and never decreases along the order; `topic` exists (F9); returns are whole basis points (e.g. `0.10`, `-0.20`) with `favourable > 0 > adverse`; every choice has a curated reflection; every preset reason of an authored scenario or event has a `by_reason` reflection, written so that it fits any choice; every `by_reason` key is an existing reason id; every question ends with “?”; the `curated` and `reasons` text contains no forbidden phrase from the recommendation filter (F6). `setup` and `evidence` are exempt, because scenario A must show scam wording.
 
 ## Budget and allocation
 
@@ -98,7 +98,7 @@ Both outcomes always appear together, with `practice.simulation_note` (SPEC §7 
 4. **Choice:** wait, decline or allocate (presets or custom).
 5. **Consequences:** appear as soon as the user confirms a valid choice, before any reason question. Changing budget, choice or reason clears any previous reflection; a changed choice must be confirmed again.
 6. **Reason (optional):** “Điều gì khiến bạn chọn vậy?” with the preset reasons as buttons and a custom text box (1,000 characters max, counter shown). Choosing a preset is enough. No confidence slider.
-7. **Reflection:** the user taps `practice.get_reflection`. If consent has not been given this page session, the consent sheet (F1) opens first. The request goes to `POST /api/practice`.
+7. **Reflection:** the user taps `practice.get_reflection`. If the request would send text to the AI (a typed reason, or a generated scenario) and consent has not been given this page session, the consent sheet (F1) opens first; a preset reason of authored content needs no consent. The request goes to `POST /api/practice`.
 8. **Next:** open the lesson and quiz (F9), change the choice, return to the path, or go home.
 
 The screen state of a scenario in progress lives only in browser memory; reload starts it over. Completed scenarios, lessons and quiz answers are progress kept by the server (F8).
@@ -154,13 +154,14 @@ Shared errors (`400`, `401`, `403`) are listed in the features README.
 | --- | --- | --- | --- |
 | No reason given | `none` | `null` | none; no reflection block |
 | Valid AI output | `ai` | `null` | none |
+| Preset reason with an authored `by_reason` reflection, with or without consent: no LLM call | `curated` | `preset_reason` | `practice.curated` |
 | `ai_consent = false` | `curated` | `no_consent` | `practice.curated`: “Phản hồi từ tình huống có sẵn.” |
 | Kill switch, provider error, timeout or quota reached | `curated` | `ai_unavailable` | `practice.curated_ai_down`: “Phản hồi từ tình huống có sẵn; AI tạm thời không khả dụng.” |
 | AI output fails validation or filter | `curated` | `invalid_output` | `practice.curated` |
 
-Curated choice: `by_reason[preset_id]` when the user picked a preset that has one, otherwise the entry for the choice.
+Curated choice: for a preset reason with a `by_reason` entry, the fixed lead sentence of the choice *(config `choice_leads`)* followed by that reflection, with its question; otherwise the entry for the choice. Authored scenarios and events have an entry for every preset reason, so the AI reflects only on typed reasons there; generated scenarios (F11) have none, so their preset reasons go to the AI.
 
-**LLM task `reflect`** (eligible provider only; timeout 15 s *(config)*; one retry on schema failure). Input: scenario title and setup summary, the choice, allocation percentage, the reason text (preset text or custom text). Output schema:
+**LLM task `reflect`** (eligible provider only; timeout 15 s *(config)*; one retry on schema failure). Input: scenario title and setup summary, the choice, allocation percentage, the reason text (typed text, or the preset text of a generated scenario). Output schema:
 
 ```json
 { "span": "exact words from the reason", "reflection": "...", "question": "...?" }
@@ -195,6 +196,8 @@ Each AI reflection counts against the per-session quota (20 per 24 hours *(confi
 - [ ] Mocked LLM returning a span not in the reason → curated with `invalid_output`; a span that differs only in tone-mark placement or case is accepted and the reason's own words are returned.
 - [ ] Mocked LLM returning “nên mua” or “bạn đang FOMO” → curated with `invalid_output`.
 - [ ] Mocked provider timeout and kill switch → curated with `ai_unavailable` and its label.
+- [ ] A preset reason of authored content → no LLM call, with or without consent; the text starts with the lead of the choice, then that reason's reflection, with `preset_reason`.
+- [ ] Every preset reason of every authored scenario and event has a `by_reason` reflection.
 - [ ] `ai_consent = false` → no LLM call; curated with `no_consent`.
 - [ ] Every scenario screen offers the lesson (F9) after the consequences.
 - [ ] Scenario content check (see “Scenario content”) passes.

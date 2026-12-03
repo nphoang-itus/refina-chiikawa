@@ -126,6 +126,13 @@ curated:
       gần như không có người bán nên lệnh mua có thể không khớp.
     question: Lệnh không khớp thay đổi số tiền ảo của bạn thế nào?
   by_reason:
+    r1:
+      reflection: Lý do của bạn là tin hợp tác có vẻ lớn. Thông báo nói đã nhận đề nghị và chưa
+        nêu hợp đồng nào được ký.
+      question: Con số hoặc điều khoản nào còn thiếu để biết tin này lớn đến đâu?
+    r3:
+      reflection: Lý do của bạn là hai bên chưa ký hợp đồng. Đây là điều thông báo nói rõ.
+      question: Văn bản nào sẽ cho biết hai bên đã đi đến thỏa thuận?
     r2:
       reflection: Lý do của bạn là giá tăng mạnh hôm công bố. Biên độ chỉ giới hạn giá trong một phiên,
         không nói gì về các phiên sau.
@@ -133,4 +140,4 @@ curated:
     r4:
       reflection: Lý do của bạn là nhiều người muốn mua. Khi bên mua đông hơn bên bán rất nhiều, nhiều
         lệnh phải chờ mà không khớp.
-      question: Nếu lệnh của bạn không khớp, điều gì còn lại chưa biết về thương vụ?
+      question: Dù một lệnh có khớp hay không, điều gì về thương vụ vẫn chưa biết?

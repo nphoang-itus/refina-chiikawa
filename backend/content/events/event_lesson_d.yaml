@@ -126,6 +126,18 @@ curated:
     reflection: Bài này chỉ tập đọc giá, chưa tập đặt lệnh mua.
     question: Bạn đọc được gì từ giá đóng cửa của các phiên đã qua?
   by_reason:
+    r1:
+      reflection: Lý do của bạn là công ty đã công bố kế hoạch. Thông báo nói về dây chuyền
+        sẽ lắp, chưa nói gì về kết quả kinh doanh.
+      question: Phần nào của kế hoạch đã xảy ra và phần nào còn ở phía trước?
+    r3:
+      reflection: Lý do của bạn là dây chuyền mất nhiều tháng mới chạy. Thông báo nêu khoảng
+        mười tám tháng để lắp đặt và chạy thử.
+      question: Trong thời gian đó, bạn chờ công ty công bố thêm điều gì?
+    r4:
+      reflection: Lý do của bạn là muốn xem thêm vài phiên. Các phiên mới cho thêm thông tin
+        về giá đã đi thế nào, không cho biết phiên sau nữa.
+      question: Bạn muốn so giá đóng cửa các phiên mới với mốc nào?
     r2:
       reflection: Lý do của bạn là giá phiên hôm đó tăng. Đó là điều đã xảy ra trong một phiên, chưa
         nói gì về phiên sau.

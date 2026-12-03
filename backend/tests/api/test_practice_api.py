@@ -22,7 +22,8 @@ BASE: dict[str, Any] = {
     "choice": "allocate",
     "virtual_budget_vnd": 2_000_000,
     "allocation_vnd": 500_000,
-    "reason": {"preset_id": "r1", "text": None},
+    # A typed reason: the only kind that reaches the AI on authored content (F2).
+    "reason": {"preset_id": None, "text": REASON_R1},
     "ai_consent": True,
 }
 
@@ -180,7 +181,7 @@ def test_span_differing_in_tone_marks_and_case_returns_reason_words(
         reply(question="a" * 200 + "?"),
     ],
 )
-def test_invalid_output_falls_back_to_curated_by_reason(
+def test_invalid_output_falls_back_to_curated_by_choice(
     client: TestClient, runtime: FakeRuntime, output: dict[str, str]
 ) -> None:
     runtime.outputs = [output]
@@ -189,9 +190,7 @@ def test_invalid_output_falls_back_to_curated_by_reason(
         "curated",
         "invalid_output",
     )
-    assert body["reflection"]["text"].startswith(
-        "Lý do của bạn là “chỉ vài người biết”"
-    )
+    assert body["reflection"]["text"].startswith("Bạn đặt một phần tiền ảo")
     assert body["reflection"]["span"] is None
 
 
@@ -229,6 +228,42 @@ def test_curated_for_custom_reason_uses_the_choice_entry(
     body = post(client, with_(reason={"text": "Tôi thấy nhiều người tham gia"})).json()
     assert body["fallback_reason"] == "invalid_output"
     assert body["reflection"]["text"].startswith("Bạn đặt một phần tiền ảo")
+
+
+@pytest.mark.parametrize("consent", [True, False])
+@pytest.mark.parametrize(
+    ("choice", "allocation", "lead"),
+    [
+        ("wait", 0, "Bạn chọn chờ thêm thông tin."),
+        ("decline", 0, "Bạn chọn không tham gia."),
+        ("allocate", 500_000, "Bạn chọn dùng một phần tiền ảo."),
+    ],
+)
+def test_preset_reason_is_answered_from_content_without_ai(
+    client: TestClient,
+    runtime: FakeRuntime,
+    consent: bool,
+    choice: str,
+    allocation: int,
+    lead: str,
+) -> None:
+    body = post(
+        client,
+        with_(
+            choice=choice,
+            allocation_vnd=allocation,
+            reason={"preset_id": "r1"},
+            ai_consent=consent,
+        ),
+    ).json()
+    assert (body["reflection_mode"], body["fallback_reason"]) == (
+        "curated",
+        "preset_reason",
+    )
+    assert body["reflection"]["text"].startswith(f"{lead} Lý do của bạn là “chỉ vài")
+    assert body["reflection"]["question"].endswith("?")
+    assert body["reflection"]["span"] is None
+    assert runtime.calls == []
 
 
 def test_no_consent_never_calls_the_llm(
