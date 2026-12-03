@@ -6,7 +6,7 @@ from email.message import Message
 from typing import Literal, Protocol
 from urllib.parse import urlsplit
 
-from ..config import AppConfig, SourcesConfig
+from ..config import AppConfig, EmbeddedHtml, SourcesConfig
 from ..errors import ApiError
 from ..providers.fetcher import FetchedDocument, FetchError
 from ..text.html import PageText, decode_html, extract_html, search_text_body
@@ -32,7 +32,10 @@ class Reading:
 
 
 def parse_document(
-    data: FetchedDocument, config: AppConfig, xpath: str | None
+    data: FetchedDocument,
+    config: AppConfig,
+    xpath: str | None,
+    embedded_html: EmbeddedHtml | None = None,
 ) -> PageText | PdfText | None:
     if is_pdf(data.body):
         parsed = extract_pdf(data.body, config.pdf)
@@ -40,7 +43,7 @@ def parse_document(
     content_type = Message()
     content_type["Content-Type"] = data.content_type or "text/html"
     return extract_html(
-        decode_html(data.body, content_type.get_content_charset()), xpath
+        decode_html(data.body, content_type.get_content_charset()), xpath, embedded_html
     )
 
 
@@ -92,7 +95,11 @@ async def read_candidate(
                     return Reading(attempt(False), limitation="source_unreadable")
                 configured_xpath = source.content_xpath if kind == "html" else None
                 parsed = await asyncio.to_thread(
-                    parse_document, response, config, configured_xpath
+                    parse_document,
+                    response,
+                    config,
+                    configured_xpath,
+                    source.embedded_html,
                 )
                 retrieved_at = datetime.now(UTC)
             if parsed is None or not parsed.text:

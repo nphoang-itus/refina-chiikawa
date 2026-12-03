@@ -10,6 +10,7 @@ CPU-bound: call the ``*_async`` helpers from the event loop.
 
 import asyncio
 import copy
+import json
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -18,6 +19,7 @@ import lxml.html  # type: ignore[import-untyped]
 import trafilatura
 from lxml import etree
 
+from ..config import EmbeddedHtml
 from .dates import document_date
 
 META_DATE_KEYS = ("article:published_time", "date", "dc.date")
@@ -141,7 +143,34 @@ def _region_text(tree: lxml.html.HtmlElement, content_xpath: str) -> str:
     return "\n".join(line for line in lines if line)
 
 
-def extract_html(html: str, content_xpath: str | None = None) -> PageText | None:
+def _embedded_text(tree: lxml.html.HtmlElement, xpath: str, field: EmbeddedHtml) -> str:
+    elements = tree.xpath(xpath)
+    if len(elements) != 1 or not isinstance(elements[0], etree._Element):
+        return ""
+    try:
+        value = json.loads(elements[0].get(field.attribute, ""))
+        for key in field.path:
+            if isinstance(key, int):
+                if not isinstance(value, list) or key < 0:
+                    return ""
+                value = value[key]
+            else:
+                if not isinstance(value, dict):
+                    return ""
+                value = value[key]
+    except (ValueError, IndexError, KeyError, RecursionError):
+        return ""
+    if not isinstance(value, str) or not value.strip():
+        return ""
+    fragment = lxml.html.fragment_fromstring(value, create_parent="div")
+    return "\n".join(_body_lines(fragment))
+
+
+def extract_html(
+    html: str,
+    content_xpath: str | None = None,
+    embedded_html: EmbeddedHtml | None = None,
+) -> PageText | None:
     """Main text (one block per line) and the document date (meta, then text).
 
     With ``content_xpath`` (allowlist entry, F4), the text comes only from the
@@ -151,7 +180,11 @@ def extract_html(html: str, content_xpath: str | None = None) -> PageText | None
         return None if content_xpath else PageText("", None)
     tree = lxml.html.document_fromstring(_XML_DECLARATION.sub("", html, count=1))
     if content_xpath is not None:
-        text = _region_text(tree, content_xpath)
+        text = (
+            _embedded_text(tree, content_xpath, embedded_html)
+            if embedded_html
+            else _region_text(tree, content_xpath)
+        )
         if not text:
             return None
     else:

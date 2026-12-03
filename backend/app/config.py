@@ -331,6 +331,11 @@ class SourceEntity(ConfigModel):
     ticker: NonEmpty
 
 
+class EmbeddedHtml(ConfigModel):
+    attribute: NonEmpty
+    path: list[str | int] = Field(min_length=1)
+
+
 class SourceConfig(ConfigModel):
     domain: Annotated[str, AfterValidator(_validate_domain)]
     authority: Literal["regulator", "exchange", "depository", "issuer", "press"]
@@ -340,6 +345,7 @@ class SourceConfig(ConfigModel):
     read_via: Literal["fetch", "search_text"] = "fetch"
     body_start_after: NonEmpty | None = None
     body_end_before: NonEmpty | None = None
+    embedded_html: EmbeddedHtml | None = None
     content_xpath: NonEmpty | None = None
 
     @field_validator("content_xpath")
@@ -372,6 +378,8 @@ class SourceConfig(ConfigModel):
                 raise ValueError("search_text requires HTML and an end marker")
         elif self.body_start_after is not None or self.body_end_before is not None:
             raise ValueError("body markers apply only to search_text sources")
+        if self.embedded_html and not self.content_xpath:
+            raise ValueError("embedded_html requires an article element selector")
         if self.content_xpath is not None and (
             self.read_via != "fetch" or "html" not in self.formats
         ):

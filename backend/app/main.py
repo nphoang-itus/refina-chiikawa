@@ -157,9 +157,9 @@ def create_app(
             BACKEND_DIR / "content" / "fictional_names.yaml", real_names
         )
         prompts = {
-            task: load_prompt(task)
-            for task in ("extract", "evidence", "explain", "reflect")
+            task: load_prompt(task) for task in ("evidence", "explain", "reflect")
         }
+        prompts["extract"] = load_prompt("extract", version=2)
         prompts["scenario"] = load_prompt("scenario", version=2)
         prompts["lesson"] = load_prompt("lesson", version=2)
         prompts["reflect_event"] = load_prompt("reflect", version=2)

@@ -51,11 +51,14 @@ class Tavily:
         self.key = key
         self.transport = transport
 
-    async def search(self, query: str) -> list[SearchResult]:
+    async def search(
+        self, query: str, *, allowed_domains: frozenset[str] | None = None
+    ) -> list[SearchResult]:
         domains = [
             source
             for source in self.sources.sources
-            if source.scope != "context_only" or self.app.review.search_press_context
+            if (allowed_domains is None or source.domain in allowed_domains)
+            and (source.scope != "context_only" or self.app.review.search_press_context)
         ]
         if not domains:
             return []

@@ -125,7 +125,11 @@ class Search:
         self.result = [SearchResult(SOURCE_URL, "Thông báo", None)]
         self.failure: str | None = None
 
-    async def search(self, query: str) -> list[SearchResult]:
+    async def search(
+        self, query: str, *, allowed_domains: frozenset[str]
+    ) -> list[SearchResult]:
+        assert "hnx.vn" in allowed_domains and "fpt.com" in allowed_domains
+        assert "vpbank.com.vn" not in allowed_domains
         self.queries.append(query)
         if self.failure == "budget":
             raise ApiError(503, "busy", "check.busy", reason="budget")
@@ -273,7 +277,7 @@ def test_review_returns_while_extracting_then_reuses_report_and_rechecks(
         ).fetchall()
         assert json.loads(rows[0][0])["report"]["source_mode"] == "live"
         assert INPUT not in rows[0][0]
-        assert json.loads(rows[0][0])["prompt_versions"]["extract"] == "v1"
+        assert json.loads(rows[0][0])["prompt_versions"]["extract"] == "v2"
 
 
 @pytest.mark.parametrize(
