@@ -151,7 +151,7 @@ def create_app(
             task: load_prompt(task)
             for task in ("extract", "evidence", "explain", "reflect")
         }
-        prompts["scenario"] = load_prompt("scenario")
+        prompts["scenario"] = load_prompt("scenario", version=2)
         prompts["lesson"] = load_prompt("lesson", version=2)
         prompts["reflect_event"] = load_prompt("reflect", version=2)
         origins = (

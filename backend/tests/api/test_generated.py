@@ -1,5 +1,7 @@
 """F11 acceptance with a fake Bedrock runtime and the real quota/storage code."""
 
+import json
+import logging
 import sqlite3
 from collections.abc import Iterator, Mapping
 from contextlib import closing
@@ -140,6 +142,24 @@ def post(
     )
 
 
+FAILED_CHECK: dict[str, str | None] = {
+    "author": "author",
+    "ticker": "code_or_contact",
+    "url": "code_or_contact",
+    "phone": "code_or_contact",
+    "email": "code_or_contact",
+    "issuer": "real_name",
+    "event_issuer": "real_name",
+    "event_code": "real_name",
+    "name": "unknown_name",
+    "key_point": "key_points",
+    "advice": "recommendation",
+    # Rejected by the output schema before the checks: nothing to log.
+    "question": None,
+    "returns": None,
+}
+
+
 @pytest.mark.parametrize(
     "bad",
     [
@@ -159,10 +179,23 @@ def post(
     ],
 )
 def test_invalid_scenario_is_never_stored(
-    client: TestClient, runtime: Runtime, tmp_path: Path, bad: str
+    client: TestClient,
+    runtime: Runtime,
+    tmp_path: Path,
+    bad: str,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     runtime.break_field = bad
-    result = post(client, ROUTE, {"ai_consent": True})
+    with caplog.at_level(logging.INFO, logger="refina.requests"):
+        result = post(client, ROUTE, {"ai_consent": True})
+    failed = [
+        r.getMessage() for r in caplog.records if "check_failed" in r.getMessage()
+    ]
+    if FAILED_CHECK[bad] is None:
+        assert not failed
+    else:
+        assert [json.loads(m)["check_failed"] for m in failed] == [FAILED_CHECK[bad]]
+    assert not any("Bạn nên mua" in r.getMessage() for r in caplog.records)
     assert result.status_code == 503, result.text
     assert result.json()["error"] == {
         "code": "generation_unavailable",
@@ -323,3 +356,53 @@ def test_last_resort_may_suggest_an_advanced_event_at_simple_level() -> None:
         last_answers={},
         current_order_level="simple",
     ) == Suggestion("event", "advanced")
+
+
+def test_worst_case_scenario_prompt_fits_the_input_limit() -> None:
+    """The longest topic, habit note and names must pass the pre-dispatch size check."""
+    import yaml  # type: ignore[import-untyped]
+
+    from app.guardrails.recommendation_filter import RecommendationFilter
+    from app.learning.generate import ScenarioOutput
+    from app.learning.habits import load_habits
+    from app.learning.topics import load_topics
+    from app.prompts import load_prompt
+    from app.providers.llm_bedrock import converse_payload, converse_size
+
+    config = load_config(DEFAULT_CONFIG_DIR)
+    content = BACKEND_DIR / "content"
+    rf = RecommendationFilter(config.filter)
+    topics = load_topics(content / "topics", config.app.learning)
+    habits = load_habits(content / "habits", rf.rejects)
+    pool = load_names(content / "fictional_names.yaml", [])
+    prompt = load_prompt("scenario", version=2)
+
+    def longest(values: list[str]) -> str:
+        return max(values, key=lambda value: len(value.encode()))
+
+    people = sorted(pool.people, key=lambda value: len(value.encode()))[-2:]
+    authored = {
+        yaml.safe_load(path.read_text(encoding="utf-8"))["topic"]
+        for path in (content / "scenarios").glob("*.yaml")
+    }
+    worst = 0
+    # F11: only topics of the authored lessons are ever generated.
+    for topic in (topics[topic_id] for topic_id in sorted(authored)):
+        user = prompt.render(
+            topic_title=topic.title,
+            key_points="\n".join(f"{k.id}: {k.text}" for k in topic.key_points),
+            key_point_ids=", ".join(k.id for k in topic.key_points),
+            banned_phrases="\n".join(rf.phrases),
+            habit_note=longest(["\n".join(h.points) for h in habits.values()]),
+            company=longest(pool.companies),
+            group=longest(pool.groups),
+            people="\n".join(people),
+            authors="\n".join([longest(pool.groups), *people]),
+            level="advanced",
+            limits=config.app.learning.scenario.prompt_limits(),
+        )
+        payload = converse_payload(
+            config.providers.llm, "scenario", prompt.system, user, ScenarioOutput
+        )
+        worst = max(worst, converse_size(payload))
+    assert worst <= config.providers.llm.tasks.scenario.max_input_tokens
