@@ -52,7 +52,10 @@ test("hash routes", () => {
     signinFailed: true,
   });
   expect(parseHash("#/lessons/ls_1")).toEqual({ name: "lesson", id: "ls_1" });
-  expect(parseHash("#/event/event_x")).toEqual({ name: "event", id: "event_x" });
+  expect(parseHash("#/event/event_x")).toEqual({
+    name: "event",
+    id: "event_x",
+  });
   expect(parseHash("#/check")).toEqual({ name: "check" });
   expect(parseHash("#/report/rv_abc")).toEqual({
     name: "report",

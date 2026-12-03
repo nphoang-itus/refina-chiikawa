@@ -161,7 +161,19 @@
   },
   "summary": {
     "checked": "Đã kiểm tra {checked} dữ kiện: {confirmed} đã xác nhận, {refuted} bị bác bỏ, {conflicting} có nguồn mâu thuẫn, {not_enough} chưa đủ bằng chứng. Chưa kiểm tra {unchecked} dữ kiện. Có {opinion_forecast} ý kiến hoặc dự đoán và {signals} dấu hiệu thúc giục.",
-    "no_facts": "Không có dữ kiện nào cần kiểm tra trong nội dung này."
+    "no_facts": "Không có dữ kiện nào cần kiểm tra trong nội dung này.",
+    "checked_list": "Đã kiểm tra {checked} dữ kiện: {items}.",
+    "checked_only": "Đã kiểm tra {checked} dữ kiện.",
+    "part_confirmed": "{n} đã xác nhận",
+    "part_refuted": "{n} bị bác bỏ",
+    "part_conflicting": "{n} có nguồn mâu thuẫn",
+    "part_not_enough": "{n} chưa đủ bằng chứng",
+    "unchecked": "Chưa kiểm tra {n} dữ kiện.",
+    "has": "Có {items}.",
+    "part_opinion_forecast": "{n} ý kiến hoặc dự đoán",
+    "part_signals": "{n} dấu hiệu thúc giục",
+    "sep": ", ",
+    "and": " và "
   },
   "verdict": {
     "confirmed": "Đã xác nhận",

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Banknote,
   CircleAlert,
@@ -33,6 +33,7 @@ import { VerticalStepper, type StepStatus } from "@/components/ui/stepper";
 import { t } from "@/copy/t";
 import { formatVietnamTime } from "@/lib/format";
 import { href, navigate } from "@/lib/router";
+import { summaryText } from "@/lib/summary";
 import { Check } from "@/screens/Check";
 import { getPastedText } from "@/state/session";
 
@@ -221,7 +222,35 @@ function CheckedClaim({ claim }: { claim: ReportClaim }) {
   );
 }
 
-function SectionNav({ links }: { links: { id: string; label: string }[] }) {
+/** The section in the middle band of the viewport, for the section links. */
+function useActiveSection(ids: string[]): string | null {
+  const [active, setActive] = useState<string | null>(null);
+  const key = ids.join(" ");
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) setActive(entry.target.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    for (const id of key.split(" ")) {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, [key]);
+  return active;
+}
+
+function SectionNav({
+  links,
+  active,
+}: {
+  links: { id: string; label: string }[];
+  active: string | null;
+}) {
   return (
     <nav
       aria-label={t("report.sections")}
@@ -232,12 +261,13 @@ function SectionNav({ links }: { links: { id: string; label: string }[] }) {
           <li key={link.id} className="shrink-0">
             <a
               href={`#${link.id}`}
+              aria-current={active === link.id ? "location" : undefined}
               onClick={(event) => {
                 // Hash routing: scroll to the section without changing the route.
                 event.preventDefault();
                 document.getElementById(link.id)?.scrollIntoView();
               }}
-              className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm font-medium hover:bg-sunken lg:w-full lg:rounded-control lg:border-0 lg:bg-transparent lg:px-3 lg:text-base"
+              className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm font-medium hover:bg-sunken aria-[current]:border-accent aria-[current]:bg-accent-soft aria-[current]:text-accent-strong lg:w-full lg:rounded-control lg:border-0 lg:border-l-2 lg:border-transparent lg:bg-transparent lg:px-3 lg:text-base lg:aria-[current]:border-accent"
             >
               {link.label}
             </a>
@@ -273,6 +303,7 @@ export function ReportView({
     { id: "coverage", label: t("report.nav_coverage") },
     { id: "sources", label: t("report.nav_sources") },
   ].filter((l): l is { id: string; label: string } => Boolean(l));
+  const active = useActiveSection(links.map((l) => l.id));
 
   return (
     <Page width="wide" flow="check">
@@ -304,9 +335,7 @@ export function ReportView({
             <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
               {t("report.summary_title")}
             </h2>
-            <p className="mt-2">
-              {t(report.summary.key, report.summary.counts)}
-            </p>
+            <p className="mt-2">{summaryText(report.summary)}</p>
             {checked.length > 0 && (
               <ul className="mt-3 space-y-2 border-t border-border pt-3">
                 {checked.map((claim) => (
@@ -333,7 +362,7 @@ export function ReportView({
           </Card>
 
           <div className="hidden lg:block">
-            <SectionNav links={links} />
+            <SectionNav links={links} active={active} />
           </div>
 
           <StickyActions>
@@ -348,7 +377,7 @@ export function ReportView({
 
         <div className="mt-6 lg:mt-0">
           <div className="lg:hidden">
-            <SectionNav links={links} />
+            <SectionNav links={links} active={active} />
           </div>
 
           {checked.length > 0 && (
