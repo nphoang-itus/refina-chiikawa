@@ -413,5 +413,73 @@
     "privacy": "Dữ liệu và quyền riêng tư",
     "demo": "Bản demo phục vụ học tập. Không có giao dịch thật và không thu tiền.",
     "credits": "Hình minh hoạ: Open Peeps của Pablo Stanley (CC0)"
+  },
+  "path": {
+    "order_level_title": "Mức đặt lệnh của bạn",
+    "order_level_simple": "Đơn giản: bạn nhập số tiền, app chọn số cổ phiếu và lúc bán.",
+    "order_level_limit": "Lệnh giới hạn: bạn chọn số cổ phiếu và giá mua.",
+    "order_level_full": "Đầy đủ: bạn chọn cả phiên bán và lệnh bán.",
+    "order_level_note": "Mức này tăng khi bạn trả lời đúng các câu hỏi về lệnh. Bạn luôn có thể mở thêm tuỳ chọn lệnh.",
+    "generate": "Tạo tình huống luyện thêm",
+    "generate_note": "AI viết một tình huống hư cấu mới cho chủ đề bạn còn đang học."
+  },
+  "event": {
+    "order_more": "Thêm tuỳ chọn lệnh",
+    "amount_title": "Số tiền ảo bạn muốn dùng",
+    "simple_shares": "Với số tiền này, app đặt mua {shares} cổ phiếu ({lots} lô), cần tối đa {cash} đ gồm phí.",
+    "amount_too_small": "Số tiền này chưa đủ cho một lô 100 cổ phiếu ở giá trần {ceiling} đ cộng phí.",
+    "auto_buy": "App đặt lệnh mua ATO, tức mua ở giá mở cửa của phiên {date}.",
+    "auto_sell": "App đặt lệnh bán ATC, tức bán ở giá đóng cửa của phiên cuối {date}."
+  },
+  "concept": {
+    "lot_and_tick": {
+      "title": "Lô và bước giá",
+      "body": "Cổ phiếu được mua theo lô 100 cổ phiếu. Giá đặt phải đúng bước giá: trên HOSE là 10, 50 hoặc 100 đồng tuỳ mức giá; trên HNX và UPCoM là 100 đồng."
+    },
+    "price_band": {
+      "title": "Giá tham chiếu, trần và sàn",
+      "body": "Mỗi phiên có một giá tham chiếu. Giá chỉ được đi trong một khoảng quanh mức đó: cao nhất là giá trần, thấp nhất là giá sàn. Lệnh đặt ngoài khoảng này không được nhận."
+    },
+    "settlement": {
+      "title": "Ngày cổ phiếu về tài khoản",
+      "body": "Cổ phiếu mua ở phiên T chưa bán được ngay. Hiện nay bạn bán được từ chiều phiên T+2; với sự kiện trước cuối tháng 8/2022 là từ phiên T+3."
+    },
+    "fees_tax": {
+      "title": "Phí và thuế",
+      "body": "Mỗi lần mua và bán có phí môi giới; khi bán còn có thuế 0,1% trên giá bán. Mua rồi bán ở cùng một giá vẫn mất phần phí và thuế."
+    },
+    "locked_session": {
+      "title": "Phiên nằm ở trần hoặc sàn",
+      "body": "Có phiên giá nằm ở giá sàn từ đầu đến cuối vì bên bán rất đông. Khi đó lệnh bán có thể không khớp. Tương tự, ở phiên nằm ở giá trần, lệnh mua có thể không khớp."
+    },
+    "check_title": "Thử trả lời nhanh",
+    "check_note": "Câu này không tính vào mức nắm bài.",
+    "continue": "Đã hiểu, tiếp tục"
+  },
+  "glossary": {
+    "lot": "Lô: 100 cổ phiếu. Số cổ phiếu trong một lệnh khớp thường là bội số của 100.",
+    "tick": "Bước giá: khoảng cách nhỏ nhất giữa hai mức giá được đặt.",
+    "reference": "Giá tham chiếu: mốc của phiên; trên HOSE và HNX là giá đóng cửa phiên trước.",
+    "ceiling": "Giá trần: mức giá cao nhất được đặt trong phiên.",
+    "floor": "Giá sàn: mức giá thấp nhất được đặt trong phiên.",
+    "lo": "LO (lệnh giới hạn): mua hoặc bán ở một mức giá bạn chọn, hoặc tốt hơn.",
+    "ato": "ATO: lệnh khớp ở giá mở cửa của phiên.",
+    "atc": "ATC: lệnh khớp ở giá đóng cửa của phiên.",
+    "settlement": "T+2: cổ phiếu mua ở phiên T bán được từ chiều phiên T+2 (trước cuối tháng 8/2022 là phiên T+3)."
+  },
+  "habit": {
+    "title": "Thói quen gần đây",
+    "note": "Đây là mô tả các lựa chọn gần đây của bạn, không phải nhận xét về bạn.",
+    "buy_after_rise": "Trong {window} lần gần đây, bạn mua {count} lần ngay sau phiên giá tăng mạnh.",
+    "buy_after_fall": "Trong {window} lần gần đây, bạn mua {count} lần ngay sau phiên giá giảm mạnh.",
+    "large_share": "Trong {last} lần đặt tiền gần đây, có {count} lần bạn đặt từ một nửa ngân sách ảo trở lên.",
+    "lesson_title": "Liên hệ với lựa chọn gần đây của bạn"
+  },
+  "generated": {
+    "label": "Tình huống hư cấu do AI viết cho chủ đề bạn đang học. Mọi tên người và doanh nghiệp đều được đặt ra.",
+    "evidence_label": "Tài liệu hư cấu",
+    "generating": "Đang viết tình huống mới…",
+    "unavailable": "Chưa tạo được tình huống mới lúc này. Bạn có thể ôn lại bài của chủ đề này.",
+    "review": "Ôn lại bài"
   }
 }

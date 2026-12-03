@@ -1,0 +1,7 @@
+# Habit note (F9 “Habits”): used by the lesson, the suggestion and generated scenarios.
+# Authored; describes the situation, never the person; must pass the recommendation filter.
+id: buy_after_rise
+points:
+  - "Một phiên tăng mạnh cho biết nhiều người đã mua trước bạn; giá mới đã gồm phản ứng của họ với tin."
+  - "Mua ngay sau phiên tăng mạnh nghĩa là mua ở giá cao hơn hôm trước, nên phần giảm sau đó, nếu có, tính từ mức giá cao hơn."
+  - "Câu hỏi hữu ích là: tin này thay đổi điều gì trong hoạt động của doanh nghiệp, ngoài việc giá vừa tăng?"

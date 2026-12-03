@@ -6,6 +6,7 @@ topics:
 - topic_lot_and_tick
 - topic_price_band
 - topic_fees_tax_settlement
+habits: [buy_after_fall, large_share]
 company:
   name: Công ty Cổ phần Tập đoàn FLC
   ticker: FLC

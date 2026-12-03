@@ -6,6 +6,7 @@ topics:
 - topic_lot_and_tick
 - topic_price_band
 - topic_fees_tax_settlement
+habits: [buy_after_fall]
 company:
   name: Công ty Cổ phần Đầu tư LDG
   ticker: LDG
