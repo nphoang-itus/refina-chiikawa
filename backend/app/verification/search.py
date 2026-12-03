@@ -2,7 +2,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from itertools import zip_longest
+from itertools import pairwise, zip_longest
 from typing import Protocol
 
 from httpx import URL as ParsedURL
@@ -16,10 +16,10 @@ from .validate import covers_entity
 
 QUERY_MAX_CHARS = 120
 URL = re.compile(r"(?i)(?:https?://|www\.)[^\s<>]+")
-PRIVATE_TERM = re.compile(
-    r"(?i)[^\s]+@[^\s]+|(?:\d[\s.-]*){7,}|\b[^\s]+\.(?:vn|com|net|org)\b"
-)
-WORD = re.compile(r"[^\W_]+", re.UNICODE)
+PRIVATE_TERM = re.compile(r"(?i)[^\s]+@[^\s]+|\b[^\s]+\.(?:vn|com|net|org)\b")
+WORD = re.compile(r"[^\W_]+")
+QUERY_DATE = re.compile(r"(\b\d{1,2}/\d{1,2}/\d{4}\b)")
+PRIVATE_NUMBER = re.compile(r"(?:\d[\s.-]*){7,}")
 
 
 class SearchClient(Protocol):
@@ -47,8 +47,11 @@ def build_query(fact: Claim, text: str) -> str:
     query = " ".join(terms)
     query = PRIVATE_TERM.sub(" ", URL.sub(" ", query))
     tokens: dict[str, str] = {}
-    for word in WORD.findall(query):
-        tokens.setdefault(fold(word), word)
+    # Keep explicit slash dates intact when stripping long private numbers.
+    for index, part in enumerate(QUERY_DATE.split(query)):
+        words = [part] if index % 2 else WORD.findall(PRIVATE_NUMBER.sub(" ", part))
+        for word in words:
+            tokens.setdefault(fold(word), word)
     limit = 0
     selected: list[str] = []
     for word in tokens.values():
@@ -76,8 +79,14 @@ def choose_candidates(
     ranked: list[list[Candidate]] = []
     for batch in results.values():
         fact = batch.fact
-        event_terms = set(WORD.findall(fold(" ".join(fact.keywords))))
-        event_terms.difference_update(WORD.findall(fold(fact.entity or "")))
+        entity_words = set(WORD.findall(fold(fact.entity or "")))
+        keyword_words = WORD.findall(fold(" ".join(fact.keywords)))
+        event_terms = set(keyword_words) - entity_words
+        event_pairs = {
+            (left, right)
+            for left, right in pairwise(keyword_words)
+            if left in event_terms and right in event_terms
+        }
         years = set(re.findall(r"\b(?:19|20)\d{2}\b", fact.event_time or ""))
         scored = []
         for result in batch.results:
@@ -89,8 +98,9 @@ def choose_candidates(
                 source, fact.entity
             ):
                 continue
-            title = set(WORD.findall(fold(result.title)))
-            entity_words = set(WORD.findall(fold(fact.entity or "")))
+            title_words = WORD.findall(fold(result.title))
+            title = set(title_words)
+            title_pairs = set(pairwise(title_words))
             entity_match = source.scope == "issuer" or bool(
                 entity_words and entity_words <= title
             )
@@ -100,7 +110,12 @@ def choose_candidates(
             period = bool(years & title_years) - bool(
                 years and title_years and not years & title_years
             )
-            score = (period, len(event_terms & title), entity_match)
+            score = (
+                period,
+                len(event_terms & title),
+                len(event_pairs & title_pairs),
+                entity_match,
+            )
             scored.append((score, Candidate(result, source, batch.retrieved_at)))
         scored.sort(key=lambda pair: pair[0], reverse=True)
         ranked.append([candidate for _, candidate in scored])
