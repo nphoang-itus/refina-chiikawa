@@ -36,6 +36,26 @@ export function useMe(): MeResponse | null {
   return value;
 }
 
+/** The account sheet lives in the app bar; other places (the footer) open it. */
+let sheetOpen = false;
+const sheetListeners = new Set<() => void>();
+
+export function setAccountSheet(open: boolean): void {
+  sheetOpen = open;
+  sheetListeners.forEach((l) => l());
+}
+
+export function useAccountSheet(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      sheetListeners.add(listener);
+      return () => sheetListeners.delete(listener);
+    },
+    () => sheetOpen,
+    () => false,
+  );
+}
+
 /** Sign-in is offered only when the server has it configured and cookies work. */
 export function canSignIn(value: MeResponse | null): boolean {
   return !!value && value.signin_available && !areCookiesBlocked();

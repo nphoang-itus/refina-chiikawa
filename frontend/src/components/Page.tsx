@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
-import { AccountEntry } from "@/components/Account";
+import { AccountEntry, AccountLink } from "@/components/Account";
 import { Disclaimer } from "@/components/Disclaimer";
 import { Logo } from "@/components/Logo";
 import { t } from "@/copy/t";
@@ -209,6 +209,9 @@ function SiteFooter({ extra }: { extra?: ReactNode }) {
             >
               {t("footer.privacy")}
             </FooterLink>
+            <li>
+              <AccountLink className="inline-flex min-h-11 cursor-pointer items-center text-foreground/80 hover:text-accent hover:underline hover:underline-offset-4" />
+            </li>
             {extra && <li>{extra}</li>}
           </FooterColumn>
         </div>

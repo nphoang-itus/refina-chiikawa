@@ -75,6 +75,24 @@ async function eventSell(page) {
 
 const SCREENS = {
   home: { hash: "#/" },
+  "home-signed-in": {
+    hash: "#/",
+    me: {
+      signed_in: true,
+      signin_available: true,
+      retention: { signed_in_session_days: 30, inactive_account_days: 90 },
+      store_reasons: false,
+      store_reasons_answered: true,
+      created_at: "2026-11-30T03:00:00Z",
+    },
+  },
+  "home-help": {
+    hash: "#/help",
+    act: async (page) => {
+      for (const summary of await page.locator("#help summary").all())
+        await summary.click();
+    },
+  },
   path: { hash: "#/path" },
   "practice-read": { hash: "#/practice/scenario_a" },
   "practice-decide": {

@@ -5,8 +5,10 @@ import { Peep } from "@/components/Peep";
 
 const GROUPS: { key: string; count: number }[] = [
   { key: "general", count: 2 },
-  { key: "practice", count: 3 },
+  { key: "practice", count: 5 },
+  { key: "learn", count: 3 },
   { key: "check", count: 4 },
+  { key: "account", count: 3 },
   { key: "data", count: 2 },
 ];
 

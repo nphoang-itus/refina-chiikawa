@@ -3,7 +3,7 @@
     "title": "refina",
     "purpose": "Tập ra quyết định đầu tư bằng tiền ảo trong tình huống hư cấu, và xem bằng chứng công khai đằng sau một tin nhắn về đầu tư.",
     "practice": "Thử trước khi đầu tư",
-    "practice_desc": "Chọn cách xử lý một tình huống hư cấu và xem hai kịch bản giả định.",
+    "practice_desc": "Học qua tình huống hư cấu và sự kiện có thật, bằng tiền ảo.",
     "check": "Kiểm tra thông tin",
     "check_desc": "Dán một tin nhắn về đầu tư để xem dữ kiện nào có nguồn công khai.",
     "virtual": "Trải nghiệm học tập bằng tiền ảo; không có giao dịch thật.",
@@ -302,18 +302,20 @@
   "guide": {
     "eyebrow": "Hướng dẫn",
     "title": "Dùng refina trong vài bước",
-    "lead": "Hai tính năng độc lập; bạn có thể bắt đầu với bất kỳ tính năng nào.",
+    "lead": "Hai tính năng độc lập; bạn có thể bắt đầu với bất kỳ tính năng nào. Không cần đăng nhập.",
     "tabs": "Chọn tính năng để xem hướng dẫn",
     "step": "Bước {n}",
     "practice": {
-      "title_1": "Chọn một tình huống",
-      "body_1": "Mỗi tình huống là hư cấu: công ty, người và mã đều được đặt ra để luyện tập.",
-      "title_2": "Đọc tin nhắn và tài liệu",
-      "body_2": "Đọc kỹ những gì bạn nhận được. Tình huống luôn nằm bên cạnh trong lúc bạn quyết định.",
-      "title_3": "Quyết định bằng tiền ảo",
-      "body_3": "Chọn ngân sách ảo, rồi chờ thêm thông tin, không tham gia hoặc đặt một phần tiền ảo.",
-      "title_4": "Xem hai kịch bản và phản hồi",
-      "body_4": "Kịch bản thuận lợi và bất lợi hiện cùng lúc và không phải dự báo. Nếu muốn, chọn lý do để nhận một câu hỏi giúp bạn tự xem lại."
+      "title_1": "Mở lộ trình học",
+      "body_1": "Bắt đầu với các bài cơ bản dùng tình huống hư cấu: công ty, người và mã đều được đặt ra để luyện tập. Không bài nào bị khoá; refina đánh dấu một bài gợi ý tiếp theo.",
+      "title_2": "Quyết định bằng tiền ảo",
+      "body_2": "Đọc tin nhắn và tài liệu, chọn ngân sách ảo, rồi chờ thêm thông tin, không tham gia hoặc đặt một phần tiền ảo.",
+      "title_3": "Xem hai kịch bản và phản hồi",
+      "body_3": "Kịch bản thuận lợi và bất lợi hiện cùng lúc và không phải dự báo. Nếu muốn, chọn lý do để nhận một câu hỏi giúp bạn tự xem lại.",
+      "title_4": "Học bài và làm quiz",
+      "body_4": "Bài học nêu các ý chính của chủ đề. Quiz ngắn được chấm bằng đáp án soạn sẵn, giải thích từng câu và cập nhật mức nắm bài của bạn theo chủ đề.",
+      "title_5": "Thử với sự kiện có thật",
+      "body_5": "Đọc một sự kiện đã xảy ra, mỗi câu có nguồn và trích dẫn nguyên văn. Đặt lệnh mua, bán bằng tiền ảo rồi xem kết quả theo giá lịch sử; đó là chuyện đã qua, không phải dự báo."
     },
     "check": {
       "title_1": "Dán tin nhắn",
@@ -324,7 +326,9 @@
       "body_3": "Màn chờ chỉ hiện bước máy chủ đang làm: phân tích, tìm nguồn, đọc bằng chứng, tạo kết quả.",
       "title_4": "Đọc kết quả",
       "body_4": "Mỗi dữ kiện có nhãn kết luận, trích dẫn nguyên văn và đường dẫn tới nguồn. Ý kiến, dự đoán và dấu hiệu thuyết phục được tách riêng."
-    }
+    },
+    "art_lesson": "Bài học",
+    "art_source": "Nguồn · trích dẫn"
   },
   "solution": {
     "eyebrow": "Cách kiểm tra hoạt động",
@@ -364,13 +368,15 @@
     "lead": "Chưa thấy câu trả lời? Xem lại phần hướng dẫn ở trên.",
     "group_general": "Chung",
     "group_practice": "Thử trước khi đầu tư",
+    "group_learn": "Bài học và quiz",
     "group_check": "Kiểm tra thông tin",
+    "group_account": "Đăng nhập bằng Google",
     "group_data": "Dữ liệu và quyền riêng tư",
     "general": {
       "q_1": "refina có phải tư vấn đầu tư không?",
       "a_1": "Không. refina hỗ trợ học và kiểm tra thông tin. Ứng dụng không khuyến nghị mua hay bán, không dự đoán giá và không đánh giá một lời mời là an toàn.",
       "q_2": "Tôi có cần tạo tài khoản không?",
-      "a_2": "Không. Bạn dùng được cả hai tính năng ngay, không cần đăng nhập hay thông tin cá nhân."
+      "a_2": "Không. Bạn dùng được cả hai tính năng ngay, không cần đăng nhập hay thông tin cá nhân. Đăng nhập bằng Google là tuỳ chọn, chỉ để giữ tiến độ học."
     },
     "practice": {
       "q_1": "Tiền trong bài thực hành có thật không?",
@@ -378,7 +384,19 @@
       "q_2": "Hai kịch bản có phải dự báo không?",
       "a_2": "Không. Đó là hai kết quả giả định để bạn thấy hệ quả của lựa chọn, không phải dự báo hay xác suất thị trường.",
       "q_3": "Phản hồi về lý do đến từ đâu?",
-      "a_3": "Nếu bạn đồng ý, AI viết một phản hồi ngắn và một câu hỏi dựa trên đúng lý do bạn chọn. Nếu không, bạn nhận phản hồi soạn sẵn cho tình huống đó."
+      "a_3": "Nếu bạn đồng ý, AI viết một phản hồi ngắn và một câu hỏi dựa trên đúng lý do bạn chọn. Nếu không, bạn nhận phản hồi soạn sẵn cho tình huống đó.",
+      "q_4": "Lộ trình học gồm những gì?",
+      "a_4": "Các bài cơ bản dùng tình huống hư cấu, sau đó là các sự kiện có thật đã được duyệt. Học xong các bài cơ bản, bạn có thể tạo thêm tình huống hư cấu do AI viết cho chủ đề còn đang học. Không bài nào bị khoá.",
+      "q_5": "Sự kiện có thật lấy từ đâu?",
+      "a_5": "Mỗi sự kiện được duyệt trước khi đưa vào. Mỗi câu tóm tắt có nguồn kèm trích dẫn nguyên văn, và giá là giá thật của các phiên đã qua. Lệnh mua bán chỉ là mô phỏng bằng tiền ảo; kết quả không phải dự báo, đánh giá hay khuyến nghị về doanh nghiệp."
+    },
+    "learn": {
+      "q_1": "Bài học do ai viết?",
+      "a_1": "Nếu bạn đồng ý cho AI xử lý, AI viết bài học từ các ý chính soạn sẵn của chủ đề, và code kiểm tra bài trước khi hiện. Nếu không đồng ý hoặc AI không dùng được, bạn nhận bài học soạn sẵn. Nhãn trên bài cho biết đó là loại nào.",
+      "q_2": "Quiz được chấm thế nào?",
+      "a_2": "Code chấm theo đáp án soạn sẵn, không dùng AI. Mỗi câu cho biết bạn trả lời đúng hay chưa đúng, kèm giải thích; refina không hiện tổng điểm.",
+      "q_3": "“Chưa học”, “Đang học”, “Đã nắm” nghĩa là gì?",
+      "a_3": "Đó là mức nắm bài của từng chủ đề, tính từ các câu trả lời quiz gần nhất của bạn. Nó chỉ phản ánh câu trả lời trong refina, không cho biết bạn đã sẵn sàng đầu tư."
     },
     "check": {
       "q_1": "“Chưa đủ bằng chứng” nghĩa là gì?",
@@ -390,11 +408,19 @@
       "q_4": "Kết quả chưa hoàn tất thì làm gì?",
       "a_4": "Bấm “Kiểm tra lại” để chạy một lượt mới với cùng nội dung."
     },
+    "account": {
+      "q_1": "Đăng nhập lưu những gì?",
+      "a_1": "Một mã được băm từ tài khoản Google để nhận ra bạn, tiến độ học (tình huống đã làm, lựa chọn, bài học, câu trả lời quiz, mức nắm bài) và thời điểm bạn đồng ý. refina không lưu email, tên, ảnh hay token Google. Lý do của bạn chỉ được lưu khi bạn bật “Lưu lý do”.",
+      "q_2": "Không đăng nhập thì tiến độ ra sao?",
+      "a_2": "Tiến độ gắn với phiên trên trình duyệt này và tự hết hạn khi phiên hết hạn. Nếu bạn đăng nhập trong phiên đó, tiến độ đang có được chuyển vào tài khoản.",
+      "q_3": "Làm sao tải về hoặc xoá dữ liệu tài khoản?",
+      "a_3": "Mở “Tài khoản” trên thanh trên cùng hoặc ở cuối trang. Ở đó bạn tải được dữ liệu của mình về, hoặc chọn “Xoá tài khoản” để xoá ngay tài khoản và toàn bộ tiến độ. Tài khoản lâu không đăng nhập cũng tự bị xoá."
+    },
     "data": {
       "q_1": "refina có lưu tin nhắn tôi dán không?",
       "a_1": "Không lưu văn bản gốc. Máy chủ chỉ giữ kết quả kiểm tra riêng cho phiên của bạn trong thời gian ngắn.",
       "q_2": "Làm sao xoá dữ liệu của tôi?",
-      "a_2": "Bấm “Xoá dữ liệu phiên này” ở cuối trang chủ. Kết quả và dữ liệu của phiên bị xoá ngay."
+      "a_2": "Nếu chưa đăng nhập, bấm “Xoá dữ liệu phiên này” ở cuối trang chủ; kết quả và dữ liệu của phiên bị xoá ngay. Nếu đã đăng nhập, chọn “Xoá tài khoản” trong mục Tài khoản."
     }
   },
   "footer": {

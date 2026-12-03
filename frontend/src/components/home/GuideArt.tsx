@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import {
+  BookOpen,
   Check,
-  FileText,
+  Quote,
   Hand,
   Hourglass,
   Coins,
@@ -46,60 +47,149 @@ export function Frame({
   );
 }
 
-function PickArt() {
+/** The path: lessons in order, one marked as the suggestion, mastery chips. */
+function PathArt() {
   return (
-    <Frame>
-      <Bar className="h-3 w-1/2 bg-foreground/80" />
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {["bg-tint-peach", "bg-tint-sky"].map((tint, index) => (
-          <div
-            key={tint}
+    <Frame className="space-y-2">
+      <Bar className="mb-3 h-3 w-1/2 bg-foreground/80" />
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className={cn(
+            "flex items-center gap-3 rounded-2xl border p-3",
+            i === 1 ? "border-accent ring-2 ring-accent" : "border-border",
+          )}
+        >
+          <span
             className={cn(
-              "rounded-2xl border border-border p-1.5",
-              index === 0 && "ring-2 ring-accent",
+              "grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold",
+              i === 0 ? "bg-accent text-accent-foreground" : "bg-sunken",
             )}
           >
-            <div
-              className={cn(
-                "flex h-16 items-end justify-end rounded-xl p-2 text-2xl font-display font-extrabold text-foreground/15",
-                tint,
-              )}
-            >
-              0{index + 1}
-            </div>
-            <div className="space-y-1.5 p-2">
-              <Bar className="h-1.5 w-2/3 bg-accent-soft" />
-              <Bar className="w-full" />
-              <Bar className="w-3/4" />
-            </div>
+            {i === 0 ? <Check className="size-4" /> : i + 1}
+          </span>
+          <div className="flex-1 space-y-1.5">
+            <Bar className="w-1/3 bg-muted-foreground/40" />
+            <Bar className="w-5/6 bg-foreground/70" />
           </div>
+        </div>
+      ))}
+      <div className="flex flex-wrap gap-1.5 pt-2">
+        {(["understood", "learning", "new"] as const).map((level) => (
+          <span
+            key={level}
+            className="rounded-full bg-sunken px-2.5 py-1 text-xs font-medium"
+          >
+            {t(`mastery.${level}`)}
+          </span>
         ))}
       </div>
     </Frame>
   );
 }
 
-function ReadArt() {
+/** A lesson's sections and a quiz question graded with its explanation. */
+function LessonArt() {
   return (
-    <Frame className="space-y-3">
-      {["w-full", "w-5/6"].map((w, i) => (
-        <div key={i}>
-          <Bar className="mb-1.5 h-1.5 w-1/3 bg-muted-foreground/40" />
-          <div className="space-y-1.5 rounded-2xl rounded-tl-sm bg-sunken p-3">
-            <Bar className={w} />
-            <Bar className="w-2/3" />
-          </div>
-        </div>
-      ))}
-      <div className="flex items-center gap-3 rounded-2xl border border-border p-3">
-        <span className="grid size-9 place-items-center rounded-xl bg-pop-yellow">
-          <FileText className="size-4" />
-        </span>
-        <div className="flex-1 space-y-1.5">
-          <Bar className="w-3/4 bg-foreground/70" />
-          <Bar className="w-1/2" />
-        </div>
+    <Frame>
+      <p className="flex items-center gap-1.5 text-sm font-semibold">
+        <BookOpen className="size-4" />
+        {t("guide.art_lesson")}
+      </p>
+      <div className="mt-2 space-y-1.5">
+        <Bar className="w-full" />
+        <Bar className="w-4/5" />
       </div>
+      <div className="mt-4 rounded-2xl border border-border p-3">
+        <Bar className="w-3/4 bg-foreground/70" />
+        <div className="mt-3 space-y-1.5">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className={cn(
+                "flex items-center gap-2 rounded-xl border px-3 py-2",
+                i === 1 ? "border-accent bg-accent-soft" : "border-border",
+              )}
+            >
+              <span
+                className={cn(
+                  "size-3.5 shrink-0 rounded-full border-2",
+                  i === 1 ? "border-accent bg-accent" : "border-border-strong",
+                )}
+              />
+              <Bar className={i === 1 ? "w-2/3 bg-accent/40" : "w-1/2"} />
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-accent-strong">
+          <Check className="size-4" />
+          {t("quiz.correct")}
+        </p>
+        <Bar className="mt-1.5 w-5/6" />
+      </div>
+    </Frame>
+  );
+}
+
+/** A real event: a cited sentence, its source chip and a candle chart. */
+function EventArt() {
+  const candles = [
+    [40, 55, 45, 52],
+    [48, 60, 50, 58],
+    [52, 58, 54, 50],
+    [46, 52, 48, 47],
+    [44, 66, 48, 64],
+    [60, 74, 63, 72],
+    [68, 76, 72, 70],
+  ];
+  return (
+    <Frame>
+      <div className="space-y-1.5">
+        <Bar className="w-full bg-foreground/70" />
+        <Bar className="w-3/4 bg-foreground/70" />
+      </div>
+      <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent-soft px-3 py-1 text-xs font-medium text-accent-strong">
+        <Quote className="size-3.5" />
+        {t("guide.art_source")}
+      </span>
+      <svg viewBox="0 0 140 64" className="mt-4 h-36 w-full">
+        {candles.map(([low, high, open, close], i) => {
+          const x = 10 + i * 19;
+          const y = (v: number) => 62 - (v - 38) * 1.5;
+          const up = close >= open;
+          return (
+            <g key={i}>
+              <line
+                x1={x}
+                x2={x}
+                y1={y(high)}
+                y2={y(low)}
+                className="stroke-foreground"
+                strokeWidth={1.2}
+              />
+              <rect
+                x={x - 4}
+                width={8}
+                y={y(Math.max(open, close))}
+                height={Math.max(Math.abs(close - open) * 1.5, 1.5)}
+                className={
+                  up ? "fill-surface stroke-foreground" : "fill-foreground"
+                }
+                strokeWidth={1.2}
+              />
+            </g>
+          );
+        })}
+        <line
+          x1={4}
+          x2={136}
+          y1={35}
+          y2={35}
+          className="stroke-accent"
+          strokeDasharray="3 3"
+          strokeWidth={1}
+        />
+      </svg>
     </Frame>
   );
 }
@@ -295,7 +385,7 @@ function ReportArt() {
 export type GuideFlow = "practice" | "check";
 
 export const GUIDE_ART: Record<GuideFlow, (() => ReactNode)[]> = {
-  practice: [PickArt, ReadArt, DecideArt, OutcomesArt],
+  practice: [PathArt, DecideArt, OutcomesArt, LessonArt, EventArt],
   check: [PasteArt, ConsentArt, ProgressArt, ReportArt],
 };
 

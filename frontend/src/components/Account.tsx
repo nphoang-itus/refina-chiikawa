@@ -8,7 +8,13 @@ import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
 import { formatVietnamTime } from "@/lib/format";
 import { navigate } from "@/lib/router";
-import { canSignIn, refreshMe, useMe } from "@/state/account";
+import {
+  canSignIn,
+  refreshMe,
+  setAccountSheet,
+  useAccountSheet,
+  useMe,
+} from "@/state/account";
 import { clearPageState } from "@/state/session";
 
 const START = "/api/auth/google/start";
@@ -65,7 +71,8 @@ export function SignInNotice({
 export function AccountEntry() {
   const me = useMe();
   const [notice, setNotice] = useState(false);
-  const [sheet, setSheet] = useState(false);
+  const sheet = useAccountSheet();
+  const setSheet = setAccountSheet;
   const [askStore, setAskStore] = useState(false);
 
   useEffect(() => {
@@ -106,6 +113,21 @@ export function AccountEntry() {
       </button>
       <SignInNotice open={notice} onClose={() => setNotice(false)} />
     </>
+  );
+}
+
+/** Footer link to the account sheet, shown only when signed in (F1 footer). */
+export function AccountLink({ className }: { className?: string }) {
+  const me = useMe();
+  if (!me?.signed_in) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => setAccountSheet(true)}
+      className={className}
+    >
+      {t("account.account")}
+    </button>
   );
 }
 
