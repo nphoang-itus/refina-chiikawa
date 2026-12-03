@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  Newspaper,
+  Landmark,
   ArrowRight,
   BookOpen,
   ChevronDown,
@@ -35,7 +37,13 @@ import { ChoiceCard, ChoiceChip } from "@/components/ui/choice";
 import { HorizontalStepper, type StepStatus } from "@/components/ui/stepper";
 import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
-import { formatPct, formatRate, formatVnd, parseVnd } from "@/lib/format";
+import {
+  formatDate,
+  formatPct,
+  formatRate,
+  formatVnd,
+  parseVnd,
+} from "@/lib/format";
 import { consequences, presetAllocation, type Consequences } from "@/lib/maths";
 import { href, navigate } from "@/lib/router";
 import { useLoad, withSession } from "@/lib/useLoad";
@@ -147,7 +155,23 @@ function Materials({ scenario }: { scenario: Scenario }) {
                 key={index}
                 className="rounded-2xl border border-border bg-surface/70 p-4"
               >
-                <Badge>{labelText(item.label)}</Badge>
+                <div className="flex flex-wrap gap-2">
+                  <Badge>{labelText(item.label)}</Badge>
+                  {/* A source card like a real event's: kind and date (F2). */}
+                  {item.kind && (
+                    <Badge
+                      tone={item.kind === "primary" ? "accent" : "neutral"}
+                      icon={
+                        item.kind === "primary" ? <Landmark /> : <Newspaper />
+                      }
+                    >
+                      {t(`event.source_${item.kind}`)} ·{" "}
+                      {item.published_at
+                        ? formatDate(item.published_at)
+                        : t("event.source_no_date")}
+                    </Badge>
+                  )}
+                </div>
                 <p className="mt-2 font-semibold">
                   <GlossaryText text={item.title} />
                 </p>
@@ -300,7 +324,9 @@ function ScenarioView({
   const getReflection = () => {
     if (reflection) return go("reflect");
     const consent = getConsent();
-    if (consent === "unknown") setConsentFor("reflect");
+    // An authored scenario answers a preset reason itself (F2): nothing goes to the AI.
+    if (consent === "unknown" && (presetId === null || "generated" in scenario))
+      setConsentFor("reflect");
     else request(consent === "accepted");
   };
 

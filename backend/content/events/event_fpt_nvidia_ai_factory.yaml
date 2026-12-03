@@ -400,6 +400,10 @@ curated:
       ánh kỳ vọng của nhiều người cùng đọc tin này.
     question: Bạn đã nghĩ tới mức giá nào là quá cao để mua chưa?
   by_reason:
+    r1:
+      reflection: Lý do của bạn gắn việc hợp tác với khả năng một mảng hoạt động lớn hơn. Việc
+        hợp tác đã được công bố, còn quy mô của mảng đó sau này thì lúc đó chưa biết.
+      question: Bước nào phải hoàn thành thì việc hợp tác mới tạo ra doanh thu?
     r2:
       reflection: Bạn để ý rằng tin đã công khai trước khi bạn đặt lệnh. Nhiều người
         khác cũng đọc cùng một tin vào cùng lúc.

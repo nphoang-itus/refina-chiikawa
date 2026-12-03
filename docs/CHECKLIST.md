@@ -129,6 +129,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P4.6 Reflection.** `reflect` prompt, span check, length and “?” checks, filter, person-label check; `reflection_mode` and `fallback_reason` table; reflection quota; curated selection by reason then choice.
   Done when: F2 backend acceptance tests pass with the fake adapter.
 - [x] **P4.7 Path-ready scenarios.** Scenario schema with `order` and `topic`; the `transfer` block and its checks removed; `GET /api/scenarios` lists scenarios in path order (F2).
+- [x] **P4.8 Preset reasons without AI (F2).** A preset reason of authored content is answered from `by_reason` after the choice lead, with `preset_reason`; every preset reason of every scenario and event has an entry; the page asks for AI consent only when text would be sent.
   Done when: F2 content checks pass for every scenario file.
 
 ## P5 — Vietnamese text utilities (features README, F4 step 4)
@@ -193,7 +194,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P7.25 Path stages (F9).** Beginner lessons grouped by stage with title and goal; scenarios and fictional events in one ordered list.
 - [x] **P7.26 Glossary (F1).** Terms found in plain text and opened by tap or keyboard on path, scenario, event, lesson, quiz and report screens; the full list from `help.glossary`.
 - [x] **P7.27 Walkthrough (F1).** Guided tour of the path layout, then of one real event and its lesson while the user practises it: step cards next to the outlined part, the order process diagram, offer card, reopen at the current screen and stage.
-- [ ] **P7.28 Fictional event screen (F10).** Fictional label and note, source cards without links, `watch` form, lesson form as the opening level; scenario source cards for lesson C (F2).
+- [x] **P7.28 Fictional event screen (F10).** Fictional label, note and simulation note, source cards without links, `watch` form, lesson form as the opening level; scenario source cards for lesson C (F2).
 
 ## P8 — Content and configuration
 
@@ -202,8 +203,8 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P8.3 Source allowlist.** `sources.yaml` with authority, `scope`, `read_via` (with body markers for `search_text`), issuer entities (name, aliases, ticker). Every domain, including each new issuer, must pass `eval/probe_sources.py` and be added to the ARCHITECTURE §13 per-domain table before it enters the list (ARCHITECTURE §13 per-domain table: `vsdc.vn` not `vsd.vn`; ssc.gov.vn `read_via: search_text`; hsx.vn left out). `extra-ca.pem` with the hnx.vn intermediate.
 - [x] **P8.4 Filter phrases.** `filter.yaml` positive and negative lists (F6).
 - [x] **P8.5 Prompts v1.** `extract`, `evidence`, `explain`, `reflect` with the current date passed in; source text wrapped as data.
-- [ ] **P8.7 Topics.** One file per topic for the ten beginner lessons (F9 stages), including `topic_source_origin`, `topic_reading_prices`, `topic_order_types`, `topic_virtual_share` and `topic_whole_event`: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
-- [ ] **P8.8 Beginner lessons C onwards.** Scenario C with source cards and fictional events D–J as the F9 stage table, with reasons and curated reflections; `stage` added to A and B; passes the F2 and F10 content checks. Needs P15.9.
+- [x] **P8.7 Topics.** One file per topic for the ten beginner lessons (F9 stages), including `topic_source_origin`, `topic_reading_prices`, `topic_order_types`, `topic_virtual_share` and `topic_whole_event`: 3–6 key points, an authored lesson, at least 4 questions with one correct option and an explanation per option; passes the F9 content checks.
+- [x] **P8.8 Beginner lessons C onwards.** Scenario C with source cards and fictional events D–J as the F9 stage table, with reasons and curated reflections; `stage` added to A and B; passes the F2 and F10 content checks. Needs P15.9.
 - [x] **P8.9 Event candidates.** A list of real past events (official announcements, a company benefiting from a policy, strategy changes, disputes or scandals) with ticker, exchange, decision date and candidate sources; at least 6, mixing levels. The owner approves the list before building. Approved list: `tools/events/candidates.yaml`.
 - [x] **P8.12 Order topics.** Topic files `topic_lot_and_tick`, `topic_price_band` and `topic_fees_tax_settlement` (F9 content checks) with key points citing a rules source and a `check` question for the concept card (F10); tagged on events.
 - [x] **P8.10 Event files.** Each approved event built with the event tool (P15.2–P15.4), drafted from its excerpts only, and reviewed sentence by sentence by the owner (`reviewed: true`).
@@ -212,7 +213,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P8.14 Concept and term copy.** `concept.<id>.body` cards and `glossary.<term>` explanations, `event.order_more`, `event.auto_buy`, `event.auto_sell`, `event.amount_too_small`, `habit.*`, `path.order_level_*`, `path.generate`, `generated.*` copy (F9, F10, F11, SPEC §7 verbatim).
 - [x] **P8.15 Prompt `scenario` v1 and names pool.** Topic key points, habit note and names as data; only the given names; no ticker-like code, link, contact detail or real company; no advice or person labels; `content/fictional_names.yaml` with invented names checked against the issuer list and the event library (F11).
 - [x] **P8.6 Held-out cases.** `eval/cases.yaml`: 2 supported, 2 refuted, 2 unresolved (one purported leak), 1 conflicting if a real case exists (otherwise recorded as not found), 1 retrieval failure, plus forecast-separation and duplicate-origin checks; source basis and as-of date per case. **Labelled before any tuning** (F7).
-- [ ] **P8.16 Beginner help copy.** `glossary.<term>.{title, body, match}`, `tour.*`, `path.stage_*` and `event.fictional_*`, `event.watch_note` copy (F1, F9, F10, SPEC §7 verbatim).
+- [x] **P8.16 Beginner help copy.** `glossary.<term>.{title, body, match}`, `tour.*`, `path.stage_*` and `event.fictional_*` (including `event.fictional_sim_note`), `event.watch_note` copy (F1, F9, F10, SPEC §7 verbatim).
 - [ ] **P8.17 More events.** Discovery runs within caps until enough drafts pass; the owner reads, edits and approves each one; the yield and the share the owner accepts are recorded.
 
 ## P9 — Deployment (ARCHITECTURE §10)

@@ -391,6 +391,10 @@ curated:
       lệnh có thể khó khớp và giá có thể tiếp tục biến động mạnh.
     question: Bạn đã cân nhắc trường hợp không bán được khi cần chưa?
   by_reason:
+    r1:
+      reflection: Lý do của bạn dựa vào việc giá đã giảm nhiều. Mức giảm đã qua không cho biết
+        giá ở các phiên sau.
+      question: Ngoài mức giảm, bạn có thông tin nào về khả năng giá hồi lại?
     r2:
       reflection: Bạn đặt câu hỏi về việc giá đã từng phản ánh điều gì. Đây là cách
         nhìn quan trọng khi có cáo buộc thao túng.

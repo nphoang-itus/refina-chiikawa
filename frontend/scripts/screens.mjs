@@ -26,6 +26,13 @@ const step = async (label, fn) => {
 };
 
 // Practice steps: read -> decide (allocate 25%) -> optionally confirm to see outcomes.
+/** Declines AI consent when the page asks for it; a preset reason does not. */
+async function declineIfAsked(page) {
+  const no = page.getByRole("button", { name: /Không đồng ý/ });
+  if (await no.isVisible({ timeout: 1500 }).catch(() => false))
+    await no.click();
+}
+
 async function decide(page, confirm) {
   await step("start deciding", () =>
     page.getByRole("button", { name: /Bắt đầu quyết định/ }).click(),
@@ -267,9 +274,8 @@ const SCREENS = {
         page.getByRole("button", { name: /Nhận phản hồi/ }).click(),
       );
       // Decline consent: curated reflection, no AI call, no credit spent.
-      await step("decline consent", () =>
-        page.getByRole("button", { name: /Không đồng ý/ }).click(),
-      );
+      // Asked only when text would go to the AI (F2, P4.8).
+      await step("decline consent", () => declineIfAsked(page));
       await step("wait reflection", () =>
         page
           .getByText(/Phản hồi từ tình huống có sẵn/)
@@ -289,9 +295,8 @@ const SCREENS = {
           .first()
           .click(),
       );
-      await step("decline consent", () =>
-        page.getByRole("button", { name: /Không đồng ý/ }).click(),
-      );
+      // Asked only when text would go to the AI (F2, P4.8).
+      await step("decline consent", () => declineIfAsked(page));
       await step("wait lesson", () =>
         page
           .getByText(/Tự kiểm tra$/)

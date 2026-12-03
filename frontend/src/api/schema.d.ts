@@ -584,7 +584,7 @@ export interface components {
             personal: components["schemas"]["PersonalOut"] | null;
             habit?: components["schemas"]["HabitOutput"] | null;
             lesson_mode: components["schemas"]["LessonMode"];
-            fallback_reason: components["schemas"]["FallbackReason"] | null;
+            fallback_reason: components["schemas"]["app__learning__lesson__FallbackReason"] | null;
             /** Questions */
             questions: components["schemas"]["QuestionOut"][];
             consequences: components["schemas"]["HistoricalOut"];
@@ -629,6 +629,10 @@ export interface components {
             title: string;
             /** Text */
             text: string;
+            /** Kind */
+            kind?: ("primary" | "press") | null;
+            /** Published At */
+            published_at?: string | null;
         };
         /** EvidenceOut */
         EvidenceOut: {
@@ -679,8 +683,6 @@ export interface components {
             state: "failed";
             error: components["schemas"]["ErrorDetail"];
         };
-        /** @enum {string} */
-        FallbackReason: "no_consent" | "ai_unavailable" | "invalid_output";
         /** Fees */
         Fees: {
             /** Broker Bp */
@@ -886,7 +888,7 @@ export interface components {
             personal: components["schemas"]["PersonalOut"] | null;
             habit?: components["schemas"]["HabitOutput"] | null;
             lesson_mode: components["schemas"]["LessonMode"];
-            fallback_reason: components["schemas"]["FallbackReason"] | null;
+            fallback_reason: components["schemas"]["app__learning__lesson__FallbackReason"] | null;
             /** Questions */
             questions: components["schemas"]["QuestionOut"][];
         };
@@ -1051,7 +1053,7 @@ export interface components {
             consequences: components["schemas"]["ConsequencesOut"] | components["schemas"]["HistoricalOut"];
             reflection: components["schemas"]["ReflectionOut"] | null;
             reflection_mode: components["schemas"]["ReflectionMode"];
-            fallback_reason: components["schemas"]["FallbackReason"] | null;
+            fallback_reason: components["schemas"]["app__practice__reflect__FallbackReason"] | null;
         };
         /**
          * PricesOut
@@ -1241,7 +1243,7 @@ export interface components {
             personal: components["schemas"]["PersonalOut"] | null;
             habit?: components["schemas"]["HabitOutput"] | null;
             lesson_mode: components["schemas"]["LessonMode"];
-            fallback_reason: components["schemas"]["FallbackReason"] | null;
+            fallback_reason: components["schemas"]["app__learning__lesson__FallbackReason"] | null;
             /** Questions */
             questions: components["schemas"]["QuestionOut"][];
             /** Created At */
@@ -1490,6 +1492,10 @@ export interface components {
             /** After */
             after: number;
         };
+        /** @enum {string} */
+        app__learning__lesson__FallbackReason: "no_consent" | "ai_unavailable" | "invalid_output";
+        /** @enum {string} */
+        app__practice__reflect__FallbackReason: "preset_reason" | "no_consent" | "ai_unavailable" | "invalid_output";
     };
     responses: never;
     parameters: never;

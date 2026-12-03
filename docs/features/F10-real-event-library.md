@@ -104,7 +104,7 @@ rules: { lot: 100, ticks: [...], settlement_sessions: 2, band_bp: 700 }
 | Same writing rules | Sentences cite a source, no hindsight, recommendation filter |
 | Valid prices | As for real events, and every price is on its tick, every `reference` equals the previous `close`, and `ceiling`/`floor` are the reference ± `band_bp` rounded inward to the tick |
 | Path | `order` and `stage` as F2; `topic` is the first of `topics` |
-| Never mistaken for real | Not returned by `GET /api/events`; `GET /api/events/{id}` returns `fictional: true`, and the screen shows `event.fictional_label` and `event.fictional_note` (SPEC §7) in place of the real-event label, note and historical line |
+| Never mistaken for real | Not returned by `GET /api/events`; `GET /api/events/{id}` returns `fictional: true`, and the screen shows `event.fictional_label` and `event.fictional_note` (SPEC §7) in place of the real-event label, note and historical line, and `event.fictional_sim_note` (SPEC §7) in place of `event.sim_note` |
 
 **Forms.** `watch` offers only `wait` and `decline`; the screen shows the context and chart and says buying comes in a later lesson (`event.watch_note`), and the server rejects `buy` with `422 choice_unavailable`. `simple`, `limit` and `full` are the order levels below: the lesson opens at its `form` whatever the user's level, and `event.order_more` raises it. Concept cards are shown as for real events. A source chip of a fictional event shows the excerpt without a link.
 
@@ -123,7 +123,7 @@ Prices are fetched once per event and stored in the repository; the running app 
 
 ## Order simulation
 
-The decision is an order for the first session after `decision_date` (called D+1). The rules are simplified and the screen says so (`event.sim_note`, SPEC §7): they use the session's real open, high, low and close, and ignore volume and queue position.
+The decision is an order for the first session after `decision_date` (called D+1). The rules are simplified and the screen says so (`event.sim_note`, SPEC §7; `event.fictional_sim_note` for a fictional event): they use the session's real open, high, low and close, and ignore volume and queue position.
 
 **Budget.** Virtual cash from the event presets 20,000,000 · 50,000,000 (default) · 100,000,000 VND *(config)*, or a custom whole amount from 10,000,000 to 1,000,000,000 *(config)*.
 

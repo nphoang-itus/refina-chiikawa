@@ -1,0 +1,64 @@
+# Topic for lesson D (F9). Authored content; must pass the recommendation filter.
+id: topic_reading_prices
+title: Cổ phiếu, phiên giao dịch và biểu đồ giá
+key_points:
+- id: k1
+  text: Cổ phiếu là phần vốn góp trong một công ty; mỗi công ty trên sàn có một mã để gọi tên.
+- id: k2
+  text: Một phiên là một ngày giao dịch; cuối phiên có giá đóng cửa của ngày đó.
+- id: k3
+  text: Mức thay đổi của một phiên thường được so với giá đóng cửa của phiên liền trước.
+- id: k4
+  text: Biểu đồ giá cho biết giá đã đi thế nào ở các phiên đã qua.
+- id: k5
+  text: Biểu đồ quá khứ không cho biết giá ở các phiên sau.
+lesson:
+- heading: Mã, phiên và giá đóng cửa
+  body: Mỗi công ty trên sàn có một mã ngắn. Mỗi ngày giao dịch gọi là một phiên, và giá của lần khớp
+    cuối trong ngày là giá đóng cửa. Nếu hôm qua đóng cửa 20.000 đồng và hôm nay 20.400 đồng, giá
+    tăng 400 đồng, tức 2%.
+- heading: Biểu đồ kể chuyện đã qua
+  body: Đường giá nối các giá đóng cửa của những phiên đã qua. Nó giúp bạn thấy giá đã dao động ra
+    sao trước khi đọc tin, nhưng không nói được phiên ngày mai.
+questions:
+- id: q1
+  text: Giá đóng cửa của một phiên là gì?
+  options:
+  - {id: a, text: Giá cao nhất trong ngày, correct: false, explanation: Giá cao nhất có thể xuất hiện
+      bất kỳ lúc nào trong phiên.}
+  - {id: b, text: Giá khớp cuối của phiên đó, correct: true, explanation: Đây là giá chốt lại ngày
+      giao dịch.}
+  - {id: c, text: Giá do công ty tự đặt, correct: false, explanation: Giá hình thành từ lệnh của người
+      mua và người bán.}
+- id: q2
+  text: Hôm qua đóng cửa 20.000 đồng, hôm nay đóng cửa 19.000 đồng. Giá thay đổi bao nhiêu phần trăm?
+  options:
+  - {id: a, text: Giảm 5%, correct: true, explanation: Giảm 1.000 đồng trên mức 20.000 đồng là 5%.}
+  - {id: b, text: Giảm 1%, correct: false, explanation: 1% của 20.000 đồng chỉ là 200 đồng.}
+  - {id: c, text: Giảm 10%, correct: false, explanation: 10% của 20.000 đồng là 2.000 đồng.}
+- id: q3
+  text: Mã cổ phiếu dùng để làm gì?
+  options:
+  - {id: a, text: Cho biết giá cổ phiếu cao hay thấp, correct: false, explanation: Mã chỉ là tên gọi
+      ngắn.}
+  - {id: b, text: Gọi tên cổ phiếu của một công ty trên sàn, correct: true, explanation: Mỗi mã ứng
+      với cổ phiếu của một công ty.}
+  - {id: c, text: Cho biết công ty có lãi hay không, correct: false, explanation: 'Lãi lỗ nằm trong
+      báo cáo của công ty, không nằm trong mã.'}
+- id: q4
+  text: Biểu đồ cho thấy giá tăng năm phiên liền. Điều đó cho biết gì về phiên tiếp theo?
+  options:
+  - {id: a, text: Phiên tiếp theo cũng tăng, correct: false, explanation: Các phiên đã qua không quyết
+      định phiên sau.}
+  - {id: b, text: Phiên tiếp theo phải giảm để cân bằng, correct: false, explanation: Không có quy
+      luật buộc giá đảo chiều.}
+  - {id: c, text: Không cho biết giá phiên tiếp theo, correct: true, explanation: Biểu đồ chỉ mô tả
+      những gì đã xảy ra.}
+- id: q5
+  text: “Một phiên” nghĩa là gì?
+  options:
+  - {id: a, text: Một ngày giao dịch trên sàn, correct: true, explanation: Mỗi ngày sàn mở cửa giao
+      dịch là một phiên.}
+  - {id: b, text: Một lần bạn đặt lệnh, correct: false, explanation: Trong một phiên bạn có thể đặt
+      nhiều lệnh hoặc không đặt lệnh nào.}
+  - {id: c, text: Một tuần giao dịch, correct: false, explanation: Một tuần thường có nhiều phiên.}

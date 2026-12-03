@@ -377,6 +377,14 @@ curated:
       luôn tác động giống nhau tới mọi doanh nghiệp trong ngành.
     question: Bạn đã kiểm tra tin này ảnh hưởng tới POW theo cách nào chưa?
   by_reason:
+    r1:
+      reflection: Lý do của bạn nối giá bán lẻ điện với doanh thu của doanh nghiệp phát điện.
+        Đó là hai mức giá khác nhau, và mối liên hệ giữa chúng cần được kiểm tra.
+      question: Tài liệu nào cho biết giá bán điện của doanh nghiệp thay đổi ra sao?
+    r3:
+      reflection: Bạn để ý rằng tin đã công khai với mọi người. Biết một tin ai cũng biết chưa
+        cho biết giá đã phản ánh nó đến đâu.
+      question: Giá trước ngày quyết định cho bạn thấy điều gì về phản ứng với tin này?
     r2:
       reflection: Bạn muốn biết doanh nghiệp bán điện cho ai và theo giá nào. Đây
         là câu hỏi nối tin chính sách với doanh thu thật.

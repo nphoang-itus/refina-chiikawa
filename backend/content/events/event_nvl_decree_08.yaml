@@ -400,6 +400,14 @@ curated:
       phán, còn từng lô trái phiếu vẫn cần người sở hữu đồng ý.
     question: Bạn đã cân nhắc trường hợp đàm phán không thành chưa?
   by_reason:
+    r1:
+      reflection: Lý do của bạn là quy định mới cho thêm thời gian. Có thêm lựa chọn để đàm
+        phán chưa có nghĩa là khoản nợ đã được giải quyết.
+      question: Điều kiện nào cần có để doanh nghiệp thật sự được thêm thời gian?
+    r3:
+      reflection: Lý do của bạn dựa vào việc doanh nghiệp vừa chậm trả nợ. Đây là điều đã được
+        công bố; khả năng thanh toán sau đó thì lúc đó chưa biết.
+      question: Thông tin nào về nguồn tiền sẽ giúp bạn đánh giá khả năng thanh toán?
     r2:
       reflection: Bạn phân biệt giữa điều được phép và điều chắc chắn xảy ra. Đây
         là điểm quan trọng khi đọc tin chính sách.

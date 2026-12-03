@@ -70,7 +70,7 @@ function CitedSentence({
             aria-expanded={open === source.id}
             onClick={() => setOpen(open === source.id ? null : source.id)}
             className={cn(
-              "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm motion-safe:transition-colors",
+              "inline-flex min-h-11 cursor-pointer flex-wrap items-center gap-x-1.5 rounded-3xl border px-3 py-1 text-left text-sm motion-safe:transition-colors",
               open === source.id
                 ? "border-accent bg-accent-soft text-accent-strong"
                 : "border-border bg-surface hover:bg-sunken",
