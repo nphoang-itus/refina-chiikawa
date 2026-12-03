@@ -34,7 +34,7 @@ from .report import Progress, RunResult
 from .search import SearchBatch, SearchClient, build_query, choose_candidates, user_urls
 from .select_facts import select_facts
 from .signals import check_signals
-from .validate import EvidenceItem, covers_entity, validate
+from .validate import EvidenceItem, covers_entity, figure_missing, validate
 from .verdict import verdict
 
 type Stage = Literal["analysing", "searching", "reading", "preparing"]
@@ -287,7 +287,7 @@ class ReviewPipeline:
         await set_stage("preparing")
         explanations: dict[str, str] = {}
         if selection.checked and "budget_reached" not in limitations:
-            verdicts = {
+            all_verdicts = {
                 fact.id: verdict(
                     item.stance
                     for item in evidence.get(fact.id, ())
@@ -295,31 +295,42 @@ class ReviewPipeline:
                 )
                 for fact in selection.checked
             }
-            try:
-                explanation_out = await self._generate(
-                    "explain",
-                    ExplainOutput,
-                    deadline,
-                    checked_facts=[
-                        {
-                            "id": fact.id,
-                            "text": fact.text,
-                            "verdict": verdicts[fact.id],
-                            "excerpts": [
-                                {
-                                    "authority": item.authority,
-                                    "role": item.role,
-                                    "text": item.excerpt,
-                                }
-                                for item in evidence.get(fact.id, ())
-                            ],
-                        }
-                        for fact in selection.checked
-                    ],
-                )
-                explanations = check_explanations(explanation_out, verdicts, self.guard)
-            except (TimeoutError, LlmUnavailable, ApiError):
-                pass  # Explanation failure has no effect on verdict or coverage.
+            # F4 “Explain”: nothing is generated for a Fact the figure rule left
+            # without evidence; its fixed explanation says why.
+            explained = [
+                fact
+                for fact in selection.checked
+                if not figure_missing(evidence.get(fact.id, ()), all_verdicts[fact.id])
+            ]
+            verdicts = {fact.id: all_verdicts[fact.id] for fact in explained}
+            if explained:
+                try:
+                    explanation_out = await self._generate(
+                        "explain",
+                        ExplainOutput,
+                        deadline,
+                        checked_facts=[
+                            {
+                                "id": fact.id,
+                                "text": fact.text,
+                                "verdict": verdicts[fact.id],
+                                "excerpts": [
+                                    {
+                                        "authority": item.authority,
+                                        "role": item.role,
+                                        "text": item.excerpt,
+                                    }
+                                    for item in evidence.get(fact.id, ())
+                                ],
+                            }
+                            for fact in explained
+                        ],
+                    )
+                    explanations = check_explanations(
+                        explanation_out, verdicts, self.guard
+                    )
+                except (TimeoutError, LlmUnavailable, ApiError):
+                    pass  # Explanation failure has no effect on verdict or coverage.
 
         return RunResult(
             claims,

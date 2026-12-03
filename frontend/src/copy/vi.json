@@ -182,6 +182,7 @@
     "not_enough_evidence": "Chưa đủ bằng chứng"
   },
   "explain": {
+    "figure_missing": "Có nguồn nói về sự việc này, nhưng đoạn trích không nêu đủ các con số hoặc ngày cần đối chiếu, nên chưa thể xác nhận.",
     "confirmed": "Một nguồn chính thức được hỗ trợ có nội dung khớp với dữ kiện này. Điều đó chỉ xác nhận đúng dữ kiện được nêu, không nói gì về các phần khác của tin nhắn.",
     "refuted": "Một nguồn chính thức được hỗ trợ có nội dung trái với dữ kiện này.",
     "conflicting": "Các nguồn chính thức được hỗ trợ đưa ra nội dung khác nhau về dữ kiện này. Hãy đọc từng đoạn trích.",
@@ -212,6 +213,7 @@
     "press_context": "Bài báo chỉ dùng làm ngữ cảnh, không quyết định kết luận.",
     "out_of_scope_entity": "Nguồn này không có thẩm quyền về đúng tổ chức trong dữ kiện.",
     "date_unknown": "Không rõ ngày của nguồn nên chỉ dùng làm ngữ cảnh.",
+    "figure_missing": "Đoạn trích không nêu đủ các con số hoặc ngày trong ý này.",
     "time_mismatch": "Thời điểm trong nguồn không khớp với dữ kiện."
   },
   "stance": {

@@ -110,6 +110,8 @@ Apply to eligible, same-scope primary evidence after resolving explicitly supers
 | 3 | Direct support only | Confirmed / Đã xác nhận |
 | 4 | Otherwise | Not enough evidence / Chưa đủ bằng chứng |
 
+Direct support counts only when every number and date in the Fact appears in the quoted excerpt of that source; code checks this, and otherwise the source is shown as context.
+
 Opinion/Forecast has no truth verdict. An unavailable/timeout page is not evidence of any stance. Verdicts refer to the individual proposition, never to the whole message or the safety of acting.
 
 ### 4.4 Coverage is separate from verdict
