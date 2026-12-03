@@ -1,6 +1,12 @@
 # One site (ARCHITECTURE §10). SITE_ADDRESS comes from infra/.env, for example
-# 203.0.113.10.sslip.io; Caddy obtains and renews its certificate.
+# refina.example.org; Caddy obtains and renews its certificate.
 {$SITE_ADDRESS} {
 	encode zstd gzip
 	reverse_proxy app:8000
+}
+
+# A former host name only redirects, so that one origin serves the app: other
+# origins are refused (F6). Unset, this block listens for a name that never resolves.
+{$LEGACY_SITE_ADDRESS:http://legacy.invalid} {
+	redir https://{$SITE_ADDRESS}{uri} 308
 }
