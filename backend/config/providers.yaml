@@ -11,7 +11,7 @@ llm:
     evidence: { max_input_tokens: 96000, max_output_tokens: 3000, reasoning: off }
     explain:  { max_input_tokens: 32000, max_output_tokens: 800, reasoning: off }
     lesson:   { max_input_tokens: 16000, max_output_tokens: 1500, reasoning: off }
-    scenario: { max_input_tokens: 8000, max_output_tokens: 2500, reasoning: off }
+    scenario: { max_input_tokens: 12000,max_output_tokens: 2500, reasoning: off }
     reflect:  { max_input_tokens: 16000, max_output_tokens: 400, reasoning: off }
 search:
   provider: tavily

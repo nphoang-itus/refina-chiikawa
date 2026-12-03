@@ -366,7 +366,7 @@ llm:
     explain:  { max_input_tokens: 32000, max_output_tokens: 800,  reasoning: off }
     reflect:  { max_input_tokens: 16000, max_output_tokens: 400,  reasoning: off }
     lesson:   { max_input_tokens: 16000, max_output_tokens: 1500, reasoning: off }
-    scenario: { max_input_tokens: 8000,  max_output_tokens: 2500, reasoning: off }
+    scenario: { max_input_tokens: 12000, max_output_tokens: 2500, reasoning: off }
 search:
   provider: tavily
   depth: basic

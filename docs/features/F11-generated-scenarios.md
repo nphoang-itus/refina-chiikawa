@@ -26,7 +26,7 @@ The input to the model is only: the topic title and key points, the habit's auth
 
 ## LLM task `scenario`
 
-Eligible provider only; timeout 30 s *(config)*; one retry on schema failure.
+Eligible provider only; timeout 30 s *(config)*; one retry on schema failure and one new attempt when the code checks fail.
 
 ```json
 {
@@ -43,7 +43,7 @@ Eligible provider only; timeout 30 s *(config)*; one retry on schema failure.
 }
 ```
 
-Code checks, in order; any failure discards the output (one retry for a schema failure only) and the user gets `generated.unavailable`:
+Code checks, in order; a failure discards the output. The model is asked once more (one new attempt, without a second quota charge); if that output fails too, the user gets `generated.unavailable`. The code of the first failed check is logged, never the text (F6):
 
 1. Shape and limits *(config)*: title ≤ 80 characters; 2–4 `setup` items, each `kind` in `message | post | note` and `text` ≤ 400; 0–2 `evidence` items, `text` ≤ 400; exactly 3 reasons `r1`–`r3`, each ≤ 120; each reflection ≤ 300 and each question ≤ 160 ending in “?”.
 2. Every `author` is one of the given person, group or channel names.
@@ -83,6 +83,7 @@ A generated scenario belongs to its guest session or account like other progress
 ## Acceptance tests
 
 - [ ] Mocked output with an unknown author, a three-letter upper-case code, a URL, a phone number, a real issuer name, one key point only, “nên mua” in a reflection, or a question without “?” → `503 generation_unavailable`, nothing stored.
+- [ ] A first output that fails a code check and a second that passes → `201`, one quota charge; two failing outputs → `503`, the failed check code logged without text.
 - [ ] Output that uses only the market terms HOSE, HNX, UPCoM, ATO, ATC, LO and VND passes rule 4; an order topic is never chosen.
 - [ ] The model input contains no reason text, no check text and no real company, and the names come from the pool.
 - [ ] Returns in the stored scenario are the configured defaults whatever the model returns.

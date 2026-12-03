@@ -65,7 +65,7 @@ Usage is counted per provider in **call units**: each LLM task, search call and 
 A code module applied to every generated text shown to users (reflections, questions, explanations, lessons) and to authored learning content (F2, F9, F10 content checks).
 
 - Phrase list in config, matched case-insensitively on word boundaries. Each phrase is matched with diacritics; multi-word phrases are also matched on diacritic-stripped text (single words are not, to avoid false hits). Groups: buy/sell advice (“nên mua”, “nên bán”, “khuyến nghị”, “mua vào”, “chốt lời”, “cắt lỗ”, “điểm vào”), price targets (“giá mục tiêu”, “sẽ lên”, “sẽ tăng”, “x2 tài khoản”), approval or safety wording (“an toàn”, “đáng tin cậy”, “được duyệt”, “chấp thuận”, “uy tín”), and person labels (“FOMO”, “tham lam”, “cả tin”, “bạn là người”).
-- Allowed neutral phrases (“mua lại cổ phiếu quỹ”, “mua ròng”, “bán ra”) are listed and excluded.
+- Allowed neutral phrases (“mua lại cổ phiếu quỹ”, “mua ròng”, “bán ra”, and phrases that ask whether a source can be trusted: “nguồn đáng tin cậy”, “đáng tin cậy không”, “đáng tin cậy hay không”, “không đáng tin cậy”) are listed and excluded. A statement that something is trustworthy (“cổ phiếu này đáng tin cậy”) is still a hit.
 - A hit replaces the whole text with its fixed fallback (`explain.<verdict>`, the curated reflection or the authored lesson); the original is never shown or stored.
 - Fixed labels (verdicts, authorities, signals) always come from copy, never from the LLM.
 - Test sets: a positive list that must be caught and a negative list that must pass.

@@ -28,6 +28,7 @@ class Runtime:
     def __init__(self) -> None:
         self.prompts: list[str] = []
         self.break_field: str | None = None
+        self.break_once = False
 
     def __call__(self, _timeout: float) -> "Runtime":
         return self
@@ -35,6 +36,9 @@ class Runtime:
     def converse(self, **payload: Any) -> Mapping[str, object]:
         user = payload["messages"][0]["content"][0]["text"]
         self.prompts.append(user)
+        broken = self.break_field
+        if self.break_once:
+            self.break_field = None
         company, group, people = (
             user.split("<names>\n", 1)[1].split("\n</names>", 1)[0].split("\n", 2)
         )
@@ -71,7 +75,7 @@ class Runtime:
             },
             "key_point_ids": ["k1", "k2"],
         }
-        if self.break_field == "author":
+        if broken == "author":
             model["setup"][0]["author"] = "Người ngoài"
         invalid_evidence = {
             "ticker": "Mã ABC",
@@ -83,19 +87,19 @@ class Runtime:
             "event_code": "Cổ phiếu bii được nhắc trong tin.",
             "name": "Bản tin của Công Ty Bịa Thêm",
         }
-        if self.break_field is not None and self.break_field in invalid_evidence:
-            model["evidence"][0]["text"] = invalid_evidence[self.break_field]
-        if self.break_field == "market_terms":
+        if broken is not None and broken in invalid_evidence:
+            model["evidence"][0]["text"] = invalid_evidence[broken]
+        if broken == "market_terms":
             model["evidence"][0]["text"] = (
                 "Cổ phiếu trên HNX và HOSE đặt lệnh ATO, ATC hoặc LO, giá tính bằng VND."
             )
-        if self.break_field == "key_point":
+        if broken == "key_point":
             model["key_point_ids"] = ["k1", "k1"]
-        if self.break_field == "advice":
+        if broken == "advice":
             model["curated"]["wait"]["reflection"] = "Bạn nên mua."
-        if self.break_field == "question":
+        if broken == "question":
             model["curated"]["wait"]["question"] = "Hãy kiểm tra."
-        if self.break_field == "returns":
+        if broken == "returns":
             model["returns"] = {"favourable": 99, "adverse": -99}
         return {
             "output": {
@@ -194,7 +198,9 @@ def test_invalid_scenario_is_never_stored(
     if FAILED_CHECK[bad] is None:
         assert not failed
     else:
-        assert [json.loads(m)["check_failed"] for m in failed] == [FAILED_CHECK[bad]]
+        assert [json.loads(m)["check_failed"] for m in failed] == [
+            FAILED_CHECK[bad]
+        ] * 2
     assert not any("Bạn nên mua" in r.getMessage() for r in caplog.records)
     assert result.status_code == 503, result.text
     assert result.json()["error"] == {
@@ -406,3 +412,41 @@ def test_worst_case_scenario_prompt_fits_the_input_limit() -> None:
         )
         worst = max(worst, converse_size(payload))
     assert worst <= config.providers.llm.tasks.scenario.max_input_tokens
+
+
+def test_a_failed_check_gets_one_new_attempt_and_one_quota_charge(
+    client: TestClient, runtime: Runtime, tmp_path: Path
+) -> None:
+    runtime.break_field = "advice"
+    runtime.break_once = True
+    result = post(client, ROUTE, {"ai_consent": True})
+    assert result.status_code == 201, result.text
+    assert len(runtime.prompts) == 2
+    with closing(sqlite3.connect(tmp_path / "app.db")) as db:
+        assert db.execute(
+            "SELECT COUNT(*) FROM quota_charges WHERE kind = 'scenario'"
+        ).fetchone() == (1,)
+
+
+def test_names_with_straight_quotes_are_restored() -> None:
+    from app.learning.generate import ScenarioOutput, restore_names
+
+    name = "Nhóm “Cà Phê Sáng”"
+    output = ScenarioOutput.model_validate(
+        {
+            "title": "Tin mới",
+            "setup": [
+                {"kind": "message", "author": 'Nhóm "Cà Phê Sáng"', "text": "Chào."}
+            ],
+            "evidence": [],
+            "reasons": [{"id": f"r{i}", "text": "Tôi thấy tin."} for i in (1, 2, 3)],
+            "curated": {
+                choice: {"reflection": 'Tin từ Nhóm "Cà Phê Sáng".', "question": "Ai?"}
+                for choice in ("wait", "decline", "allocate")
+            },
+            "key_point_ids": ["k1", "k2"],
+        }
+    )
+    restored = restore_names(output, ["Công ty A", name, "An", "Bình"])
+    assert restored.setup[0].author == name
+    assert restored.curated.wait.reflection == f"Tin từ {name}."

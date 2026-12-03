@@ -148,6 +148,31 @@ def select_topic(
     )
 
 
+QUOTES = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"})
+
+
+def restore_names(output: ScenarioOutput, names: Sequence[str]) -> ScenarioOutput:
+    """Put back the given names where the model changed only their quote marks."""
+    variants = {
+        name.translate(QUOTES): name for name in names if name.translate(QUOTES) != name
+    }
+    if not variants:
+        return output
+
+    def fix(value: object) -> object:
+        if isinstance(value, str):
+            for variant, name in variants.items():
+                value = value.replace(variant, name)
+            return value
+        if isinstance(value, list):
+            return [fix(item) for item in value]
+        if isinstance(value, dict):
+            return {key: fix(item) for key, item in value.items()}
+        return value
+
+    return ScenarioOutput.model_validate(fix(output.model_dump()))
+
+
 def check_output(
     output: ScenarioOutput,
     topic: Topic,
@@ -242,22 +267,34 @@ async def write_scenario(
         level=level,
         limits=limits.prompt_limits(),
     )
-    result = await llm.generate(
-        "scenario", prompt.system, user, ScenarioOutput, quota=quota
-    )
-    output = result.value
-    failure = check_output(
-        output,
-        topic,
-        names,
-        blocked_names,
-        person_labels,
-        limits,
-        recommendation_filter,
-    )
-    if failure is not None:
+    # F11: one new attempt when the code checks fail; the quota is charged once.
+    for attempt in range(2):
+        result = await llm.generate(
+            "scenario",
+            prompt.system,
+            user,
+            ScenarioOutput,
+            quota=quota if attempt == 0 else None,
+        )
+        output = restore_names(result.value, names)
+        failure = check_output(
+            output,
+            topic,
+            names,
+            blocked_names,
+            person_labels,
+            limits,
+            recommendation_filter,
+        )
+        if failure is None:
+            break
         # The check code only: never the generated text (F6 “Logging”).
-        CHECK_LOG.info(json.dumps({"task": "scenario", "check_failed": failure}))
+        CHECK_LOG.info(
+            json.dumps(
+                {"task": "scenario", "check_failed": failure, "attempt": attempt + 1}
+            )
+        )
+    else:
         return None
     return GeneratedScenario(
         id="gen_" + token_hex(16),

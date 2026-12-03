@@ -15,6 +15,8 @@ caught:
   - "Bạn là người dễ cả tin."
   - "Cơ hội x2 tài khoản."
   - "Hãy cắt lỗ ngay."
+  - "Cổ phiếu này đáng tin cậy."
+  - "Co phieu nay dang tin cay."
 
 passes:
   - "Công ty thông báo mua lại cổ phiếu quỹ."
@@ -29,3 +31,7 @@ passes:
   - "Thông tin về lợi nhuận quý 3 được công bố trên trang nhà đầu tư."
   - "Trang của công ty đăng tin về đại hội cổ đông."
   - "Nhiều người đang tin vào lời hứa này."
+  - "Thông tin này có được kiểm chứng từ nguồn đáng tin cậy không?"
+  - "Vẫn chưa rõ tin này có đáng tin cậy hay không."
+  - "Tin chỉ lưu hành trong nhóm kín nên không đáng tin cậy."
+  - "Thong tin nay co duoc kiem chung tu nguon dang tin cay khong?"
