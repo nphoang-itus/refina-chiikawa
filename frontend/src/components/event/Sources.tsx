@@ -5,11 +5,12 @@ import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 
-type Source = components["schemas"]["Source"];
+type Source = components["schemas"]["SourceOut"];
 type Sentence = components["schemas"]["Sentence"];
 
 /** Only `https:` links are rendered as links (F10, UI-DESIGN rendering rule). */
-function safeUrl(url: string): string | null {
+function safeUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
   try {
     return new URL(url).protocol === "https:" ? url : null;
   } catch {

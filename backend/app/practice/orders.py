@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, StrictInt, field_validator
 
-from .events import Event, SessionPrices
+from .events import BaseEvent, SessionPrices
 from .maths import allocation_pct
 
 
@@ -108,7 +108,7 @@ def _pct(change: Decimal, base: Decimal) -> float:
     return float(result) if result else 0.0
 
 
-def _index_change(event: Event, start: int, end: int) -> float | None:
+def _index_change(event: BaseEvent, start: int, end: int) -> float | None:
     if event.index is None:
         return None
     first = Decimal(str(event.index.closes[start].close))
@@ -117,7 +117,7 @@ def _index_change(event: Event, start: int, end: int) -> float | None:
 
 
 def _price(
-    event: Event, session: SessionPrices, order: BuyOrder | SellOrder
+    event: BaseEvent, session: SessionPrices, order: BuyOrder | SellOrder
 ) -> int | None:
     price = order.price_vnd
     if order.type != "LO":
@@ -133,7 +133,9 @@ def _price(
     return price
 
 
-def simulate_order(event: Event, budget: int, order: EventOrder | None) -> Simulation:
+def simulate_order(
+    event: BaseEvent, budget: int, order: EventOrder | None
+) -> Simulation:
     sessions = event.prices.sessions
     decision_index = event.prices.window.before
     buy_index = decision_index + 1

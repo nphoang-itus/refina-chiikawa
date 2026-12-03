@@ -267,6 +267,7 @@
     "invalid_allocation": "Số tiền ảo đặt vào chưa hợp lệ.",
     "invalid_budget": "Ngân sách ảo chưa hợp lệ.",
     "invalid_choice": "Lựa chọn chưa hợp lệ.",
+    "choice_unavailable": "Bài này chưa tập đặt lệnh mua. Bạn chọn chờ thêm hoặc không tham gia.",
     "invalid_reason": "Lý do chưa hợp lệ.",
     "invalid_request": "Nội dung yêu cầu chưa hợp lệ.",
     "ip_quota": "Mạng này đã dùng hết lượt kiểm tra trong thời gian cho phép.",

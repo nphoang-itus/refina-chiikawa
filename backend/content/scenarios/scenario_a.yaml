@@ -4,6 +4,7 @@
 
 id: scenario_a
 order: 1
+stage: 1
 topic: topic_exclusive_tip
 title: "Tin nhắn “kèo nội bộ” về Thủy sản Bến Lạch"
 label: "Tình huống hư cấu"

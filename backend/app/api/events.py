@@ -1,6 +1,6 @@
 """Read the authored event library and the current owner's progress (F10)."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Request, Response
@@ -12,14 +12,18 @@ from ..errors import ApiError, ErrorEnvelope
 from ..learning.progress import done_items
 from ..learning.topics import QuizQuestion, Topic
 from ..practice.events import (
+    BaseEvent,
     Company,
+    CompanyBase,
     Event,
     Fees,
-    MarketIndex,
-    Prices,
+    FictionalEvent,
+    Form,
+    IndexClose,
     Sentence,
-    Source,
-    TradingRules,
+    SessionPrices,
+    Tick,
+    Window,
 )
 from ..practice.scenarios import Reason
 from ..session import ensure_session, optional_owner
@@ -51,6 +55,42 @@ class EventSummary(EventHeader):
         )
 
 
+class SourceOut(BaseModel):
+    """A cited source. A fictional one has no ``url`` and no ``retrieved_at``."""
+
+    id: str
+    publisher: str
+    kind: Literal["primary", "press"]
+    published_at: date | None
+    published_at_note: str | None = None
+    excerpt: str
+    url: str | None = None
+    retrieved_at: datetime | None = None
+
+
+class PricesOut(BaseModel):
+    """``source`` fields are absent for a fictional, authored series."""
+
+    window: Window
+    sessions: list[SessionPrices]
+    source: str | None = None
+    source_url: str | None = None
+    retrieved_at: datetime | None = None
+
+
+class IndexOut(BaseModel):
+    name: str
+    closes: list[IndexClose]
+    source_url: str | None = None
+
+
+class RulesOut(BaseModel):
+    lot: int
+    ticks: list[Tick]
+    settlement_sessions: int
+    source: str | None = None
+
+
 class Concept(BaseModel):
     """A concept card's check question; answered in the browser, never graded."""
 
@@ -59,13 +99,25 @@ class Concept(BaseModel):
     check: QuizQuestion
 
 
-class EventDetail(EventHeader):
+class EventDetail(BaseModel):
+    id: str
+    title: str
+    level: Literal["basic", "advanced"]
+    topics: list[str]
+    company: CompanyBase
+    decision_date: date
+    # Fictional lessons only (F10): shown with the fictional label, opened at ``form``.
+    fictional: bool = False
+    label: str | None = None
+    stage: int | None = None
+    order: int | None = None
+    form: Form | None = None
     context: list[Sentence]
     outcome: list[Sentence]
-    sources: list[Source]
-    prices: Prices
-    index: MarketIndex | None = None
-    rules: TradingRules
+    sources: list[SourceOut]
+    prices: PricesOut
+    index: IndexOut | None = None
+    rules: RulesOut
     fees: Fees
     budget: BudgetRules
     reasons: list[Reason]
@@ -88,7 +140,8 @@ async def list_events(request: Request, response: Response) -> list[EventSummary
 @router.get("/events/{event_id}", responses={404: {"model": ErrorEnvelope}})
 async def get_event(request: Request, response: Response, event_id: str) -> EventDetail:
     events: dict[str, Event] = request.state.events
-    event = events.get(event_id)
+    fictional: dict[str, FictionalEvent] = request.state.fictional_events
+    event: BaseEvent | None = events.get(event_id) or fictional.get(event_id)
     if event is None:
         raise ApiError(404, "unknown_event", "error.unknown_event")
     await ensure_session(request, response)
@@ -103,7 +156,7 @@ async def get_event(request: Request, response: Response, event_id: str) -> Even
     ]
     return EventDetail.model_validate(
         {
-            **event.model_dump(exclude={"curated", "reviewed"}),
+            **event.model_dump(mode="json", exclude={"curated", "reviewed"}),
             "budget": BudgetRules(
                 presets_vnd=budget.budget_presets,
                 default_vnd=budget.budget_default,

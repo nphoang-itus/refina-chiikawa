@@ -34,9 +34,10 @@ from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
 from .learning.generate import NamesPool, event_issuer_names, load_names
 from .learning.habits import HabitNote, load_habits
+from .learning.path import BeginnerLesson, check_invented, check_path
 from .learning.topics import Topic, check_concepts, check_topics, load_topics
 from .middleware import REQUEST_LOG, RequestMiddleware
-from .practice.events import Event, load_events
+from .practice.events import Event, FictionalEvent, load_events, load_fictional_events
 from .practice.scenarios import (
     ContentError,
     Scenario,
@@ -72,6 +73,8 @@ class AppState(TypedDict):
     fictional_names: NamesPool
     real_names: tuple[str, ...]
     events: dict[str, Event]
+    fictional_events: dict[str, FictionalEvent]
+    lesson_path: list[BeginnerLesson]
     allowed_origins: frozenset[str]
     idempotency: Idempotency
     quotas: Quotas
@@ -125,10 +128,14 @@ def create_app(
             topics=set(topics),
             rejects=recommendation_filter.rejects,
         )
+        fictional_events = load_fictional_events(
+            event_dir, topics=set(topics), rejects=recommendation_filter.rejects
+        )
+        lesson_path = check_path(practice_scenarios, fictional_events)
         habit_notes = load_habits(
             BACKEND_DIR / "content" / "habits", recommendation_filter.rejects
         )
-        for event in practice_events.values():
+        for event in (*practice_events.values(), *fictional_events.values()):
             if set(event.habits) - habit_notes.keys():
                 raise ContentError(f"{event.id}: unknown habit tags")
         real_names = tuple(
@@ -145,6 +152,7 @@ def create_app(
             for event in practice_events.values()
             for name in event_issuer_names(event.company.name, event.company.ticker)
         )
+        check_invented(fictional_events, real_names)
         fictional_names = load_names(
             BACKEND_DIR / "content" / "fictional_names.yaml", real_names
         )
@@ -231,6 +239,8 @@ def create_app(
                 "fictional_names": fictional_names,
                 "real_names": real_names,
                 "events": practice_events,
+                "fictional_events": fictional_events,
+                "lesson_path": lesson_path,
                 "prompts": prompts,
                 "db": db,
                 "allowed_origins": frozenset(origins),
