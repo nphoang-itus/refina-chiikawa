@@ -211,14 +211,14 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 
 ## P9 — Deployment (ARCHITECTURE §10)
 
-- [ ] **P9.1 Instance.** Lightsail 2 GB in `ap-southeast-1`, static IP, firewall (80/443, 22 limited), 2 GB swap, Docker with Compose.
-- [ ] **P9.2 Image.** Multi-stage `backend/Dockerfile` (Node build → Python runtime, non-root, one uvicorn worker, proxy headers).
-- [ ] **P9.3 Compose and Caddy.** `infra/docker-compose.yml`, Caddyfile with `encode` and `reverse_proxy`, volumes `caddy_data`, `caddy_config`, `app_data`; log rotation; `restart: unless-stopped`.
-- [ ] **P9.4 Secrets.** `infra/.env` on the server (mode 600) from `.env.example`; nothing committed.
-- [ ] **P9.5 First deploy and certificate.** `<ip>.sslip.io` gets a certificate; `/healthz` is `ok` over HTTPS. (§13 row 6)
-- [ ] **P9.6 Alerts.** Lightsail status-check alarm by email; AWS Budgets alert confirmed (P1.1).
-- [ ] **P9.7 Deployed feasibility.** Repeat P1.2, and P1.5–P1.6 with `eval/probe_sources.py`, from the instance; run one review close to the deadline and confirm polling shows the result. Update ARCHITECTURE §13.
-- [ ] **P9.8 Ops runbook.** Deploy, rollback, kill switch, usage and log commands written in README.
+- [x] **P9.1 Instance.** Lightsail 2 GB in `ap-southeast-1`, static IP, firewall (80/443, 22 limited), 2 GB swap, Docker with Compose.
+- [x] **P9.2 Image.** Multi-stage `backend/Dockerfile` (Node build → Python runtime, non-root, one uvicorn worker, proxy headers).
+- [x] **P9.3 Compose and Caddy.** `infra/docker-compose.yml`, Caddyfile with `encode` and `reverse_proxy`, volumes `caddy_data`, `caddy_config`, `app_data`; log rotation; `restart: unless-stopped`.
+- [x] **P9.4 Secrets.** `infra/.env` on the server (mode 600) from `.env.example`; nothing committed.
+- [x] **P9.5 First deploy and certificate.** `<ip>.sslip.io` gets a certificate; `/healthz` is `ok` over HTTPS. (§13 row 6)
+- [x] **P9.6 Alerts.** Lightsail status-check alarm by email; AWS Budgets alert confirmed (P1.1).
+- [x] **P9.7 Deployed feasibility.** Repeat P1.2, and P1.5–P1.6 with `eval/probe_sources.py`, from the instance; run one review close to the deadline and confirm polling shows the result. Update ARCHITECTURE §13.
+- [x] **P9.8 Ops runbook.** Deploy, rollback, kill switch, usage and log commands written in README.
 
 ## P10 — Evaluation (F7)
 

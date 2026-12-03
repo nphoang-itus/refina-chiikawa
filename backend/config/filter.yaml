@@ -58,5 +58,10 @@ allowed:
   - "bán ra"
   - "bán ròng"
   - "chấp thuận niêm yết"
+  # Questions and statements about whether a source can be trusted, not approval.
+  - "nguồn đáng tin cậy"
+  - "đáng tin cậy không"
+  - "đáng tin cậy hay không"
+  - "không đáng tin cậy"
   - "chấp thuận đăng ký niêm yết"
   - "được chấp thuận niêm yết"

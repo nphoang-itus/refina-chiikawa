@@ -1,5 +1,7 @@
 """Check fictional scenario output against its authored inputs (F11)."""
 
+import json
+import logging
 import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
@@ -29,6 +31,8 @@ from ..quotas import QuotaCharge
 from ..text.spans import fold
 from .habits import HabitNote
 from .lesson import TICKER, codes, names_outside
+
+CHECK_LOG = logging.getLogger("refina.requests")
 from .mastery import Level
 from .topics import Topic
 
@@ -144,6 +148,31 @@ def select_topic(
     )
 
 
+QUOTES = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"})
+
+
+def restore_names(output: ScenarioOutput, names: Sequence[str]) -> ScenarioOutput:
+    """Put back the given names where the model changed only their quote marks."""
+    variants = {
+        name.translate(QUOTES): name for name in names if name.translate(QUOTES) != name
+    }
+    if not variants:
+        return output
+
+    def fix(value: object) -> object:
+        if isinstance(value, str):
+            for variant, name in variants.items():
+                value = value.replace(variant, name)
+            return value
+        if isinstance(value, list):
+            return [fix(item) for item in value]
+        if isinstance(value, dict):
+            return {key: fix(item) for key, item in value.items()}
+        return value
+
+    return ScenarioOutput.model_validate(fix(output.model_dump()))
+
+
 def check_output(
     output: ScenarioOutput,
     topic: Topic,
@@ -152,34 +181,37 @@ def check_output(
     person_labels: Sequence[re.Pattern[str]],
     limits: ScenarioLimits,
     recommendation_filter: RecommendationFilter,
-) -> bool:
+) -> str | None:
+    """F11 checks in order; the code of the first failure, or None if all pass."""
     reflections = (output.curated.wait, output.curated.decline, output.curated.allocate)
     descriptions = [item.text for item in output.setup] + [
         item.text for item in output.evidence
     ]
     titles = [item.title for item in output.evidence]
-    if (
-        len(output.title) > limits.title_max_chars
-        or not limits.setup_items[0] <= len(output.setup) <= limits.setup_items[1]
-        or not limits.evidence_items[0]
-        <= len(output.evidence)
-        <= limits.evidence_items[1]
-        or any(len(text) > limits.item_max_chars for text in [*descriptions, *titles])
-        or sorted(reason.id for reason in output.reasons) != ["r1", "r2", "r3"]
-        or any(len(reason.text) > limits.reason_max_chars for reason in output.reasons)
-        or any(
-            len(item.reflection) > limits.reflection_max_chars
-            or len(item.question) > limits.question_max_chars
-            for item in reflections
-        )
+    if len(output.title) > limits.title_max_chars:
+        return "title_length"
+    if not limits.setup_items[0] <= len(output.setup) <= limits.setup_items[1]:
+        return "setup_count"
+    if not limits.evidence_items[0] <= len(output.evidence) <= limits.evidence_items[1]:
+        return "evidence_count"
+    if any(len(text) > limits.item_max_chars for text in [*descriptions, *titles]):
+        return "item_length"
+    if sorted(reason.id for reason in output.reasons) != ["r1", "r2", "r3"]:
+        return "reason_ids"
+    if any(len(reason.text) > limits.reason_max_chars for reason in output.reasons):
+        return "reason_length"
+    if any(
+        len(item.reflection) > limits.reflection_max_chars
+        or len(item.question) > limits.question_max_chars
+        for item in reflections
     ):
-        return False
+        return "reflection_length"
     authors = [item.author for item in output.setup]
     if any(author not in names[1:] for author in authors):
-        return False
+        return "author"
     points = set(output.key_point_ids)
     if len(points) < 2 or not points <= topic.key_point_ids:
-        return False
+        return "key_points"
     protected = [
         output.title,
         *(reason.text for reason in output.reasons),
@@ -187,16 +219,17 @@ def check_output(
     ]
     texts = [*protected, *descriptions, *titles, *authors]
     if any(codes(text) or CONTACT.search(text) for text in texts):
-        return False
+        return "code_or_contact"
     if any(contains_name(texts, pattern) for pattern in blocked_names):
-        return False
+        return "real_name"
     allowed = "\n".join(names)
     if any(names_outside(text, allowed) for text in texts):
-        return False
-    return not (
-        any(recommendation_filter.rejects(text) for text in protected)
-        or any(contains_name(texts, pattern) for pattern in person_labels)
-    )
+        return "unknown_name"
+    if any(recommendation_filter.rejects(text) for text in protected):
+        return "recommendation"
+    if any(contains_name(texts, pattern) for pattern in person_labels):
+        return "person_label"
+    return None
 
 
 async def write_scenario(
@@ -224,26 +257,44 @@ async def write_scenario(
     user = prompt.render(
         topic_title=topic.title,
         key_points="\n".join(f"{k.id}: {k.text}" for k in topic.key_points),
+        key_point_ids=", ".join(k.id for k in topic.key_points),
+        banned_phrases="\n".join(recommendation_filter.phrases),
         habit_note="\n".join(notes) or "-",
         company=names[0],
         group=names[1],
         people="\n".join(names[2:]),
+        authors="\n".join(names[1:]),
         level=level,
         limits=limits.prompt_limits(),
     )
-    result = await llm.generate(
-        "scenario", prompt.system, user, ScenarioOutput, quota=quota
-    )
-    output = result.value
-    if not check_output(
-        output,
-        topic,
-        names,
-        blocked_names,
-        person_labels,
-        limits,
-        recommendation_filter,
-    ):
+    # F11: one new attempt when the code checks fail; the quota is charged once.
+    for attempt in range(2):
+        result = await llm.generate(
+            "scenario",
+            prompt.system,
+            user,
+            ScenarioOutput,
+            quota=quota if attempt == 0 else None,
+        )
+        output = restore_names(result.value, names)
+        failure = check_output(
+            output,
+            topic,
+            names,
+            blocked_names,
+            person_labels,
+            limits,
+            recommendation_filter,
+        )
+        if failure is None:
+            break
+        # The check code only: never the generated text (F6 “Logging”).
+        CHECK_LOG.info(
+            json.dumps(
+                {"task": "scenario", "check_failed": failure, "attempt": attempt + 1}
+            )
+        )
+    else:
         return None
     return GeneratedScenario(
         id="gen_" + token_hex(16),

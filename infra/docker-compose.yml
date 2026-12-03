@@ -1,0 +1,60 @@
+# Production stack (ARCHITECTURE §10). On the server, in infra/:
+#   docker compose up -d --build
+name: refina
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in infra/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      web:
+        ipv4_address: 172.30.0.2
+    depends_on:
+      - app
+    logging: *logging
+
+  app:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      REFINA_ENV: production
+      REFINA_DB_PATH: /data/refina.db
+      # Only Caddy may set forwarded headers (F6 “Client IP”).
+      REFINA_FORWARDED_ALLOW_IPS: 172.30.0.2
+    volumes:
+      - app_data:/data
+    networks:
+      web:
+        ipv4_address: 172.30.0.3
+    logging: *logging
+
+networks:
+  web:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  # Never delete caddy_data: it keeps the certificate (ARCHITECTURE §10).
+  caddy_data:
+  caddy_config:
+  app_data:

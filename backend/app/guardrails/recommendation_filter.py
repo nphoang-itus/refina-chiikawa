@@ -17,6 +17,17 @@ def _patterns(phrases: Iterable[str]) -> tuple[re.Pattern[str], ...]:
 class RecommendationFilter:
     def __init__(self, config: FilterConfig) -> None:
         groups = config.groups
+        # Original phrases, for prompts that ask the model to avoid them.
+        self.phrases: tuple[str, ...] = tuple(
+            phrase
+            for group in (
+                groups.buy_sell_advice,
+                groups.price_targets,
+                groups.approval_or_safety,
+                groups.person_labels,
+            )
+            for phrase in group
+        )
         blocked = tuple(
             _normalized(phrase)
             for group in (

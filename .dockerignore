@@ -1,0 +1,20 @@
+# Only backend/ and frontend/ sources go into the image (ARCHITECTURE §10).
+**/.git
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.db
+**/*.db-*
+backend/tests
+frontend/tests
+eval
+docs
+infra
+tools
+.claude
