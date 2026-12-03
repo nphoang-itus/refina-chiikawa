@@ -102,7 +102,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P2.5 Session (F1).** Cookie `refina_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
 - [x] **P2.6 Static frontend serving.** Serve `frontend/dist/`: `/assets/*` immutable cache, `index.html` no-cache, API routes take priority.
 - [x] **P2.7 `/healthz`.** No provider calls, no credit.
-- [ ] **P2.8 Logging.** JSON logs with the allowed fields only (F6 “Logging”).
+- [x] **P2.8 Logging.** JSON logs with the allowed fields only (F6 “Logging”).
   Done when: F1 acceptance tests pass.
 
 ## P3 — Safety and budget (F6)
