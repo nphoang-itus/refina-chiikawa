@@ -72,6 +72,27 @@ def done_items(connection: sqlite3.Connection, owner: Owner) -> set[str]:
 
 
 @dataclass(frozen=True)
+class Completion:
+    scenario_id: str
+    choice: str
+    allocation_pct: float
+
+
+def recent_completions(
+    connection: sqlite3.Connection, owner: Owner, window: int
+) -> list[Completion]:
+    column, value = _owner(owner)
+    rows = connection.execute(
+        "SELECT scenario_id, choice, allocation_pct FROM completions "
+        f"WHERE {column} = ? ORDER BY created_at DESC, id DESC LIMIT ?",
+        (value, window),
+    )
+    return [
+        Completion(r["scenario_id"], r["choice"], r["allocation_pct"]) for r in rows
+    ]
+
+
+@dataclass(frozen=True)
 class Answer:
     topic_id: str
     question_id: str

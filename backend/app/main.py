@@ -31,10 +31,16 @@ from .db.store import Database
 from .errors import ApiError, ErrorEnvelope, handle_error
 from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
+from .learning.habits import HabitNote, load_habits
 from .learning.topics import Topic, check_topics, load_topics
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .practice.events import Event, load_events
-from .practice.scenarios import Scenario, check_filtered_texts, load_scenarios
+from .practice.scenarios import (
+    ContentError,
+    Scenario,
+    check_filtered_texts,
+    load_scenarios,
+)
 from .prompts import Prompt, load_prompt
 from .providers.fetcher import SafeFetcher
 from .providers.llm_bedrock import Bedrock, ClientFactory, LanguageModel
@@ -60,6 +66,7 @@ class AppState(TypedDict):
     db: Database
     scenarios: dict[str, Scenario]
     topics: dict[str, Topic]
+    habit_notes: dict[str, HabitNote]
     events: dict[str, Event]
     allowed_origins: frozenset[str]
     idempotency: Idempotency
@@ -113,10 +120,17 @@ def create_app(
             topics=set(topics),
             rejects=recommendation_filter.rejects,
         )
+        habit_notes = load_habits(
+            BACKEND_DIR / "content" / "habits", recommendation_filter.rejects
+        )
+        for event in practice_events.values():
+            if set(event.habits) - habit_notes.keys():
+                raise ContentError(f"{event.id}: unknown habit tags")
         prompts = {
             task: load_prompt(task)
-            for task in ("extract", "evidence", "explain", "reflect", "lesson")
+            for task in ("extract", "evidence", "explain", "reflect")
         }
+        prompts["lesson"] = load_prompt("lesson", version=2)
         prompts["reflect_event"] = load_prompt("reflect", version=2)
         origins = (
             set(config.app.origins_dev)
@@ -190,6 +204,7 @@ def create_app(
                 "config": config,
                 "scenarios": practice_scenarios,
                 "topics": topics,
+                "habit_notes": habit_notes,
                 "events": practice_events,
                 "prompts": prompts,
                 "db": db,

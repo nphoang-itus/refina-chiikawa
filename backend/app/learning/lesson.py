@@ -14,6 +14,7 @@ from ..prompts import Prompt
 from ..providers.llm_bedrock import LanguageModel, LlmInvalidOutput, LlmUnavailable
 from ..quotas import QuotaCharge
 from ..text.spans import locate
+from .habits import HabitId, HabitNote
 from .mastery import Level
 from .topics import Topic
 
@@ -58,6 +59,13 @@ class PersonalOutput(BaseModel):
     text: str
 
 
+class HabitOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    habit_id: HabitId
+    text: str
+
+
 class LessonOutput(BaseModel):
     """The forced tool's input schema for the ``lesson`` task."""
 
@@ -65,6 +73,7 @@ class LessonOutput(BaseModel):
 
     sections: list[LessonSectionOutput]
     personal: PersonalOutput | None = None
+    habit: HabitOutput | None = None
 
 
 @dataclass(frozen=True)
@@ -86,6 +95,7 @@ class LessonResult:
     personal: Personal | None
     mode: LessonMode
     fallback_reason: FallbackReason | None
+    habit: HabitOutput | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +110,7 @@ class LessonInput:
     mastery: Level
     context: list[str] = field(default_factory=list)
     event_company: tuple[str, str] | None = None
+    habit_notes: dict[str, HabitNote] = field(default_factory=dict)
 
     def text(self, topic: Topic) -> str:
         return "\n".join(
@@ -138,7 +149,7 @@ def check_lesson(
     data: LessonInput,
     recommendation_filter: RecommendationFilter,
     limits: LessonLimits,
-) -> tuple[tuple[LessonSection, ...], Personal | None] | None:
+) -> tuple[tuple[LessonSection, ...], Personal | None, HabitOutput | None] | None:
     """F9 checks 1–5 in order; ``None`` means ``invalid_output``."""
     sections = output.sections
     if not limits.min_sections <= len(sections) <= limits.max_sections:
@@ -166,9 +177,21 @@ def check_lesson(
         if span is None or not text or len(text) > limits.personal_max_chars:
             return None
         personal = Personal(span, text)
+    habit = None
+    if output.habit is not None:
+        text = output.habit.text.strip()
+        if (
+            output.habit.habit_id not in data.habit_notes
+            or not text
+            or len(text) > limits.habit_max_chars
+        ):
+            return None
+        habit = HabitOutput(habit_id=output.habit.habit_id, text=text)
     texts = [s.heading for s in sections] + [s.body for s in sections]
     if personal is not None:
         texts.append(personal.text)
+    if habit is not None:
+        texts.append(habit.text)
     if any(recommendation_filter.rejects(text) for text in texts):
         return None
     allowed = data.text(topic)
@@ -186,6 +209,7 @@ def check_lesson(
             for s in sections
         ),
         personal,
+        habit,
     )
 
 
@@ -221,6 +245,11 @@ async def write_lesson(
         allocation_pct=data.allocation_pct,
         mastery=data.mastery,
         reason=data.reason or "",
+        habit_notes="\n".join(
+            f"{key}: {'; '.join(note.points)}" for key, note in data.habit_notes.items()
+        )
+        or "-",
+        habit_max_chars=limits.habit_max_chars,
     )
     try:
         generation = await llm.generate(
@@ -237,5 +266,5 @@ async def write_lesson(
     checked = check_lesson(generation.value, topic, data, recommendation_filter, limits)
     if checked is None:
         return authored(topic, "invalid_output")
-    sections, personal = checked
-    return LessonResult(sections, personal, "ai", None)
+    sections, personal, habit = checked
+    return LessonResult(sections, personal, "ai", None, habit)

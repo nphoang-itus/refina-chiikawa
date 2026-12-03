@@ -141,6 +141,7 @@ class LessonLimits(ConfigModel):
     heading_max_chars: PositiveInt
     body_max_chars: PositiveInt
     personal_max_chars: PositiveInt
+    habit_max_chars: PositiveInt
 
     @model_validator(mode="after")
     def valid_sections(self) -> Self:
@@ -160,6 +161,28 @@ class OrderLevels(ConfigModel):
         return self
 
 
+class LargeShareConfig(ConfigModel):
+    last: PositiveInt
+    min_count: PositiveInt
+    min_share: Annotated[float, Field(gt=0, le=1)]
+
+
+class HabitsConfig(ConfigModel):
+    window: PositiveInt
+    price_move_pct: PositiveFloat
+    min_buys: PositiveInt
+    large_share: LargeShareConfig
+
+    @model_validator(mode="after")
+    def valid_windows(self) -> Self:
+        if (
+            self.min_buys > self.window
+            or not self.large_share.min_count <= self.large_share.last <= self.window
+        ):
+            raise ValueError("habit thresholds must fit their observation windows")
+        return self
+
+
 class LearningConfig(ConfigModel):
     quiz_questions: PositiveInt
     min_questions_per_topic: PositiveInt
@@ -167,6 +190,7 @@ class LearningConfig(ConfigModel):
     mastery_correct_needed: PositiveInt
     lesson: LessonLimits
     order_levels: OrderLevels
+    habits: HabitsConfig
 
     @model_validator(mode="after")
     def valid_mastery(self) -> Self:

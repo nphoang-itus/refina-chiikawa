@@ -49,11 +49,12 @@ class PathEvent:
     id: str
     topics: tuple[str, ...]
     level: Literal["basic", "advanced"]
+    habits: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Suggestion:
-    kind: Literal["lesson", "event", "review"]
+    kind: Literal["lesson", "event", "generated", "review"]
     id: str
 
 
@@ -64,6 +65,9 @@ def suggest(
     done: set[str],
     mastery: dict[str, Level],
     last_answers: dict[str, str],
+    current_order_level: OrderLevel = "simple",
+    habits: Iterable[str] = (),
+    can_generate: bool = False,
 ) -> Suggestion | None:
     """The four rules, in order. ``lessons`` and ``events`` are in path order."""
     for scenario_id in lessons:
@@ -71,21 +75,24 @@ def suggest(
             return Suggestion("lesson", scenario_id)
     learning = {topic for topic, value in mastery.items() if value == "learning"}
     open_events = [event for event in events if event.id not in done]
-    if learning and open_events:
-        ranked = sorted(
-            enumerate(open_events),
-            key=lambda item: (
-                -len(learning.intersection(item[1].topics)),
-                item[1].level != "basic",
-                item[0],
-            ),
+    active = set(habits)
+    candidates = []
+    for event in open_events:
+        if current_order_level != "full" and event.level != "basic":
+            continue
+        tagged = bool(active.intersection(event.habits))
+        coverage = len(learning.intersection(event.topics))
+        if tagged or coverage:
+            candidates.append((event, tagged, coverage))
+    if candidates:
+        best, _, _ = min(
+            candidates,
+            key=lambda item: (not item[1], -item[2], item[0].level != "basic"),
         )
-        best = ranked[0][1]
-        if learning.intersection(best.topics):
-            return Suggestion("event", best.id)
+        return Suggestion("event", best.id)
     if learning:
         oldest = min(learning, key=lambda topic: (last_answers.get(topic, ""), topic))
-        return Suggestion("review", oldest)
+        return Suggestion("generated" if can_generate else "review", oldest)
     if open_events:
         return Suggestion("event", open_events[0].id)
     return None

@@ -720,3 +720,45 @@ def test_order_level_follows_configured_mastery(client: TestClient) -> None:
     assert order_level(understood, config) == "limit"
     understood.update(dict.fromkeys(config.full, "understood"))
     assert order_level(understood, config) == "full"
+
+
+def test_active_habit_is_sent_checked_and_persisted_in_lesson(
+    client: TestClient, runtime: FakeRuntime
+) -> None:
+    claim = {
+        **BASE,
+        "virtual_budget_vnd": 2_000_000,
+        "allocation_vnd": 1_000_000,
+        "ai_consent": False,
+    }
+    for _ in range(3):
+        assert post(client, "/api/lessons", claim).status_code == 200
+    assert client.get("/api/path").json()["habits"] == [
+        {"id": "large_share", "count": 3, "last": 3, "window": None}
+    ]
+
+    habit = {"habit_id": "large_share", "text": "Bạn có thể xem lại tỷ trọng đã chọn."}
+    result = lesson(client, runtime, lesson_output(habit=habit))
+    assert result["habit"] == habit
+    assert client.get(f"/api/lessons/{result['lesson_id']}").json()["habit"] == habit
+    assert "large_share" in str(runtime.calls[-1]["messages"])
+
+    wrong = lesson(
+        client,
+        runtime,
+        lesson_output(
+            habit={"habit_id": "buy_after_rise", "text": "Xem lại lựa chọn."}
+        ),
+    )
+    assert (wrong["habit"], wrong["fallback_reason"]) == (None, "invalid_output")
+
+
+def test_no_active_habit_rejects_a_habit_in_model_output(
+    client: TestClient, runtime: FakeRuntime
+) -> None:
+    result = lesson(
+        client,
+        runtime,
+        lesson_output(habit={"habit_id": "large_share", "text": "Xem lại lựa chọn."}),
+    )
+    assert (result["habit"], result["fallback_reason"]) == (None, "invalid_output")

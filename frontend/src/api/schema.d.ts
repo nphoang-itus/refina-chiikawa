@@ -515,6 +515,7 @@ export interface components {
             /** Sections */
             sections: components["schemas"]["SectionOut"][];
             personal: components["schemas"]["PersonalOut"] | null;
+            habit?: components["schemas"]["HabitOutput"] | null;
             lesson_mode: components["schemas"]["LessonMode"];
             fallback_reason: components["schemas"]["FallbackReason"] | null;
             /** Questions */
@@ -637,6 +638,30 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Habit */
+        Habit: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "buy_after_rise" | "buy_after_fall" | "large_share";
+            /** Count */
+            count: number;
+            /** Window */
+            window?: number | null;
+            /** Last */
+            last?: number | null;
+        };
+        /** HabitOutput */
+        HabitOutput: {
+            /**
+             * Habit Id
+             * @enum {string}
+             */
+            habit_id: "buy_after_rise" | "buy_after_fall" | "large_share";
+            /** Text */
+            text: string;
+        };
         /** HealthStatus */
         HealthStatus: {
             /**
@@ -731,6 +756,7 @@ export interface components {
             /** Sections */
             sections: components["schemas"]["SectionOut"][];
             personal: components["schemas"]["PersonalOut"] | null;
+            habit?: components["schemas"]["HabitOutput"] | null;
             lesson_mode: components["schemas"]["LessonMode"];
             fallback_reason: components["schemas"]["FallbackReason"] | null;
             /** Questions */
@@ -837,6 +863,8 @@ export interface components {
         /** PathResponse */
         PathResponse: {
             order_level: components["schemas"]["OrderLevel"];
+            /** Habits */
+            habits: components["schemas"]["Habit"][];
             /** Lessons */
             lessons: components["schemas"]["PathLesson"][];
             /** Events */
@@ -1047,6 +1075,7 @@ export interface components {
             /** Sections */
             sections: components["schemas"]["SectionOut"][];
             personal: components["schemas"]["PersonalOut"] | null;
+            habit?: components["schemas"]["HabitOutput"] | null;
             lesson_mode: components["schemas"]["LessonMode"];
             fallback_reason: components["schemas"]["FallbackReason"] | null;
             /** Questions */
@@ -1237,7 +1266,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "lesson" | "event" | "review";
+            kind: "lesson" | "event" | "generated" | "review";
             /** Id */
             id: string;
         };
@@ -2446,7 +2475,9 @@ export interface operations {
     };
     path_api_path_get: {
         parameters: {
-            query?: never;
+            query?: {
+                ai_consent?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2460,6 +2491,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PathResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Internal Server Error */
