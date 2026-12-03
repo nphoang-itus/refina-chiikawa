@@ -9,6 +9,7 @@ characters (legacy TCVN3/VNI fonts) is unreadable.
 
 import asyncio
 import re
+import threading
 import unicodedata
 from dataclasses import dataclass
 from datetime import date
@@ -96,9 +97,18 @@ def valid_char_ratio(text: str) -> float:
     return sum(_is_valid_char(char) for char in text) / len(text)
 
 
+# PDFium is not thread-safe: two documents parsed at once crash the whole process.
+_PDFIUM = threading.Lock()
+
+
 def extract_pdf(content: bytes, limits: PdfConfig) -> PdfText | PdfUnreadable:
     if len(content) > limits.max_bytes:
         return PdfUnreadable("too_large")
+    with _PDFIUM:
+        return _extract(content, limits)
+
+
+def _extract(content: bytes, limits: PdfConfig) -> PdfText | PdfUnreadable:
     try:
         document = pdfium.PdfDocument(content)
     except pdfium.PdfiumError:

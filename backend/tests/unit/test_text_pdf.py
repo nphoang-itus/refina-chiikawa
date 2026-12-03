@@ -96,3 +96,19 @@ def test_valid_char_ratio() -> None:
 def test_async_wrapper() -> None:
     result = asyncio.run(extract_pdf_async(read("scanned.pdf"), LIMITS))
     assert result == PdfUnreadable("no_text_layer")
+
+
+def test_concurrent_reads_do_not_crash_pdfium() -> None:
+    """Without the lock this segfaults the interpreter within a few rounds."""
+    content = read("text.pdf")
+
+    async def rounds() -> set[type]:
+        found: set[type] = set()
+        for _ in range(60):
+            results = await asyncio.gather(
+                *(extract_pdf_async(content, LIMITS) for _ in range(5))
+            )
+            found.update(type(result) for result in results)
+        return found
+
+    assert asyncio.run(rounds()) == {PdfText}
