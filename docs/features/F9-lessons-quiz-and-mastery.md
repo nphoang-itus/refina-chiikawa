@@ -59,7 +59,7 @@ Nothing is locked. The path screen (`#/path`) lists the beginner lessons with th
 
 1. The first beginner lesson not yet done.
 2. Otherwise a real event not yet done, among the `basic` events while the order level is below `full` and among all events after: first one tagged with an active habit, then the one whose topics include the most topics in `learning`; ties by `basic` before `advanced`, then library order.
-3. Otherwise a generated scenario (F11) for the topic in `learning` with the oldest last answer; without AI consent or when AI is unavailable, a review of that topic.
+3. Otherwise, for the topic in `learning` with the oldest last answer: a generated scenario (F11) when it is a topic of the authored lessons, the page has AI consent (`ai_consent=true` on `GET /api/path`) and AI and the scenario quota are available; otherwise a review of that topic.
 4. Otherwise the first real event not yet done; when everything is done, no suggestion and `path.all_done`.
 
 ## Habits
@@ -98,7 +98,8 @@ Code checks, in order; any failure gives the authored lesson with `fallback_reas
 2. Every `key_point_ids` entry exists in the topic, every section cites at least one, and together the sections cite at least two different key points.
 3. `personal` is optional; when present, `span` is found in the reason by the shared span rule (features README) and `text` ≤ 300 characters. Without a reason, `personal` must be absent. `habit` is optional; when present, `habit_id` is one of the user's active habits and `text` ≤ 300 characters *(config)*. Without an active habit, `habit` must be absent.
 4. No field contains recommendation, price-target, approval or safety wording, or a person label (F6).
-5. No field names a company, ticker or person that is not in the scenario input (checked against the scenario's entity list and the ticker pattern).
+5. No field names a company, ticker or person that is not in the scenario input (checked against the scenario's entity list and the ticker pattern; the market terms HOSE, HNX, UPCoM, ATO, ATC, LO and VND are not names).
+6. When the reason is custom text, no section, `personal` or `habit` text contains the reason or the cited span (shared span rule), so a saved lesson never stores the user's words without reason-storage consent (F8).
 
 | Situation | `lesson_mode` | `fallback_reason` | Label shown |
 | --- | --- | --- | --- |
@@ -138,7 +139,7 @@ The path screen shows the label per topic with `mastery.note` (SPEC §7). Master
 
 | Method | Path | Request | Response |
 | --- | --- | --- | --- |
-| GET | `/api/path` | – | Beginner lessons, real events and generated scenarios with state, topic mastery, `order_level` (F10), active `habits`, suggestion (id and kind) |
+| GET | `/api/path` | Optional query `ai_consent` (default `false`): whether the page session has AI consent, used only for suggestion rule 3 | Beginner lessons, real events and generated scenarios with state, topic mastery, `order_level` (F10), active `habits`, suggestion (id and kind) |
 | POST | `/api/lessons` | `scenario_id`, `choice`, `allocation_vnd`, `virtual_budget_vnd`, `reason` (as F2), `ai_consent`; `Idempotency-Key` | `lesson_id`, `sections`, `personal`, `lesson_mode`, `fallback_reason`, `questions` (id, text, options with id and text) |
 | GET | `/api/lessons` | – | Saved lessons: id, scenario id and title, time |
 | GET | `/api/lessons/{id}` | – | The saved lesson with its questions and any answers; `404` for another session or account |
@@ -165,6 +166,7 @@ The path screen shows the label per topic with `mastery.note` (SPEC §7). Master
 - [ ] Grading follows the authored correct option; answering the same question twice returns `409 already_answered`.
 - [ ] Mastery levels follow the table for answer sequences such as (✗), (✓ ✗), (✓ ✓), (✓ ✗ ✓), (✓ ✓ ✗ ✗).
 - [ ] Suggestion order follows the four rules for fixed progress fixtures, including the habit tag, the `basic`-only events below the `full` order level and the review fallback without AI.
+- [ ] A lesson that copies a custom reason into its text → authored lesson with `invalid_output`; market terms alone do not fail check 5.
 - [ ] Habits follow the table for fixed completion fixtures; none is active with fewer completions than a rule needs.
 - [ ] Mocked `lesson` output with a `habit` that is not active, or with a `habit` when none is active → authored lesson with `invalid_output`.
 - [ ] A saved lesson reopened later shows the same text.
