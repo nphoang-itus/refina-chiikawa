@@ -83,6 +83,10 @@ class Runtime:
         }
         if self.break_field is not None and self.break_field in invalid_evidence:
             model["evidence"][0]["text"] = invalid_evidence[self.break_field]
+        if self.break_field == "market_terms":
+            model["evidence"][0]["text"] = (
+                "Cổ phiếu trên HNX và HOSE đặt lệnh ATO, ATC hoặc LO, giá tính bằng VND."
+            )
         if self.break_field == "key_point":
             model["key_point_ids"] = ["k1", "k1"]
         if self.break_field == "advice":
@@ -266,6 +270,31 @@ def test_owned_generated_scenario_replays_and_can_be_practised(
     assert client.get(f"{ROUTE}/{scenario_id}").status_code == 404
     assert post(client, "/api/practice", body).status_code == 404
     assert post(client, "/api/lessons", body).status_code == 404
+
+
+def test_market_terms_are_not_ticker_like_codes(
+    client: TestClient, runtime: Runtime
+) -> None:
+    runtime.break_field = "market_terms"
+    result = post(client, ROUTE, {"ai_consent": True})
+    assert result.status_code == 201, result.text
+
+
+def test_generation_uses_only_topics_of_authored_lessons() -> None:
+    mastery: dict[str, Level] = {"lesson": "learning", "order": "learning"}
+    latest = {"order": "1", "lesson": "2"}
+    allowed = {"lesson"}
+    assert select_topic("order", mastery, latest, "lesson", allowed) == "lesson"
+    assert select_topic(None, {"order": "learning"}, latest, "x", allowed) == "x"
+    assert suggest(
+        lessons=[],
+        events=[],
+        done=set(),
+        mastery={"order": "learning"},
+        last_answers={"order": "1"},
+        can_generate=True,
+        generated_topics=allowed,
+    ) == Suggestion("review", "order")
 
 
 def test_topic_selection_prefers_requested_learning_then_oldest_answer() -> None:

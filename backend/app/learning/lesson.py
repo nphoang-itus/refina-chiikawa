@@ -22,20 +22,22 @@ type LessonMode = Literal["ai", "authored"]
 type FallbackReason = Literal["no_consent", "ai_unavailable", "invalid_output"]
 
 TICKER = re.compile(r"\b[A-Z][A-Z0-9]{2}\b")
-EXCHANGE_NAMES = frozenset({"HNX", "HOSE", "UPCOM"})
+# Exchange and order terms that look like codes but name no company (F9 check 5, F11 rule 4).
+MARKET_TERMS = frozenset({"HNX", "HOSE", "UPCOM", "UPCoM", "ATO", "ATC", "LO", "VND"})
 WORDS = re.compile(r"[^\W_]+|[^\w\s]")
 
 
-def _capitalised_runs(text: str, *, ignore_exchanges: bool = False) -> list[list[str]]:
+def codes(text: str) -> list[str]:
+    """Ticker-like tokens in ``text`` other than market terms."""
+    return [token for token in TICKER.findall(text) if token not in MARKET_TERMS]
+
+
+def _capitalised_runs(text: str) -> list[list[str]]:
     """Runs of two or more consecutive words that start with a capital letter."""
     runs: list[list[str]] = []
     current: list[str] = []
     for token in [*WORDS.findall(text), "."]:
-        if (
-            token[0].isalpha()
-            and token[0].isupper()
-            and not (ignore_exchanges and token in EXCHANGE_NAMES)
-        ):
+        if token[0].isalpha() and token[0].isupper() and token not in MARKET_TERMS:
             current.append(token)
             continue
         if len(current) >= 2:
@@ -128,14 +130,12 @@ class LessonInput:
 
 def names_outside(text: str, allowed: str, ticker: str | None = None) -> bool:
     folded = allowed.casefold()
-    tickers = TICKER.findall(text)
+    tickers = codes(text)
     if ticker is None and any(token not in allowed for token in tickers):
         return True
-    if ticker is not None and any(
-        token != ticker and token not in EXCHANGE_NAMES for token in tickers
-    ):
+    if ticker is not None and any(token != ticker for token in tickers):
         return True
-    for words in _capitalised_runs(text, ignore_exchanges=ticker is not None):
+    for words in _capitalised_runs(text):
         # The first word may only be capitalised because it starts a sentence.
         if " ".join(words).casefold() in folded:
             continue
@@ -207,7 +207,7 @@ def check_lesson(
     ticker = None
     if data.generated_names is not None:
         allowed = "\n".join(data.generated_names)
-        if any(TICKER.search(text) for text in texts):
+        if any(codes(text) for text in texts):
             return None
     elif data.event_company is None:
         allowed += "\n" + (data.reason or "")
