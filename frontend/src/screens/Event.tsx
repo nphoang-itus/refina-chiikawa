@@ -30,6 +30,12 @@ import {
 } from "@/components/event/PriceChart";
 import { CitedSentences } from "@/components/event/Sources";
 import { Term } from "@/components/event/Term";
+import {
+  ConceptCard,
+  markConceptShown,
+  needsConcept,
+  type Concept,
+} from "@/components/event/ConceptCard";
 import type { components } from "@/api/schema";
 import { Page, Section, StickyActions } from "@/components/Page";
 import { ReflectionBlock } from "@/components/Reflection";
@@ -101,6 +107,11 @@ export function EventScreen({ id }: { id: string }) {
     <EventView
       event={event.data}
       initialLevel={path.state === "ready" ? path.data.order_level : "simple"}
+      mastery={
+        path.state === "ready"
+          ? Object.fromEntries(path.data.topics.map((t) => [t.id, t.mastery]))
+          : {}
+      }
     />
   );
 }
@@ -124,13 +135,21 @@ const bpText = (bp: number) => (bp / 100).toString().replace(".", ",");
 
 type OrderLevel = components["schemas"]["OrderLevel"];
 const LEVELS: OrderLevel[] = ["simple", "limit", "full"];
+/** Concepts a level's order form shows (F10 “Concept introductions”). */
+const ORDER_CONCEPTS: Record<OrderLevel, string[]> = {
+  simple: [],
+  limit: ["lot_and_tick", "price_band"],
+  full: ["lot_and_tick", "price_band", "settlement", "fees_tax"],
+};
 
 function EventView({
   event,
   initialLevel,
+  mastery,
 }: {
   event: EventDetail;
   initialLevel: OrderLevel;
+  mastery: Record<string, components["schemas"]["Level"]>;
 }) {
   const market = useMemo(() => toMarket(event), [event]);
   const { data: config } = useAppConfig();
@@ -148,6 +167,11 @@ function EventView({
   const [budgetInput, setBudgetInput] = useState("");
   const [choice, setChoice] = useState<Choice | null>(null);
   const [level, setLevel] = useState<OrderLevel>(initialLevel);
+  // Concept cards: re-render after one is dismissed; the result card is fixed
+  // when the result is first reached, so it does not vanish once marked shown.
+  const [, conceptDone] = useState(0);
+  const [resultConcept, setResultConcept] = useState<Concept | null>(null);
+  const conceptById = (id: string) => event.concepts.find((c) => c.id === id);
   const [amountInput, setAmountInput] = useState("");
   const [sharesInput, setSharesInput] = useState("");
   const [buyType, setBuyType] = useState<"LO" | "ATO" | null>(null);
@@ -388,6 +412,30 @@ function EventView({
     else requestReflection(accepted);
   };
 
+  const pendingConcept =
+    choice === "buy" && budgetValid
+      ? ORDER_CONCEPTS[level]
+          .map(conceptById)
+          .find((c): c is Concept => needsConcept(c, mastery))
+      : undefined;
+
+  // A locked session met by the order is introduced on the result.
+  const enterResult = () => {
+    const sold = finalOrder?.sell
+      ? sessions.find((x) => x.date === finalOrder.sell!.date)
+      : undefined;
+    const locked =
+      choice === "buy" &&
+      (buySession.low === buySession.ceiling ||
+        (buyFill !== null && sold !== undefined && sold.high === sold.floor));
+    const card = conceptById("locked_session");
+    if (locked && !resultConcept && needsConcept(card, mastery)) {
+      markConceptShown(card.id);
+      setResultConcept(card);
+    }
+    go("result");
+  };
+
   // ---- stepper --------------------------------------------------------
   const sellApplies = choice === "buy" && buyFill !== null && !autoSell;
   const stageIndex = STAGES.indexOf(stage);
@@ -410,7 +458,7 @@ function EventView({
   const placeBuy = () => {
     if (!orderReady) return;
     if (sellApplies) go("sell");
-    else go("result");
+    else enterResult();
   };
 
   // Raising the level keeps what the user has: the computed shares carry over.
@@ -599,7 +647,15 @@ function EventView({
                   </div>
                 </Card>
 
-                {choice === "buy" && budgetValid && (
+                {pendingConcept && (
+                  <ConceptCard
+                    key={pendingConcept.id}
+                    concept={pendingConcept}
+                    onDone={() => conceptDone((n) => n + 1)}
+                  />
+                )}
+
+                {choice === "buy" && budgetValid && !pendingConcept && (
                   <Card>
                     <h2 className="text-lg font-semibold">
                       {t("event.session_title", {
@@ -733,7 +789,11 @@ function EventView({
                 )}
 
                 <StickyActions>
-                  <Button size="lg" disabled={!orderReady} onClick={placeBuy}>
+                  <Button
+                    size="lg"
+                    disabled={!orderReady || !!pendingConcept}
+                    onClick={placeBuy}
+                  >
                     {choice === "buy"
                       ? t("event.place_buy")
                       : t("event.see_result")}
@@ -857,11 +917,7 @@ function EventView({
                   )}
                 </Card>
                 <StickyActions>
-                  <Button
-                    size="lg"
-                    disabled={!sellReady}
-                    onClick={() => go("result")}
-                  >
+                  <Button size="lg" disabled={!sellReady} onClick={enterResult}>
                     {t("event.see_result")}
                     <ArrowRight aria-hidden />
                   </Button>
@@ -871,6 +927,7 @@ function EventView({
 
             {stage === "result" && historical && budget !== null && (
               <>
+                {resultConcept && <ConceptCard concept={resultConcept} />}
                 {choice === "buy" && autoSell && (
                   <Card tone="sunken">
                     <h2 className="flex items-center gap-2 font-semibold">
