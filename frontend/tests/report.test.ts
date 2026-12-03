@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import type { Report } from "@/api/reviews";
 import { t } from "@/copy/t";
+import { summaryText } from "@/lib/summary";
 import { ReportView, Waiting } from "@/screens/Report";
 
 const report: Report = {
@@ -132,7 +133,9 @@ test("report sections render from fixed copy and report data", () => {
     expect(html, key).toContain(t(key).replace(/"/g, "&quot;"));
   }
   expect(html).toContain("Kết quả đã lưu lúc 10:00 02/07/2026");
-  expect(html).toContain(t("summary.checked", report.summary.counts));
+  // Zero-count parts are left out (F3).
+  expect(html).toContain(summaryText(report.summary));
+  expect(summaryText(report.summary)).not.toMatch(/\b0 /);
 });
 
 test("source titles render as text and unsafe links are not rendered", () => {

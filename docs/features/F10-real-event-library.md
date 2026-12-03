@@ -116,7 +116,17 @@ The decision is an order for the first session after `decision_date` (called D+1
 
 At `simple` the screen shows the computed shares and the cash they need before the user confirms; an amount below one lot shows `event.amount_too_small`. The result screen is the same at every level, and explains in fixed copy what the app chose for the user (`event.auto_buy`, `event.auto_sell`).
 
-**Concept introductions.** The first time a level shows a concept the user has not met (lots and ticks, the price band, settlement, fees and tax, a locked session in the result), a short card explains it before the order: two or three sentences of fixed copy (`concept.<id>.body`) and one check question from the topic file's `check` entry, answered in the browser and not counted toward mastery. A concept counts as met once its topic is no longer `new` (F9), so no browser storage is needed; in one page session a card is shown once. Each term on the order and result screens (`lô`, `bước giá`, `giá tham chiếu`, `trần`, `sàn`, `ATO`, `ATC`, `LO`, `T+2`) has a short explanation on hover or tap (`glossary.<term>`).
+**Concept introductions.** The first time a level shows a concept the user has not met (lots and ticks, the price band, settlement, fees and tax, a locked session in the result), a short card explains it before the order: two or three sentences of fixed copy (`concept.<id>.body`) and one check question from the topic file's `check` entry, answered in the browser and not counted toward mastery. Each concept belongs to one order topic *(config)*:
+
+| Concept | Topic | Shown |
+| --- | --- | --- |
+| `lot_and_tick` | `topic_lot_and_tick` | Before an order at `limit` or `full` |
+| `price_band` | `topic_price_band` | Before an order at `limit` or `full` |
+| `settlement` | `topic_fees_tax_settlement` | Before an order at `full` |
+| `fees_tax` | `topic_fees_tax_settlement` | Before an order at `full` |
+| `locked_session` | `topic_price_band` | On the result when the buy or sell met a locked session |
+
+A concept counts as met once its topic is no longer `new` (F9), so no browser storage is needed; in one page session a card is shown once. Each term on the order and result screens (`lô`, `bước giá`, `giá tham chiếu`, `trần`, `sàn`, `ATO`, `ATC`, `LO`, `T+2`) has a short explanation on hover or tap (`glossary.<term>`).
 
 **Buy fill on D+1.** ATO fills at `open`. LO at price P: P ≥ `open` → fills at `open`; `low` ≤ P < `open` → fills at P; P < `low` → not filled, the order expires and the cash is unchanged (`event.not_filled`).
 
@@ -141,11 +151,11 @@ The index change over the same sessions is shown beside the result when `index` 
 `#/event/<id>`, reached from the path (F9).
 
 1. **Header:** company name, ticker, exchange, `event.real_label` (“Sự kiện có thật”) and `event.note` (SPEC §7). The company is named before the decision.
-2. **Before:** the `context` sentences, each with its source chips (publisher, kind, date). A chip opens the excerpt and the link (`https:` only, `rel="noopener noreferrer"`). A line chart of the closes up to `decision_date`, with no axis labels that suggest targets.
+2. **Before:** the `context` sentences, each with its source chips (publisher, kind, date). A chip opens the excerpt and the link (`https:` only, `rel="noopener noreferrer"`). A line chart of the closes up to `decision_date`, with D+1's floor–ceiling band beside it (known before that session opens). No price axis or gridlines that could read as levels or targets; dates on the time axis; each session's date, close and change from the previous close on hover, tap or arrow keys; a table of the same sessions for screen readers.
 3. **Order:** budget, then `buy`, `wait` or `decline`. For `buy`, the fields of the user's order level (“Order levels”), with any concept card first: at `simple` an amount and the computed shares; from `limit` D+1's reference, ceiling, floor and tick shown before input, shares, order type and price; the cash needed including the fee. Invalid input shows why (lot, band, tick, cash), with no default that pushes buying.
 4. **Fill:** whether the buy filled, at what price and why, using D+1's open, high and low.
 5. **Sell:** at `full`, the sessions the user can sell in, marked from the settlement session; sell order type and price; the fill and why. Below `full`, the automatic `ATC` sell in the last session and why.
-6. **Result:** the full chart with the buy, settlement and sell sessions marked, the money table above, the index change when present, then the `outcome` sentences with their sources and `event.historical` (SPEC §7). Wait and decline show zero exposure as F2 and still show what happened.
+6. **Result:** the full chart as open–high–low–close bars (hollow when the close is at or above the open, filled when below; never green or red), with a short key, the buy, settlement and sell sessions marked, the user's own buy and sell prices as labelled lines, the market index as a second line rebased to the stock's close on the decision session when `index` exists, the same hover, tap, keyboard and table access as the before chart, the money table above, the index change when present, then the `outcome` sentences with their sources and `event.historical` (SPEC §7). Wait and decline show zero exposure as F2 and still show what happened.
 7. **Reason, reflection, lesson and quiz** as F2 and F9.
 
 Neither the screen nor any generated text says whether the decision was right, or what the price will do next.
@@ -154,7 +164,7 @@ Neither the screen nor any generated text says whether the decision was right, o
 
 `GET /api/events` → list: id, title, level, topics, company, decision date, state (F9).
 
-`GET /api/events/{id}` → the event without `curated` and `reviewed`, plus the event budget rules.
+`GET /api/events/{id}` → the event without `curated` and `reviewed`, plus the event budget rules and `concepts`: for each concept above, `{ "id", "topic_id", "check" }`, where `check` is the topic's check question with each option's `correct` flag and explanation (it is answered in the browser and never graded or counted, so the answer may be sent).
 
 `POST /api/practice` and `POST /api/lessons` accept an event id as `scenario_id` with an `order` instead of `allocation_vnd`:
 

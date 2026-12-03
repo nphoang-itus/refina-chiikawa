@@ -5,8 +5,25 @@ import type { ReviewState, StartResponse } from "@/api/reviews";
 type Schemas = components["schemas"];
 export type ScenariosResponse = Schemas["ScenariosResponse"];
 export type Scenario = Schemas["ScenarioOut"];
+export type GeneratedScenario = Schemas["GeneratedOut"];
 export type PracticeRequest = Schemas["PracticeRequest"];
 export type PracticeResponse = Schemas["PracticeResponse"];
+export type PathResponse = Schemas["PathResponse"];
+export type PathTopic = Schemas["PathTopic"];
+export type MasteryLevel = PathTopic["mastery"];
+export type EventSummary = Schemas["EventSummary"];
+export type EventDetail = Schemas["EventDetail"];
+export type EventOrder = Schemas["EventOrder"];
+export type HistoricalOut = Schemas["HistoricalOut"];
+export type LessonRequest = Schemas["LessonRequest"];
+export type LessonResponse = Schemas["LessonResponse"];
+export type EventLessonResponse = Schemas["EventLessonResponse"];
+export type SavedLesson = Schemas["SavedLesson"];
+export type LessonSummary = Schemas["LessonSummary"];
+export type QuizRequest = Schemas["QuizRequest"];
+export type QuizResponse = Schemas["QuizResponse"];
+export type AnswerResult = Schemas["AnswerResult"];
+export type MeResponse = Schemas["MeResponse"];
 
 /** An API failure mapped to a copy key (F1–F3 error envelopes). */
 export class ApiFailure extends Error {
@@ -15,6 +32,8 @@ export class ApiFailure extends Error {
     readonly code: string,
     readonly messageKey: string,
     readonly reason?: string,
+    /** `503 generation_unavailable`: the topic whose review is offered (F11). */
+    readonly fallbackTopicId?: string,
   ) {
     super(userText(code, messageKey)); // the user-facing text, from copy
   }
@@ -49,7 +68,12 @@ export function newKey(): string {
 async function failure(response: Response): Promise<ApiFailure> {
   try {
     const body = (await response.json()) as {
-      error?: { code?: string; message_key?: string; reason?: string };
+      error?: {
+        code?: string;
+        message_key?: string;
+        reason?: string;
+        fallback_topic_id?: string;
+      };
     };
     const error = body.error ?? {};
     const code = error.code ?? "request_failed";
@@ -58,6 +82,7 @@ async function failure(response: Response): Promise<ApiFailure> {
       code,
       error.message_key ?? `error.${code}`,
       error.reason,
+      error.fallback_topic_id,
     );
   } catch {
     return new ApiFailure(
@@ -116,10 +141,47 @@ async function post<T>(
   return (await response.json()) as T;
 }
 
+/** A state change without an idempotency key (account endpoints, F8). */
+async function call(
+  method: "POST" | "PUT" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<Response> {
+  const response = await send(path, {
+    method,
+    headers:
+      body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) throw await failure(response);
+  return response;
+}
+
 export const api = {
   scenarios: () => getJson<ScenariosResponse>("/api/scenarios"),
   practice: (body: PracticeRequest) =>
     post<PracticeResponse>("/api/practice", body),
+  /** `aiConsent` is used only for suggestion rule 3 (F9). */
+  path: (aiConsent = false) =>
+    getJson<PathResponse>(`/api/path${aiConsent ? "?ai_consent=true" : ""}`),
+  generate: (topicId: string | null, aiConsent: boolean) =>
+    post<GeneratedScenario>("/api/generated-scenarios", {
+      topic_id: topicId,
+      ai_consent: aiConsent,
+    }),
+  generated: (id: string) =>
+    getJson<GeneratedScenario>(
+      `/api/generated-scenarios/${encodeURIComponent(id)}`,
+    ),
+  event: (id: string) =>
+    getJson<EventDetail>(`/api/events/${encodeURIComponent(id)}`),
+  createLesson: (body: LessonRequest) =>
+    post<LessonResponse | EventLessonResponse>("/api/lessons", body),
+  lessons: () => getJson<Schemas["LessonsResponse"]>("/api/lessons"),
+  lesson: (id: string) =>
+    getJson<SavedLesson>(`/api/lessons/${encodeURIComponent(id)}`),
+  answerQuiz: (body: QuizRequest) =>
+    post<QuizResponse>("/api/quiz-answers", body),
   startReview: (text: string, aiConsent: boolean) =>
     post<StartResponse>("/api/reviews", { text, ai_consent: aiConsent }),
   recheck: (id: string, text: string, aiConsent: boolean) =>
@@ -129,6 +191,13 @@ export const api = {
     }),
   review: (id: string) =>
     getJson<ReviewState>(`/api/reviews/${encodeURIComponent(id)}`),
+  me: () => getJson<MeResponse>("/api/me"),
+  setStoreReasons: async (store: boolean) =>
+    (await (
+      await call("PUT", "/api/me/settings", { store_reasons: store })
+    ).json()) as Schemas["SettingsResponse"],
+  signOut: async () => void (await call("POST", "/api/auth/sign-out")),
+  deleteAccount: async () => void (await call("DELETE", "/api/me")),
   async resetSession(): Promise<void> {
     const response = await send("/api/session", { method: "DELETE" });
     if (!response.ok && response.status !== 401) throw await failure(response);

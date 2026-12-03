@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
+import { AccountEntry, AccountLink } from "@/components/Account";
 import { Disclaimer } from "@/components/Disclaimer";
 import { Logo } from "@/components/Logo";
 import { t } from "@/copy/t";
@@ -82,10 +83,7 @@ function AppBar({ back, flow }: { back: boolean; flow?: Flow }) {
           {/* The two flows share one style; neither is primary (F1). */}
           <ul className="flex gap-1">
             <li>
-              <NavLink
-                to={href({ name: "practice", id: null })}
-                on={flow === "practice"}
-              >
+              <NavLink to={href({ name: "path" })} on={flow === "practice"}>
                 {t("home.practice")}
               </NavLink>
             </li>
@@ -116,6 +114,10 @@ function AppBar({ back, flow }: { back: boolean; flow?: Flow }) {
             </li>
           </ul>
         </nav>
+        {/* Optional sign-in (F8): on every screen size, never in front of an action. */}
+        <div className="ml-auto lg:ml-2">
+          <AccountEntry />
+        </div>
       </div>
     </header>
   );
@@ -179,7 +181,7 @@ function SiteFooter({ extra }: { extra?: ReactNode }) {
             <p className="mt-3 text-muted-foreground">{t("footer.tagline")}</p>
           </div>
           <FooterColumn title={t("footer.product")}>
-            <FooterLink to={href({ name: "practice", id: null })}>
+            <FooterLink to={href({ name: "path" })}>
               {t("home.practice")}
             </FooterLink>
             <FooterLink to={href({ name: "check" })}>
@@ -207,6 +209,9 @@ function SiteFooter({ extra }: { extra?: ReactNode }) {
             >
               {t("footer.privacy")}
             </FooterLink>
+            <li>
+              <AccountLink className="inline-flex min-h-11 cursor-pointer items-center text-foreground/80 hover:text-accent hover:underline hover:underline-offset-4" />
+            </li>
             {extra && <li>{extra}</li>}
           </FooterColumn>
         </div>
@@ -307,7 +312,7 @@ export function Section({
         {title}
       </h2>
       {description && (
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1 text-muted-foreground">{description}</p>
       )}
       <div className="mt-3">{children}</div>
     </section>

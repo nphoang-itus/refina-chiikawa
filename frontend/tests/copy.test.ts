@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { COPY_KEYS, t } from "@/copy/t";
+import { summaryText } from "@/lib/summary";
 
 const SRC = new URL("../src", import.meta.url).pathname;
 
@@ -142,6 +143,39 @@ test("summary placeholders are all filled from counts", () => {
     signals: 3,
   });
   expect(text).not.toMatch(/\{\w+\}/);
+});
+
+test("summary leaves out zero-count parts", () => {
+  const counts = {
+    checked: 2,
+    confirmed: 0,
+    refuted: 1,
+    conflicting: 1,
+    not_enough: 0,
+    unchecked: 0,
+    opinion_forecast: 1,
+    signals: 1,
+  };
+  expect(summaryText({ key: "summary.checked", counts })).toBe(
+    "Đã kiểm tra 2 dữ kiện: 1 bị bác bỏ, 1 có nguồn mâu thuẫn. " +
+      "Có 1 ý kiến hoặc dự đoán và 1 dấu hiệu thúc giục.",
+  );
+  expect(
+    summaryText({
+      key: "summary.checked",
+      counts: {
+        ...counts,
+        refuted: 0,
+        conflicting: 0,
+        opinion_forecast: 0,
+        signals: 0,
+        unchecked: 1,
+      },
+    }),
+  ).toBe("Đã kiểm tra 2 dữ kiện. Chưa kiểm tra 1 dữ kiện.");
+  expect(summaryText({ key: "summary.no_facts", counts: {} })).toBe(
+    t("summary.no_facts"),
+  );
 });
 
 test("copy carries no brand name and no advice wording", () => {

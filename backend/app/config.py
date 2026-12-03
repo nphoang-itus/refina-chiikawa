@@ -227,6 +227,8 @@ class LearningConfig(ConfigModel):
     mastery_correct_needed: PositiveInt
     lesson: LessonLimits
     order_levels: OrderLevels
+    # Concept card id → its order topic (F10 “Concept introductions”).
+    concepts: Annotated[dict[NonEmpty, NonEmpty], Field(min_length=1)]
     habits: HabitsConfig
     scenario: ScenarioLimits
 

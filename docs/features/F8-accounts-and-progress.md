@@ -46,7 +46,7 @@ Sign-in attempts are limited per IP, 20 per hour *(config)* (`429 signin_quota`)
 
 ## Storage consent for reasons
 
-- Asked once after the first sign-in, in an in-page sheet `account.store_reasons_*`, default off. It says that chosen and written reasons will be kept with the user's progress so they can be read again, and that turning it off deletes them.
+- Asked once after the first sign-in, in an in-page sheet `account.store_reasons_*`, default off, until the user answers; both answers are saved with `PUT /api/me/settings`, and `GET /api/me` reports `store_reasons_answered`. It says that chosen and written reasons will be kept with the user's progress so they can be read again, and that turning it off deletes them.
 - Changed later in the account sheet. Turning it off deletes every stored reason at once.
 - Independent of AI consent (F1): AI consent covers sending text to the AI provider for this page session; storage consent covers keeping reasons on refina's server.
 
@@ -66,7 +66,7 @@ Guest reset (F1 `DELETE /api/session`) deletes the guest session's progress too.
 
 | Method | Path | Response |
 | --- | --- | --- |
-| GET | `/api/me` | `{ "signed_in": false }` or `{ "signed_in": true, "store_reasons": bool, "created_at": "…" }` |
+| GET | `/api/me` | `{ "signed_in": false, "signin_available": bool, "retention": {…} }` or `{ "signed_in": true, "signin_available": bool, "retention": {…}, "store_reasons": bool, "store_reasons_answered": bool, "created_at": "…" }`; `retention` is `{ "signed_in_session_days", "inactive_account_days" }` from config, so the sign-in notice states how long data is kept |
 | GET | `/api/auth/google/start` | `302` to Google; `401 no_session`; `429 signin_quota`; `503 signin_unavailable` when the client is not configured |
 | GET | `/api/auth/google/callback` | `302` to `/#/path` or `/#/path?signin=failed` |
 | POST | `/api/auth/sign-out` | `204` |

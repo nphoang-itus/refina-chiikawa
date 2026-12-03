@@ -92,7 +92,7 @@ export function Check({
                 </li>
               ))}
             </ol>
-            <p className="mt-5 flex gap-2 border-t border-border pt-4 text-sm text-muted-foreground">
+            <p className="mt-5 flex gap-2 border-t border-border pt-4 text-muted-foreground">
               <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
               {t("consent.body_keep")}
             </p>

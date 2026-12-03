@@ -170,7 +170,9 @@ def test_guest_me_and_unconfigured_signin(tmp_path: Path) -> None:
         assert client.get("/api/me").json() == {
             "signed_in": False,
             "signin_available": False,
+            "retention": {"signed_in_session_days": 30, "inactive_account_days": 90},
             "store_reasons": None,
+            "store_reasons_answered": None,
             "created_at": None,
         }
         response = client.get("/api/auth/google/start")
@@ -205,6 +207,7 @@ def test_valid_callback_creates_account_merges_and_rotates(
     assert db_rows(client, "SELECT COUNT(*) FROM signin_states") == [(0,)]
     me = client.get("/api/me").json()
     assert me["signed_in"] is True and me["store_reasons"] is False
+    assert me["store_reasons_answered"] is False
 
 
 def test_database_holds_no_email_name_token_or_sub(
@@ -310,6 +313,7 @@ def test_reason_storage_consent_and_turning_it_off(
             (account_id,),
         )
     client.put("/api/me/settings", json={"store_reasons": False}, headers=HEADERS)
+    assert client.get("/api/me").json()["store_reasons_answered"] is True
     assert db_rows(client, "SELECT reason_preset, reason_text FROM completions") == [
         (None, None)
     ]

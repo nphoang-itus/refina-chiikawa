@@ -471,6 +471,17 @@ export interface components {
             ticker: string;
             exchange: components["schemas"]["Exchange"];
         };
+        /**
+         * Concept
+         * @description A concept card's check question; answered in the browser, never graded.
+         */
+        Concept: {
+            /** Id */
+            id: string;
+            /** Topic Id */
+            topic_id: string;
+            check: components["schemas"]["QuizQuestion"];
+        };
         /** ConsequencesOut */
         ConsequencesOut: {
             /** Allocation Pct */
@@ -537,6 +548,8 @@ export interface components {
             budget: components["schemas"]["BudgetRules"];
             /** Reasons */
             reasons: components["schemas"]["Reason"][];
+            /** Concepts */
+            concepts: components["schemas"]["Concept"][];
         };
         /** EventLessonResponse */
         EventLessonResponse: {
@@ -905,10 +918,24 @@ export interface components {
             signed_in: boolean;
             /** Signin Available */
             signin_available: boolean;
+            retention: components["schemas"]["Retention"];
             /** Store Reasons */
             store_reasons?: boolean | null;
+            /** Store Reasons Answered */
+            store_reasons_answered?: boolean | null;
             /** Created At */
             created_at?: string | null;
+        };
+        /** Option */
+        Option: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Correct */
+            correct: boolean;
+            /** Explanation */
+            explanation: string;
         };
         /** OptionOut */
         OptionOut: {
@@ -1031,6 +1058,15 @@ export interface components {
             /** Options */
             options: components["schemas"]["OptionOut"][];
         };
+        /** QuizQuestion */
+        QuizQuestion: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Options */
+            options: components["schemas"]["Option"][];
+        };
         /** QuizRequest */
         QuizRequest: {
             /** Lesson Id */
@@ -1109,6 +1145,16 @@ export interface components {
             persuasion_signals: components["schemas"]["SignalOut"][];
             /** Consequence Question */
             consequence_question: boolean;
+        };
+        /**
+         * Retention
+         * @description How long sign-in data is kept, for the sign-in notice (F8).
+         */
+        Retention: {
+            /** Signed In Session Days */
+            signed_in_session_days: number;
+            /** Inactive Account Days */
+            inactive_account_days: number;
         };
         /** ReturnsOut */
         ReturnsOut: {

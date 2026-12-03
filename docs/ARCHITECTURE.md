@@ -324,6 +324,12 @@ learning:
   order_levels:                # F10: topics that must be understood for each level
     limit: [topic_lot_and_tick, topic_price_band]
     full: [topic_lot_and_tick, topic_price_band, topic_fees_tax_settlement]
+  concepts:                    # F10: each concept card's order topic
+    lot_and_tick: topic_lot_and_tick
+    price_band: topic_price_band
+    settlement: topic_fees_tax_settlement
+    fees_tax: topic_fees_tax_settlement
+    locked_session: topic_price_band
   habits:                      # F9: over the last completions
     window: 5
     price_move_pct: 3

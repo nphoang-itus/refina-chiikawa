@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   ChevronDown,
   Coins,
@@ -22,8 +21,10 @@ import {
   type ScenariosResponse,
 } from "@/api/client";
 import { useAppConfig } from "@/api/config";
+import { AmountInput } from "@/components/AmountInput";
 import { ConsentSheet } from "@/components/ConsentSheet";
-import { Peep, PeepAvatar, avatarFor, type PeepName } from "@/components/Peep";
+import { ReflectionBlock } from "@/components/Reflection";
+import { PeepAvatar, avatarFor } from "@/components/Peep";
 import { Page, Section, StickyActions } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -35,12 +36,9 @@ import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
 import { formatPct, formatRate, formatVnd, parseVnd } from "@/lib/format";
 import { consequences, presetAllocation, type Consequences } from "@/lib/maths";
-import { href } from "@/lib/router";
-import {
-  finishedOtherScenario,
-  getConsent,
-  markScenarioFinished,
-} from "@/state/session";
+import { href, navigate } from "@/lib/router";
+import { useLoad, withSession } from "@/lib/useLoad";
+import { getConsent } from "@/state/session";
 
 type Choice = Exclude<PracticeRequest["choice"], "buy">;
 type AllocationMode = "25" | "100" | "custom";
@@ -51,7 +49,7 @@ const CHOICE_ICON: Record<Choice, ReactNode> = {
   allocate: <Coins />,
 };
 
-export function Practice({ id }: { id: string | null }) {
+export function Practice({ id }: { id: string }) {
   const { data, error } = useAppConfig();
   if (error) {
     return (
@@ -67,8 +65,9 @@ export function Practice({ id }: { id: string | null }) {
       </Page>
     );
   }
-  if (id === null) return <ScenarioList scenarios={data.scenarios} />;
   const scenario = data.scenarios.find((s) => s.id === id);
+  if (!scenario && id.startsWith("gen_"))
+    return <GeneratedPractice id={id} data={data} />;
   if (!scenario) {
     return (
       <Page title={t("home.practice")} flow="practice">
@@ -79,97 +78,35 @@ export function Practice({ id }: { id: string | null }) {
   return <ScenarioView scenario={scenario} data={data} />;
 }
 
-const LIST_TINTS = ["bg-pop-coral", "bg-pop-sky"];
-const LIST_PEEPS: PeepName[] = ["peep-10", "peep-63"];
-
-function ScenarioList({ scenarios }: { scenarios: Scenario[] }) {
-  return (
-    <Page
-      width="wide"
-      flow="practice"
-      title={t("practice.list_title")}
-      lead={t("practice.list_intro")}
-    >
-      <ul className="grid gap-5 md:grid-cols-2">
-        {scenarios.map((scenario, index) => (
-          <li key={scenario.id}>
-            <a
-              href={href({ name: "practice", id: scenario.id })}
-              className="group flex h-full flex-col rounded-[2rem] bg-surface p-2.5 shadow-card hover:shadow-float motion-safe:transition-shadow"
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  "relative flex h-44 items-start justify-between overflow-hidden rounded-[1.5rem] p-5",
-                  LIST_TINTS[index % LIST_TINTS.length],
-                )}
-              >
-                <span className="grid size-12 place-items-center rounded-2xl bg-surface shadow-card">
-                  <MessagesSquare className="size-6" />
-                </span>
-                <span className="text-5xl font-display font-extrabold text-foreground/20 tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <Peep
-                  name={LIST_PEEPS[index % LIST_PEEPS.length]}
-                  className="absolute bottom-0 left-1/2 h-40 -translate-x-1/2"
-                />
-              </span>
-              <span className="flex flex-1 flex-col p-4 pt-5">
-                <Badge className="self-start">{scenario.label}</Badge>
-                <span className="mt-3 flex-1 font-display text-xl font-bold tracking-tight">
-                  {scenario.title}
-                </span>
-                <span className="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-sunken py-1 pr-1 pl-4 font-medium group-hover:bg-accent group-hover:text-accent-foreground motion-safe:transition-colors">
-                  {t("practice.open")}
-                  <span className="grid size-9 place-items-center rounded-full bg-surface text-foreground">
-                    <ArrowUpRight aria-hidden className="size-4" />
-                  </span>
-                </span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Page>
-  );
-}
-
-function AmountInput({
+/** A scenario written by the AI for this session or account (F11). */
+function GeneratedPractice({
   id,
-  label,
-  value,
-  onChange,
-  invalid,
+  data,
 }: {
   id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  invalid: string | null;
+  data: ScenariosResponse;
 }) {
-  return (
-    <div className="mt-3">
-      <label htmlFor={id} className="block font-medium">
-        {label}
-      </label>
-      <input
-        id={id}
-        inputMode="numeric"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={invalid !== null}
-        aria-describedby={invalid ? `${id}-error` : undefined}
-        className="mt-1.5 min-h-12 w-full rounded-control border border-border-strong bg-surface px-4 text-base tabular-nums aria-invalid:border-danger"
-      />
-      {invalid && (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
-          {invalid}
-        </p>
-      )}
-    </div>
-  );
+  const [load] = useLoad(() => withSession(() => api.generated(id)), id);
+  if (load.state === "loading")
+    return (
+      <Page title={t("home.practice")} flow="practice">
+        <p>{t("common.loading")}</p>
+      </Page>
+    );
+  if (load.state === "error")
+    return (
+      <Page title={t("home.practice")} flow="practice">
+        <Alert tone="warning">
+          {load.status === 404 ? t("practice.not_found") : load.message}
+        </Alert>
+      </Page>
+    );
+  return <ScenarioView scenario={load.data} data={data} />;
 }
+
+/** Generated scenarios carry copy keys as labels (F11); authored ones carry text. */
+const labelText = (label: string) =>
+  label.startsWith("generated.") ? t(label) : label;
 
 /** Scenario materials: setup as chat bubbles, authored evidence as documents. */
 function Materials({ scenario }: { scenario: Scenario }) {
@@ -209,7 +146,7 @@ function Materials({ scenario }: { scenario: Scenario }) {
                 key={index}
                 className="rounded-2xl border border-border bg-surface/70 p-4"
               >
-                <Badge>{item.label}</Badge>
+                <Badge>{labelText(item.label)}</Badge>
                 <p className="mt-2 font-semibold">{item.title}</p>
                 <p className="mt-1 whitespace-pre-line text-muted-foreground">
                   {item.text}
@@ -249,8 +186,12 @@ function ScenarioView({
   const [reflection, setReflection] = useState<PracticeResponse | null>(null);
   const [reflectionError, setReflectionError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [consentOpen, setConsentOpen] = useState(false);
-  const [showTransfer] = useState(() => finishedOtherScenario(scenario.id));
+  // The AI request waiting for the consent answer (F1): reflection or lesson.
+  const [consentFor, setConsentFor] = useState<"reflect" | "lesson" | null>(
+    null,
+  );
+  const [lessonError, setLessonError] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
 
@@ -288,9 +229,6 @@ function ScenarioView({
   );
 
   const outcomesShown = stage === "outcomes" || stage === "reflect";
-  useEffect(() => {
-    if (outcomesShown) markScenarioFinished(scenario.id);
-  }, [outcomesShown, scenario.id]);
 
   // Each new step starts at the top, with focus on it for keyboard and screen reader users.
   useEffect(() => {
@@ -359,8 +297,47 @@ function ScenarioView({
   const getReflection = () => {
     if (reflection) return go("reflect");
     const consent = getConsent();
-    if (consent === "unknown") setConsentOpen(true);
+    if (consent === "unknown") setConsentFor("reflect");
     else request(consent === "accepted");
+  };
+
+  // F9: the lesson is built from the decision and, if given, the reason. It
+  // also records the scenario as done (F8), then opens the saved lesson.
+  const createLesson = (aiConsent: boolean) => {
+    if (!result || !choice || allocation === null || budget === null) return;
+    const withReason = hasReason && !reasonTooLong;
+    setOpening(true);
+    setLessonError(null);
+    api
+      .createLesson({
+        scenario_id: scenario.id,
+        choice,
+        virtual_budget_vnd: budget,
+        allocation_vnd: allocation,
+        reason: withReason
+          ? presetId !== null
+            ? { preset_id: presetId }
+            : { text: customReason }
+          : null,
+        ai_consent: aiConsent,
+      })
+      .then(
+        (lesson) => navigate({ name: "lesson", id: lesson.lesson_id }),
+        (error: unknown) => {
+          setOpening(false);
+          setLessonError(
+            error instanceof ApiFailure
+              ? error.message
+              : t("practice.lesson_failed"),
+          );
+        },
+      );
+  };
+
+  const openLesson = () => {
+    const consent = getConsent();
+    if (consent === "unknown") setConsentFor("lesson");
+    else createLesson(consent === "accepted");
   };
 
   const stageIndex = STAGES.indexOf(stage);
@@ -390,7 +367,7 @@ function ScenarioView({
     <Page
       width="wide"
       flow="practice"
-      eyebrow={<Badge>{scenario.label}</Badge>}
+      eyebrow={<Badge>{labelText(scenario.label)}</Badge>}
       title={scenario.title}
     >
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
@@ -646,8 +623,6 @@ function ScenarioView({
                   </div>
                 </Section>
 
-                {showTransfer && <TransferQuestion scenario={scenario} />}
-
                 <Section
                   title={t("practice.reason_title")}
                   description={t("practice.reason_hint")}
@@ -710,6 +685,11 @@ function ScenarioView({
                         <Alert tone="warning">{reflectionError}</Alert>
                       </div>
                     )}
+                    {lessonError && (
+                      <div className="mt-3">
+                        <Alert tone="warning">{lessonError}</Alert>
+                      </div>
+                    )}
                     <StickyActions>
                       <Button
                         size="lg"
@@ -721,6 +701,21 @@ function ScenarioView({
                       </Button>
                     </StickyActions>
                   </Card>
+                  {/* The reason is optional: the lesson can open straight away (F9). */}
+                  <div className="mt-4 flex flex-col gap-3 rounded-card bg-sunken p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-muted-foreground">
+                      {t("practice.lesson_hint")}
+                    </p>
+                    <Button
+                      variant="outline"
+                      className="shrink-0"
+                      disabled={opening}
+                      onClick={openLesson}
+                    >
+                      <BookOpen aria-hidden />
+                      {t("lesson.open")}
+                    </Button>
+                  </div>
                 </Section>
               </>
             )}
@@ -750,23 +745,33 @@ function ScenarioView({
                   </Card>
                 )}
                 <ReflectionBlock response={reflection} />
-                <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                  {data.scenarios
-                    .filter((other) => other.id !== scenario.id)
-                    .map((other) => (
-                      <ButtonLink
-                        key={other.id}
-                        variant="outline"
-                        href={href({ name: "practice", id: other.id })}
-                      >
-                        {t("practice.other_scenario")}
-                        <ArrowUpRight aria-hidden />
-                      </ButtonLink>
-                    ))}
-                  <ButtonLink variant="ghost" href={href({ name: "home" })}>
-                    {t("common.back_home")}
-                  </ButtonLink>
-                </div>
+                <Section title={t("practice.next_title")} className="mt-8">
+                  {lessonError && (
+                    <div className="mb-3">
+                      <Alert tone="warning">{lessonError}</Alert>
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <Button size="lg" disabled={opening} onClick={openLesson}>
+                      <BookOpen aria-hidden />
+                      {t("lesson.open")}
+                    </Button>
+                    <ButtonLink
+                      size="lg"
+                      variant="outline"
+                      href={href({ name: "path" })}
+                    >
+                      {t("practice.back_path")}
+                    </ButtonLink>
+                    <ButtonLink
+                      size="lg"
+                      variant="ghost"
+                      href={href({ name: "home" })}
+                    >
+                      {t("common.back_home")}
+                    </ButtonLink>
+                  </div>
+                </Section>
               </>
             )}
           </div>
@@ -774,10 +779,12 @@ function ScenarioView({
       </div>
 
       <ConsentSheet
-        open={consentOpen}
+        open={consentFor !== null}
         onDone={(accepted) => {
-          setConsentOpen(false);
-          request(accepted);
+          const pending = consentFor;
+          setConsentFor(null);
+          if (pending === "lesson") createLesson(accepted);
+          else request(accepted);
         }}
       />
     </Page>
@@ -823,87 +830,5 @@ function DecisionRecap({
         </Button>
       </div>
     </Card>
-  );
-}
-
-function ReflectionBlock({ response }: { response: PracticeResponse }) {
-  const reflection = response.reflection;
-  if (!reflection) return null;
-  const label =
-    response.reflection_mode === "curated"
-      ? response.fallback_reason === "ai_unavailable"
-        ? t("practice.curated_ai_down")
-        : t("practice.curated")
-      : null;
-  return (
-    <div
-      className="mt-4 rounded-card bg-tint-butter/70 p-5 sm:p-6"
-      aria-live="polite"
-    >
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Sparkles aria-hidden className="size-5" />
-        {t("practice.reflection_title")}
-      </h3>
-      {label && <p className="mt-1 text-sm text-muted-foreground">{label}</p>}
-      {reflection.span && (
-        <p className="mt-3">
-          <mark className="rounded bg-surface px-1.5 py-0.5 text-foreground">
-            {t("common.quote", { text: reflection.span })}
-          </mark>
-        </p>
-      )}
-      <p className="mt-3">{reflection.text}</p>
-      <p className="mt-3 text-lg font-semibold">{reflection.question}</p>
-      <p className="mt-4 text-sm text-muted-foreground">
-        {t("practice.change_hint")}
-      </p>
-    </div>
-  );
-}
-
-function TransferQuestion({ scenario }: { scenario: Scenario }) {
-  const [answered, setAnswered] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const transfer = scenario.transfer;
-  if (transfer === null) return null; // later lessons have no transfer question (P7.18)
-  return (
-    <Section title={t("transfer.title")}>
-      <Card>
-        <p className="font-medium">{transfer.prompt}</p>
-        {!done && (
-          <div className="mt-3 grid gap-2">
-            {transfer.options.map((option) => (
-              <ChoiceCard
-                key={option.id}
-                name="transfer"
-                checked={answered === option.id}
-                onChange={() => {
-                  setAnswered(option.id);
-                  setDone(true);
-                }}
-              >
-                {option.text}
-              </ChoiceCard>
-            ))}
-            <Button variant="ghost" onClick={() => setDone(true)}>
-              {t("transfer.skip")}
-            </Button>
-          </div>
-        )}
-        {done && (
-          <div className="mt-3 rounded-control bg-sunken p-4">
-            <h3 className="font-semibold">{t("transfer.unknowns_title")}</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              {transfer.unknowns.map((unknown, index) => (
-                <li key={index}>{unknown}</li>
-              ))}
-            </ul>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("transfer.not_scored")}
-            </p>
-          </div>
-        )}
-      </Card>
-    </Section>
   );
 }

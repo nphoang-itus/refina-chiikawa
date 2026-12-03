@@ -34,7 +34,7 @@ from .guardrails.recommendation_filter import RecommendationFilter
 from .idempotency import Idempotency
 from .learning.generate import NamesPool, event_issuer_names, load_names
 from .learning.habits import HabitNote, load_habits
-from .learning.topics import Topic, check_topics, load_topics
+from .learning.topics import Topic, check_concepts, check_topics, load_topics
 from .middleware import REQUEST_LOG, RequestMiddleware
 from .practice.events import Event, load_events
 from .practice.scenarios import (
@@ -118,6 +118,7 @@ def create_app(
         check_filtered_texts(practice_scenarios, recommendation_filter.rejects)
         topics = load_topics(topic_dir, config.app.learning)
         check_topics(topics, practice_scenarios, recommendation_filter.rejects)
+        check_concepts(topics, config.app.learning.concepts)
         practice_events = load_events(
             event_dir,
             production=app_settings.environment == "production",

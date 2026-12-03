@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Page } from "@/components/Page";
 import { t } from "@/copy/t";
+import { useMe } from "@/state/account";
 import { href, type HomeSection } from "@/lib/router";
 import { About } from "@/components/home/About";
 import { Guide } from "@/components/home/Guide";
@@ -70,20 +71,20 @@ function Action({
     <a
       href={to}
       data-home-action
-      className="group grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-[1.75rem] border border-border bg-surface p-3 shadow-card hover:border-accent hover:shadow-float sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5 motion-safe:transition"
+      className="group grid grid-cols-1 items-center gap-3 rounded-[1.75rem] border border-border bg-surface p-3 shadow-card hover:border-accent hover:shadow-float sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5 motion-safe:transition"
     >
       <span
         aria-hidden
-        className="block aspect-square overflow-hidden rounded-[1.25rem] bg-accent-soft"
+        className="hidden aspect-square overflow-hidden rounded-[1.25rem] bg-accent-soft sm:block"
       >
         {art}
       </span>
-      <span className="flex min-w-0 flex-col py-1 pr-2">
+      <span className="flex min-w-0 flex-col px-2 py-1 sm:pl-0">
         <span className="text-xl font-display font-extrabold tracking-tight sm:text-2xl">
           {title}
         </span>
         <span className="mt-1 text-muted-foreground">{description}</span>
-        <span className="mt-3 inline-flex items-center gap-2 self-start font-semibold text-accent">
+        <span className="mt-2 inline-flex items-center gap-2 self-start font-semibold text-accent sm:mt-3">
           {t("home.start")}
           <span className="grid size-8 place-items-center rounded-full bg-accent text-accent-foreground group-hover:translate-x-0.5 motion-safe:transition-transform">
             <ArrowRight aria-hidden className="size-4" />
@@ -117,6 +118,7 @@ export function Home({
     }
   };
 
+  const me = useMe();
   // `#/guide` and `#/help` open home at that section.
   useEffect(() => {
     if (section) document.getElementById(section)?.scrollIntoView();
@@ -127,26 +129,29 @@ export function Home({
       back={false}
       width="full"
       flow={section}
+      // Reset is for guests; a signed-in user signs out or deletes (F1, F8).
       footer={
-        <Button
-          variant="link"
-          className="text-foreground/80 no-underline hover:text-accent hover:underline"
-          onClick={() => setConfirming(true)}
-        >
-          {t("session.reset")}
-        </Button>
+        me?.signed_in ? undefined : (
+          <Button
+            variant="link"
+            className="text-foreground/80 no-underline hover:text-accent hover:underline"
+            onClick={() => setConfirming(true)}
+          >
+            {t("session.reset")}
+          </Button>
+        )
       }
     >
-      <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:min-h-[calc(100dvh-5rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 lg:py-12">
+      <section className="mx-auto grid w-full max-w-6xl items-center gap-5 px-4 py-5 sm:gap-8 sm:px-6 sm:py-8 lg:min-h-[calc(100dvh-5rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 lg:py-12">
         <div>
           <p className="inline-flex items-start gap-2 rounded-2xl bg-accent-soft px-4 py-1.5 text-sm font-medium text-accent-strong sm:items-center sm:rounded-full">
             <Wallet aria-hidden className="mt-0.5 size-4 shrink-0 sm:mt-0" />
             {t("home.virtual")}
           </p>
-          <h1 className="mt-5 text-4xl leading-[1.08] font-display font-extrabold tracking-tight sm:text-5xl lg:mt-7 lg:text-[4.25rem]">
+          <h1 className="mt-3 text-[2rem] leading-[1.08] font-display font-extrabold tracking-tight sm:text-5xl lg:mt-7 lg:text-[4.25rem]">
             {t("home.headline")}
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-muted-foreground lg:mt-6 lg:text-xl">
+          <p className="mt-3 max-w-xl text-muted-foreground sm:text-lg lg:mt-6 lg:text-xl">
             {t("home.purpose")}
           </p>
           <a
@@ -180,7 +185,7 @@ export function Home({
             </h2>
             <div className="grid gap-3">
               <Action
-                to={href({ name: "practice", id: null })}
+                to={href({ name: "path" })}
                 art={<PracticeArt />}
                 title={t("home.practice")}
                 description={t("home.practice_desc")}

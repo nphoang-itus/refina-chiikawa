@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { t } from "@/copy/t";
 
@@ -16,6 +16,7 @@ export function Sheet({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -26,7 +27,7 @@ export function Sheet({
     <dialog
       ref={ref}
       onClose={() => open && onClose()}
-      aria-labelledby="sheet-title"
+      aria-labelledby={titleId}
       className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-lg rounded-t-[1.5rem] bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground shadow-card backdrop:bg-foreground/40 sm:my-auto sm:rounded-[1.5rem] sm:p-6"
     >
       <span
@@ -34,7 +35,7 @@ export function Sheet({
         className="mx-auto -mt-2 mb-3 block h-1 w-10 rounded-full bg-border-strong sm:hidden"
       />
       <div className="mb-3 flex items-start justify-between gap-3">
-        <h2 id="sheet-title" className="pt-2 text-xl font-semibold">
+        <h2 id={titleId} className="pt-2 text-xl font-semibold">
           {title}
         </h2>
         <button
