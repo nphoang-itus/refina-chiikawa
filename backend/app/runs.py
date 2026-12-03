@@ -1,6 +1,9 @@
 import asyncio
+import json
+import logging
 import sqlite3
 from datetime import UTC, datetime, timedelta
+from time import perf_counter
 from typing import Literal
 from uuid import uuid4
 
@@ -14,6 +17,8 @@ from .quotas import Quotas, ReviewSlot
 from .session import no_session
 from .verification.pipeline import PROMPT_VERSIONS, ReviewPipeline, Stage
 from .verification.report import Report, build_report
+
+RUN_LOG = logging.getLogger("refina.requests")
 
 
 class Started(BaseModel):
@@ -255,7 +260,14 @@ class RunRegistry:
         text: str,
         deadline: float,
     ) -> None:
+        # Step timings for the run log (F6 "Logging"): milliseconds per stage,
+        # never any text from the input, claims or sources.
+        started = perf_counter()
+        marks: list[tuple[str, float]] = [("analysing", started)]
+        outcome = "done"
+
         async def update(stage: Stage) -> None:
+            marks.append((stage, perf_counter()))
             await self._stage(report_id, slot.session_id, stage)
 
         try:
@@ -287,10 +299,26 @@ class RunRegistry:
                 if exc.code in {"out_of_scope_language", "busy", "interrupted"}
                 else "interrupted"
             )
+            outcome = code
             await self._fail(report_id, code, exc.reason if code == "busy" else None)
         except (asyncio.CancelledError, TimeoutError):
+            outcome = "interrupted"
             await self._fail(report_id, "interrupted")
         except Exception:  # noqa: BLE001 - fail the background job without logging private inputs
+            outcome = "busy"
             await self._fail(report_id, "busy", "ai_unavailable")
         finally:
             self.quotas.release_review(slot)
+            _log_run(marks, perf_counter(), outcome)
+
+
+def _log_run(marks: list[tuple[str, float]], end: float, outcome: str) -> None:
+    """One JSON line per review run with the time spent in each stage."""
+    timings: dict[str, float] = {}
+    for (stage, at), (_, until) in zip(marks, [*marks[1:], ("end", end)], strict=True):
+        timings[stage] = round(timings.get(stage, 0.0) + (until - at) * 1000, 2)
+    timings["total"] = round((end - marks[0][1]) * 1000, 2)
+    error_code = None if outcome == "done" else outcome
+    RUN_LOG.info(
+        json.dumps({"task": "review", "timings_ms": timings, "error_code": error_code})
+    )

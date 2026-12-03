@@ -102,7 +102,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P2.5 Session (F1).** Cookie `refina_session` (HttpOnly, Secure, SameSite=Lax, 24 h fixed), only GET creates, hash stored, `401 no_session` on POST/DELETE without one, `DELETE /api/session` → 204 keeping quota charges.
 - [x] **P2.6 Static frontend serving.** Serve `frontend/dist/`: `/assets/*` immutable cache, `index.html` no-cache, API routes take priority.
 - [x] **P2.7 `/healthz`.** No provider calls, no credit.
-- [ ] **P2.8 Logging.** JSON logs with the allowed fields only (F6 “Logging”).
+- [x] **P2.8 Logging.** JSON logs with the allowed fields only (F6 “Logging”).
   Done when: F1 acceptance tests pass.
 
 ## P3 — Safety and budget (F6)
@@ -116,7 +116,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P3.7 Safe fetcher.** Allowlist, https/443, DNS once, public-address check, pinned connection with SNI and `Host`, manual redirects ≤ 3, `trust_env=False`, size and time limits, `%PDF-` detection, optional project CA bundle.
 - [x] **P3.8 Bedrock adapter.** Converse with forced tool call, Pydantic validation, one schema retry (reserved separately), boto3 `total_max_attempts: 1`, per-task timeouts and token limits, usage recording, fake adapter for tests.
 - [x] **P3.9 Tavily client.** `/search` with `include_domains`, `max_results: 5`, `basic`; timeout; respx-mocked tests.
-- [ ] **P3.10 Secret scan test.** Responses and captured logs contain no key values and no fixture input texts.
+- [x] **P3.10 Secret scan test.** Responses and captured logs contain no key values and no fixture input texts.
   Done when: F6 acceptance tests pass.
 
 ## P4 — Practice (F2)
@@ -156,7 +156,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P6.10 Signals and leaks (F5).** Six types, span check, `endorsed`, dedupe, max 6; leak rules and consequence question flag.
 - [x] **P6.11 Report model.** Summary from counts and copy keys only; claim and evidence fields as in F3.
 - [x] **P6.12 Run registry (`runs.py`).** Start run as a server-owned task, stage updates, semaphore(4) with 10 s wait, one running per session, deadline 90 s, interrupted-run recovery on startup and on read.
-- [ ] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
+- [x] **P6.13 Review API.** `POST /api/reviews` (202, reuse, quota with running review), `GET /api/reviews/{id}` (running/done/failed, 404 for others), `POST /api/reviews/{id}/recheck` (digest match, `prior_id`).
   Done when: F3, F4 and F5 acceptance tests pass with mocked providers and fixture documents.
 - [x] **P6.14 Quoted figures.** Figure reader and matcher in code, support downgrade, fixed explanation, prompt `evidence` v2, copy keys (F4).
   Done when: the two new F4 acceptance items pass and the 3.000 đồng text no longer returns Confirmed on the deployed app.

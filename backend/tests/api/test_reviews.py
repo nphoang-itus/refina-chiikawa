@@ -635,3 +635,27 @@ def test_evidence_packs_passages_to_the_same_budget_as_bedrock(tmp_path: Path) -
     assert all(len(item["sentences"]) < 120 for item in offered)
     assert "source_truncated" in {limit["code"] for limit in result["limitations"]}
     assert result["claims"][0]["verdict"] == "confirmed"
+
+
+def test_run_logs_step_timings_without_text(
+    site: tuple[TestClient, Model, Search, Fetch, Path],
+    scanned_records: list[tuple[str, str]],
+) -> None:
+    client, _, _, _, _ = site
+    before = len(scanned_records)
+    report_id = client.post(
+        "/api/reviews", headers=headers(), json={"text": INPUT, "ai_consent": True}
+    ).json()["report_id"]
+    assert wait_for_report(client, report_id)["state"] == "done"
+    runs = [
+        json.loads(message)
+        for name, message in scanned_records[before:]
+        if name == "refina.requests" and '"task": "review"' in message
+    ]
+    assert len(runs) == 1
+    assert runs[0]["error_code"] is None
+    timings = runs[0]["timings_ms"]
+    assert set(timings) == {"analysing", "searching", "reading", "preparing", "total"}
+    assert all(value >= 0 for value in timings.values())
+    assert timings["total"] >= max(v for k, v in timings.items() if k != "total")
+    assert all(INPUT not in message for _, message in scanned_records[before:])
