@@ -387,7 +387,7 @@ def test_suggestion_rules() -> None:
     second = suggest(
         lessons=lessons, events=EVENTS, done=done, mastery=mastery, last_answers={}
     )
-    assert second is not None and second.id == "event_3"  # most topics, then basic
+    assert second is not None and second.id == "event_3"  # level, then most topics
     third = suggest(
         lessons=lessons,
         events=EVENTS,
@@ -403,7 +403,7 @@ def test_suggestion_rules() -> None:
         mastery={"topic_a": "understood"},
         last_answers={},
     )
-    assert fourth is not None and (fourth.kind, fourth.id) == ("event", "event_1")
+    assert fourth is not None and (fourth.kind, fourth.id) == ("event", "event_3")
     assert (
         suggest(
             lessons=lessons,

@@ -44,16 +44,14 @@ def test_habits_use_recent_choices_and_each_event_previous_close() -> None:
     ] == ["buy_after_rise", "large_share"]
 
 
-def test_suggestion_uses_habit_tags_and_order_level_before_generated_practice() -> None:
+def test_suggestion_prefers_level_then_habit_then_topics_and_never_generates() -> None:
     candidates = [
         PathEvent("advanced", ("learn",), "advanced", ("large_share",)),
         PathEvent("covered", ("learn",), "basic"),
         PathEvent("tagged", ("other",), "basic", ("large_share",)),
     ]
 
-    def pick(
-        done: set[str], *, full: bool = False, consent: bool = True
-    ) -> tuple[str, str] | None:
+    def pick(done: set[str], *, full: bool = False) -> tuple[str, str] | None:
         value = suggest(
             lessons=[],
             events=candidates,
@@ -62,14 +60,14 @@ def test_suggestion_uses_habit_tags_and_order_level_before_generated_practice() 
             last_answers={},
             current_order_level="full" if full else "simple",
             habits=["large_share"],
-            can_generate=consent,
         )
         return None if value is None else (value.kind, value.id)
 
     assert pick(set()) == ("event", "tagged")
     assert pick(set(), full=True) == ("event", "advanced")
-    assert pick({"covered", "tagged"}) == ("generated", "learn")
-    assert pick({"covered", "tagged"}, consent=False) == ("review", "learn")
+    # The level is a preference: an advanced event is still offered to a beginner.
+    assert pick({"covered", "tagged"}) == ("event", "advanced")
+    assert pick({"advanced", "covered", "tagged"}) == ("review", "learn")
 
 
 def test_startup_rejects_an_unknown_event_habit(tmp_path: Path) -> None:

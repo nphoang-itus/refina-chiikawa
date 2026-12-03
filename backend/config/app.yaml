@@ -73,6 +73,7 @@ learning:
     min_buys: 2
     large_share: { last: 3, min_count: 2, min_share: 0.5 }
   scenario:
+    enabled: false            # F11: runtime generation is retired
     title_max_chars: 80
     setup_items: [2, 4]
     evidence_items: [0, 2]

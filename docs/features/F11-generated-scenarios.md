@@ -2,15 +2,16 @@
 
 **SPEC:** §1, §2, §3.2, §5, §7, §8 · **Depends on:** F2 (practice engine), F9 (topics, mastery, habits), F6 (quotas, filter) · **Used by:** F9 (suggestion)
 
+**Status: runtime generation is retired.** `learning.scenario.enabled` is `false` *(config)*: `POST /api/generated-scenarios` answers `503 generation_unavailable` without a model call, and the path no longer offers or suggests it. “More practice” now opens reviewed real events (F9, F10). Scenarios saved earlier are still shown, practised, taught, exported, merged and deleted as below. The generation rules and their tests are kept for the switch.
+
 ## Purpose
 
 After the authored beginner lessons, give the user more practice on what they are still learning. The AI writes a new **fictional** scenario for one topic of the authored scenarios that is in `learning` and, when the user has a recent decision habit (F9 “Habits”), sets the situation so that the habit matters. Code chooses the topic, the habit and every name in the scenario; code checks the output; the practice maths, quiz and mastery stay as F2 and F9. Nothing about a real company is written or searched.
 
-## When it is offered
+## When it is offered (only if enabled)
 
-- The path screen (F9) shows `path.generate` (“Tạo tình huống luyện thêm”) once every authored beginner lesson is done. Nothing is locked: the button is shown, not required.
-- Suggestion rule 3 (F9) suggests a generated scenario for the topic in `learning` with the oldest last answer when it is a topic of the authored scenarios. Topics taught by events (F9 stages D–J) are practised on events, because a generated scenario has no prices or order.
-- AI consent is needed (F1 consent sheet). Without it, or when generation fails, the path offers the authored review of that topic (`generated.unavailable`), never a half-checked scenario.
+- AI consent is needed (F1 consent sheet). Without it, or when generation fails, the response is `generation_unavailable`, never a half-checked scenario.
+- No screen offers generation.
 
 ## Input chosen by code
 

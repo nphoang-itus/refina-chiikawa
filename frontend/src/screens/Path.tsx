@@ -16,11 +16,9 @@ import {
   type LessonSummary,
 } from "@/api/client";
 import { SignInCard } from "@/components/Account";
-import { GenerateButton } from "@/components/Generate";
 import { GlossaryText } from "@/components/Glossary";
 import { TourCoach, TourOffer } from "@/components/Tour";
 import { useTourScreen } from "@/state/tour";
-import { useConsent } from "@/state/session";
 import { MasteryList } from "@/components/Mastery";
 import { Page, Section } from "@/components/Page";
 import { Peep } from "@/components/Peep";
@@ -39,12 +37,7 @@ type PathLesson = PathResponse["lessons"][number];
 /** F9 learning path: lessons in order, real events, mastery and saved lessons.
  *  Nothing is locked; code marks one suggested item. */
 export function Path({ signinFailed = false }: { signinFailed?: boolean }) {
-  // AI consent only changes suggestion rule 3 (F9), so it is part of the key.
-  const consent = useConsent();
-  const [path] = useLoad(
-    () => withSession(() => api.path(consent === "accepted")),
-    `path:${consent}`,
-  );
+  const [path] = useLoad(() => withSession(api.path), "path");
   const [saved] = useLoad(() => withSession(api.lessons), "lessons");
   useTourScreen("path");
 
@@ -89,17 +82,9 @@ function suggestionTarget(path: PathResponse): {
   title: string;
   detail: string;
   to: string | null;
-  generateTopic?: string;
 } | null {
   const s = path.suggestion;
   if (!s) return null;
-  if (s.kind === "generated")
-    return {
-      title: t("path.suggested_generate", { topic: topicTitle(path, s.id) }),
-      detail: t("path.generate_note"),
-      to: null,
-      generateTopic: s.id,
-    };
   if (s.kind === "lesson") {
     const lesson = path.lessons.find((l) => l.id === s.id);
     if (!lesson) return null;
@@ -169,7 +154,7 @@ export function PathView({
         {fresh && <TourOffer />}
         {suggestion ? (
           <div data-tour="path-suggestion">
-            <SuggestionCard {...suggestion} path={path} />
+            <SuggestionCard {...suggestion} />
           </div>
         ) : (
           <Alert>{t("path.all_done")}</Alert>
@@ -239,10 +224,10 @@ export function PathView({
         </Section>
 
         <Section
-          title={t("path.generated_title")}
+          title={t("path.more_title")}
           icon={<Sparkles />}
           tour="path-generated"
-          description={<GlossaryText text={t("path.generate_note")} />}
+          description={<GlossaryText text={t("path.more_note")} />}
           className="mt-10"
         >
           {path.generated.length > 0 && (
@@ -258,14 +243,7 @@ export function PathView({
               ))}
             </ol>
           )}
-          {/* Shown once every beginner lesson is done; never required (F11). */}
-          {path.lessons.every((l) => l.state === "done") ? (
-            <GenerateButton path={path} topicId={null} />
-          ) : (
-            <p className="text-muted-foreground">
-              <GlossaryText text={t("path.generated_empty")} />
-            </p>
-          )}
+          <PracticeMore path={path} />
         </Section>
       </div>
 
@@ -348,14 +326,10 @@ function SuggestionCard({
   title,
   detail,
   to,
-  generateTopic,
-  path,
 }: {
   title: string;
   detail: string;
   to: string | null;
-  generateTopic?: string;
-  path: PathResponse;
 }) {
   return (
     <div className="relative overflow-hidden rounded-[2rem] bg-pop-sky p-6 sm:p-8">
@@ -377,12 +351,27 @@ function SuggestionCard({
           <ArrowRight aria-hidden />
         </ButtonLink>
       )}
-      {generateTopic && (
-        <div className="mt-5 max-w-md">
-          <GenerateButton path={path} topicId={generateTopic} size="lg" />
-        </div>
-      )}
     </div>
+  );
+}
+
+/** Opens the reviewed event code chose for this learner (F9); never required, and
+ *  offered once every beginner lesson is done. */
+function PracticeMore({ path }: { path: PathResponse }) {
+  const note = (key: string) => (
+    <p className="text-muted-foreground">
+      <GlossaryText text={t(key)} />
+    </p>
+  );
+  if (path.lessons.some((l) => l.state !== "done"))
+    return note("path.more_locked");
+  if (!path.practice_next) return note("path.more_empty");
+  return (
+    <ButtonLink href={href({ name: "event", id: path.practice_next })}>
+      <Sparkles aria-hidden />
+      {t("path.practice_more")}
+      <ArrowRight aria-hidden />
+    </ButtonLink>
   );
 }
 

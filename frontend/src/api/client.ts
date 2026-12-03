@@ -161,14 +161,7 @@ export const api = {
   scenarios: () => getJson<ScenariosResponse>("/api/scenarios"),
   practice: (body: PracticeRequest) =>
     post<PracticeResponse>("/api/practice", body),
-  /** `aiConsent` is used only for suggestion rule 3 (F9). */
-  path: (aiConsent = false) =>
-    getJson<PathResponse>(`/api/path${aiConsent ? "?ai_consent=true" : ""}`),
-  generate: (topicId: string | null, aiConsent: boolean) =>
-    post<GeneratedScenario>("/api/generated-scenarios", {
-      topic_id: topicId,
-      ai_consent: aiConsent,
-    }),
+  path: () => getJson<PathResponse>("/api/path"),
   generated: (id: string) =>
     getJson<GeneratedScenario>(
       `/api/generated-scenarios/${encodeURIComponent(id)}`,
