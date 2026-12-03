@@ -188,6 +188,8 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [ ] **P7.22 Order levels on the event screen (F10).** `simple`, `limit` and `full` order forms from `order_level`, `event.order_more`, computed shares at `simple` with the browser maths rows, what the app set for the user on the result, concept cards with the check question, term explanations on hover or tap.
 - [ ] **P7.23 Habits and generated practice (F9, F11).** Path shows the order level, active habits with the habit note and `path.generate`; consent before generation; generated scenario on the practice screen with the generated label and fictional evidence label; unavailable state offering the authored review; habit section in the lesson.
   Done when (P7.22–P7.23): the frontend items of F9, F10 and F11 pass against the local backend and the UI-DESIGN.md rules hold.
+- [ ] **P7.24 Home content for the learning path (F1).** Guide steps and illustrations for the path, practice, lesson and quiz, and real events; help questions on the path, lessons, quiz, mastery, real events and Google sign-in (what is stored, how to delete); footer links to the path and, when signed in, the account. Run after P7.16–P7.17.
+  Done when: the F1 home acceptance items hold, every guide and help statement matches the SPEC and feature files, and screenshots of home exist at 1280 px and 360 px.
 
 ## P8 — Content and configuration
 
