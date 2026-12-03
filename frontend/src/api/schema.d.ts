@@ -807,6 +807,8 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** @enum {string} */
+        OrderLevel: "simple" | "limit" | "full";
         /** OutcomeOut */
         OutcomeOut: {
             /** Return */
@@ -834,6 +836,7 @@ export interface components {
         };
         /** PathResponse */
         PathResponse: {
+            order_level: components["schemas"]["OrderLevel"];
             /** Lessons */
             lessons: components["schemas"]["PathLesson"][];
             /** Events */

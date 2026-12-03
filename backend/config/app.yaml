@@ -56,6 +56,9 @@ learning:
   mastery_window: 3
   mastery_correct_needed: 2
   lesson: { min_sections: 2, max_sections: 4, heading_max_chars: 80, body_max_chars: 600, personal_max_chars: 300 }
+  order_levels:
+    limit: [topic_lot_and_tick, topic_price_band]
+    full: [topic_lot_and_tick, topic_price_band, topic_fees_tax_settlement]
 accounts:
   signed_in_session_days: 30
   inactive_account_days: 90

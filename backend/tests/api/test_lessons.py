@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from app.config import load_config
 from app.guardrails.recommendation_filter import RecommendationFilter
 from app.learning.lesson import LessonInput, LessonOutput, check_lesson
-from app.learning.mastery import PathEvent, level, suggest
+from app.learning.mastery import Level, PathEvent, level, order_level, suggest
 from app.learning.progress import Answer
 from app.learning.quiz import choose
 from app.learning.topics import check_topics, load_topics
@@ -711,3 +711,12 @@ def test_event_order_validation(
     response = post(client, endpoint, {**EVENT_BODY, "order": order})
     assert response.status_code == 422, response.text
     assert response.json()["error"]["code"] == code
+
+
+def test_order_level_follows_configured_mastery(client: TestClient) -> None:
+    assert client.get("/api/path").json()["order_level"] == "simple"
+    config = LEARNING.order_levels
+    understood: dict[str, Level] = dict.fromkeys(config.limit, "understood")
+    assert order_level(understood, config) == "limit"
+    understood.update(dict.fromkeys(config.full, "understood"))
+    assert order_level(understood, config) == "full"

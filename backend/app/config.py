@@ -149,12 +149,24 @@ class LessonLimits(ConfigModel):
         return self
 
 
+class OrderLevels(ConfigModel):
+    limit: Annotated[list[NonEmpty], Field(min_length=1)]
+    full: Annotated[list[NonEmpty], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def progression(self) -> Self:
+        if not set(self.limit) < set(self.full):
+            raise ValueError("full order topics must extend limit order topics")
+        return self
+
+
 class LearningConfig(ConfigModel):
     quiz_questions: PositiveInt
     min_questions_per_topic: PositiveInt
     mastery_window: PositiveInt
     mastery_correct_needed: PositiveInt
     lesson: LessonLimits
+    order_levels: OrderLevels
 
     @model_validator(mode="after")
     def valid_mastery(self) -> Self:

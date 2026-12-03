@@ -4,10 +4,20 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from ..config import LearningConfig
+from ..config import LearningConfig, OrderLevels
 from .progress import Answer
 
 type Level = Literal["new", "learning", "understood"]
+
+
+type OrderLevel = Literal["simple", "limit", "full"]
+
+
+def order_level(mastery: dict[str, Level], config: OrderLevels) -> OrderLevel:
+    understood = {topic for topic, state in mastery.items() if state == "understood"}
+    if understood.issuperset(config.full):
+        return "full"
+    return "limit" if understood.issuperset(config.limit) else "simple"
 
 
 def level(results: Sequence[bool], config: LearningConfig) -> Level:

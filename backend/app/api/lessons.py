@@ -17,7 +17,15 @@ from ..errors import ApiError, ErrorEnvelope, field_errors
 from ..idempotency import Body, Claim, Endpoint, Idempotency, Replay
 from ..learning import progress
 from ..learning.lesson import FallbackReason, LessonInput, LessonMode, write_lesson
-from ..learning.mastery import Level, PathEvent, last_answer_at, levels, suggest
+from ..learning.mastery import (
+    Level,
+    OrderLevel,
+    PathEvent,
+    last_answer_at,
+    levels,
+    order_level,
+    suggest,
+)
 from ..learning.quiz import choose
 from ..learning.topics import QuizQuestion, Topic
 from ..practice.events import Event
@@ -145,6 +153,7 @@ class SuggestionOut(BaseModel):
 
 
 class PathResponse(BaseModel):
+    order_level: OrderLevel
     lessons: list[PathLesson]
     events: list[EventSummary]
     topics: list[PathTopic]
@@ -513,6 +522,7 @@ async def path(request: Request, response: Response) -> PathResponse:
         last_answers=last_answer_at(history),
     )
     return PathResponse(
+        order_level=order_level(mastery, config.app.learning.order_levels),
         lessons=[
             PathLesson(
                 id=s.id,
