@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { simulate, type EventMarket, type Order } from "@/lib/eventMaths";
+import {
+  simpleShares,
+  simulate,
+  type EventMarket,
+  type Order,
+} from "@/lib/eventMaths";
 
 /** The F10 order table shared with the backend (`shared/maths_cases.json`). */
 const table = JSON.parse(
@@ -27,6 +32,14 @@ const table = JSON.parse(
     expected: Record<string, unknown>;
     sessions?: EventMarket["sessions"];
     tick_vnd?: number;
+  }[];
+  simple_order_cases: {
+    amount: number;
+    lot: number;
+    ceiling: number;
+    broker_bp: number;
+    last_date: string;
+    shares: number;
   }[];
 };
 
@@ -81,3 +94,12 @@ test("order validation errors", () => {
   ).toBe("invalid_sell_date");
   expect(run({ shares: 3000, buy: ato })).toBe("insufficient_cash");
 });
+
+test.each(table.simple_order_cases.map((c) => [c.amount, c] as const))(
+  "simple order for %s VND matches the shared table",
+  (_, c) => {
+    expect(simpleShares(c.amount, c.lot, c.ceiling, c.broker_bp)).toBe(
+      c.shares,
+    );
+  },
+);

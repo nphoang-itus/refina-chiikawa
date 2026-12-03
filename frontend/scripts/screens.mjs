@@ -51,6 +51,11 @@ async function eventBuy(page) {
   await step("choose buy", () =>
     page.locator("label", { hasText: "Đặt lệnh mua bằng tiền ảo" }).click(),
   );
+  // A fresh session starts at the `simple` level: open the full order form.
+  for (let i = 0; i < 2; i++)
+    await step("order more", () =>
+      page.getByRole("button", { name: /Thêm tuỳ chọn lệnh/ }).click(),
+    );
   await step("shares", () => page.locator("#shares").fill("200"));
   await step("LO", () =>
     page.locator("label", { hasText: "LO – lệnh giới hạn" }).click(),
@@ -176,6 +181,42 @@ const SCREENS = {
     },
   },
   "event-read": { hash: EVENT },
+  "event-simple": {
+    hash: EVENT,
+    act: async (page) => {
+      await step("start order", () =>
+        page.getByRole("button", { name: /Bắt đầu đặt lệnh/ }).click(),
+      );
+      await step("choose buy", () =>
+        page.locator("label", { hasText: "Đặt lệnh mua bằng tiền ảo" }).click(),
+      );
+      await step("amount", () => page.locator("#amount").fill("30000000"));
+    },
+  },
+  "event-simple-result": {
+    hash: EVENT,
+    act: async (page) => {
+      await step("start order", () =>
+        page.getByRole("button", { name: /Bắt đầu đặt lệnh/ }).click(),
+      );
+      await step("choose buy", () =>
+        page.locator("label", { hasText: "Đặt lệnh mua bằng tiền ảo" }).click(),
+      );
+      await step("amount", () => page.locator("#amount").fill("30000000"));
+      await step("place buy", () =>
+        page.getByRole("button", { name: /^Đặt lệnh mua/ }).click(),
+      );
+    },
+  },
+  "event-term": {
+    hash: EVENT,
+    act: async (page) => {
+      await eventBuy(page);
+      await step("open term", () =>
+        page.getByRole("button", { name: "Giá trần" }).click(),
+      );
+    },
+  },
   "event-order": { hash: EVENT, act: eventBuy },
   "event-sell": { hash: EVENT, act: eventSell },
   "event-result": {

@@ -237,3 +237,32 @@ export function simulate(
     },
   };
 }
+
+/**
+ * The `simple` order level (F10 “Order levels”): the most whole lots the
+ * amount covers at D+1's ceiling plus the buy fee, an ATO buy and an ATC sell
+ * in the last session; null when the amount is below one lot.
+ */
+export function simpleShares(
+  amount: number,
+  lot: number,
+  ceiling: number,
+  brokerBp: number,
+): number {
+  // Invert value + roundHalfUp(value × bp / 10 000) ≤ amount, as the server does.
+  const lots = Math.floor(
+    (amount * 10_000 + 4_999) / (lot * ceiling * (10_000 + brokerBp)),
+  );
+  return lots * lot;
+}
+
+export function simpleOrder(market: EventMarket, amount: number): Order | null {
+  const ceiling = market.sessions[buySessionIndex(market)].ceiling;
+  const shares = simpleShares(amount, market.lot, ceiling, market.brokerBp);
+  if (shares === 0) return null;
+  return {
+    shares,
+    buy: { type: "ATO" },
+    sell: { date: market.sessions.at(-1)!.date, type: "ATC" },
+  };
+}

@@ -10,6 +10,7 @@ import {
   Landmark,
   PenLine,
   ShoppingCart,
+  SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
 import {
@@ -28,6 +29,8 @@ import {
   type Marker,
 } from "@/components/event/PriceChart";
 import { CitedSentences } from "@/components/event/Sources";
+import { Term } from "@/components/event/Term";
+import type { components } from "@/api/schema";
 import { Page, Section, StickyActions } from "@/components/Page";
 import { ReflectionBlock } from "@/components/Reflection";
 import { Alert } from "@/components/ui/alert";
@@ -43,6 +46,7 @@ import {
   cashNeeded,
   firstSellIndex,
   priceProblem,
+  simpleOrder,
   simulate,
   tickAt,
   type EventMarket,
@@ -70,7 +74,9 @@ export function EventScreen({ id }: { id: string }) {
     () => withSession(() => api.event(id)),
     `event:${id}`,
   );
-  if (event.state === "loading")
+  // The user's order level comes from mastery on the server (F10).
+  const [path] = useLoad(() => withSession(api.path), `event-level:${id}`);
+  if (event.state === "loading" || path.state === "loading")
     return (
       <Page width="wide" flow="practice">
         <p>{t("common.loading")}</p>
@@ -91,7 +97,12 @@ export function EventScreen({ id }: { id: string }) {
         </ButtonLink>
       </Page>
     );
-  return <EventView event={event.data} />;
+  return (
+    <EventView
+      event={event.data}
+      initialLevel={path.state === "ready" ? path.data.order_level : "simple"}
+    />
+  );
 }
 
 function toMarket(event: EventDetail): EventMarket {
@@ -111,7 +122,16 @@ const signed = (text: string, value: number) => (value > 0 ? `+${text}` : text);
 /** 15 bp → "0,15". */
 const bpText = (bp: number) => (bp / 100).toString().replace(".", ",");
 
-function EventView({ event }: { event: EventDetail }) {
+type OrderLevel = components["schemas"]["OrderLevel"];
+const LEVELS: OrderLevel[] = ["simple", "limit", "full"];
+
+function EventView({
+  event,
+  initialLevel,
+}: {
+  event: EventDetail;
+  initialLevel: OrderLevel;
+}) {
   const market = useMemo(() => toMarket(event), [event]);
   const { data: config } = useAppConfig();
   const sessions = market.sessions;
@@ -127,6 +147,8 @@ function EventView({ event }: { event: EventDetail }) {
   );
   const [budgetInput, setBudgetInput] = useState("");
   const [choice, setChoice] = useState<Choice | null>(null);
+  const [level, setLevel] = useState<OrderLevel>(initialLevel);
+  const [amountInput, setAmountInput] = useState("");
   const [sharesInput, setSharesInput] = useState("");
   const [buyType, setBuyType] = useState<"LO" | "ATO" | null>(null);
   const [buyPriceInput, setBuyPriceInput] = useState("");
@@ -198,8 +220,24 @@ function EventView({ event }: { event: EventDetail }) {
         : buyProblem === "tick"
           ? t("event.err_tick", { tick: formatVnd(buyTick) })
           : t("event.err_missing");
-  const draft: Order | null =
-    choice === "buy" && sharesOk && buyType !== null && buyProblem === null
+  // `simple`: the user gives an amount; the app sets the shares, an ATO buy
+  // and an ATC sell in the last session (F10 “Order levels”).
+  const simple = level === "simple";
+  const amount = parseVnd(amountInput);
+  const simplePick =
+    simple && choice === "buy" && amount !== null
+      ? simpleOrder(market, amount)
+      : null;
+  const amountError =
+    simple && amountInput && simplePick === null
+      ? t("event.amount_too_small", {
+          lot: market.lot,
+          ceiling: formatVnd(buySession.ceiling),
+        })
+      : null;
+  const draft: Order | null = simple
+    ? simplePick && { shares: simplePick.shares, buy: simplePick.buy }
+    : choice === "buy" && sharesOk && buyType !== null && buyProblem === null
       ? {
           shares: shares!,
           buy:
@@ -262,12 +300,16 @@ function EventView({ event }: { event: EventDetail }) {
     }
   }
 
+  // Below `full` the app sells with ATC in the last session.
+  const autoSell = level !== "full";
+  const lastSession = sessions[sessions.length - 1];
   const finalOrder: Order | null =
     choice === "buy" && buyOrder
       ? {
           ...buyOrder,
-          sell:
-            buyFill && sellMode === "session" && sellSession && sellType
+          sell: autoSell
+            ? { date: lastSession.date, type: "ATC" }
+            : buyFill && sellMode === "session" && sellSession && sellType
               ? sellType === "LO"
                 ? { date: sellSession.date, type: "LO", price_vnd: sellPrice }
                 : { date: sellSession.date, type: "ATC" }
@@ -347,7 +389,7 @@ function EventView({ event }: { event: EventDetail }) {
   };
 
   // ---- stepper --------------------------------------------------------
-  const sellApplies = choice === "buy" && buyFill !== null;
+  const sellApplies = choice === "buy" && buyFill !== null && !autoSell;
   const stageIndex = STAGES.indexOf(stage);
   const steps = STAGES.map((key, index) => ({
     key,
@@ -367,8 +409,19 @@ function EventView({ event }: { event: EventDetail }) {
 
   const placeBuy = () => {
     if (!orderReady) return;
-    if (choice === "buy" && buyFill) go("sell");
+    if (sellApplies) go("sell");
     else go("result");
+  };
+
+  // Raising the level keeps what the user has: the computed shares carry over.
+  const raiseLevel = () => {
+    const next = LEVELS[LEVELS.indexOf(level) + 1];
+    if (!next) return;
+    if (simple && simplePick) {
+      setSharesInput(String(simplePick.shares));
+      setBuyType("ATO");
+    }
+    editOrder(setLevel)(next);
   };
 
   const before = sessions.slice(0, market.before + 1);
@@ -556,72 +609,101 @@ function EventView({ event }: { event: EventDetail }) {
                     <p className="mt-1 text-sm text-muted-foreground">
                       {t("event.session_hint")}
                     </p>
-                    {/* Band, tick and lot are shown before any input (F10). */}
-                    <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {[
-                        ["reference", formatVnd(buySession.reference)],
-                        ["ceiling", formatVnd(buySession.ceiling)],
-                        ["floor", formatVnd(buySession.floor)],
-                        ["tick", formatVnd(buyTick)],
-                        ["lot", t("event.lot_value", { lot: market.lot })],
-                      ].map(([key, value]) => (
-                        <div
-                          key={key}
-                          className="rounded-control bg-sunken px-3 py-2"
-                        >
-                          <dt className="text-sm text-muted-foreground">
-                            {t(`event.${key}`)}
-                          </dt>
-                          <dd className="font-semibold whitespace-nowrap tabular-nums">
-                            {value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
+                    <p className="mt-3 rounded-control bg-sunken px-4 py-3 text-sm">
+                      <span className="block font-medium">
+                        {t("path.order_level_title")}
+                      </span>
+                      {t(`path.order_level_${level}`)}
+                    </p>
+                    {simple ? (
+                      <>
+                        <AmountInput
+                          id="amount"
+                          label={t("event.amount_title")}
+                          value={amountInput}
+                          onChange={editOrder(setAmountInput)}
+                          invalid={amountError}
+                        />
+                        {simplePick && need !== null && (
+                          <p className="mt-5 rounded-control bg-accent-soft px-4 py-3">
+                            {t("event.simple_shares", {
+                              shares: simplePick.shares,
+                              lots: simplePick.shares / market.lot,
+                              cash: formatVnd(need),
+                            })}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {/* Band, tick and lot are shown before any input (F10). */}
+                        <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                          {[
+                            ["reference", formatVnd(buySession.reference)],
+                            ["ceiling", formatVnd(buySession.ceiling)],
+                            ["floor", formatVnd(buySession.floor)],
+                            ["tick", formatVnd(buyTick)],
+                            ["lot", t("event.lot_value", { lot: market.lot })],
+                          ].map(([key, value]) => (
+                            <div
+                              key={key}
+                              className="rounded-control bg-sunken px-3 py-2"
+                            >
+                              <dt className="text-sm text-muted-foreground">
+                                <Term id={key}>{t(`event.${key}`)}</Term>
+                              </dt>
+                              <dd className="font-semibold whitespace-nowrap tabular-nums">
+                                {value}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
 
-                    <AmountInput
-                      id="shares"
-                      label={t("event.shares_label")}
-                      value={sharesInput}
-                      onChange={editOrder(setSharesInput)}
-                      hint={t("event.shares_hint", { lot: market.lot })}
-                      invalid={sharesError}
-                    />
+                        <AmountInput
+                          id="shares"
+                          label={t("event.shares_label")}
+                          value={sharesInput}
+                          onChange={editOrder(setSharesInput)}
+                          hint={t("event.shares_hint", { lot: market.lot })}
+                          invalid={sharesError}
+                        />
 
-                    <fieldset className="mt-5">
-                      <legend className="font-medium">
-                        {t("event.buy_type")}
-                      </legend>
-                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                        {(["LO", "ATO"] as const).map((type) => (
-                          <ChoiceCard
-                            key={type}
-                            name="buy-type"
-                            checked={buyType === type}
-                            onChange={() => editOrder(setBuyType)(type)}
-                            hint={t(`glossary.${type.toLowerCase()}`)}
-                          >
-                            {t(`event.type_${type}`)}
-                          </ChoiceCard>
-                        ))}
-                      </div>
-                    </fieldset>
+                        <fieldset className="mt-5">
+                          <legend className="font-medium">
+                            {t("event.buy_type")}
+                          </legend>
+                          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                            {(["LO", "ATO"] as const).map((type) => (
+                              <ChoiceCard
+                                key={type}
+                                name="buy-type"
+                                checked={buyType === type}
+                                onChange={() => editOrder(setBuyType)(type)}
+                                hint={t(`glossary.${type.toLowerCase()}`)}
+                              >
+                                {t(`event.type_${type}`)}
+                              </ChoiceCard>
+                            ))}
+                          </div>
+                        </fieldset>
 
-                    {buyType === "LO" && (
-                      <AmountInput
-                        id="buy-price"
-                        label={t("event.buy_price")}
-                        value={buyPriceInput}
-                        onChange={editOrder(setBuyPriceInput)}
-                        hint={t("event.price_hint", {
-                          floor: formatVnd(buySession.floor),
-                          ceiling: formatVnd(buySession.ceiling),
-                        })}
-                        invalid={priceError}
-                      />
+                        {buyType === "LO" && (
+                          <AmountInput
+                            id="buy-price"
+                            label={t("event.buy_price")}
+                            value={buyPriceInput}
+                            onChange={editOrder(setBuyPriceInput)}
+                            hint={t("event.price_hint", {
+                              floor: formatVnd(buySession.floor),
+                              ceiling: formatVnd(buySession.ceiling),
+                            })}
+                            invalid={priceError}
+                          />
+                        )}
+                      </>
                     )}
 
-                    {need !== null && needValue !== null && (
+                    {!simple && need !== null && needValue !== null && (
                       <p className="mt-5 rounded-control bg-accent-soft px-4 py-3">
                         {t("event.cash_needed", {
                           cash: formatVnd(need),
@@ -636,6 +718,16 @@ function EventView({ event }: { event: EventDetail }) {
                     )}
                     {cashError && (
                       <p className="mt-3 text-sm text-danger">{cashError}</p>
+                    )}
+                    {level !== "full" && (
+                      <Button
+                        variant="outline"
+                        className="mt-5"
+                        onClick={raiseLevel}
+                      >
+                        <SlidersHorizontal aria-hidden />
+                        {t("event.order_more")}
+                      </Button>
                     )}
                   </Card>
                 )}
@@ -677,6 +769,9 @@ function EventView({ event }: { event: EventDetail }) {
                       buy: formatDate(buySession.date),
                       from: formatDate(sessions[sellFrom].date),
                     })}
+                  </p>
+                  <p className="text-sm">
+                    <Term id="settlement">{t("event.term_settlement")}</Term>
                   </p>
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
                     <ChoiceCard
@@ -776,6 +871,30 @@ function EventView({ event }: { event: EventDetail }) {
 
             {stage === "result" && historical && budget !== null && (
               <>
+                {choice === "buy" && autoSell && (
+                  <Card tone="sunken">
+                    <h2 className="flex items-center gap-2 font-semibold">
+                      <Info aria-hidden className="size-5" />
+                      {t("event.auto_title")}
+                    </h2>
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                      {simple && (
+                        <li>
+                          {t("event.auto_buy", {
+                            date: formatDate(buySession.date),
+                          })}
+                        </li>
+                      )}
+                      {historical.buy?.filled && (
+                        <li>
+                          {t("event.auto_sell", {
+                            date: formatDate(lastSession.date),
+                          })}
+                        </li>
+                      )}
+                    </ul>
+                  </Card>
+                )}
                 <Result
                   event={event}
                   market={market}

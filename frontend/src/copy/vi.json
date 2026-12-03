@@ -576,10 +576,12 @@
     "sources_label": "Nguồn của câu này",
     "order_more": "Thêm tuỳ chọn lệnh",
     "amount_title": "Số tiền ảo bạn muốn dùng",
-    "simple_shares": "Với số tiền này, app đặt mua {shares} cổ phiếu ({lots} lô), cần tối đa {cash} đ gồm phí.",
-    "amount_too_small": "Số tiền này chưa đủ cho một lô 100 cổ phiếu ở giá trần {ceiling} đ cộng phí.",
+    "simple_shares": "Với số tiền này, app đặt mua {shares} cổ phiếu ({lots} lô), cần tối đa {cash} gồm phí.",
+    "amount_too_small": "Số tiền này chưa đủ cho một lô {lot} cổ phiếu ở giá trần {ceiling} cộng phí.",
     "auto_buy": "App đặt lệnh mua ATO, tức mua ở giá mở cửa của phiên {date}.",
-    "auto_sell": "App đặt lệnh bán ATC, tức bán ở giá đóng cửa của phiên cuối {date}."
+    "auto_sell": "App đặt lệnh bán ATC, tức bán ở giá đóng cửa của phiên cuối {date}.",
+    "auto_title": "App đã đặt giúp bạn",
+    "term_settlement": "Vì sao chưa bán được ngay?"
   },
   "concept": {
     "lot_and_tick": {
