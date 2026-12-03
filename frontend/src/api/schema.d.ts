@@ -629,6 +629,10 @@ export interface components {
             title: string;
             /** Text */
             text: string;
+            /** Kind */
+            kind?: ("primary" | "press") | null;
+            /** Published At */
+            published_at?: string | null;
         };
         /** EvidenceOut */
         EvidenceOut: {

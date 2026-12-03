@@ -1,0 +1,131 @@
+# Lesson E (F9 stage 2, F10 “Fictional events”). Every company, source and price here is invented.
+id: event_lesson_e
+fictional: true
+order: 5
+stage: 2
+form: simple
+label: Sự kiện hư cấu
+title: Sữa Hạt Đồng Nội thông báo mở thêm kênh bán hàng
+level: basic
+topics:
+- topic_lot_and_tick
+company: {name: Công ty CP Sữa Hạt Đồng Nội (hư cấu), ticker: SHDN, exchange: HOSE}
+decision_date: '2025-05-14'
+context:
+- text: Công ty cho biết sẽ đưa sản phẩm vào một chuỗi cửa hàng tiện lợi từ quý sau.
+  sources:
+  - s1
+- text: Thông báo không nêu doanh thu dự kiến từ kênh bán hàng mới.
+  sources:
+  - s1
+- text: Một trang tin cho biết công ty hiện bán chủ yếu qua đại lý.
+  sources:
+  - s2
+outcome:
+- text: Vài ngày sau, một bài viết cho biết lô hàng đầu tiên đã được giao cho chuỗi cửa hàng.
+  sources:
+  - s3
+- text: Đến cuối giai đoạn, công ty vẫn chưa công bố doanh thu từ kênh mới.
+  sources:
+  - s4
+sources:
+- id: s1
+  publisher: Công bố thông tin của Sữa Hạt Đồng Nội (hư cấu)
+  kind: primary
+  published_at: '2025-05-14'
+  excerpt: Công ty sẽ đưa sản phẩm vào một chuỗi cửa hàng tiện lợi từ quý sau. Thông báo không nêu
+    doanh thu dự kiến.
+- id: s2
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-05-12'
+  excerpt: Công ty hiện bán chủ yếu qua đại lý.
+- id: s3
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-05-21'
+  excerpt: Lô hàng đầu tiên đã được giao cho chuỗi cửa hàng.
+- id: s4
+  publisher: Công bố thông tin của Sữa Hạt Đồng Nội (hư cấu)
+  kind: primary
+  published_at: '2025-05-30'
+  excerpt: Doanh thu từ kênh mới chưa được công bố.
+prices:
+  window: {before: 10, after: 12}
+  sessions:
+  - {date: '2025-04-30', reference: 41000, ceiling: 43850, floor: 38150, open: 41050, high: 41450,
+    low: 40750, close: 41150}
+  - {date: '2025-05-01', reference: 41150, ceiling: 44000, floor: 38300, open: 41100, high: 41400,
+    low: 40750, close: 41050}
+  - {date: '2025-05-02', reference: 41050, ceiling: 43900, floor: 38200, open: 41100, high: 41600,
+    low: 40800, close: 41300}
+  - {date: '2025-05-05', reference: 41300, ceiling: 44150, floor: 38450, open: 41300, high: 41700,
+    low: 41000, close: 41400}
+  - {date: '2025-05-06', reference: 41400, ceiling: 44250, floor: 38550, open: 41300, high: 41600,
+    low: 40800, close: 41100}
+  - {date: '2025-05-07', reference: 41100, ceiling: 43950, floor: 38250, open: 41150, high: 41600,
+    low: 40850, close: 41300}
+  - {date: '2025-05-08', reference: 41300, ceiling: 44150, floor: 38450, open: 41400, high: 41950,
+    low: 41100, close: 41650}
+  - {date: '2025-05-09', reference: 41650, ceiling: 44550, floor: 38750, open: 41650, high: 41950,
+    low: 41250, close: 41550}
+  - {date: '2025-05-12', reference: 41550, ceiling: 44450, floor: 38650, open: 41550, high: 41900,
+    low: 41250, close: 41600}
+  - {date: '2025-05-13', reference: 41600, ceiling: 44500, floor: 38700, open: 41550, high: 41850,
+    low: 41150, close: 41450}
+  - {date: '2025-05-14', reference: 41450, ceiling: 44350, floor: 38550, open: 41650, high: 42500,
+    low: 41350, close: 42200}
+  - {date: '2025-05-15', reference: 42200, ceiling: 45150, floor: 39250, open: 42300, high: 42900,
+    low: 42000, close: 42600}
+  - {date: '2025-05-16', reference: 42600, ceiling: 45550, floor: 39650, open: 42700, high: 43150,
+    low: 42400, close: 42850}
+  - {date: '2025-05-19', reference: 42850, ceiling: 45800, floor: 39900, open: 42650, high: 42950,
+    low: 41950, close: 42250}
+  - {date: '2025-05-20', reference: 42250, ceiling: 45200, floor: 39300, open: 42350, high: 42850,
+    low: 42050, close: 42550}
+  - {date: '2025-05-21', reference: 42550, ceiling: 45500, floor: 39600, open: 42700, high: 43300,
+    low: 42400, close: 43000}
+  - {date: '2025-05-22', reference: 43000, ceiling: 46000, floor: 40000, open: 42950, high: 43250,
+    low: 42500, close: 42800}
+  - {date: '2025-05-23', reference: 42800, ceiling: 45750, floor: 39850, open: 42700, high: 43000,
+    low: 42150, close: 42450}
+  - {date: '2025-05-26', reference: 42450, ceiling: 45400, floor: 39500, open: 42600, high: 43300,
+    low: 42300, close: 43000}
+  - {date: '2025-05-27', reference: 43000, ceiling: 46000, floor: 40000, open: 43050, high: 43450,
+    low: 42750, close: 43150}
+  - {date: '2025-05-28', reference: 43150, ceiling: 46150, floor: 40150, open: 43250, high: 43700,
+    low: 42950, close: 43400}
+  - {date: '2025-05-29', reference: 43400, ceiling: 46400, floor: 40400, open: 43350, high: 43650,
+    low: 42950, close: 43250}
+  - {date: '2025-05-30', reference: 43250, ceiling: 46250, floor: 40250, open: 43300, high: 43750,
+    low: 43000, close: 43450}
+rules:
+  lot: 100
+  ticks:
+  - {from_vnd: 0, tick_vnd: 10}
+  - {from_vnd: 10000, tick_vnd: 50}
+  - {from_vnd: 50000, tick_vnd: 100}
+  settlement_sessions: 2
+  band_bp: 700
+fees: {broker_bp: 15, sell_tax_bp: 10}
+reasons:
+- {id: r1, text: Công ty có kênh bán hàng mới}
+- {id: r2, text: Chưa biết doanh thu từ kênh này}
+- {id: r3, text: Giá hôm công bố tăng}
+- {id: r4, text: Tôi muốn thử xem một lô tốn bao nhiêu}
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm. Thông báo nói về kênh bán mới nhưng không nêu doanh thu.
+    question: Con số nào bạn muốn thấy trước khi đặt lệnh bằng tiền ảo?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo.
+    question: Thông tin nào trong thông báo còn thiếu theo bạn?
+  allocate:
+    reflection: Bạn đặt một lệnh mua bằng tiền ảo. Số cổ phiếu đi theo lô 100, nên số tiền thật sự
+      dùng có thể ít hơn số bạn nhập.
+    question: Số tiền bạn nhập đủ cho mấy lô, và còn lại bao nhiêu?
+  by_reason:
+    r4:
+      reflection: Lý do của bạn là muốn biết một lô tốn bao nhiêu. Một lô là 100 cổ phiếu nên số tiền
+        nhỏ nhất bằng giá nhân 100, cộng phí.
+      question: Với giá phiên quyết định, một lô cần khoảng bao nhiêu tiền ảo?

@@ -1,0 +1,136 @@
+# Lesson F (F9 stage 2, F10 “Fictional events”). Every company, source and price here is invented.
+id: event_lesson_f
+fictional: true
+order: 6
+stage: 2
+form: simple
+label: Sự kiện hư cấu
+title: Thép Cầu Vồng công bố nhận đề nghị hợp tác lớn
+level: basic
+topics:
+- topic_price_band
+company: {name: Công ty CP Thép Cầu Vồng (hư cấu), ticker: TCVG, exchange: HOSE}
+decision_date: '2025-06-11'
+context:
+- text: Công ty cho biết đã nhận đề nghị hợp tác sản xuất từ một doanh nghiệp khác.
+  sources:
+  - s1
+- text: Thông báo nêu rằng hai bên chưa ký hợp đồng nào.
+  sources:
+  - s1
+- text: Trong ngày công bố, một trang tin ghi nhận lượng người đặt mua cổ phiếu TCVG đông hơn thường
+    lệ.
+  sources:
+  - s2
+outcome:
+- text: Phiên liền sau, giá nằm ở giá trần suốt phiên và gần như không có người bán.
+  sources:
+  - s3
+- text: Sau đó công ty cho biết hai bên vẫn đang trao đổi và chưa ký hợp đồng.
+  sources:
+  - s4
+sources:
+- id: s1
+  publisher: Công bố thông tin của Thép Cầu Vồng (hư cấu)
+  kind: primary
+  published_at: '2025-06-11'
+  excerpt: Công ty đã nhận đề nghị hợp tác sản xuất từ một doanh nghiệp khác. Hai bên chưa ký hợp
+    đồng nào.
+- id: s2
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-06-11'
+  excerpt: Lượng người đặt mua cổ phiếu TCVG đông hơn thường lệ.
+- id: s3
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-06-12'
+  excerpt: Cổ phiếu TCVG nằm ở giá trần suốt phiên, gần như không có người bán.
+- id: s4
+  publisher: Công bố thông tin của Thép Cầu Vồng (hư cấu)
+  kind: primary
+  published_at: '2025-06-20'
+  excerpt: Hai bên vẫn đang trao đổi và chưa ký hợp đồng.
+prices:
+  window: {before: 10, after: 12}
+  sessions:
+  - {date: '2025-05-28', reference: 24000, ceiling: 25650, floor: 22350, open: 23950, high: 24100,
+    low: 23750, close: 23900}
+  - {date: '2025-05-29', reference: 23900, ceiling: 25550, floor: 22250, open: 23900, high: 24100,
+    low: 23750, close: 23950}
+  - {date: '2025-05-30', reference: 23950, ceiling: 25600, floor: 22300, open: 23900, high: 24050,
+    low: 23650, close: 23800}
+  - {date: '2025-06-02', reference: 23800, ceiling: 25450, floor: 22150, open: 23800, high: 24000,
+    low: 23650, close: 23850}
+  - {date: '2025-06-03', reference: 23850, ceiling: 25500, floor: 22200, open: 23900, high: 24100,
+    low: 23750, close: 23950}
+  - {date: '2025-06-04', reference: 23950, ceiling: 25600, floor: 22300, open: 23950, high: 24100,
+    low: 23750, close: 23900}
+  - {date: '2025-06-05', reference: 23900, ceiling: 25550, floor: 22250, open: 23950, high: 24150,
+    low: 23800, close: 24000}
+  - {date: '2025-06-06', reference: 24000, ceiling: 25650, floor: 22350, open: 24000, high: 24150,
+    low: 23800, close: 23950}
+  - {date: '2025-06-09', reference: 23950, ceiling: 25600, floor: 22300, open: 24000, high: 24250,
+    low: 23850, close: 24100}
+  - {date: '2025-06-10', reference: 24100, ceiling: 25750, floor: 22450, open: 24150, high: 24450,
+    low: 24000, close: 24300}
+  - {date: '2025-06-11', reference: 24300, ceiling: 26000, floor: 22600, open: 24750, high: 25900,
+    low: 24600, close: 25750}
+  - {date: '2025-06-12', reference: 25750, ceiling: 27550, floor: 23950, open: 27550, high: 27550,
+    low: 27550, close: 27550}
+  - {date: '2025-06-13', reference: 27550, ceiling: 29450, floor: 25650, open: 28950, high: 29350,
+    low: 27950, close: 28100}
+  - {date: '2025-06-16', reference: 28100, ceiling: 30050, floor: 26150, open: 27800, high: 27950,
+    low: 26400, close: 26700}
+  - {date: '2025-06-17', reference: 26700, ceiling: 28550, floor: 24850, open: 26150, high: 26350,
+    low: 25350, close: 25650}
+  - {date: '2025-06-18', reference: 25650, ceiling: 27400, floor: 23900, open: 25800, high: 26050,
+    low: 25000, close: 25250}
+  - {date: '2025-06-19', reference: 25250, ceiling: 27000, floor: 23500, open: 25250, high: 25700,
+    low: 25050, close: 25500}
+  - {date: '2025-06-20', reference: 25500, ceiling: 27250, floor: 23750, open: 25350, high: 25500,
+    low: 24600, close: 24850}
+  - {date: '2025-06-23', reference: 24850, ceiling: 26550, floor: 23150, open: 24900, high: 25200,
+    low: 24750, close: 25050}
+  - {date: '2025-06-24', reference: 25050, ceiling: 26800, floor: 23300, open: 24950, high: 25100,
+    low: 24550, close: 24750}
+  - {date: '2025-06-25', reference: 24750, ceiling: 26450, floor: 23050, open: 24800, high: 24950,
+    low: 24700, close: 24850}
+  - {date: '2025-06-26', reference: 24850, ceiling: 26550, floor: 23150, open: 24800, high: 24900,
+    low: 24550, close: 24700}
+  - {date: '2025-06-27', reference: 24700, ceiling: 26400, floor: 23000, open: 24700, high: 24850,
+    low: 24600, close: 24750}
+rules:
+  lot: 100
+  ticks:
+  - {from_vnd: 0, tick_vnd: 10}
+  - {from_vnd: 10000, tick_vnd: 50}
+  - {from_vnd: 50000, tick_vnd: 100}
+  settlement_sessions: 2
+  band_bp: 700
+fees: {broker_bp: 15, sell_tax_bp: 10}
+reasons:
+- {id: r1, text: Tin hợp tác có vẻ lớn}
+- {id: r2, text: Giá hôm công bố tăng mạnh}
+- {id: r3, text: Hai bên chưa ký hợp đồng}
+- {id: r4, text: Nhiều người đang muốn mua}
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm. Thông báo nói đã nhận đề nghị, còn hợp đồng chưa được ký.
+    question: Bạn muốn công ty công bố điều gì tiếp theo?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo.
+    question: Sau phiên giá trần, bạn quan sát được điều gì ở các phiên tiếp theo?
+  allocate:
+    reflection: Bạn đặt một lệnh mua bằng tiền ảo cho phiên liền sau. Khi cả phiên nằm ở giá trần,
+      gần như không có người bán nên lệnh mua có thể không khớp.
+    question: Lệnh không khớp thay đổi số tiền ảo của bạn thế nào?
+  by_reason:
+    r2:
+      reflection: Lý do của bạn là giá tăng mạnh hôm công bố. Biên độ chỉ giới hạn giá trong một phiên,
+        không nói gì về các phiên sau.
+      question: Phiên sau có giá tham chiếu mới được lấy từ đâu?
+    r4:
+      reflection: Lý do của bạn là nhiều người muốn mua. Khi bên mua đông hơn bên bán rất nhiều, nhiều
+        lệnh phải chờ mà không khớp.
+      question: Nếu lệnh của bạn không khớp, điều gì còn lại chưa biết về thương vụ?

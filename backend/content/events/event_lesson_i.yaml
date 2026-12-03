@@ -1,0 +1,130 @@
+# Lesson I (F9 stage 3, F10 “Fictional events”). Every company, source and price here is invented.
+id: event_lesson_i
+fictional: true
+order: 9
+stage: 3
+form: simple
+label: Sự kiện hư cấu
+title: Du Lịch Đảo Mây công bố mở bán mùa cuối năm
+level: basic
+topics:
+- topic_virtual_share
+company: {name: Công ty CP Du Lịch Đảo Mây (hư cấu), ticker: DLDM, exchange: HOSE}
+decision_date: '2025-09-10'
+context:
+- text: Công ty cho biết đã mở bán các chuyến du lịch cho mùa cuối năm.
+  sources:
+  - s1
+- text: Thông báo không nêu số chỗ đã bán được.
+  sources:
+  - s1
+- text: Một bài viết cho biết giá cổ phiếu DLDM đã tăng trong nhiều phiên trước đó.
+  sources:
+  - s2
+outcome:
+- text: Một trang tin sau đó cho biết thời tiết xấu khiến nhiều chuyến phải hoãn.
+  sources:
+  - s3
+- text: Công ty cho biết đang đổi lịch cho khách và chưa công bố mức thiệt hại.
+  sources:
+  - s4
+sources:
+- id: s1
+  publisher: Công bố thông tin của Du Lịch Đảo Mây (hư cấu)
+  kind: primary
+  published_at: '2025-09-10'
+  excerpt: Công ty đã mở bán các chuyến du lịch cho mùa cuối năm. Số chỗ đã bán chưa được nêu.
+- id: s2
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-09-10'
+  excerpt: Giá cổ phiếu DLDM đã tăng trong nhiều phiên gần đây.
+- id: s3
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-09-12'
+  excerpt: Thời tiết xấu khiến nhiều chuyến du lịch phải hoãn.
+- id: s4
+  publisher: Công bố thông tin của Du Lịch Đảo Mây (hư cấu)
+  kind: primary
+  published_at: '2025-09-19'
+  excerpt: Công ty đang đổi lịch cho khách và chưa công bố mức thiệt hại.
+prices:
+  window: {before: 10, after: 12}
+  sessions:
+  - {date: '2025-08-27', reference: 18000, ceiling: 19250, floor: 16750, open: 18050, high: 18300,
+    low: 17900, close: 18150}
+  - {date: '2025-08-28', reference: 18150, ceiling: 19400, floor: 16900, open: 18200, high: 18500,
+    low: 18050, close: 18350}
+  - {date: '2025-08-29', reference: 18350, ceiling: 19600, floor: 17100, open: 18300, high: 18450,
+    low: 18100, close: 18250}
+  - {date: '2025-09-01', reference: 18250, ceiling: 19500, floor: 17000, open: 18350, high: 18650,
+    low: 18200, close: 18500}
+  - {date: '2025-09-02', reference: 18500, ceiling: 19750, floor: 17250, open: 18550, high: 18800,
+    low: 18400, close: 18650}
+  - {date: '2025-09-03', reference: 18650, ceiling: 19950, floor: 17350, open: 18650, high: 18800,
+    low: 18450, close: 18600}
+  - {date: '2025-09-04', reference: 18600, ceiling: 19900, floor: 17300, open: 18700, high: 19100,
+    low: 18550, close: 18950}
+  - {date: '2025-09-05', reference: 18950, ceiling: 20250, floor: 17650, open: 19000, high: 19300,
+    low: 18850, close: 19150}
+  - {date: '2025-09-08', reference: 19150, ceiling: 20450, floor: 17850, open: 19200, high: 19400,
+    low: 19050, close: 19250}
+  - {date: '2025-09-09', reference: 19250, ceiling: 20550, floor: 17950, open: 19350, high: 19750,
+    low: 19200, close: 19600}
+  - {date: '2025-09-10', reference: 19600, ceiling: 20950, floor: 18250, open: 19850, high: 20550,
+    low: 19700, close: 20400}
+  - {date: '2025-09-11', reference: 20400, ceiling: 21800, floor: 19000, open: 20200, high: 20300,
+    low: 19500, close: 19700}
+  - {date: '2025-09-12', reference: 19700, ceiling: 21050, floor: 18350, open: 19400, high: 19500,
+    low: 18700, close: 18900}
+  - {date: '2025-09-15', reference: 18900, ceiling: 20200, floor: 17600, open: 18750, high: 18900,
+    low: 18250, close: 18500}
+  - {date: '2025-09-16', reference: 18500, ceiling: 19750, floor: 17250, open: 18550, high: 18950,
+    low: 18400, close: 18800}
+  - {date: '2025-09-17', reference: 18800, ceiling: 20100, floor: 17500, open: 18700, high: 18800,
+    low: 18050, close: 18250}
+  - {date: '2025-09-18', reference: 18250, ceiling: 19500, floor: 17000, open: 18050, high: 18150,
+    low: 17650, close: 17800}
+  - {date: '2025-09-19', reference: 17800, ceiling: 19000, floor: 16600, open: 17850, high: 18100,
+    low: 17750, close: 17950}
+  - {date: '2025-09-22', reference: 17950, ceiling: 19200, floor: 16700, open: 17900, high: 18000,
+    low: 17500, close: 17650}
+  - {date: '2025-09-23', reference: 17650, ceiling: 18850, floor: 16450, open: 17550, high: 17650,
+    low: 17300, close: 17450}
+  - {date: '2025-09-24', reference: 17450, ceiling: 18650, floor: 16250, open: 17550, high: 17800,
+    low: 17450, close: 17650}
+  - {date: '2025-09-25', reference: 17650, ceiling: 18850, floor: 16450, open: 17600, high: 17650,
+    low: 17100, close: 17250}
+  - {date: '2025-09-26', reference: 17250, ceiling: 18450, floor: 16050, open: 17200, high: 17300,
+    low: 17050, close: 17150}
+rules:
+  lot: 100
+  ticks:
+  - {from_vnd: 0, tick_vnd: 10}
+  - {from_vnd: 10000, tick_vnd: 50}
+  - {from_vnd: 50000, tick_vnd: 100}
+  settlement_sessions: 2
+  band_bp: 700
+fees: {broker_bp: 15, sell_tax_bp: 10}
+reasons:
+- {id: r1, text: Mùa cuối năm thường đông khách}
+- {id: r2, text: Giá đã tăng nhiều phiên}
+- {id: r3, text: Chưa biết bán được bao nhiêu chỗ}
+- {id: r4, text: Tôi muốn đặt phần lớn ngân sách ảo}
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm. Thông báo mở bán chưa cho biết số chỗ đã bán.
+    question: Con số nào giúp bạn hiểu mùa này diễn ra thế nào?
+  decline:
+    reflection: Bạn chọn không tham gia nên ngân sách ảo giữ nguyên.
+    question: Nếu đã đặt nửa ngân sách, mức giảm của giá làm tổng tiền thay đổi khoảng bao nhiêu?
+  allocate:
+    reflection: Bạn đặt một lệnh mua bằng tiền ảo. Mức thay đổi của tổng ngân sách tùy vào số tiền
+      dùng cho lệnh này.
+    question: Phần trăm thay đổi của lệnh và của tổng ngân sách khác nhau thế nào?
+  by_reason:
+    r4:
+      reflection: Lý do của bạn là muốn đặt phần lớn ngân sách ảo. Khi đó một lần giá giảm làm thay
+        đổi nhiều tổng số tiền.
+      question: Nếu giá giảm 20%, tổng ngân sách ảo của bạn còn khoảng bao nhiêu?

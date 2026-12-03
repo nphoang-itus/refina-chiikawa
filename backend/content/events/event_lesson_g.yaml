@@ -1,0 +1,124 @@
+# Lesson G (F9 stage 3, F10 “Fictional events”). Every company, source and price here is invented.
+id: event_lesson_g
+fictional: true
+order: 7
+stage: 3
+form: simple
+label: Sự kiện hư cấu
+title: Giấy Rừng Thưa công bố kế hoạch sửa chữa nhà máy
+level: basic
+topics:
+- topic_fees_tax_settlement
+company: {name: Công ty CP Giấy Rừng Thưa (hư cấu), ticker: GRTH, exchange: HOSE}
+decision_date: '2025-07-09'
+context:
+- text: Công ty cho biết sẽ tạm dừng một phần nhà máy trong hai tuần để sửa chữa định kỳ.
+  sources:
+  - s1
+- text: Thông báo cho biết đơn hàng trong thời gian này được giao từ hàng đã tồn kho.
+  sources:
+  - s1
+outcome:
+- text: Đúng hai tuần sau, công ty cho biết nhà máy đã chạy lại.
+  sources:
+  - s2
+- text: Một trang tin ghi nhận giá cổ phiếu GRTH dao động hẹp trong những phiên này.
+  sources:
+  - s3
+sources:
+- id: s1
+  publisher: Công bố thông tin của Giấy Rừng Thưa (hư cấu)
+  kind: primary
+  published_at: '2025-07-09'
+  excerpt: Công ty tạm dừng một phần nhà máy trong hai tuần để sửa chữa định kỳ. Đơn hàng trong thời
+    gian này được giao từ hàng đã tồn kho.
+- id: s2
+  publisher: Công bố thông tin của Giấy Rừng Thưa (hư cấu)
+  kind: primary
+  published_at: '2025-07-24'
+  excerpt: Nhà máy đã chạy lại sau hai tuần sửa chữa.
+- id: s3
+  publisher: Báo Chợ Phiên (hư cấu)
+  kind: press
+  published_at: '2025-07-25'
+  excerpt: Giá cổ phiếu GRTH dao động hẹp trong những phiên vừa qua.
+prices:
+  window: {before: 10, after: 12}
+  sessions:
+  - {date: '2025-06-25', reference: 25000, ceiling: 26750, floor: 23250, open: 25000, high: 25200,
+    low: 24800, close: 25050}
+  - {date: '2025-06-26', reference: 25050, ceiling: 26800, floor: 23300, open: 25000, high: 25200,
+    low: 24750, close: 24950}
+  - {date: '2025-06-27', reference: 24950, ceiling: 26650, floor: 23250, open: 25000, high: 25200,
+    low: 24850, close: 25050}
+  - {date: '2025-06-30', reference: 25050, ceiling: 26800, floor: 23300, open: 25050, high: 25250,
+    low: 24800, close: 25000}
+  - {date: '2025-07-01', reference: 25000, ceiling: 26750, floor: 23250, open: 25050, high: 25300,
+    low: 24900, close: 25100}
+  - {date: '2025-07-02', reference: 25100, ceiling: 26850, floor: 23350, open: 25100, high: 25300,
+    low: 24900, close: 25100}
+  - {date: '2025-07-03', reference: 25100, ceiling: 26850, floor: 23350, open: 25050, high: 25250,
+    low: 24800, close: 25000}
+  - {date: '2025-07-04', reference: 25000, ceiling: 26750, floor: 23250, open: 25000, high: 25200,
+    low: 24800, close: 25050}
+  - {date: '2025-07-07', reference: 25050, ceiling: 26800, floor: 23300, open: 25050, high: 25300,
+    low: 24850, close: 25100}
+  - {date: '2025-07-08', reference: 25100, ceiling: 26850, floor: 23350, open: 25100, high: 25300,
+    low: 24850, close: 25050}
+  - {date: '2025-07-09', reference: 25050, ceiling: 26800, floor: 23300, open: 25000, high: 25200,
+    low: 24750, close: 24950}
+  - {date: '2025-07-10', reference: 24950, ceiling: 26650, floor: 23250, open: 24950, high: 25350,
+    low: 24800, close: 25150}
+  - {date: '2025-07-11', reference: 25150, ceiling: 26900, floor: 23400, open: 25300, high: 25600,
+    low: 25150, close: 25450}
+  - {date: '2025-07-14', reference: 25450, ceiling: 27200, floor: 23700, open: 25700, high: 25800,
+    low: 25150, close: 25350}
+  - {date: '2025-07-15', reference: 25350, ceiling: 27100, floor: 23600, open: 25250, high: 25400,
+    low: 24950, close: 25100}
+  - {date: '2025-07-16', reference: 25100, ceiling: 26850, floor: 23350, open: 24950, high: 25300,
+    low: 24850, close: 25150}
+  - {date: '2025-07-17', reference: 25150, ceiling: 26900, floor: 23400, open: 25200, high: 25550,
+    low: 25100, close: 25400}
+  - {date: '2025-07-18', reference: 25400, ceiling: 27150, floor: 23650, open: 25600, high: 25700,
+    low: 25150, close: 25350}
+  - {date: '2025-07-21', reference: 25350, ceiling: 27100, floor: 23600, open: 25300, high: 25400,
+    low: 25000, close: 25150}
+  - {date: '2025-07-22', reference: 25150, ceiling: 26900, floor: 23400, open: 25000, high: 25400,
+    low: 24900, close: 25250}
+  - {date: '2025-07-23', reference: 25250, ceiling: 27000, floor: 23500, open: 25350, high: 25450,
+    low: 25050, close: 25200}
+  - {date: '2025-07-24', reference: 25200, ceiling: 26950, floor: 23450, open: 25150, high: 25350,
+    low: 25050, close: 25250}
+  - {date: '2025-07-25', reference: 25250, ceiling: 27000, floor: 23500, open: 25200, high: 25300,
+    low: 24850, close: 25000}
+rules:
+  lot: 100
+  ticks:
+  - {from_vnd: 0, tick_vnd: 10}
+  - {from_vnd: 10000, tick_vnd: 50}
+  - {from_vnd: 50000, tick_vnd: 100}
+  settlement_sessions: 2
+  band_bp: 700
+fees: {broker_bp: 15, sell_tax_bp: 10}
+reasons:
+- {id: r1, text: Sửa chữa định kỳ là việc đã được báo trước}
+- {id: r2, text: Chưa biết sửa chữa có đúng hạn không}
+- {id: r3, text: Giá gần đây ít thay đổi}
+- {id: r4, text: Tôi muốn xem phí và thuế ảnh hưởng thế nào}
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm. Thông báo nêu thời gian sửa chữa, còn việc có đúng hạn hay không
+      thì lúc đó chưa biết.
+    question: Bạn muốn biết điều gì khi hai tuần kết thúc?
+  decline:
+    reflection: Bạn chọn không tham gia nên không mất phí hay thuế nào.
+    question: Nếu đã đặt lệnh, những khoản nào bị trừ dù giá không đổi?
+  allocate:
+    reflection: Bạn đặt một lệnh mua bằng tiền ảo. Kết quả gồm cả phí mua, phí bán và thuế bán, nên
+      khác với mức thay đổi giá.
+    question: Trong bảng kết quả, phí và thuế chiếm bao nhiêu so với phần chênh lệch giá?
+  by_reason:
+    r3:
+      reflection: Lý do của bạn là giá gần đây ít thay đổi. Khi chênh lệch giá nhỏ, phí và thuế có
+        thể lớn hơn phần chênh lệch đó.
+      question: Giá cần chênh ít nhất bao nhiêu phần trăm để bù phí và thuế?

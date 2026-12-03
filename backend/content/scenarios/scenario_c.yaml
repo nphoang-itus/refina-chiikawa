@@ -1,0 +1,91 @@
+# Practice scenario C (F2, F9 stage 1). Every company, site and person here is invented.
+# The lesson is where information comes from: a notice from the issuer against an
+# article that retells it with extra claims, and the publication date of each.
+
+id: scenario_c
+order: 3
+stage: 1
+topic: topic_source_origin
+title: "Bài viết về hợp đồng của Gạch Nung Bến Cũ"
+label: "Tình huống hư cấu"
+setup:
+  - kind: note
+    author: "Trang “Nhịp Chợ Chiều” (hư cấu)"
+    text: >-
+      Gạch Nung Bến Cũ thắng lớn: ký hợp đồng 900 tỷ đồng với đối tác nước ngoài, lợi
+      nhuận năm nay dự kiến gấp ba.
+  - kind: post
+    author: "Thành viên “Chú Bảy Lò Gạch” (hư cấu)"
+    text: "Tin mới hôm nay đây cả nhà ơi, mấy trang đều đăng rồi, khỏi cần kiểm tra."
+  - kind: post
+    author: "Thành viên “Thu Hà” (hư cấu)"
+    text: "Mình thấy ba trang đăng giống hệt nhau từng chữ. Công ty công bố gì chưa nhỉ?"
+
+evidence:
+  - label: "Tài liệu hư cấu"
+    kind: primary
+    published_at: "2025-03-12"
+    title: "Thông báo của Công ty CP Gạch Nung Bến Cũ (hư cấu)"
+    text: >-
+      Công ty đã ký biên bản ghi nhớ về việc cung cấp gạch cho một đối tác nước ngoài.
+      Giá trị và khối lượng sẽ được thỏa thuận trong hợp đồng chính thức, chưa ký tại
+      thời điểm công bố. Thông báo không nêu dự báo lợi nhuận.
+  - label: "Tài liệu hư cấu"
+    kind: press
+    published_at: "2025-09-20"
+    title: "Bài “Gạch Nung Bến Cũ thắng lớn” trên trang Nhịp Chợ Chiều (hư cấu)"
+    text: >-
+      Bài viết dẫn lại thông báo hợp tác của công ty, thêm con số 900 tỷ đồng và câu “lợi
+      nhuận dự kiến gấp ba” mà không nêu ai cung cấp. Bài đăng sau thông báo hơn sáu tháng.
+
+returns:
+  favourable: 0.07
+  adverse: -0.12
+
+reasons:
+  - id: r1
+    text: "Nhiều trang cùng đăng tin này"
+  - id: r2
+    text: "Con số 900 tỷ đồng trong bài viết rất lớn"
+  - id: r3
+    text: "Công ty có thông báo hợp tác thật"
+  - id: r4
+    text: "Tôi muốn đọc hợp đồng chính thức trước"
+
+curated:
+  wait:
+    reflection: >-
+      Bạn chọn chờ thêm thông tin. Thông báo gốc chỉ nói về biên bản ghi nhớ, còn giá trị
+      hợp đồng chưa được công ty công bố.
+    question: "Bạn muốn thấy văn bản nào trước khi xem con số 900 tỷ đồng là đã xác nhận?"
+  decline:
+    reflection: >-
+      Bạn chọn không tham gia. Bài viết thêm con số và dự báo mà thông báo gốc không có,
+      và được đăng sau thông báo hơn sáu tháng.
+    question: "Chi tiết nào trong bài viết khiến bạn muốn tìm lại văn bản gốc?"
+  allocate:
+    reflection: >-
+      Bạn đặt một phần tiền ảo vào tình huống này. Phần được công ty công bố là biên bản
+      ghi nhớ; giá trị và lợi nhuận chưa có nguồn gốc xác nhận.
+    question: "Lựa chọn của bạn dựa vào phần nào đã công bố và phần nào chỉ có trong bài viết?"
+  by_reason:
+    r1:
+      reflection: >-
+        Lý do của bạn là nhiều trang cùng đăng. Khi các trang chép giống nhau từng chữ, đó
+        vẫn chỉ là một bài viết được lặp lại.
+      question: "Trong các trang đó, trang nào dẫn tới văn bản của chính công ty?"
+    r2:
+      reflection: >-
+        Lý do của bạn là con số 900 tỷ đồng. Con số này chỉ có trong bài viết; thông báo
+        của công ty nói giá trị chưa được thỏa thuận.
+      question: "Ai là người có thể xác nhận giá trị của hợp đồng này?"
+    r3:
+      reflection: >-
+        Lý do của bạn là công ty có thông báo hợp tác. Thông báo đó có ngày đăng từ tháng 3
+        và nói về biên bản ghi nhớ, chưa phải hợp đồng chính thức.
+      question: "Từ ngày thông báo đến nay, bạn đã thấy công ty công bố thêm điều gì chưa?"
+    r4:
+      reflection: >-
+        Lý do của bạn là muốn đọc hợp đồng chính thức. Theo thông báo, hợp đồng đó chưa được
+        ký tại thời điểm công bố.
+      question: "Nếu hợp đồng chưa được công bố, bạn xem những chi tiết nào là chưa biết?"
