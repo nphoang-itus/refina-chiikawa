@@ -12,6 +12,7 @@ from pydantic import (
     Field,
     PositiveFloat,
     PositiveInt,
+    StrictBool,
     StringConstraints,
     ValidationError,
     field_validator,
@@ -192,6 +193,7 @@ ItemRange = Annotated[
 
 
 class ScenarioLimits(ConfigModel):
+    enabled: StrictBool
     title_max_chars: PositiveInt
     setup_items: ItemRange
     evidence_items: ItemRange

@@ -31,6 +31,7 @@ from ..learning.mastery import (
     PathEvent,
     last_answer_at,
     levels,
+    next_event,
     order_level,
     suggest,
 )
@@ -50,7 +51,6 @@ from ..session import (
     require_owner,
 )
 from .events import EventSummary
-from .generated import can_generate
 from .practice import (
     PRACTICE_ERRORS,
     CheckedPractice,
@@ -168,7 +168,7 @@ class PathTopic(BaseModel):
 
 
 class SuggestionOut(BaseModel):
-    kind: Literal["lesson", "event", "generated", "review"]
+    kind: Literal["lesson", "event", "review"]
     id: str
 
 
@@ -178,6 +178,8 @@ class PathResponse(BaseModel):
     generated: list[PathLesson]
     lessons: list[PathLesson]
     events: list[EventSummary]
+    # The reviewed event “practise another” opens (F9); null when all are done.
+    practice_next: str | None
     topics: list[PathTopic]
     suggestion: SuggestionOut | None
 
@@ -566,13 +568,10 @@ def _path_lesson(lesson: BeginnerLesson, done: set[str]) -> PathLesson:
 
 
 @router.get("/path")
-async def path(
-    request: Request, response: Response, ai_consent: bool = False
-) -> PathResponse:
+async def path(request: Request, response: Response) -> PathResponse:
     await ensure_session(request, response)
     owner = await optional_owner(request)
     config: Config = request.state.config
-    scenarios: dict[str, Scenario] = request.state.scenarios
     topics: dict[str, Topic] = request.state.topics
     events: dict[str, Event] = request.state.events
     lesson_path: list[BeginnerLesson] = request.state.lesson_path
@@ -592,19 +591,18 @@ async def path(
     mastery = levels(topics, history, config.app.learning)
     current_order_level = order_level(mastery, config.app.learning.order_levels)
     habits = active_habits(recent, events, config.app.learning.habits)
+    library = [
+        PathEvent(e.id, tuple(e.topics), e.level, tuple(e.habits))
+        for e in events.values()
+    ]
     suggestion = suggest(
         lessons=[lesson.id for lesson in lesson_path],
-        events=[
-            PathEvent(e.id, tuple(e.topics), e.level, tuple(e.habits))
-            for e in events.values()
-        ],
+        events=library,
         done=done,
         mastery=mastery,
         last_answers=last_answer_at(history),
         current_order_level=current_order_level,
-        habits=(habit.id for habit in habits),
-        can_generate=ai_consent and await can_generate(request, owner),
-        generated_topics={scenario.topic for scenario in scenarios.values()},
+        habits=[habit.id for habit in habits],
     )
     return PathResponse(
         order_level=current_order_level,
@@ -612,6 +610,13 @@ async def path(
         generated=[_path_lesson(s, done) for s in generated],
         lessons=[_path_lesson(lesson, done) for lesson in lesson_path],
         events=[EventSummary.of(event, done) for event in events.values()],
+        practice_next=next_event(
+            library,
+            done,
+            mastery,
+            current_order_level,
+            [habit.id for habit in habits],
+        ),
         topics=[
             PathTopic(id=t.id, title=t.title, mastery=mastery[t.id])
             for t in topics.values()

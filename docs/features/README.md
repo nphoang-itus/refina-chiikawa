@@ -14,7 +14,7 @@ Each file details one part of the release defined in [SPEC-en.md](../SPEC-en.md)
 | F8 | [F8-accounts-and-progress.md](F8-accounts-and-progress.md) | Guest and Google sign-in, stored progress, reason-storage consent, export, deletion, retention | §1, §2, §3.1, §5, §6, §7 |
 | F9 | [F9-lessons-quiz-and-mastery.md](F9-lessons-quiz-and-mastery.md) | Learning path, topics, AI lesson, authored quiz, mastery and suggestion | §1, §3.2, §5, §7, §8 |
 | F10 | [F10-real-event-library.md](F10-real-event-library.md) | Reviewed real events with cited sources and official session prices, fictional events of the path, order simulation and order levels, event tool, event screen | §1, §2, §3.2, §5, §7, §8, §9 |
-| F11 | [F11-generated-scenarios.md](F11-generated-scenarios.md) | AI-written fictional practice scenarios for topics still being learned, with code checks | §1, §2, §3.2, §5, §7, §8 |
+| F11 | [F11-generated-scenarios.md](F11-generated-scenarios.md) | AI-written fictional practice scenarios (runtime generation retired; saved ones stay) | §1, §2, §3.2, §5, §7, §8 |
 
 ## Shared conventions
 

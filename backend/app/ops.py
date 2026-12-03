@@ -7,6 +7,11 @@ import sys
 from .budget import Budget
 from .config import load_config
 from .db.store import Database, delete_account_rows
+from .guardrails.recommendation_filter import RecommendationFilter
+from .learning.demand import library_demand
+from .learning.topics import load_topics
+from .main import DEFAULT_EVENT_DIR, DEFAULT_TOPIC_DIR
+from .practice.events import load_events
 from .settings import BACKEND_DIR, load_settings
 
 
@@ -18,7 +23,22 @@ async def _run(command: str, action: str | None) -> None:
     )
     try:
         budget = Budget(db, config.providers)
-        if command == "accounts":
+        if command == "demand":
+            # F9 “Library demand”: counts only, for the event discovery tool (F10).
+            topics = load_topics(DEFAULT_TOPIC_DIR, config.app.learning)
+            events = load_events(
+                DEFAULT_EVENT_DIR,
+                production=True,
+                topics=set(topics),
+                rejects=RecommendationFilter(config.filter).rejects,
+            )
+            async with db.read() as connection:
+                print(
+                    json.dumps(
+                        library_demand(connection, events, topics, config.app.learning)
+                    )
+                )
+        elif command == "accounts":
             # F8: delete every account and its data when the demo ends.
             async with db.transaction() as connection:
                 ids = [r["id"] for r in connection.execute("SELECT id FROM accounts")]
@@ -41,6 +61,7 @@ def main() -> int:
     kill_switch = commands.add_parser("kill-switch")
     kill_switch.add_argument("action", choices=["on", "off", "status"])
     commands.add_parser("usage")
+    commands.add_parser("demand")
     accounts = commands.add_parser("accounts")
     accounts.add_argument("action", choices=["purge"])
     arguments = parser.parse_args()

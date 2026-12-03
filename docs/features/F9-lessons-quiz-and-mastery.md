@@ -51,7 +51,7 @@ Content checks (unit test): every scenario's `topic` exists; source ids are uniq
 | --- | --- |
 | Beginner lessons | About ten authored fictional lessons in a fixed order, each with one main topic and a stage: scenarios (F2) and fictional events (F10). Scenarios A and B are the first two |
 | Real events | The reviewed library from F10, each event tagged with one or more topics, a level (`basic`, `advanced`) and optionally the habits it speaks to |
-| Generated practice | Fictional scenarios written by the AI for a topic in `learning` (F11), offered once the beginner lessons are done |
+| More practice | A reviewed real event the user has not completed, chosen by code (rule 2 below), offered once the beginner lessons are done |
 
 **Stages.** Each lesson adds one thing a real event uses.
 
@@ -70,14 +70,16 @@ Content checks (unit test): every scenario's `topic` exists; source ids are uniq
 
 `path.stage_<n>_title` names each stage and `path.stage_<n>_goal` says what the user will learn in it.
 
-Nothing is locked. The path screen (`#/path`) lists the beginner lessons grouped by stage with their state (`path.state_new`, `path.state_done`), then the real events under `path.events_title` with the note `path.events_note` (“Dành cho bạn đã học xong các bài cơ bản”), then the generated scenarios already practised and `path.generate` (F11). It also shows the current order level (`path.order_level_*`, F10) and the active habits (below). One item is marked as the suggestion.
+Nothing is locked. The path screen (`#/path`) lists the beginner lessons grouped by stage with their state (`path.state_new`, `path.state_done`), then the real events under `path.events_title` with the note `path.events_note` (“Dành cho bạn đã học xong các bài cơ bản”), then “more practice”: `path.practice_more` opens the event of rule 2 (`practice_next`) once every beginner lesson is done, above any generated scenarios saved earlier (F11). It also shows the current order level (`path.order_level_*`, F10) and the active habits (below). One item is marked as the suggestion.
 
 **Suggestion (code, in order):**
 
 1. The first beginner lesson not yet done.
-2. Otherwise a real event not yet done, among the `basic` events while the order level is below `full` and among all events after: first one tagged with an active habit, then the one whose topics include the most topics in `learning`; ties by `basic` before `advanced`, then library order.
-3. Otherwise, for the topic in `learning` with the oldest last answer: a generated scenario (F11) when it is a topic of the authored scenarios, the page has AI consent (`ai_consent=true` on `GET /api/path`) and AI and the scenario quota are available; otherwise a review of that topic.
-4. Otherwise the first real event not yet done; when everything is done, no suggestion and `path.all_done`.
+2. Otherwise a real event not yet done, ordered by: the learner’s level (`basic` first while the order level is below `full`, `advanced` first at `full`), then tagged with an active habit, then most topics in `learning`, then library order. The level is a preference: every unfinished event is eventually offered.
+3. Otherwise a review of the topic in `learning` with the oldest last answer.
+4. Otherwise no suggestion and `path.all_done`.
+
+**Library demand.** `python -m app.ops demand` prints counts only: learners with progress, how many of them have fewer than 2 unfinished events at their level, and their active habits. No session, account, answer or reason is output. The event tool uses it to decide what to look for (F10).
 
 ## Habits
 
@@ -91,7 +93,7 @@ A habit is a pattern in the user's own recent decisions, computed by code from c
 
 The path shows each active habit with fixed copy (`habit.<id>`) that describes the decisions only, for example “Trong 5 lần gần đây, bạn mua 2 lần ngay sau phiên giá tăng mạnh.”, and with `habit.note` (“Đây là mô tả các lựa chọn gần đây của bạn, không phải nhận xét về bạn.”). No habit is a label of the person, a score or a judgement that the choice was wrong.
 
-Each habit has an authored note in `content/habits/<id>.yaml` (2–4 short points, checked by the recommendation filter) used by the lesson below, by the suggestion and by generated scenarios (F11). Events list the habits they speak to in an optional `habits` field (F10).
+Each habit has an authored note in `content/habits/<id>.yaml` (2–4 short points, checked by the recommendation filter) used by the lesson below and by the suggestion. Events list the habits they speak to in an optional `habits` field (F10).
 
 ## Lesson
 
@@ -156,7 +158,7 @@ The path screen shows the label per topic with `mastery.note` (SPEC §7). Master
 
 | Method | Path | Request | Response |
 | --- | --- | --- | --- |
-| GET | `/api/path` | Optional query `ai_consent` (default `false`): whether the page session has AI consent, used only for suggestion rule 3 | Beginner lessons (each with kind `scenario` or `event` and its stage), real events and generated scenarios with state, topic mastery, `order_level` (F10), active `habits`, suggestion (id and kind) |
+| GET | `/api/path` | – | Beginner lessons (each with kind `scenario` or `event` and its stage), real events and saved generated scenarios with state, `practice_next` (event id or null), topic mastery, `order_level` (F10), active `habits`, suggestion (id and kind: `lesson`, `event` or `review`) |
 | POST | `/api/lessons` | `scenario_id`, `choice`, `allocation_vnd`, `virtual_budget_vnd`, `reason` (as F2), `ai_consent`; `Idempotency-Key` | `lesson_id`, `sections`, `personal`, `lesson_mode`, `fallback_reason`, `questions` (id, text, options with id and text) |
 | GET | `/api/lessons` | – | Saved lessons: id, scenario id and title, time |
 | GET | `/api/lessons/{id}` | – | The saved lesson with its questions and any answers; `404` for another session or account |
@@ -183,7 +185,8 @@ The path screen shows the label per topic with `mastery.note` (SPEC §7). Master
 - [ ] Questions in the lesson response carry no correct flags or explanations.
 - [ ] Grading follows the authored correct option; answering the same question twice returns `409 already_answered`.
 - [ ] Mastery levels follow the table for answer sequences such as (✗), (✓ ✗), (✓ ✓), (✓ ✗ ✓), (✓ ✓ ✗ ✗).
-- [ ] Suggestion order follows the four rules for fixed progress fixtures, including the habit tag, the `basic`-only events below the `full` order level and the review fallback without AI.
+- [ ] Suggestion order follows the rules for fixed progress fixtures, including the level preference, the habit tag and the review once every event is done; `practice_next` is the rule 2 event.
+- [ ] Library demand counts fixed progress fixtures and outputs no identifier.
 - [ ] A lesson that copies a custom reason into its text → authored lesson with `invalid_output`; market terms alone do not fail check 5.
 - [ ] Habits follow the table for fixed completion fixtures; none is active with fewer completions than a rule needs.
 - [ ] Mocked `lesson` output with a `habit` that is not active, or with a `habit` when none is active → authored lesson with `invalid_output`.

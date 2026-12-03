@@ -20,8 +20,8 @@ from ..learning.mastery import last_answer_at, levels
 from ..learning.topics import Topic
 from ..practice.events import Event
 from ..practice.scenarios import Scenario
-from ..providers.llm_bedrock import Bedrock, LlmInvalidOutput, LlmUnavailable
-from ..quotas import SCENARIO, QuotaCharge, Quotas
+from ..providers.llm_bedrock import LlmInvalidOutput, LlmUnavailable
+from ..quotas import SCENARIO, QuotaCharge
 from ..session import Owner, no_session, owner_at, require_owner
 from .scenarios import ScenarioOut
 
@@ -60,21 +60,6 @@ def _fallback(topic_id: str, reason: str) -> Replay:
         )
     )
     return Replay(503, payload.model_dump(mode="json", exclude_none=True))
-
-
-async def can_generate(request: Request, owner: Owner | None) -> bool:
-    if owner is None:
-        return False
-    model = request.state.llm
-    if isinstance(model, Bedrock) and model.client_factory is None:
-        return False
-    budget: Budget = request.state.budget
-    quotas: Quotas = request.state.quotas
-    try:
-        await budget.check_llm_available("scenario")
-    except ApiError:
-        return False
-    return await quotas.scenario_available(owner.subject)
 
 
 async def _generate(
@@ -172,6 +157,9 @@ async def generate(
     body: GenerateRequest,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
+    config: Config = request.state.config
+    if not config.app.learning.scenario.enabled:  # F11: retired
+        raise ApiError(503, "generation_unavailable", "generated.unavailable")
     if not body.ai_consent:
         raise ApiError(422, "consent_required", "generated.consent_required")
     owner = await require_owner(request)

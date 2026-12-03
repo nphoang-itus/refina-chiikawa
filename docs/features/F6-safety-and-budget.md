@@ -46,7 +46,7 @@ Usage is counted per provider in **call units**: each LLM task, search call and 
 | Reviews per session | 10 per 24 h (rechecks count; cached reuse does not); at most 1 running at a time | `429 session_quota`; `409 review_running` |
 | AI reflections per session | 20 per 24 h | Curated reflection (`ai_unavailable`) |
 | AI lessons per session or account | 20 per 24 h | Authored lesson (`ai_unavailable`) |
-| Generated scenarios per session or account | 10 per 24 h | `503 generation_unavailable` (F11) |
+| Generated scenarios per session or account | 10 per 24 h | `503 generation_unavailable` (F11; generation is retired) |
 | Google sign-in attempts per IP | 20 per hour | `429 signin_quota` |
 | Reviews per IP | 60 per 24 h (people behind one office or event network share an IP); IP stored as a salted hash | `429 ip_quota` |
 | Concurrent reviews | 4 server-wide, enforced with an in-process semaphore (one worker); a new review waits up to 10 s for a slot | `503 busy` (`capacity`) after the wait |

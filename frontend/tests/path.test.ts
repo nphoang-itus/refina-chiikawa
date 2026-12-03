@@ -10,6 +10,7 @@ const pathFixture: PathResponse = {
   order_level: "simple",
   habits: [],
   generated: [],
+  practice_next: null,
   lessons: [
     {
       id: "scenario_a",

@@ -483,12 +483,12 @@
     "order_level_limit": "Lệnh giới hạn: bạn chọn số cổ phiếu và giá mua.",
     "order_level_full": "Đầy đủ: bạn chọn cả phiên bán và lệnh bán.",
     "order_level_note": "Mức này tăng khi bạn trả lời đúng các câu hỏi về lệnh. Bạn luôn có thể mở thêm tuỳ chọn lệnh.",
-    "generate": "Tạo tình huống luyện thêm",
-    "generate_note": "AI viết một tình huống hư cấu mới cho chủ đề bạn còn đang học.",
+    "practice_more": "Luyện thêm một sự kiện thật",
+    "more_note": "App chọn một sự kiện thật đã duyệt mà bạn chưa làm, theo trình độ, thói quen gần đây và chủ đề bạn còn đang học.",
     "open_event": "Mở sự kiện",
-    "generated_title": "Tình huống luyện thêm",
-    "generated_empty": "Học xong các bài cơ bản, bạn có thể tạo thêm tình huống hư cấu cho chủ đề còn đang học.",
-    "suggested_generate": "Luyện thêm chủ đề “{topic}”"
+    "more_title": "Luyện thêm",
+    "more_locked": "Học xong các bài cơ bản, bạn có thể luyện thêm với sự kiện thật hợp trình độ.",
+    "more_empty": "Bạn đã làm hết sự kiện hiện có. Hãy ôn lại bài của chủ đề còn đang học."
   },
   "event": {
     "real_label": "Sự kiện có thật",
@@ -915,9 +915,9 @@
         "how": "Phù hợp sau các bài cơ bản. Bắt đầu với sự kiện có nhãn “Cơ bản”: mở sự kiện, đặt lệnh bằng tiền ảo rồi xem kết quả."
       },
       "generated": {
-        "title": "Tình huống luyện thêm",
-        "body": "Để luyện thêm đúng chủ đề bạn còn đang học, khi đã làm hết bài soạn sẵn.",
-        "how": "Học xong các bài cơ bản, bấm “Tạo tình huống luyện thêm”. AI viết một tình huống hư cấu mới; bạn cần đồng ý cho AI xử lý trước."
+        "title": "Luyện thêm",
+        "body": "Để làm thêm sự kiện thật hợp với trình độ của bạn, khi đã học xong các bài cơ bản.",
+        "how": "Bấm “Luyện thêm một sự kiện thật”. App chọn trong các sự kiện đã duyệt một sự kiện bạn chưa làm."
       },
       "order_level": {
         "title": "Mức đặt lệnh của bạn",

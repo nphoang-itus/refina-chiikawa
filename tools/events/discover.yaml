@@ -1,0 +1,131 @@
+# Event discovery tool (F10 “Event tool”, step 0). Development only.
+# Companies must have an issuer entry in backend/config/sources.yaml. HOSE only:
+# the rules block below is HOSE’s, in force since before min_decision_date.
+min_decision_date: '2023-01-01'
+window:
+  before: 10
+  after: 20
+context_sentences:
+- 2
+- 4
+outcome_sentences:
+- 1
+- 3
+sentence_chars:
+- 40
+- 400
+docs_per_search: 5
+sentences_per_doc: 30
+dangling_openers: ["Đây là", "Đó là", "Tuy nhiên", "Nhưng", "Ngoài ra", "Bên cạnh đó", "Trong đó", "Với mức", "Trái với", "Do đó", "Vì vậy", "Cùng với đó", "Trong khi đó", "Theo đó", "Tại đó"]
+official_domains:
+- ssc.gov.vn
+- hnx.vn
+- vsdc.vn
+press_domains:
+- vnexpress.net
+- tuoitre.vn
+- vnbusiness.vn
+- vietnamnet.vn
+- nguoiquansat.vn
+- thoibaotaichinhvietnam.vn
+companies:
+  hoaphat.com.vn: HOSE
+  fpt.com: HOSE
+  vietcombank.com.vn: HOSE
+  mbbank.com.vn: HOSE
+  vinamilk.com.vn: HOSE
+  vingroup.net: HOSE
+  vinhomes.vn: HOSE
+  mwg.vn: HOSE
+  techcombank.com: HOSE
+  vietinbank.vn: HOSE
+  bidv.com.vn: HOSE
+  vpbank.com.vn: HOSE
+  acb.com.vn: HOSE
+  ssi.com.vn: HOSE
+  masangroup.com: HOSE
+kinds:
+  basic:
+    any:
+    - công bố hợp tác
+    - công bố dự án mới
+    - kế hoạch kinh doanh năm
+    buy_after_rise:
+    - ký hợp đồng lớn
+    - công bố dự án đầu tư mới
+    - lợi nhuận tăng mạnh
+    buy_after_fall:
+    - lợi nhuận giảm
+    - tạm dừng dự án
+    - bị xử phạt vi phạm
+    large_share:
+    - công bố dự án đầu tư mới
+    - kết quả kinh doanh quý
+  advanced:
+    any:
+    - thoái vốn chuyển nhượng
+    - phát hành cổ phiếu riêng lẻ
+    - phát hành trái phiếu
+    buy_after_rise:
+    - thương vụ mua lại sáp nhập
+    - nhà đầu tư nước ngoài mua cổ phần
+    buy_after_fall:
+    - bị thanh tra kết luận
+    - lãnh đạo bị khởi tố
+    - chậm trả trái phiếu
+    large_share:
+    - thoái vốn chuyển nhượng
+    - tin đồn và đính chính
+rules:
+  lot: 100
+  ticks:
+  - from_vnd: 0
+    tick_vnd: 10
+  - from_vnd: 10000
+    tick_vnd: 50
+  - from_vnd: 50000
+    tick_vnd: 100
+  settlement_sessions: 2
+  source: s91
+rules_sources:
+- id: s91
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM), bản
+    đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: '- Đối với cổ phiếu, chứng chỉ quỹ đóng: Mức giá Đơn vị yết giá <10.000 10 đồng
+    10.000 - 49.950 50 đồng ≥ 50.000 100 đồng'
+- id: s92
+  url: https://fpts.com.vn/media/6427/quy-chế-giao-dịch-pdf.pdf
+  publisher: Quy chế giao dịch của Sở Giao dịch Chứng khoán TP.HCM (QĐ 352/QĐ-SGDHCM), bản
+    đăng trên trang FPTS
+  kind: press
+  published_at: null
+  published_at_note: Quy chế ban hành ngày 30/6/2021, áp dụng vào ngày quyết định
+  excerpt: Đơn vị giao dịch lô chẵn đối với giao dịch khớp lệnh là 100 cổ phiếu, chứng chỉ
+    quỹ đóng, chứng chỉ quỹ ETF, chứng quyền.
+fees:
+  broker_bp: 15
+  sell_tax_bp: 10
+reasons:
+- id: r1
+  text: Tin này có vẻ có lợi cho doanh nghiệp.
+- id: r2
+  text: Tôi chưa rõ tin này ảnh hưởng thế nào tới doanh nghiệp.
+- id: r3
+  text: Giá có thể đã phản ánh một phần thông tin.
+curated:
+  wait:
+    reflection: Bạn chọn chờ thêm thông tin. Lúc quyết định, một phần tác động của sự việc
+      vẫn chưa được công bố.
+    question: Thông tin nào sẽ giúp bạn quyết định rõ hơn?
+  decline:
+    reflection: Bạn chọn không tham gia và giữ nguyên tiền ảo. Một sự việc được công bố không
+      buộc bạn phải đặt lệnh.
+    question: Bạn dựa vào thông tin nào để đưa ra lựa chọn này?
+  allocate:
+    reflection: Bạn chọn đặt lệnh mua bằng tiền ảo sau khi đọc sự việc. Kết quả còn phụ thuộc
+      vào giá khớp, phí, thuế và phiên bạn bán.
+    question: Điều gì sẽ khiến bạn nhìn lại lựa chọn này?

@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import load_config
+from app.config import Config, load_config
 from app.learning.generate import load_names, select_topic
 from app.learning.mastery import Level, PathEvent, Suggestion, suggest
 from app.main import DEFAULT_CONFIG_DIR, create_app
@@ -22,6 +22,22 @@ from app.settings import BACKEND_DIR, Settings
 ORIGIN = "https://refina.example"
 ROUTE = "/api/generated-scenarios"
 KEYS = count()
+
+
+@pytest.fixture(autouse=True)
+def generation_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Runtime generation is retired by configuration (F11); its checks are kept."""
+
+    def enabled(directory: Path) -> Config:
+        config = load_config(directory)
+        learning = config.app.learning
+        scenario = learning.scenario.model_copy(update={"enabled": True})
+        app = config.app.model_copy(
+            update={"learning": learning.model_copy(update={"scenario": scenario})}
+        )
+        return config.model_copy(update={"app": app})
+
+    monkeypatch.setattr("app.main.load_config", enabled)
 
 
 class Runtime:
@@ -325,15 +341,6 @@ def test_generation_uses_only_topics_of_authored_lessons() -> None:
     allowed = {"lesson"}
     assert select_topic("order", mastery, latest, "lesson", allowed) == "lesson"
     assert select_topic(None, {"order": "learning"}, latest, "x", allowed) == "x"
-    assert suggest(
-        lessons=[],
-        events=[],
-        done=set(),
-        mastery={"order": "learning"},
-        last_answers={"order": "1"},
-        can_generate=True,
-        generated_topics=allowed,
-    ) == Suggestion("review", "order")
 
 
 def test_topic_selection_prefers_requested_learning_then_oldest_answer() -> None:
@@ -450,3 +457,24 @@ def test_names_with_straight_quotes_are_restored() -> None:
     restored = restore_names(output, ["Công ty A", name, "An", "Bình"])
     assert restored.setup[0].author == name
     assert restored.curated.wait.reflection == f"Tin từ {name}."
+
+
+def test_runtime_generation_is_off_as_shipped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.main.load_config", load_config)
+    runtime = Runtime()
+    app = create_app(
+        settings=Settings(db_path=tmp_path / "off.db", public_origin=ORIGIN),
+        bedrock_client=runtime,
+    )
+    with TestClient(app, base_url=ORIGIN) as client:
+        assert client.get("/api/path").json()["practice_next"]
+        response = client.post(
+            ROUTE,
+            json={"ai_consent": True},
+            headers={"Origin": ORIGIN, "Idempotency-Key": "retired-generation-key"},
+        )
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "generation_unavailable"
+    assert runtime.prompts == []

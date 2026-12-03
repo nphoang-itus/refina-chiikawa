@@ -1006,6 +1006,8 @@ export interface components {
             lessons: components["schemas"]["PathLesson"][];
             /** Events */
             events: components["schemas"]["EventSummary"][];
+            /** Practice Next */
+            practice_next: string | null;
             /** Topics */
             topics: components["schemas"]["PathTopic"][];
             suggestion: components["schemas"]["SuggestionOut"] | null;
@@ -1425,7 +1427,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "lesson" | "event" | "generated" | "review";
+            kind: "lesson" | "event" | "review";
             /** Id */
             id: string;
         };
@@ -2765,9 +2767,7 @@ export interface operations {
     };
     path_api_path_get: {
         parameters: {
-            query?: {
-                ai_consent?: boolean;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -2781,15 +2781,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PathResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Internal Server Error */
