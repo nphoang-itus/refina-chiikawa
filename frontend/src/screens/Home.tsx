@@ -132,13 +132,13 @@ export function Home({
       // Reset is for guests; a signed-in user signs out or deletes (F1, F8).
       footer={
         me?.signed_in ? undefined : (
-          <Button
-            variant="link"
-            className="text-foreground/80 no-underline hover:text-accent hover:underline"
+          <button
+            type="button"
+            className="inline-flex min-h-10 cursor-pointer items-center text-foreground/80 transition-colors hover:text-accent"
             onClick={() => setConfirming(true)}
           >
             {t("session.reset")}
-          </Button>
+          </button>
         )
       }
     >
