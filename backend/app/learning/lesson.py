@@ -110,6 +110,7 @@ class LessonInput:
     mastery: Level
     context: list[str] = field(default_factory=list)
     event_company: tuple[str, str] | None = None
+    generated_names: tuple[str, str, str, str] | None = None
     habit_notes: dict[str, HabitNote] = field(default_factory=dict)
 
     def text(self, topic: Topic) -> str:
@@ -124,7 +125,7 @@ class LessonInput:
         )
 
 
-def _names_outside(text: str, allowed: str, ticker: str | None = None) -> bool:
+def names_outside(text: str, allowed: str, ticker: str | None = None) -> bool:
     folded = allowed.casefold()
     tickers = TICKER.findall(text)
     if ticker is None and any(token not in allowed for token in tickers):
@@ -196,12 +197,16 @@ def check_lesson(
         return None
     allowed = data.text(topic)
     ticker = None
-    if data.event_company is None:
+    if data.generated_names is not None:
+        allowed = "\n".join(data.generated_names)
+        if any(TICKER.search(text) for text in texts):
+            return None
+    elif data.event_company is None:
         allowed += "\n" + (data.reason or "")
     else:
         company, ticker = data.event_company
         allowed += "\n" + company
-    if any(_names_outside(text, allowed, ticker) for text in texts):
+    if any(names_outside(text, allowed, ticker) for text in texts):
         return None
     return (
         tuple(

@@ -476,6 +476,7 @@
     "lesson_title": "Liên hệ với lựa chọn gần đây của bạn"
   },
   "generated": {
+    "consent_required": "Bạn cần đồng ý cho AI xử lý nội dung để tạo tình huống luyện thêm.",
     "label": "Tình huống hư cấu do AI viết cho chủ đề bạn đang học. Mọi tên người và doanh nghiệp đều được đặt ra.",
     "evidence_label": "Tài liệu hư cấu",
     "generating": "Đang viết tình huống mới…",

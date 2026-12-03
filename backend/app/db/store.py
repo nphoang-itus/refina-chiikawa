@@ -7,9 +7,10 @@ from pathlib import Path
 
 from ..config import RetentionConfig
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
 SCHEMA_V2_FILE = Path(__file__).with_name("schema_v2.sql")
+SCHEMA_V3_FILE = Path(__file__).with_name("schema_v3.sql")
 QUOTA_KINDS_V2 = (
     "'review_session', 'review_ip', 'reflection_session', 'lesson', 'signin_ip'"
 )
@@ -48,6 +49,7 @@ class Database:
         connection = self._connection
         schema = SCHEMA_FILE.read_text(encoding="utf-8")
         schema_v2 = SCHEMA_V2_FILE.read_text(encoding="utf-8")
+        schema_v3 = SCHEMA_V3_FILE.read_text(encoding="utf-8")
         connection.execute("BEGIN IMMEDIATE")
         try:
             meta_exists = connection.execute(
@@ -56,6 +58,7 @@ class Database:
             if meta_exists is None:
                 _run_script(connection, schema)
                 _run_script(connection, schema_v2)
+                _migrate_v2_to_v3(connection, schema_v3)
                 connection.execute(
                     "INSERT INTO meta (key, value) VALUES ('schema_version', ?)",
                     (str(SCHEMA_VERSION),),
@@ -64,9 +67,16 @@ class Database:
                 version = connection.execute(
                     "SELECT value FROM meta WHERE key = 'schema_version'"
                 ).fetchone()
-                if version is not None and version["value"] == "1":
+                current = None if version is None else version["value"]
+                if current == "1":
                     _migrate_v1_to_v2(connection, schema_v2)
-                elif version is None or version["value"] != str(SCHEMA_VERSION):
+                    current = "2"
+                if current == "2":
+                    _migrate_v2_to_v3(connection, schema_v3)
+                    connection.execute(
+                        "UPDATE meta SET value = '3' WHERE key = 'schema_version'"
+                    )
+                elif current != str(SCHEMA_VERSION):
                     raise RuntimeError("Unsupported SQLite schema_version")
             connection.execute("COMMIT")
         except BaseException:
@@ -174,26 +184,34 @@ def _run_script(connection: sqlite3.Connection, script: str) -> None:
 
 def _migrate_v1_to_v2(connection: sqlite3.Connection, schema_v2: str) -> None:
     connection.execute("ALTER TABLE sessions ADD COLUMN account_id TEXT")
+    _replace_quota_kinds(connection, QUOTA_KINDS_V2)
+    _run_script(connection, schema_v2)
+
+
+def _migrate_v2_to_v3(connection: sqlite3.Connection, schema_v3: str) -> None:
+    _replace_quota_kinds(connection, QUOTA_KINDS_V2 + ", 'scenario'")
+    _run_script(connection, schema_v3)
+
+
+def _replace_quota_kinds(connection: sqlite3.Connection, allowed: str) -> None:
     # SQLite cannot change a CHECK constraint, so the quota table is rebuilt.
     connection.execute(
-        "CREATE TABLE quota_charges_v2 (id INTEGER PRIMARY KEY, kind TEXT NOT NULL "
-        f"CHECK (kind IN ({QUOTA_KINDS_V2})), subject TEXT NOT NULL, "
+        "CREATE TABLE quota_charges_next (id INTEGER PRIMARY KEY, kind TEXT NOT NULL "
+        f"CHECK (kind IN ({allowed})), subject TEXT NOT NULL, "
         "created_at TEXT NOT NULL)"
     )
     connection.execute(
-        "INSERT INTO quota_charges_v2 (id, kind, subject, created_at) "
+        "INSERT INTO quota_charges_next (id, kind, subject, created_at) "
         "SELECT id, kind, subject, created_at FROM quota_charges"
     )
     connection.execute("DROP TABLE quota_charges")
-    connection.execute("ALTER TABLE quota_charges_v2 RENAME TO quota_charges")
+    connection.execute("ALTER TABLE quota_charges_next RENAME TO quota_charges")
     connection.execute(
         "CREATE INDEX quota_kind_subject ON quota_charges (kind, subject, created_at)"
     )
     connection.execute(
         "CREATE INDEX quota_charges_created_at ON quota_charges (created_at)"
     )
-    _run_script(connection, schema_v2)
-    connection.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version'")
 
 
 def delete_owner_progress(

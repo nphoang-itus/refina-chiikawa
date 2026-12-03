@@ -12,7 +12,6 @@ from fastapi import APIRouter, Header, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..budget import Budget
 from ..config import Config
 from ..db.store import Database
 from ..errors import ApiError, ErrorEnvelope, field_errors
@@ -39,10 +38,11 @@ from ..learning.quiz import choose
 from ..learning.topics import QuizQuestion, Topic
 from ..practice.events import Event
 from ..practice.orders import Simulation
-from ..practice.scenarios import Scenario
+from ..practice.scenarios import GeneratedScenario, Scenario
 from ..quotas import LESSON, QuotaCharge
 from ..session import Owner, ensure_session, optional_owner, require_owner
 from .events import EventSummary
+from .generated import can_generate
 from .practice import (
     PRACTICE_ERRORS,
     CheckedPractice,
@@ -165,6 +165,7 @@ class SuggestionOut(BaseModel):
 class PathResponse(BaseModel):
     order_level: OrderLevel
     habits: list[Habit]
+    generated: list[PathLesson]
     lessons: list[PathLesson]
     events: list[EventSummary]
     topics: list[PathTopic]
@@ -266,7 +267,7 @@ async def create_lesson(
     body: LessonRequest,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
-    checked = _checked(body, request)  # 422 before any record
+    checked = await _checked(body, request)  # 422 before any record
     owner = await require_owner(request)
 
     async def work(_claim: Claim) -> LessonResponse:
@@ -320,6 +321,9 @@ async def _create(
             context=[]
             if event is None
             else [s.text for s in (*event.context, *event.outcome)],
+            generated_names=scenario.names
+            if isinstance(scenario, GeneratedScenario)
+            else None,
             event_company=None
             if event is None
             else (event.company.name, event.company.ticker),
@@ -416,6 +420,12 @@ async def list_lessons(request: Request) -> LessonsResponse:
     db: Database = request.state.db
     async with db.read() as connection:
         rows = progress.lessons(connection, owner)
+        titles.update(
+            {
+                item.id: item.title
+                for item in progress.generated_scenarios(connection, owner)
+            }
+        )
     return LessonsResponse(
         lessons=[
             LessonSummary(
@@ -541,10 +551,12 @@ async def path(
     done: set[str] = set()
     history: list[progress.Answer] = []
     recent: list[progress.Completion] = []
+    generated: list[GeneratedScenario] = []
     if owner is not None:
         db: Database = request.state.db
         async with db.read() as connection:
             done = progress.done_items(connection, owner)
+            generated = progress.generated_scenarios(connection, owner)
             history = progress.answers(connection, owner)
             recent = progress.recent_completions(
                 connection, owner, config.app.learning.habits.window
@@ -552,7 +564,6 @@ async def path(
     mastery = levels(topics, history, config.app.learning)
     current_order_level = order_level(mastery, config.app.learning.order_levels)
     habits = active_habits(recent, events, config.app.learning.habits)
-    budget: Budget = request.state.budget
     suggestion = suggest(
         lessons=list(scenarios),
         events=[
@@ -564,11 +575,21 @@ async def path(
         last_answers=last_answer_at(history),
         current_order_level=current_order_level,
         habits=(habit.id for habit in habits),
-        can_generate=ai_consent and not await budget.kill_switch(),
+        can_generate=ai_consent and await can_generate(request, owner),
     )
     return PathResponse(
         order_level=current_order_level,
         habits=habits,
+        generated=[
+            PathLesson(
+                id=s.id,
+                order=s.order,
+                title=s.title,
+                topic_id=s.topic,
+                state="done" if s.id in done else "new",
+            )
+            for s in generated
+        ],
         lessons=[
             PathLesson(
                 id=s.id,

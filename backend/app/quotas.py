@@ -23,6 +23,7 @@ REFLECTION_SESSION: Literal["reflection_session"] = (
     "reflection_session"  # subject: account id when signed in (F6)
 )
 LESSON: Literal["lesson"] = "lesson"
+SCENARIO: Literal["scenario"] = "scenario"
 SIGNIN_IP = "signin_ip"
 
 
@@ -34,7 +35,7 @@ class QuotaCharge:
     ``session_id`` must still exist when the charge is made.
     """
 
-    kind: Literal["reflection_session", "lesson"]
+    kind: Literal["reflection_session", "lesson", "scenario"]
     session_id: str
     subject: str
 
@@ -175,11 +176,14 @@ class Quotas:
     ) -> None:
         if not repos.session_exists(connection, charge.session_id, now):
             raise no_session()
-        limit, code = (
-            (self.config.reflections_per_session, "reflection_quota")
-            if charge.kind == REFLECTION_SESSION
-            else (self.config.lessons_per_subject, "lesson_quota")
-        )
+        limit, code = {
+            REFLECTION_SESSION: (
+                self.config.reflections_per_session,
+                "reflection_quota",
+            ),
+            LESSON: (self.config.lessons_per_subject, "lesson_quota"),
+            SCENARIO: (self.config.scenarios_per_subject, "scenario_quota"),
+        }[charge.kind]
         used = _count(connection, charge.kind, charge.subject, self._cutoff(now))
         if used >= limit:
             raise ApiError(429, code, f"error.{code}")
@@ -187,6 +191,13 @@ class Quotas:
             "INSERT INTO quota_charges (kind, subject, created_at) VALUES (?, ?, ?)",
             (charge.kind, charge.subject, utc_timestamp(now)),
         )
+
+    async def scenario_available(self, subject: str) -> bool:
+        async with self.db.read() as connection:
+            used = _count(
+                connection, SCENARIO, subject, self._cutoff(datetime.now(UTC))
+            )
+        return used < self.config.scenarios_per_subject
 
     def charge_signin(
         self, connection: sqlite3.Connection, ip_subject: str, now: datetime

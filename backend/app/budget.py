@@ -11,7 +11,9 @@ from .db.store import Database, utc_timestamp
 from .errors import ApiError
 from .quotas import QuotaCharge, Quotas
 
-type TaskName = Literal["extract", "evidence", "explain", "reflect", "lesson"]
+type TaskName = Literal[
+    "extract", "evidence", "explain", "reflect", "lesson", "scenario"
+]
 type Provider = Literal["bedrock", "tavily", "fetch"]
 KILL_SWITCH = "kill_switch"
 TOKEN_UNIT = Decimal(1_000_000)
@@ -107,7 +109,11 @@ class Budget:
             quota = QuotaCharge(
                 "reflection_session", reflection_session, reflection_session
             )
-        expected_task = {"reflection_session": "reflect", "lesson": "lesson"}
+        expected_task = {
+            "reflection_session": "reflect",
+            "lesson": "lesson",
+            "scenario": "scenario",
+        }
         if quota is not None and (
             provider != "bedrock"
             or task != expected_task[quota.kind]

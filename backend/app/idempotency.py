@@ -15,7 +15,7 @@ from .session import no_session
 from .text.normalize import normalize
 
 KEY = re.compile(r"[A-Za-z0-9_-]{16,64}")
-type Endpoint = Literal["practice", "review", "recheck", "lesson", "quiz"]
+type Endpoint = Literal["practice", "review", "recheck", "lesson", "quiz", "scenario"]
 type Body = dict[str, JsonValue]
 
 
@@ -63,6 +63,7 @@ class Idempotency:
         self.practice_limit = config.timeouts_s.reflect
         # Two attempts (schema retry) of the lesson task.
         self.lesson_limit = 2 * config.timeouts_s.lesson
+        self.scenario_limit = 2 * config.timeouts_s.scenario
         self.review_limit = config.review.capacity_wait_s
 
     async def begin(
@@ -115,6 +116,7 @@ class Idempotency:
             limit = {
                 "practice": self.practice_limit,
                 "lesson": self.lesson_limit,
+                "scenario": self.scenario_limit,
                 "quiz": self.practice_limit,
             }.get(endpoint, self.review_limit)
             stale_before = utc_timestamp(
