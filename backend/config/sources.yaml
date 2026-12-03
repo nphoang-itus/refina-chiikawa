@@ -1,4 +1,4 @@
-# Source allowlist (F4 step 4). Every entry passed eval/probe_sources.py and is listed
+# Source allowlist (F4 step 4). Domain readability probes are recorded
 # in the ARCHITECTURE §13 per-domain table. A domain also matches its subdomains;
 # when several entries match, the longest domain wins.
 # Not supported: hsx.vn (single-page app, unreadable even through search raw content),
@@ -144,3 +144,12 @@ sources:
     entity: { name: "Công ty Cổ phần Tập đoàn Masan", aliases: ["Masan", "Tập đoàn Masan"], ticker: "MSN" }
     formats: [html, pdf]
     read_via: fetch
+
+  - domain: ir.vng.com.vn
+    authority: issuer
+    scope: issuer
+    entity: { name: "Công ty Cổ phần Tập đoàn VNG", aliases: ["Tập đoàn VNG"], ticker: "VNZ" }
+    formats: [html, pdf]
+    read_via: fetch
+    content_xpath: "//main//astro-island[@props]"
+    embedded_html: { attribute: props, path: [post, 1, body, 1] }

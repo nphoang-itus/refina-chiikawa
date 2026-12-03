@@ -71,7 +71,7 @@ Code checks:
 ## 3. Search
 
 - Query built by code from `entity` and `keywords` only (never the raw text or the full claim). Max 120 characters.
-- `include_domains` = primary allowlist domains only; 5 results per query *(config)*. Press context is off by default (`search_press_context: false` *(config)*); when on, press domains are added to the same query and press results are fetched only if fetch slots remain after primary ones.
+- `include_domains` = market authorities and allowlisted issuers covering the extracted entity; 5 results per query *(config)*. Press context is off by default (`search_press_context: false` *(config)*); when on, press domains are added to the same query and press results are fetched only if fetch slots remain after primary ones.
 - Results outside the allowlist are discarded before fetching.
 - Search error or timeout → limitation `search_failed` for that Fact; the Fact stays `not_enough_evidence` and coverage cannot be `complete`.
 - No results → limitation `no_relevant_result`; this is a finished search, not a failure.
@@ -115,9 +115,10 @@ Scope rules:
 - `issuer`: authoritative only when the Fact's `entity` matches the entry's `name`, an `alias` or the `ticker`, compared after the span-matching normalisation (case, diacritics, whitespace) and with the prefixes “Công ty Cổ phần”, “CTCP”, “Công ty” removed. No match → the evidence is context only (`evidence.out_of_scope_entity`).
 - `context_only` (press): never decisive.
 
-- Candidates: primary results first (by search rank, alternating between the two Facts), then press. Dedupe by URL. Stop at 3 documents. The chosen documents are fetched **in parallel**, each with its own timeout, so slow sources do not add up.
+- Candidates: primary results first (per Fact, rank eligible results by title reporting year, keyword overlap and issuer identity, preserving search order on ties and alternating between Facts), then press. Dedupe by URL. Stop at 3 documents. The chosen documents are fetched **in parallel**, each with its own timeout, so slow sources do not add up.
 - Read each document as its entry's `read_via` says: through the safe fetcher (F6), or from the search raw content (`retrieved_at` = search time; date from the text only). A response is a PDF when its body starts with `%PDF-`, whatever the content type (servers often send `application/octet-stream`); otherwise HTML.
 - HTML: extract the main text; list items and block elements end a sentence. For an entry with `content_xpath`, the text is taken only from the elements that XPath selects, in page order, instead of the generic main-text extractor; this is for layouts where the extractor drops label/value grids or keeps lists of other articles (for example vsdc.vn notices). No element matched, or no text in them → `source_unreadable` (never the whole page). An XPath that does not compile, or one on a `search_text` entry or an entry without `html`, is rejected at startup.
+- For an explicitly configured embedded HTML article, the XPath must select exactly one element. Decode only the configured JSON attribute and key/index path to the article body. Strip markup and ignore scripts, related posts and other fields. Missing, malformed or ambiguous bodies are unreadable.
 - PDF: text layer only, within 20 pages and 10 MB *(config)*. Lines inside a paragraph are joined before splitting (a line break followed by a lowercase letter or a continuation of a number is not a sentence end). No text layer, or extracted text whose share of valid characters (Latin letters including Vietnamese, digits, punctuation, whitespace) is below 0.95 *(config)*, as happens with legacy TCVN3/VNI fonts → limitation `source_unreadable`.
 - Date: parsed by code from, in order, HTML meta (`article:published_time`, `date`, `DC.date`), PDF `CreationDate`, then the first visible date in the text matching `dd/mm/yyyy`, `d-m-yyyy`, `yyyy-mm-dd` or “ngày d tháng m năm yyyy”. Nothing parseable → `unknown`.
 - Split into sentences with the shared splitter: never split inside numbers (“1.000.000”, “30%.”), abbreviations (“TP.HCM”, “CTCP”, “Tp.”), or dates. Number sentences from 0.

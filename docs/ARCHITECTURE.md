@@ -580,6 +580,7 @@ Search raw content for ssc.gov.vn contains the article body, but also navigation
 | fpt.com | FPT | 10 / 10 | | Yes |
 | vietcombank.com.vn | VCB | 6 / 10 | Several scanned PDFs | Yes |
 | mbbank.com.vn | MBB | 9 / 10 | One 403 | Yes |
+| ir.vng.com.vn | VNZ | 1 / 5 checked | Paired public probe below verified the quarterly release with the embedded article reader. Other results were not assessed. | Yes |
 | vinamilk.com.vn | VNM | 10 / 10 | HTML pages may be navigation only; PDFs read well | Yes |
 | vingroup.net | VIC | 9 / 10 | One 403 | Yes |
 | vinhomes.vn | VHM | 8 / 10 | One 403, one scanned PDF | Yes |
@@ -595,6 +596,10 @@ Search raw content for ssc.gov.vn contains the article body, but also navigation
 | vsdc.vn | – | 10 / 10 | | Yes (`depository`) |
 | hnx.vn | – | 7 / 10 | Three English or short pages | Yes |
 | ssc.gov.vn | – | 1 / 10 | Article pages mostly have empty search raw content (about 4 of 12 and 7 of 10 in two query sets); non-empty pages without the end marker are category listings, correctly rejected | Yes, with this limitation |
+
+**Paired public search probe (F4).** Eight basic Tavily queries, one pair per issuer, used identical public keywords in each pair. The original configuration placed the preselected reference URL in the first three results for HPG. With per-entity domains, the VNG IR entry and local candidate ranking, the reference was first for HPG, MBB and VNZ. The VNM reference was absent from both five-result lists. This measures exact reference retrieval, not verdict accuracy or the relevance of alternate documents. Public result lists are recorded in `backend/tests/fixtures/search_relevance.json`.
+
+On the VNZ quarterly release, ordinary HTML extraction returned 264 characters. Reading the configured article body from the embedded JSON returned 7,380 characters, including the gaming revenue and Zalo & AI growth figures. Only the exact IR subdomain is registered for the issuer.
 
 **Text extraction check for P5** (`app/text/`, real pages and PDFs saved during P1 and P8):
 

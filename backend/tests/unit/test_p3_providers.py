@@ -237,15 +237,15 @@ async def test_tavily_sends_basic_bounded_search_and_preserves_raw_text(
     client = Tavily(
         config.app, config.providers.search, config.sources, budget, TAVILY_KEY
     )
-    assert await client.search("SSC disclosure") == [
-        SearchResult("https://ssc.gov.vn/page", "Primary", "FULL TEXT")
-    ]
+    assert await client.search(
+        "SSC disclosure", allowed_domains=frozenset({"ssc.gov.vn"})
+    ) == [SearchResult("https://ssc.gov.vn/page", "Primary", "FULL TEXT")]
     request = route.calls.last.request
     data = json.loads(request.content)
     assert request.headers["authorization"] == f"Bearer {TAVILY_KEY.get_secret_value()}"
     assert data["include_raw_content"] == "text"
     assert data["search_depth"] == "basic" and data["max_results"] == 5
-    assert "ssc.gov.vn" in data["include_domains"]
+    assert data["include_domains"] == ["ssc.gov.vn"]
     assert data["query"] == "SSC disclosure"
 
 

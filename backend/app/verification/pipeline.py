@@ -34,12 +34,12 @@ from .report import Progress, RunResult
 from .search import SearchBatch, SearchClient, build_query, choose_candidates, user_urls
 from .select_facts import select_facts
 from .signals import check_signals
-from .validate import EvidenceItem, validate
+from .validate import EvidenceItem, covers_entity, validate
 from .verdict import verdict
 
 type Stage = Literal["analysing", "searching", "reading", "preparing"]
 type StageUpdate = Callable[[Stage], Awaitable[None]]
-PROMPT_VERSIONS = {"extract": "v1", "evidence": "v1", "explain": "v1"}
+PROMPT_VERSIONS = {"extract": "v2", "evidence": "v1", "explain": "v1"}
 
 
 def _fact(fact: Claim) -> dict[str, object]:
@@ -151,8 +151,17 @@ class ReviewPipeline:
                     if asyncio.get_running_loop().time() >= deadline:
                         raise TimeoutError
                     async with asyncio.timeout_at(deadline):
-                        found = await self.search.search(query)
-                    results[fact.id] = SearchBatch(found, datetime.now(UTC))
+                        domains = frozenset(
+                            s.domain
+                            for s in self.config.sources.sources
+                            if covers_entity(s, fact.entity)
+                            or (
+                                s.scope == "context_only"
+                                and limits.search_press_context
+                            )
+                        )
+                        found = await self.search.search(query, allowed_domains=domains)
+                    results[fact.id] = SearchBatch(fact, found, datetime.now(UTC))
                     if not found:
                         limitations.append("no_relevant_result")
                 except TimeoutError:
