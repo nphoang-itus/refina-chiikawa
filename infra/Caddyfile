@@ -1,0 +1,6 @@
+# One site (ARCHITECTURE §10). SITE_ADDRESS comes from infra/.env, for example
+# 203.0.113.10.sslip.io; Caddy obtains and renews its certificate.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy app:8000
+}
