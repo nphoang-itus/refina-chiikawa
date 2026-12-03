@@ -86,7 +86,8 @@ for (const [deviceName, device] of Object.entries(DEVICES)) {
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       xss: window.__xss ?? null,
       scripts: [...document.scripts].filter((s) => !s.src).length,
-      // Touch targets below 44 × 44 px (inline text links excepted).
+      // Touch targets below 44 × 44 px; links and glossary terms inside a line of
+      // text are excepted (WCAG 2.5.8 inline exception).
       smallTargets: [
         ...document.querySelectorAll(
           "a,button,input,select,textarea,summary,[role=button]",
@@ -97,6 +98,7 @@ for (const [deviceName, device] of Object.entries(DEVICES)) {
           if (!box.width || !box.height) return false;
           if (el.tagName === "A" && getComputedStyle(el).display === "inline")
             return false;
+          if (el.hasAttribute("data-term")) return false;
           return box.width < 44 || box.height < 44;
         })
         .map((el) =>

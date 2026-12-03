@@ -23,6 +23,7 @@ import { STAGES } from "@/api/reviews";
 import { useAppConfig } from "@/api/config";
 import { useReviewRun } from "@/api/useReviewRun";
 import { EvidenceList, SourceLink, VerdictBadge } from "@/components/Evidence";
+import { GlossaryText } from "@/components/Glossary";
 import { Page, Section, StickyActions } from "@/components/Page";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -182,7 +183,11 @@ function ClaimExplanation({ claim }: { claim: ReportClaim }) {
   const text =
     claim.explanation ??
     (claim.explanation_key ? t(claim.explanation_key) : null);
-  return text ? <p className="mt-3">{text}</p> : null;
+  return text ? (
+    <p className="mt-3">
+      <GlossaryText text={text} />
+    </p>
+  ) : null;
 }
 
 function Original({ span }: { span: string }) {
@@ -204,7 +209,9 @@ function CheckedClaim({ claim }: { claim: ReportClaim }) {
     <li id={`claim-${claim.id}`}>
       <Card>
         {claim.verdict && <VerdictBadge verdict={claim.verdict} />}
-        <h3 className="mt-3 text-lg font-semibold">{claim.text}</h3>
+        <h3 className="mt-3 text-lg font-semibold">
+          <GlossaryText text={claim.text} />
+        </h3>
         <Original span={claim.original_span} />
         <ClaimExplanation claim={claim} />
         {note && (
@@ -213,7 +220,9 @@ function CheckedClaim({ claim }: { claim: ReportClaim }) {
               aria-hidden
               className="mt-0.5 size-4 shrink-0 text-muted-foreground"
             />
-            <span>{note}</span>
+            <span>
+              <GlossaryText text={note} />
+            </span>
           </p>
         )}
         <EvidenceList items={claim.evidence} />
@@ -306,7 +315,7 @@ export function ReportView({
   const active = useActiveSection(links.map((l) => l.id));
 
   return (
-    <Page width="wide" flow="check">
+    <Page width="wide" flow="check" glossary>
       <div className="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[22rem_minmax(0,1fr)]">
         {/* Summary column: sticky on desktop, first on phones. */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -335,7 +344,9 @@ export function ReportView({
             <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
               {t("report.summary_title")}
             </h2>
-            <p className="mt-2">{summaryText(report.summary)}</p>
+            <p className="mt-2">
+              <GlossaryText text={summaryText(report.summary)} />
+            </p>
             {checked.length > 0 && (
               <ul className="mt-3 space-y-2 border-t border-border pt-3">
                 {checked.map((claim) => (
@@ -418,7 +429,9 @@ export function ReportView({
                         className="mt-1 size-4 shrink-0 text-muted-foreground"
                       />
                       <div>
-                        <p className="font-medium">{claim.text}</p>
+                        <p className="font-medium">
+                          <GlossaryText text={claim.text} />
+                        </p>
                         <p className="mt-1 text-sm text-muted-foreground">
                           {t("claim.unchecked")}
                         </p>
@@ -443,7 +456,9 @@ export function ReportView({
                             : "claim.type_opinion",
                         )}
                       </Badge>
-                      <p className="mt-2 font-medium">{claim.text}</p>
+                      <p className="mt-2 font-medium">
+                        <GlossaryText text={claim.text} />
+                      </p>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {t("claim.no_verdict")}
                       </p>
@@ -479,7 +494,7 @@ export function ReportView({
                           </mark>
                         </p>
                         <p className="mt-2 text-muted-foreground">
-                          {t(signal.explanation_key)}
+                          <GlossaryText text={t(signal.explanation_key)} />
                         </p>
                       </Card>
                     </li>
@@ -488,20 +503,24 @@ export function ReportView({
               </ul>
             )}
             <p className="mt-3 text-muted-foreground">
-              {t("signal.footer")}
+              <GlossaryText text={t("signal.footer")} />
             </p>
           </Section>
 
           <Section id="coverage" title={t("coverage.title")}>
             <Card tone="outline">
-              <p>{t("check.scope")}</p>
+              <p>
+                <GlossaryText text={t("check.scope")} />
+              </p>
               <p className="mt-3 font-medium">
-                {t(`coverage.${report.coverage}`)}
+                <GlossaryText text={t(`coverage.${report.coverage}`)} />
               </p>
               {report.limitations.length > 0 && (
                 <ul className="mt-2 list-disc space-y-1 pl-5">
                   {report.limitations.map((limitation) => (
-                    <li key={limitation.code}>{t(limitation.detail_key)}</li>
+                    <li key={limitation.code}>
+                      <GlossaryText text={t(limitation.detail_key)} />
+                    </li>
                   ))}
                 </ul>
               )}
@@ -522,7 +541,9 @@ export function ReportView({
                           {t(source.read ? "sources.read" : "sources.not_read")}
                         </Badge>
                       </div>
-                      <p className="mt-2 font-medium">{source.title}</p>
+                      <p className="mt-2 font-medium">
+                        <GlossaryText text={source.title} />
+                      </p>
                       <SourceLink url={source.url} />
                     </Card>
                   </li>

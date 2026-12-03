@@ -113,6 +113,7 @@ const render = (r: Report) =>
 
 test("report sections render from fixed copy and report data", () => {
   const html = render(report);
+  const text = html.replace(/<[^>]+>/g, "");
   for (const key of [
     "check.scope",
     "check.incomplete",
@@ -130,11 +131,11 @@ test("report sections render from fixed copy and report data", () => {
     "leak.consequence_question",
     "common.disclaimer",
   ]) {
-    expect(html, key).toContain(t(key).replace(/"/g, "&quot;"));
+    expect(text, key).toContain(t(key).replace(/"/g, "&quot;"));
   }
   expect(html).toContain("Kết quả đã lưu lúc 10:00 02/07/2026");
   // Zero-count parts are left out (F3).
-  expect(html).toContain(summaryText(report.summary));
+  expect(text).toContain(summaryText(report.summary));
   expect(summaryText(report.summary)).not.toMatch(/\b0 /);
 });
 

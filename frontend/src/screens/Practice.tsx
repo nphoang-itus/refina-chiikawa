@@ -23,6 +23,7 @@ import {
 import { useAppConfig } from "@/api/config";
 import { AmountInput } from "@/components/AmountInput";
 import { ConsentSheet } from "@/components/ConsentSheet";
+import { GlossaryText } from "@/components/Glossary";
 import { ReflectionBlock } from "@/components/Reflection";
 import { PeepAvatar, avatarFor } from "@/components/Peep";
 import { Page, Section, StickyActions } from "@/components/Page";
@@ -131,7 +132,7 @@ function Materials({ scenario }: { scenario: Scenario }) {
                   </p>
                 )}
                 <p className="rounded-2xl rounded-tl-sm bg-surface p-4 whitespace-pre-line shadow-card">
-                  {item.text}
+                  <GlossaryText text={item.text} />
                 </p>
               </div>
             </li>
@@ -147,9 +148,11 @@ function Materials({ scenario }: { scenario: Scenario }) {
                 className="rounded-2xl border border-border bg-surface/70 p-4"
               >
                 <Badge>{labelText(item.label)}</Badge>
-                <p className="mt-2 font-semibold">{item.title}</p>
+                <p className="mt-2 font-semibold">
+                  <GlossaryText text={item.title} />
+                </p>
                 <p className="mt-1 whitespace-pre-line text-muted-foreground">
-                  {item.text}
+                  <GlossaryText text={item.text} />
                 </p>
               </li>
             ))}
@@ -367,6 +370,7 @@ function ScenarioView({
     <Page
       width="wide"
       flow="practice"
+      glossary
       eyebrow={<Badge>{labelText(scenario.label)}</Badge>}
       title={scenario.title}
     >
@@ -428,7 +432,7 @@ function ScenarioView({
                   {t("practice.step_read")}
                 </h2>
                 <p className="mt-2 text-muted-foreground">
-                  {t("practice.read_hint")}
+                  <GlossaryText text={t("practice.read_hint")} />
                 </p>
                 <StickyActions>
                   <Button size="lg" onClick={() => go("decide")}>
@@ -567,13 +571,17 @@ function ScenarioView({
                 <Section
                   title={t("practice.consequences_title")}
                   description={
-                    allocation === 0
-                      ? t("practice.no_exposure")
-                      : t("practice.allocation_pct", {
-                          pct: formatPct(
-                            shown?.allocation_pct ?? result.allocationPct,
-                          ),
-                        })
+                    <GlossaryText
+                      text={
+                        allocation === 0
+                          ? t("practice.no_exposure")
+                          : t("practice.allocation_pct", {
+                              pct: formatPct(
+                                shown?.allocation_pct ?? result.allocationPct,
+                              ),
+                            })
+                      }
+                    />
                   }
                   className="mt-6"
                 >

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CircleCheck, CircleX, Lightbulb } from "lucide-react";
 import type { components } from "@/api/schema";
+import { GlossaryText } from "@/components/Glossary";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChoiceCard } from "@/components/ui/choice";
@@ -46,13 +47,17 @@ export function ConceptCard({
         <Lightbulb aria-hidden className="size-5" />
         {t(`concept.${concept.id}.title`)}
       </h2>
-      <p className="mt-2">{t(`concept.${concept.id}.body`)}</p>
+      <p className="mt-2">
+        <GlossaryText text={t(`concept.${concept.id}.body`)} />
+      </p>
 
       <fieldset className="mt-5">
         <legend className="text-sm font-medium text-muted-foreground">
           {t("concept.check_title")}
         </legend>
-        <p className="mt-1 font-semibold">{check.text}</p>
+        <p className="mt-1 font-semibold">
+          <GlossaryText text={check.text} />
+        </p>
         <div className="mt-3 grid gap-2">
           {check.options.map((option) => (
             <ChoiceCard
@@ -84,13 +89,17 @@ export function ConceptCard({
             )}
             {t(chosen.correct ? "quiz.correct" : "quiz.incorrect")}
           </p>
-          <p>{chosen.explanation}</p>
+          <p>
+            <GlossaryText text={chosen.explanation} />
+          </p>
           {!chosen.correct && correct && (
             <p className="rounded-control bg-surface p-3">
               <span className="block text-sm text-muted-foreground">
                 {t("quiz.correct_answer")}
               </span>
-              <span className="font-medium">{correct.text}</span>
+              <span className="font-medium">
+                <GlossaryText text={correct.text} />
+              </span>
             </p>
           )}
         </div>

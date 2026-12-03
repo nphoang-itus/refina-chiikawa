@@ -145,6 +145,38 @@ const SCREENS = {
     },
   },
   path: { hash: "#/path" },
+  // A glossary term opened from the keyboard (F1): focus, Enter, the sheet
+  // shows the term; Escape closes it and focus returns to the page.
+  "glossary-term": {
+    hash: "#/event/event_fpt_nvidia_ai_factory",
+    act: async (page) => {
+      const term = page
+        .locator("main button", { hasText: /^phiên$|^Phiên$/ })
+        .first();
+      await term.focus();
+      await page.keyboard.press("Enter");
+      const sheet = page.locator("dialog[open]");
+      await sheet.waitFor({ timeout: 3000 });
+      if (!(await sheet.innerText()).includes("Phiên giao dịch"))
+        throw new Error("glossary sheet does not show the term");
+      await page.keyboard.press("Escape");
+      await sheet.waitFor({ state: "hidden", timeout: 3000 });
+      await page.waitForTimeout(150); // let React handle the close event
+      await term.focus();
+      await page.keyboard.press("Enter");
+      await sheet.waitFor({ timeout: 3000 });
+    },
+  },
+  "glossary-list": {
+    hash: "#/path",
+    act: async (page) => {
+      await page
+        .getByRole("button", { name: "Giải thích thuật ngữ" })
+        .first()
+        .click();
+      await page.locator("dialog[open]").waitFor({ timeout: 3000 });
+    },
+  },
   "path-progress": { hash: "#/path", routes: fakePath },
   "path-generate-failed": {
     hash: "#/path",

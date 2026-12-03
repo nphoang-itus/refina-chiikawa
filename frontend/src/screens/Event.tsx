@@ -23,6 +23,7 @@ import {
 import { useAppConfig } from "@/api/config";
 import { AmountInput } from "@/components/AmountInput";
 import { ConsentSheet } from "@/components/ConsentSheet";
+import { GlossaryText } from "@/components/Glossary";
 import {
   PriceChart,
   type Level,
@@ -500,6 +501,7 @@ function EventView({
     <Page
       width="wide"
       flow="practice"
+      glossary
       eyebrow={
         <div className="flex flex-wrap gap-2">
           <Badge tone="accent" icon={<Landmark />}>
@@ -516,7 +518,9 @@ function EventView({
           <span className="block font-medium text-foreground">
             {event.company.name}
           </span>
-          <span className="mt-1 block">{t("event.note")}</span>
+          <span className="mt-1 block">
+            <GlossaryText text={t("event.note")} />
+          </span>
         </>
       }
     >
@@ -570,9 +574,11 @@ function EventView({
                   {t("event.step_read")}
                 </h2>
                 <p className="mt-2 text-muted-foreground">
-                  {t("event.read_hint", {
-                    date: formatDate(decision.date),
-                  })}
+                  <GlossaryText
+                    text={t("event.read_hint", {
+                      date: formatDate(decision.date),
+                    })}
+                  />
                 </p>
                 <StickyActions>
                   <Button size="lg" onClick={() => go("order")}>
@@ -663,13 +669,13 @@ function EventView({
                       })}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {t("event.session_hint")}
+                      <GlossaryText text={t("event.session_hint")} />
                     </p>
                     <p className="mt-3 rounded-control bg-sunken px-4 py-3 text-sm">
                       <span className="block font-medium">
                         {t("path.order_level_title")}
                       </span>
-                      {t(`path.order_level_${level}`)}
+                      <GlossaryText text={t(`path.order_level_${level}`)} />
                     </p>
                     {simple ? (
                       <>
@@ -682,11 +688,13 @@ function EventView({
                         />
                         {simplePick && need !== null && (
                           <p className="mt-5 rounded-control bg-accent-soft px-4 py-3">
-                            {t("event.simple_shares", {
-                              shares: simplePick.shares,
-                              lots: simplePick.shares / market.lot,
-                              cash: formatVnd(need),
-                            })}
+                            <GlossaryText
+                              text={t("event.simple_shares", {
+                                shares: simplePick.shares,
+                                lots: simplePick.shares / market.lot,
+                                cash: formatVnd(need),
+                              })}
+                            />
                           </p>
                         )}
                       </>
@@ -735,7 +743,7 @@ function EventView({
                                 name="buy-type"
                                 checked={buyType === type}
                                 onChange={() => editOrder(setBuyType)(type)}
-                                hint={t(`glossary.${type.toLowerCase()}`)}
+                                hint={t(`glossary.${type.toLowerCase()}.body`)}
                               >
                                 {t(`event.type_${type}`)}
                               </ChoiceCard>
@@ -891,7 +899,9 @@ function EventView({
                                   name="sell-type"
                                   checked={sellType === type}
                                   onChange={() => editSell(setSellType)(type)}
-                                  hint={t(`glossary.${type.toLowerCase()}`)}
+                                  hint={t(
+                                    `glossary.${type.toLowerCase()}.body`,
+                                  )}
                                 >
                                   {t(`event.type_${type}`)}
                                 </ChoiceCard>
@@ -937,16 +947,20 @@ function EventView({
                     <ul className="mt-2 list-disc space-y-1 pl-5">
                       {simple && (
                         <li>
-                          {t("event.auto_buy", {
-                            date: formatDate(buySession.date),
-                          })}
+                          <GlossaryText
+                            text={t("event.auto_buy", {
+                              date: formatDate(buySession.date),
+                            })}
+                          />
                         </li>
                       )}
                       {historical.buy?.filled && (
                         <li>
-                          {t("event.auto_sell", {
-                            date: formatDate(lastSession.date),
-                          })}
+                          <GlossaryText
+                            text={t("event.auto_sell", {
+                              date: formatDate(lastSession.date),
+                            })}
+                          />
                         </li>
                       )}
                     </ul>
@@ -1161,7 +1175,9 @@ function BuyFillNote({
   return (
     <p className="flex gap-2 rounded-card bg-sunken p-4">
       <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
-      {buyNote(order, session, fill)}
+      <span>
+        <GlossaryText text={buyNote(order, session, fill)} />
+      </span>
     </p>
   );
 }
@@ -1289,7 +1305,9 @@ function Result({
           {sellNotes(order, sessions, sell).map((note) => (
             <p key={note} className="flex gap-2 rounded-card bg-sunken p-4">
               <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
-              {note}
+              <span>
+                <GlossaryText text={note} />
+              </span>
             </p>
           ))}
         </div>
@@ -1368,15 +1386,19 @@ function Result({
           )}
           {rows.length > 0 && (
             <p className="mt-3 text-sm text-muted-foreground">
-              {t("event.fee_note", {
-                broker: bpText(market.brokerBp),
-                tax: bpText(market.sellTaxBp),
-              })}
+              <GlossaryText
+                text={t("event.fee_note", {
+                  broker: bpText(market.brokerBp),
+                  tax: bpText(market.sellTaxBp),
+                })}
+              />
             </p>
           )}
           <p className="mt-4 flex gap-2 rounded-control bg-sunken p-3 text-sm">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t("event.sim_note")}
+            <span>
+              <GlossaryText text={t("event.sim_note")} />
+            </span>
           </p>
         </Card>
       </Section>
@@ -1386,7 +1408,9 @@ function Result({
           <CitedSentences sentences={event.outcome} sources={event.sources} />
           <p className="mt-5 flex gap-2 rounded-control bg-sunken p-3 text-sm">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t("event.historical")}
+            <span>
+              <GlossaryText text={t("event.historical")} />
+            </span>
           </p>
         </Card>
       </Section>

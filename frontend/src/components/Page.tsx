@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AccountEntry, AccountLink } from "@/components/Account";
 import { Disclaimer } from "@/components/Disclaimer";
+import { GlossaryButton, GlossaryProvider } from "@/components/Glossary";
 import { Logo } from "@/components/Logo";
 import { t } from "@/copy/t";
 import { cn } from "@/lib/cn";
@@ -247,6 +248,7 @@ export function Page({
   back = true,
   width = "narrow",
   flow,
+  glossary = false,
   children,
   footer,
 }: {
@@ -257,36 +259,50 @@ export function Page({
   width?: Width;
   /** Which flow the page belongs to, for the desktop app-bar links. */
   flow?: Flow;
+  /** Show the `help.glossary` button at the top of the screen (F1). */
+  glossary?: boolean;
   children: ReactNode;
   footer?: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <AppBar back={back} flow={flow} />
-      <main
-        className={cn(
-          CONTAINER[width],
-          // Room for the phone sticky action bar, when the page has one.
-          width === "full"
-            ? "flex-1"
-            : "flex-1 py-6 has-[.sticky-bar]:pb-28 lg:py-10 lg:has-[.sticky-bar]:pb-10",
-        )}
-      >
-        {(title || eyebrow) && (
-          <div className="mb-6">
-            {eyebrow && <div className="mb-2">{eyebrow}</div>}
-            {title && (
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                {title}
-              </h1>
-            )}
-            {lead && <div className="mt-2 text-muted-foreground">{lead}</div>}
-          </div>
-        )}
-        {children}
-      </main>
-      <SiteFooter extra={footer} />
-    </div>
+    <GlossaryProvider>
+      <div className="flex min-h-dvh flex-col">
+        <AppBar back={back} flow={flow} />
+        <main
+          className={cn(
+            CONTAINER[width],
+            // Room for the phone sticky action bar, when the page has one.
+            width === "full"
+              ? "flex-1"
+              : "flex-1 py-6 has-[.sticky-bar]:pb-28 lg:py-10 lg:has-[.sticky-bar]:pb-10",
+          )}
+        >
+          {(title || eyebrow) && (
+            <div className="mb-6">
+              {eyebrow && <div className="mb-2">{eyebrow}</div>}
+              {title && (
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                  {title}
+                </h1>
+              )}
+              {lead && <div className="mt-2 text-muted-foreground">{lead}</div>}
+              {glossary && (
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <GlossaryButton />
+                </div>
+              )}
+            </div>
+          )}
+          {!title && !eyebrow && glossary && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <GlossaryButton />
+            </div>
+          )}
+          {children}
+        </main>
+        <SiteFooter extra={footer} />
+      </div>
+    </GlossaryProvider>
   );
 }
 
