@@ -215,7 +215,7 @@ Record every result as non-secret evidence in ARCHITECTURE §13. Never paste key
 - [x] **P9.4 Secrets.** `infra/.env` on the server (mode 600) from `.env.example`; nothing committed.
 - [x] **P9.5 First deploy and certificate.** `<ip>.sslip.io` gets a certificate; `/healthz` is `ok` over HTTPS. (§13 row 6)
 - [x] **P9.6 Alerts.** Lightsail status-check alarm by email; AWS Budgets alert confirmed (P1.1).
-- [ ] **P9.7 Deployed feasibility.** Repeat P1.2, and P1.5–P1.6 with `eval/probe_sources.py`, from the instance; run one review close to the deadline and confirm polling shows the result. Update ARCHITECTURE §13.
+- [x] **P9.7 Deployed feasibility.** Repeat P1.2, and P1.5–P1.6 with `eval/probe_sources.py`, from the instance; run one review close to the deadline and confirm polling shows the result. Update ARCHITECTURE §13.
 - [x] **P9.8 Ops runbook.** Deploy, rollback, kill switch, usage and log commands written in README.
 
 ## P10 — Evaluation (F7)
