@@ -116,7 +116,17 @@ The decision is an order for the first session after `decision_date` (called D+1
 
 At `simple` the screen shows the computed shares and the cash they need before the user confirms; an amount below one lot shows `event.amount_too_small`. The result screen is the same at every level, and explains in fixed copy what the app chose for the user (`event.auto_buy`, `event.auto_sell`).
 
-**Concept introductions.** The first time a level shows a concept the user has not met (lots and ticks, the price band, settlement, fees and tax, a locked session in the result), a short card explains it before the order: two or three sentences of fixed copy (`concept.<id>.body`) and one check question from the topic file's `check` entry, answered in the browser and not counted toward mastery. A concept counts as met once its topic is no longer `new` (F9), so no browser storage is needed; in one page session a card is shown once. Each term on the order and result screens (`lô`, `bước giá`, `giá tham chiếu`, `trần`, `sàn`, `ATO`, `ATC`, `LO`, `T+2`) has a short explanation on hover or tap (`glossary.<term>`).
+**Concept introductions.** The first time a level shows a concept the user has not met (lots and ticks, the price band, settlement, fees and tax, a locked session in the result), a short card explains it before the order: two or three sentences of fixed copy (`concept.<id>.body`) and one check question from the topic file's `check` entry, answered in the browser and not counted toward mastery. Each concept belongs to one order topic *(config)*:
+
+| Concept | Topic | Shown |
+| --- | --- | --- |
+| `lot_and_tick` | `topic_lot_and_tick` | Before an order at `limit` or `full` |
+| `price_band` | `topic_price_band` | Before an order at `limit` or `full` |
+| `settlement` | `topic_fees_tax_settlement` | Before an order at `full` |
+| `fees_tax` | `topic_fees_tax_settlement` | Before an order at `full` |
+| `locked_session` | `topic_price_band` | On the result when the buy or sell met a locked session |
+
+A concept counts as met once its topic is no longer `new` (F9), so no browser storage is needed; in one page session a card is shown once. Each term on the order and result screens (`lô`, `bước giá`, `giá tham chiếu`, `trần`, `sàn`, `ATO`, `ATC`, `LO`, `T+2`) has a short explanation on hover or tap (`glossary.<term>`).
 
 **Buy fill on D+1.** ATO fills at `open`. LO at price P: P ≥ `open` → fills at `open`; `low` ≤ P < `open` → fills at P; P < `low` → not filled, the order expires and the cash is unchanged (`event.not_filled`).
 
@@ -154,7 +164,7 @@ Neither the screen nor any generated text says whether the decision was right, o
 
 `GET /api/events` → list: id, title, level, topics, company, decision date, state (F9).
 
-`GET /api/events/{id}` → the event without `curated` and `reviewed`, plus the event budget rules.
+`GET /api/events/{id}` → the event without `curated` and `reviewed`, plus the event budget rules and `concepts`: for each concept above, `{ "id", "topic_id", "check" }`, where `check` is the topic's check question with each option's `correct` flag and explanation (it is answered in the browser and never graded or counted, so the answer may be sent).
 
 `POST /api/practice` and `POST /api/lessons` accept an event id as `scenario_id` with an `order` instead of `allocation_vnd`:
 
