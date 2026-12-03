@@ -12,6 +12,7 @@ import {
   type PathResponse,
   type LessonSummary,
 } from "@/api/client";
+import { SignInCard } from "@/components/Account";
 import { MasteryList } from "@/components/Mastery";
 import { Page, Section } from "@/components/Page";
 import { Peep } from "@/components/Peep";
@@ -29,7 +30,7 @@ type PathLesson = PathResponse["lessons"][number];
 
 /** F9 learning path: lessons in order, real events, mastery and saved lessons.
  *  Nothing is locked; code marks one suggested item. */
-export function Path() {
+export function Path({ signinFailed = false }: { signinFailed?: boolean }) {
   const [path] = useLoad(() => withSession(api.path), "path");
   const [saved] = useLoad(() => withSession(api.lessons), "lessons");
 
@@ -40,6 +41,11 @@ export function Path() {
       title={t("path.title")}
       lead={t("path.lead")}
     >
+      {signinFailed && (
+        <Alert tone="warning" className="mb-6">
+          {t("account.signin_failed")}
+        </Alert>
+      )}
       {path.state === "loading" && <p>{t("common.loading")}</p>}
       {path.state === "error" && <Alert tone="warning">{path.message}</Alert>}
       {path.state === "ready" && (
@@ -147,6 +153,7 @@ function PathView({
       </div>
 
       <aside className="mt-10 space-y-5 lg:sticky lg:top-24 lg:mt-0 lg:self-start">
+        <SignInCard />
         <Card>
           <h2 className="text-lg font-semibold">{t("path.topics_title")}</h2>
           <div className="mt-4">

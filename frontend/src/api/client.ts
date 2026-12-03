@@ -22,6 +22,7 @@ export type LessonSummary = Schemas["LessonSummary"];
 export type QuizRequest = Schemas["QuizRequest"];
 export type QuizResponse = Schemas["QuizResponse"];
 export type AnswerResult = Schemas["AnswerResult"];
+export type MeResponse = Schemas["MeResponse"];
 
 /** An API failure mapped to a copy key (F1–F3 error envelopes). */
 export class ApiFailure extends Error {
@@ -131,6 +132,22 @@ async function post<T>(
   return (await response.json()) as T;
 }
 
+/** A state change without an idempotency key (account endpoints, F8). */
+async function call(
+  method: "POST" | "PUT" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<Response> {
+  const response = await send(path, {
+    method,
+    headers:
+      body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) throw await failure(response);
+  return response;
+}
+
 export const api = {
   scenarios: () => getJson<ScenariosResponse>("/api/scenarios"),
   practice: (body: PracticeRequest) =>
@@ -154,6 +171,13 @@ export const api = {
     }),
   review: (id: string) =>
     getJson<ReviewState>(`/api/reviews/${encodeURIComponent(id)}`),
+  me: () => getJson<MeResponse>("/api/me"),
+  setStoreReasons: async (store: boolean) =>
+    (await (
+      await call("PUT", "/api/me/settings", { store_reasons: store })
+    ).json()) as Schemas["SettingsResponse"],
+  signOut: async () => void (await call("POST", "/api/auth/sign-out")),
+  deleteAccount: async () => void (await call("DELETE", "/api/me")),
   async resetSession(): Promise<void> {
     const response = await send("/api/session", { method: "DELETE" });
     if (!response.ok && response.status !== 401) throw await failure(response);

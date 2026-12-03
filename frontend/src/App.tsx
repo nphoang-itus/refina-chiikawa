@@ -12,7 +12,7 @@ export function Screen({ route }: { route: Route }) {
     case "home":
       return <Home section={route.section} />;
     case "path":
-      return <Path />;
+      return <Path signinFailed={route.signinFailed} />;
     case "practice":
       return <Practice key={route.id} id={route.id} />;
     case "lesson":

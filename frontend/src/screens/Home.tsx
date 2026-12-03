@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Page } from "@/components/Page";
 import { t } from "@/copy/t";
+import { useMe } from "@/state/account";
 import { href, type HomeSection } from "@/lib/router";
 import { About } from "@/components/home/About";
 import { Guide } from "@/components/home/Guide";
@@ -117,6 +118,7 @@ export function Home({
     }
   };
 
+  const me = useMe();
   // `#/guide` and `#/help` open home at that section.
   useEffect(() => {
     if (section) document.getElementById(section)?.scrollIntoView();
@@ -127,14 +129,17 @@ export function Home({
       back={false}
       width="full"
       flow={section}
+      // Reset is for guests; a signed-in user signs out or deletes (F1, F8).
       footer={
-        <Button
-          variant="link"
-          className="text-foreground/80 no-underline hover:text-accent hover:underline"
-          onClick={() => setConfirming(true)}
-        >
-          {t("session.reset")}
-        </Button>
+        me?.signed_in ? undefined : (
+          <Button
+            variant="link"
+            className="text-foreground/80 no-underline hover:text-accent hover:underline"
+            onClick={() => setConfirming(true)}
+          >
+            {t("session.reset")}
+          </Button>
+        )
       }
     >
       <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:min-h-[calc(100dvh-5rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 lg:py-12">

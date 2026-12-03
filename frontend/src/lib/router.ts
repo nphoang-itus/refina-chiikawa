@@ -5,7 +5,7 @@ export type HomeSection = "guide" | "help";
 
 export type Route =
   | { name: "home"; section?: HomeSection }
-  | { name: "path" }
+  | { name: "path"; signinFailed?: boolean }
   | { name: "practice"; id: string }
   | { name: "lesson"; id: string }
   | { name: "event"; id: string }
@@ -13,11 +13,15 @@ export type Route =
   | { name: "report"; id: string };
 
 export function parseHash(hash: string): Route {
-  const path = hash.replace(/^#/, "");
+  // The sign-in callback returns to `#/path?signin=failed` on failure (F8).
+  const [path, query = ""] = hash.replace(/^#/, "").split("?");
   if (path === "/guide" || path === "/help")
     return { name: "home", section: path.slice(1) as HomeSection };
   // `#/practice` without an id was the old scenario list; the path replaces it.
-  if (path === "/path" || path === "/practice") return { name: "path" };
+  if (path === "/path" || path === "/practice")
+    return new URLSearchParams(query).get("signin") === "failed"
+      ? { name: "path", signinFailed: true }
+      : { name: "path" };
   const practice = /^\/practice\/([A-Za-z0-9_-]+)$/.exec(path);
   if (practice) return { name: "practice", id: practice[1] };
   const lesson = /^\/lessons\/([A-Za-z0-9_-]+)$/.exec(path);

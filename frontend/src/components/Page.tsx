@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
+import { AccountEntry } from "@/components/Account";
 import { Disclaimer } from "@/components/Disclaimer";
 import { Logo } from "@/components/Logo";
 import { t } from "@/copy/t";
@@ -113,6 +114,10 @@ function AppBar({ back, flow }: { back: boolean; flow?: Flow }) {
             </li>
           </ul>
         </nav>
+        {/* Optional sign-in (F8): on every screen size, never in front of an action. */}
+        <div className="ml-auto lg:ml-2">
+          <AccountEntry />
+        </div>
       </div>
     </header>
   );

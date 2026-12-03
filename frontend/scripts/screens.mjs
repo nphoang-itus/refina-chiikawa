@@ -173,6 +173,45 @@ const SCREENS = {
       });
     },
   },
+  "signin-notice": {
+    hash: "#/path",
+    me: { signed_in: false, signin_available: true },
+    act: (page) =>
+      step("open notice", () =>
+        page.getByRole("button", { name: /Đăng nhập bằng Google/ }).first().click(),
+      ),
+  },
+  "signin-failed": {
+    hash: "#/path?signin=failed",
+    me: { signed_in: false, signin_available: true },
+  },
+  "store-reasons": {
+    hash: "#/path",
+    me: {
+      signed_in: true,
+      signin_available: true,
+      store_reasons: false,
+      created_at: new Date().toISOString(),
+    },
+    act: (page) => page.waitForTimeout(300),
+  },
+  account: {
+    hash: "#/path",
+    me: {
+      signed_in: true,
+      signin_available: true,
+      store_reasons: true,
+      created_at: "2026-11-30T03:00:00Z",
+    },
+    act: async (page) => {
+      await step("open account", () =>
+        page.getByRole("button", { name: /Tài khoản/ }).first().click(),
+      );
+      await step("ask delete", () =>
+        page.getByRole("button", { name: /^Xoá tài khoản$/ }).click(),
+      );
+    },
+  },
   check: {
     hash: "#/check",
     act: async (page) =>
@@ -221,6 +260,24 @@ for (const [name, screen] of Object.entries(SCREENS)) {
         errors.push(m.text()),
     );
     page.on("pageerror", (e) => errors.push(e.message));
+    // Google sign-in is not configured locally: screens that show the
+    // account UI fake `GET /api/me` (and the settings call) instead.
+    if (screen.me) {
+      await page.route("**/api/me", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(screen.me),
+        }),
+      );
+      await page.route("**/api/me/settings", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ store_reasons: true }),
+        }),
+      );
+    }
     await page.route("**/api/reviews/**", (route) => {
       const id = decodeURIComponent(
         new URL(route.request().url()).pathname.split("/").pop(),
