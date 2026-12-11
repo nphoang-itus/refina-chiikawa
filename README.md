@@ -19,12 +19,27 @@ refina provides educational feedback. Buy and sell advice, price targets, and re
 
 ## Tech stack
 
-| Layer | Tools |
-| --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS |
-| Backend | Python 3.12, FastAPI, Pydantic, SQLite |
-| Message review | Amazon Bedrock (Nova 2 Lite), Tavily, allowlisted primary sources |
-| Deployment | Docker Compose, Caddy, Amazon Lightsail |
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python%203.12-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&amp;logo=fastapi&amp;logoColor=white">
+  <img alt="Pydantic" src="https://img.shields.io/badge/Pydantic-E92063?style=for-the-badge&amp;logo=pydantic&amp;logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&amp;logo=sqlite&amp;logoColor=white">
+  <br>
+  <img alt="React" src="https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&amp;logo=react&amp;logoColor=61DAFB">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&amp;logo=vite&amp;logoColor=white">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge&amp;logo=tailwindcss&amp;logoColor=white">
+  <br>
+  <img alt="Amazon Bedrock" src="https://img.shields.io/badge/Amazon%20Bedrock%20·%20Nova%202%20Lite-232F3E?style=for-the-badge&amp;logo=amazonwebservices&amp;logoColor=white">
+  <img alt="Tavily" src="https://img.shields.io/badge/Tavily%20Search-1D5BF0?style=for-the-badge">
+  <img alt="Google Sign-in" src="https://img.shields.io/badge/Google%20Sign--in-4285F4?style=for-the-badge&amp;logo=google&amp;logoColor=white">
+  <img alt="Amazon Lightsail" src="https://img.shields.io/badge/Amazon%20Lightsail-FF9900?style=for-the-badge&amp;logo=amazonwebservices&amp;logoColor=white">
+  <br>
+  <img alt="Docker" src="https://img.shields.io/badge/Docker%20Compose-2496ED?style=for-the-badge&amp;logo=docker&amp;logoColor=white">
+  <img alt="Caddy" src="https://img.shields.io/badge/Caddy-1F88C0?style=for-the-badge&amp;logo=caddy&amp;logoColor=white">
+  <img alt="uv" src="https://img.shields.io/badge/uv-DE5FE9?style=for-the-badge&amp;logo=uv&amp;logoColor=white">
+  <img alt="pnpm" src="https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&amp;logo=pnpm&amp;logoColor=white">
+</p>
 
 ### How a message is checked
 
