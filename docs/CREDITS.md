@@ -14,7 +14,7 @@ UI design) was made for this project.
 | Historical prices in reviewed real events | Official daily trading statistics of [HOSE](https://www.hsx.vn) and [HNX](https://www.hnx.vn), cited per event | Public data, cited |
 | News excerpts in reviewed real events | Public announcements and press articles, each sentence cited with its URL and exact excerpt in `backend/content/events/` | Short quotations with attribution |
 
-See also [`frontend/src/assets/CREDITS.md`](frontend/src/assets/CREDITS.md).
+See also [`frontend/src/assets/CREDITS.md`](../frontend/src/assets/CREDITS.md).
 
 ## Open-source libraries
 

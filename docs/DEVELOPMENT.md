@@ -17,7 +17,7 @@ and AI feedback show their "unavailable" state.
 | `REFINA_DB_PATH` | Optional SQLite path |
 
 On the server these live in `infra/.env` (mode 600). Only
-[`infra/.env.example`](infra/.env.example), with names and no values, is committed.
+[`infra/.env.example`](../infra/.env.example), with names and no values, is committed.
 
 ## Checks and build
 
