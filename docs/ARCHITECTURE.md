@@ -48,7 +48,7 @@ flowchart LR
 | Price charts | Own inline SVG line chart component | A few dozen points per event; no chart library needed under the CSP |
 | Event tool | `tools/events/` scripts using the backend's own dependencies (httpx, lxml); no third-party price library; never imported by the app | Historical closes fetched once per event and cross-checked with exchange pages (F10, §13 row 9) |
 | Hosting | Amazon Lightsail, 2 GB plan, `ap-southeast-1`, static IP, Docker Compose (Caddy + app) | Persistent disk for SQLite, HTTPS via Caddy, covered by AWS credits (to verify, §13) |
-| Hostname and TLS | One public host name, currently `refina-chiikawa.duckdns.org`; Caddy automatic certificates (Let's Encrypt, ZeroSSL fallback left enabled). A former host name may redirect to it | Free DuckDNS name, no domain purchase |
+| Hostname and TLS | One public hostname per deployment; Caddy manages TLS certificates (Let's Encrypt, with ZeroSSL fallback enabled) | No purchased domain required |
 | Tooling | Backend: `uv` + `pyproject.toml`, `ruff` (format and lint), `mypy`, `pytest`, `respx`, `pytest-socket`. Frontend: `pnpm`, ESLint, Prettier, `tsc`, Vitest; Playwright (dev only) for `pnpm screens`, a screenshot script with the review API mocked | No CI: these run locally before every push |
 
 Not used: Postgres, ORMs, Alembic, Next.js or server-side rendering, a separate frontend host, Celery or other queues, Bedrock AgentCore, browser automation, OCR, a second LLM or search provider.
